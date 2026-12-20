@@ -1,0 +1,14 @@
+openapi: 3.0.4
+info:
+  title: XakatonPFO
+  description: XakatonPFO OpenAPI specification
+  version: 0.1.5
+servers:
+  - url: http://localhost:3001/
+    description: Local test server
+
+security:
+  - JWTToken: []
+
+components:
+

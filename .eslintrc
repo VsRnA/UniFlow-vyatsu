@@ -1,0 +1,70 @@
+{
+  "rules": {
+    "import/extensions": [
+      "error",
+      "always"
+    ],
+    "import/prefer-default-export": "off",
+    "lines-between-class-members": [
+      "error",
+      "always",
+      { "exceptAfterSingleLine": true }
+    ],
+    "no-await-in-loop": "off",
+    "no-restricted-syntax": ["error", "LabeledStatement", "WithStatement"],
+    "object-curly-newline": [
+      "error",
+      {
+        "ObjectExpression": { "consistent": true, "multiline": true },
+        "ObjectPattern": { "consistent": true, "multiline": true },
+        "ImportDeclaration": "never",
+        "ExportDeclaration": { "multiline": true, "minProperties": 3 }
+      }
+    ],
+    "no-use-before-define": ["error", {
+      "functions": false,
+      "classes": true,
+      "variables": true,
+      "allowNamedExports": false
+    }],
+    "linebreak-style": "off",
+    "jsdoc/check-syntax": 1,
+    "jsdoc/check-indentation": 1,
+    "jsdoc/check-line-alignment": 1,
+    "jsdoc/require-jsdoc": 0,
+    "jsdoc/no-undefined-types": [
+      "warn",
+      {
+        "definedTypes": ["RepositoryOptions", "ControllerRequest", "Details", "CommonIdentificationDeviceGateway"]
+      }
+    ]
+  },
+  "parserOptions": {
+    "ecmaVersion": "latest",
+    "sourceType": "module"
+  },
+  "env": {
+    "node": true,
+    "es2022": true
+  },
+  "plugins": [
+    "import",
+    "jsdoc"
+  ],
+  "settings": {
+    "import/resolver": {
+      "node": {
+        "moduleDirectory": [
+          "node_modules"
+        ]
+      },
+      "jsconfig": {
+        "config": "jsconfig.json"
+      }
+    }
+  },
+  "extends": [
+    "airbnb-base",
+    "plugin:jsdoc/recommended"
+  ]
+}

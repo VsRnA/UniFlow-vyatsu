@@ -1,0 +1,47 @@
+v1:
+  post:
+    operationId: createUser
+    summary: Создать пользователя
+    tags:
+      - Пользователь
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components/user.yml#/CreateRequest'
+    responses:
+      '200':
+        description: Пользователь создан с ролью user
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - statusCode
+                - data
+              properties:
+                statusCode:
+                  type: integer
+                  example: 200
+                data:
+                  $ref: '../components/user.yml#/User'
+      '400':
+        description: Ошибка валидации запроса
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+      '409':
+        description: Email уже зарегистрирован
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+      '500':
+        description: Внутренняя ошибка сервера
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'

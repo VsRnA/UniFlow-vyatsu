@@ -1,0 +1,22 @@
+openapi: 3.0.4
+info:
+  title: UniFlow API
+  description: API управления пользователями UniFlow
+  version: 0.1.0
+servers:
+  - url: http://localhost:3001
+    description: Local Docker server
+security:
+  - JWTToken: []
+paths:
+  /api/user/v1:
+    $ref: './paths/user.yml#/v1'
+  /api/academic/v1/schedule/today:
+    $ref: './paths/academic.yml#/today'
+components:
+  securitySchemes:
+    JWTToken:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: 'JWT <token>'

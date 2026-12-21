@@ -1,0 +1,15 @@
+ScheduleItem:
+  type: object
+  additionalProperties: false
+  required:
+    - subject
+    - startsAt
+    - room
+  properties:
+    subject:
+      type: string
+    startsAt:
+      type: string
+      format: time
+    room:
+      type: string

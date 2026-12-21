@@ -1,0 +1,8 @@
+openapi: 3.0.3
+info:
+  title: Academic service NATS API
+  description: NATS operations provided by service-academic
+  version: 0.1.0
+paths:
+  academic.schedule.v1.getToday:
+    $ref: './paths/schedule.yml#/v1.getToday'

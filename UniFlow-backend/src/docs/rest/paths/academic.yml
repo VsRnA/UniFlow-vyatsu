@@ -1,0 +1,43 @@
+today:
+  get:
+    operationId: getTodaySchedule
+    summary: Получить расписание на сегодня из academic-сервиса
+    tags:
+      - Расписание
+    security: []
+    responses:
+      '200':
+        description: Расписание, полученное через NATS request/reply
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - statusCode
+                - data
+              properties:
+                statusCode:
+                  type: integer
+                  example: 200
+                data:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                      - subject
+                      - startsAt
+                      - room
+                    properties:
+                      subject:
+                        type: string
+                      startsAt:
+                        type: string
+                        format: time
+                      room:
+                        type: string
+      '500':
+        description: Academic-сервис недоступен или произошла ошибка
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'

@@ -1,0 +1,30 @@
+v1.getToday:
+  request:
+    operationId: getTodaySchedule
+    description: Получить расписание на сегодня
+    tags:
+      - Расписание
+    requestBody:
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - data
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../components/schedule.yml#/ScheduleItem'
+      ERROR:
+        content:
+          application/json:
+            schema:
+              $ref: '../components/errors.yml#/ErrorResponse'

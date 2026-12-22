@@ -1,0 +1,29 @@
+CreateAnnouncement:
+  type: object
+  additionalProperties: false
+  required: [title, body]
+  properties:
+    title:
+      type: string
+      minLength: 1
+      maxLength: 255
+      pattern: '.*\S.*'
+    body:
+      type: string
+      minLength: 1
+      maxLength: 20000
+      pattern: '.*\S.*'
+    sourceUrl:
+      type: string
+      format: uri
+      maxLength: 2048
+
+Announcement:
+  type: object
+  required: [id, title, body, publishedAt]
+  properties:
+    id: { type: integer }
+    title: { type: string }
+    body: { type: string }
+    sourceUrl: { type: string, nullable: true }
+    publishedAt: { type: string, format: date-time }

@@ -1,0 +1,49 @@
+import { randomUUID } from 'node:crypto';
+import path from 'node:path';
+import storage from '#infrastructure/storage.js';
+import { assertTeacher, getGroupRole } from '#services/groupAccess.js';
+import { rAcademicCourses, rAcademicMaterials } from '#repos';
+import validateDocumentUpload from '#services/validateDocumentUpload.js';
+
+export default async ({ params, payload, file, context }) => {
+  const course = await rAcademicCourses.get(Number(params.courseId));
+  const role = await getGroupRole({ groupCode: course.groupCode, userId: context.user.id });
+  assertTeacher(role);
+  let objectKey;
+  let attachment;
+  if (file) {
+    attachment = validateDocumentUpload(file);
+    objectKey = `materials/${course.id}/${randomUUID()}${path.extname(attachment.fileName).toLowerCase()}`;
+    await storage.upload(file.buffer, objectKey, {
+      contentType: attachment.contentType,
+      metadata: { originalName: encodeURIComponent(attachment.fileName) },
+    });
+  }
+
+  try {
+    const material = await rAcademicMaterials.create({
+      courseId: course.id,
+      title: payload.title.trim(),
+      materialType: payload.materialType,
+      description: payload.description?.trim(),
+      sourceUrl: payload.sourceUrl,
+      fileObjectKey: objectKey,
+      fileName: attachment?.fileName,
+      contentType: attachment?.contentType,
+      fileSize: file?.size,
+    });
+    return serializeMaterial(material);
+  } catch (error) {
+    if (objectKey) await storage.delete(objectKey);
+    throw error;
+  }
+};
+
+async function serializeMaterial(material) {
+  const { fileObjectKey, ...response } = material;
+  return {
+    ...response,
+    fileSize: response.fileSize === null ? null : Number(response.fileSize),
+    fileUrl: fileObjectKey ? (await storage.getSignedDownloadUrl(fileObjectKey, 300)).url : null,
+  };
+}

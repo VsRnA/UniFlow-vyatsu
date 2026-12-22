@@ -35,6 +35,11 @@ export default (sequelize, Sequelize) => {
       allowNull: true,
       field: 'middle_name',
     },
+    selectedGroupId: {
+      type: Sequelize.INTEGER.UNSIGNED,
+      allowNull: true,
+      field: 'selected_group_id',
+    },
   }, {
     tableName: 'users',
     underscored: true,
@@ -45,7 +50,7 @@ export default (sequelize, Sequelize) => {
     },
   });
 
-  User.associate = ({ UserRole, UserRoleAssignment }) => {
+  User.associate = ({ StudyGroup, UserGroupMembership, UserRole, UserRoleAssignment }) => {
     User.belongsTo(UserRole, {
       foreignKey: 'roleId',
       as: 'primaryRole',
@@ -55,6 +60,16 @@ export default (sequelize, Sequelize) => {
       foreignKey: 'userId',
       otherKey: 'userRoleId',
       as: 'userRoles',
+    });
+    User.belongsTo(StudyGroup, {
+      foreignKey: 'selectedGroupId',
+      as: 'selectedGroup',
+    });
+    User.belongsToMany(StudyGroup, {
+      through: UserGroupMembership,
+      foreignKey: 'userId',
+      otherKey: 'groupId',
+      as: 'studyGroups',
     });
   };
   return User;

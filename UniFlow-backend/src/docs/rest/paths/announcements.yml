@@ -1,0 +1,75 @@
+v1:
+  get:
+    operationId: listAnnouncements
+    summary: Получить публичные объявления
+    tags: [Объявления]
+    security: []
+    parameters:
+      - name: limit
+        in: query
+        required: false
+        schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      - name: beforeId
+        in: query
+        required: false
+        schema: { type: integer, minimum: 1 }
+    responses:
+      '200':
+        description: Объявления, отсортированные от новых к старым
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  type: array
+                  items:
+                    $ref: '../components/announcement.yml#/Announcement'
+      '500':
+        description: Сервис университета недоступен
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+  post:
+    operationId: createAnnouncement
+    summary: Опубликовать объявление
+    tags: [Объявления]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components/announcement.yml#/CreateAnnouncement'
+    responses:
+      '201':
+        description: Объявление опубликовано
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 201 }
+                data:
+                  $ref: '../components/announcement.yml#/Announcement'
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+      '403':
+        description: Недостаточно прав
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+      '500':
+        description: Сервис университета недоступен
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'

@@ -1,0 +1,22 @@
+v1.health:
+  request:
+    operationId: checkUniversityHealth
+    description: Проверить доступность University service
+    tags:
+      - Система
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: object
+                  required: [service, status]
+                  properties:
+                    service:
+                      type: string
+                    status:
+                      type: string

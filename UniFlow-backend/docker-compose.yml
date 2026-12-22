@@ -42,6 +42,36 @@ services:
       timeout: 3s
       retries: 20
 
+  university-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${UNIVERSITY_POSTGRES_USER:?Set UNIVERSITY_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${UNIVERSITY_POSTGRES_PASSWORD:?Set UNIVERSITY_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${UNIVERSITY_POSTGRES_DB:?Set UNIVERSITY_POSTGRES_DB}
+      TZ: Europe/Kirov
+    volumes:
+      - university_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  integration-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${INTEGRATION_POSTGRES_USER:?Set INTEGRATION_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${INTEGRATION_POSTGRES_PASSWORD:?Set INTEGRATION_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${INTEGRATION_POSTGRES_DB:?Set INTEGRATION_POSTGRES_DB}
+      TZ: Europe/Kirov
+    volumes:
+      - integration_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   app:
     build: .
     env_file: .env
@@ -64,6 +94,7 @@ services:
       NATS_PORT: 4222
       NATS_TOKEN: ${NATS_TOKEN:?Set NATS_TOKEN}
       NATS_QUEUE_NAME: service_academic
+      SERVICE_USER_CONTEXT_SECRET: ${SERVICE_USER_CONTEXT_SECRET:?Set SERVICE_USER_CONTEXT_SECRET}
       APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Kirov}
       POSTGRES_HOST: academic-postgres
       POSTGRES_PORT: 5432
@@ -74,6 +105,45 @@ services:
       nats:
         condition: service_healthy
       academic-postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  service-university:
+    build: ../service-university
+    environment:
+      NATS_HOST: nats
+      NATS_PORT: 4222
+      NATS_TOKEN: ${NATS_TOKEN:?Set NATS_TOKEN}
+      NATS_QUEUE_NAME: service_university
+      SERVICE_USER_CONTEXT_SECRET: ${SERVICE_USER_CONTEXT_SECRET:?Set SERVICE_USER_CONTEXT_SECRET}
+      POSTGRES_HOST: university-postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${UNIVERSITY_POSTGRES_USER:?Set UNIVERSITY_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${UNIVERSITY_POSTGRES_PASSWORD:?Set UNIVERSITY_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${UNIVERSITY_POSTGRES_DB:?Set UNIVERSITY_POSTGRES_DB}
+    depends_on:
+      nats:
+        condition: service_healthy
+      university-postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  service-integration:
+    build: ../service-integration
+    environment:
+      NATS_HOST: nats
+      NATS_PORT: 4222
+      NATS_TOKEN: ${NATS_TOKEN:?Set NATS_TOKEN}
+      NATS_QUEUE_NAME: service_integration
+      POSTGRES_HOST: integration-postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${INTEGRATION_POSTGRES_USER:?Set INTEGRATION_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${INTEGRATION_POSTGRES_PASSWORD:?Set INTEGRATION_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${INTEGRATION_POSTGRES_DB:?Set INTEGRATION_POSTGRES_DB}
+    depends_on:
+      nats:
+        condition: service_healthy
+      integration-postgres:
         condition: service_healthy
     restart: unless-stopped
 
@@ -98,4 +168,6 @@ services:
 volumes:
   db_data:
   academic_db_data:
+  university_db_data:
+  integration_db_data:
   openapi_static:

@@ -45,3 +45,114 @@ v1:
           application/json:
             schema:
               $ref: '../components/common.yml#/ErrorResponse'
+
+session:
+  post:
+    operationId: createUserSession
+    summary: Войти по email и паролю
+    tags: [Пользователь]
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components/user.yml#/CreateSessionRequest'
+    responses:
+      '200':
+        description: Создана JWT-сессия
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  $ref: '../components/user.yml#/Session'
+      '400':
+        description: Некорректный запрос
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+      '401':
+        description: Неверный email или пароль
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+
+me:
+  get:
+    operationId: getCurrentUser
+    summary: Получить профиль текущего пользователя
+    tags: [Пользователь]
+    responses:
+      '200':
+        description: Профиль и выбранная для расписания группа
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  $ref: '../components/user.yml#/CurrentUser'
+
+myGroups:
+  get:
+    operationId: listMyGroups
+    summary: Получить подтверждённые группы пользователя
+    tags: [Пользователь]
+    responses:
+      '200':
+        description: Активные членства пользователя
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  type: array
+                  items:
+                    $ref: '../components/user.yml#/GroupMembership'
+
+selectedGroup:
+  put:
+    operationId: selectMyGroup
+    summary: Выбрать группу для расписания
+    tags: [Пользователь]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components/user.yml#/SelectGroupRequest'
+    responses:
+      '200':
+        description: Выбранная группа либо null
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  type: object
+                  nullable: true
+                  required: [id, code, name]
+                  properties:
+                    id: { type: integer }
+                    code: { type: string }
+                    name: { type: string }
+      '404':
+        description: Группа не найдена
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'

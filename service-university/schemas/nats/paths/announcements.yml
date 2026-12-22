@@ -1,0 +1,53 @@
+v1.list:
+  request:
+    operationId: listUniversityAnnouncements
+    description: Получить опубликованные объявления университета
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: '../components/announcements.yml#/ListQuery'
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../components/announcements.yml#/Announcement'
+      ERROR:
+        content:
+          application/json:
+            schema:
+              $ref: '../components/errors.yml#/ErrorResponse'
+
+v1.create:
+  request:
+    operationId: createUniversityAnnouncement
+    description: Создать публичное объявление от администратора
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components/announcements.yml#/CreateAnnouncement'
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  $ref: '../components/announcements.yml#/Announcement'
+      ERROR:
+        content:
+          application/json:
+            schema:
+              $ref: '../components/errors.yml#/ErrorResponse'

@@ -54,6 +54,34 @@ v1.getRange:
           application/json:
             schema:
               $ref: '../components/errors.yml#/ErrorResponse'
+
+v1.getTeacherRange:
+  request:
+    operationId: getTeacherScheduleRange
+    description: Получить расписание преподавателя
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schedule.yml#/TeacherScheduleRangeQuery'
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../components/schedule.yml#/ScheduleItem'
+      ERROR:
+        content:
+          application/json:
+            schema:
+              $ref: '../components/errors.yml#/ErrorResponse'
 v1.replaceRange:
   request:
     operationId: replaceScheduleRange
@@ -81,3 +109,27 @@ v1.replaceRange:
           application/json:
             schema:
               $ref: '../components/errors.yml#/ErrorResponse'
+
+v1.overrideRoom:
+  request:
+    operationId: overrideRoom
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/schedule.yml#/ScheduleRoomOverrideCommand' }
+    responses:
+      OK: { content: { application/json: { schema: { type: object } } } }
+      ERROR: { content: { application/json: { schema: { $ref: '../components/errors.yml#/ErrorResponse' } } } }
+
+v1.clearRoomOverride:
+  request:
+    operationId: clearRoomOverride
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/schedule.yml#/ScheduleRoomOverrideQuery' }
+    responses:
+      OK: { content: { application/json: { schema: { type: object } } } }
+      ERROR: { content: { application/json: { schema: { $ref: '../components/errors.yml#/ErrorResponse' } } } }

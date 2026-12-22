@@ -20,6 +20,12 @@ export async function prepareUser(userId) {
     firstName: user.firstName,
     lastName: user.lastName,
     middleName: user.middleName,
+    selectedGroupId: user.selectedGroupId,
+    selectedGroup: user.selectedGroup ? {
+      id: user.selectedGroup.id,
+      code: user.selectedGroup.code,
+      name: user.selectedGroup.name,
+    } : null,
     roles,
     role: primaryRole,
     keyWord: primaryRole,

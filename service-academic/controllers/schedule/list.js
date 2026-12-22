@@ -1,7 +1,9 @@
 import list from './srv/list.js';
 
-export default ({ payload }) => list({
+export default ({ payload, context }) => list({
   groupCode: payload.groupCode,
+  teacherUserId: payload.teacherUserId,
   from: payload.from,
   to: payload.to,
+  context,
 });

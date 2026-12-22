@@ -26,6 +26,9 @@ ScheduleItem:
     teacher:
       type: string
       nullable: true
+    teacherUserId:
+      type: integer
+      nullable: true
     room:
       type: string
       nullable: true
@@ -35,3 +38,207 @@ ScheduleItem:
     sourceId:
       type: string
       nullable: true
+
+Course:
+  type: object
+  required: [id, groupCode, name, teacherUserId]
+  properties:
+    id: { type: integer }
+    groupCode: { type: string }
+    name: { type: string }
+    termCode: { type: string, nullable: true }
+    teacherUserId: { type: integer }
+
+CreateCourse:
+  type: object
+  additionalProperties: false
+  required: [groupCode, name]
+  properties:
+    groupCode: { type: string, minLength: 1, maxLength: 64 }
+    name: { type: string, minLength: 1, maxLength: 255, pattern: '.*\S.*' }
+    termCode: { type: string, maxLength: 32, nullable: true }
+
+CreateMaterial:
+  type: object
+  additionalProperties: false
+  required: [title, materialType]
+  properties:
+    title: { type: string, minLength: 1, maxLength: 255, pattern: '.*\S.*' }
+    materialType: { type: string, enum: [lecture, lab, assessment, other] }
+    description: { type: string, maxLength: 20000, nullable: true }
+    sourceUrl: { type: string, format: uri, maxLength: 2048, nullable: true }
+    file: { type: string, format: binary }
+
+CreateAssignment:
+  type: object
+  additionalProperties: false
+  required: [title, instructions, assignmentType, dueAt]
+  properties:
+    title: { type: string, minLength: 1, maxLength: 255, pattern: '.*\S.*' }
+    instructions: { type: string, minLength: 1, maxLength: 20000 }
+    assignmentType: { type: string, enum: [lab, test, other] }
+    dueAt: { type: string, format: date-time }
+    state: { type: string, enum: [draft, published], default: published }
+    allowResubmission: { type: boolean, default: false }
+
+Material:
+  type: object
+  required: [id, courseId, title, materialType, publishedAt]
+  properties:
+    id: { type: integer }
+    courseId: { type: integer }
+    title: { type: string }
+    materialType: { type: string, enum: [lecture, lab, assessment, other] }
+    description: { type: string, nullable: true }
+    sourceUrl: { type: string, nullable: true }
+    fileUrl: { type: string, format: uri, nullable: true }
+    fileName: { type: string, nullable: true }
+    contentType: { type: string, nullable: true }
+    fileSize: { type: integer, nullable: true }
+    publishedAt: { type: string, format: date-time }
+
+Assignment:
+  type: object
+  required: [id, courseId, title, instructions, assignmentType, dueAt, state, allowResubmission]
+  properties:
+    id: { type: integer }
+    courseId: { type: integer }
+    title: { type: string }
+    instructions: { type: string }
+    assignmentType: { type: string, enum: [lab, test, other] }
+    dueAt: { type: string, format: date-time }
+    state: { type: string, enum: [draft, published, closed] }
+    allowResubmission: { type: boolean }
+
+CreateVariant:
+  type: object
+  additionalProperties: false
+  required: [label, capacity]
+  properties:
+    label: { type: string, minLength: 1, maxLength: 255, pattern: '.*\S.*' }
+    capacity: { type: integer, minimum: 1 }
+
+AssignmentVariant:
+  type: object
+  required: [id, assignmentId, label, capacity, selectedCount]
+  properties:
+    id: { type: integer }
+    assignmentId: { type: integer }
+    label: { type: string }
+    capacity: { type: integer }
+    selectedCount: { type: integer }
+
+SelectVariant:
+  type: object
+  additionalProperties: false
+  required: [variantId]
+  properties:
+    variantId: { type: integer, minimum: 1 }
+
+CreateGrade:
+  type: object
+  additionalProperties: false
+  required: [userId, resultType]
+  properties:
+    userId: { type: integer, minimum: 1 }
+    resultType: { type: string, enum: [score, pass_fail] }
+    score: { type: number, minimum: 0, maximum: 9999.99 }
+    outcome: { type: string, enum: [passed, failed] }
+    comment: { type: string, maxLength: 20000, nullable: true }
+
+GradeRecord:
+  type: object
+  required: [id, assignmentId, userId, resultType, gradedByUserId, createdAt]
+  properties:
+    id: { type: integer }
+    assignmentId: { type: integer }
+    userId: { type: integer }
+    resultType: { type: string, enum: [score, pass_fail] }
+    score: { type: number, nullable: true }
+    outcome: { type: string, enum: [passed, failed], nullable: true }
+    comment: { type: string, nullable: true }
+    gradedByUserId: { type: integer }
+    createdAt: { type: string, format: date-time }
+
+Submission:
+  type: object
+  required: [id, assignmentId, userId, attemptNumber, fileName, contentType, fileSize, state, submittedAt]
+  properties:
+    id: { type: integer }
+    assignmentId: { type: integer }
+    userId: { type: integer }
+    attemptNumber: { type: integer }
+    fileName: { type: string }
+    contentType: { type: string, enum: [application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document] }
+    fileSize: { type: integer }
+    state: { type: string, enum: [pending, submitted, returned, accepted, rejected, expired] }
+    submittedAt: { type: string, format: date-time }
+
+ReviewSubmission:
+  type: object
+  additionalProperties: false
+  required: [state]
+  properties:
+    state: { type: string, enum: [returned, accepted, rejected] }
+
+OpenAttendance:
+  type: object
+  additionalProperties: false
+  properties:
+    opensAt: { type: string, format: date-time }
+    closesAt: { type: string, format: date-time }
+
+AttendanceToken:
+  type: object
+  required: [sessionId, scheduleId, token, opensAt, closesAt, state]
+  properties:
+    sessionId: { type: integer }
+    scheduleId: { type: integer }
+    token: { type: string }
+    opensAt: { type: string, format: date-time }
+    closesAt: { type: string, format: date-time }
+    state: { type: string, enum: [open, closed] }
+
+AttendanceClaim:
+  type: object
+  additionalProperties: false
+  required: [token]
+  properties:
+    token: { type: string, minLength: 32, maxLength: 128 }
+
+AttendanceCorrection:
+  type: object
+  additionalProperties: false
+  required: [state]
+  properties:
+    state: { type: string, enum: [present, absent] }
+    reason: { type: string, maxLength: 500 }
+
+CreateCourseAnnouncement:
+  type: object
+  additionalProperties: false
+  required: [title, body]
+  properties:
+    title: { type: string, minLength: 1, maxLength: 255, pattern: '.*\S.*' }
+    body: { type: string, minLength: 1, maxLength: 20000 }
+
+CourseAnnouncement:
+  type: object
+  required: [id, courseId, title, body, createdByUserId, publishedAt]
+  properties:
+    id: { type: integer }
+    courseId: { type: integer }
+    title: { type: string }
+    body: { type: string }
+    createdByUserId: { type: integer }
+    publishedAt: { type: string, format: date-time }
+
+ScheduleRoomOverride:
+  type: object
+  required: [scheduleId, room, source, changedByUserId, changedAt]
+  properties:
+    scheduleId: { type: integer }
+    room: { type: string }
+    source: { type: string }
+    changedByUserId: { type: integer }
+    changedAt: { type: string, format: date-time }

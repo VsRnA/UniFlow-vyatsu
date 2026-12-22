@@ -1,0 +1,493 @@
+courses.list:
+  request:
+    operationId: listCourses
+    description: Получить курсы учебной группы
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components/learning.yml#/CourseQuery'
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items: { $ref: '../components/learning.yml#/Course' }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }
+
+courses.create:
+  request:
+    operationId: createCourse
+    description: Создать курс и назначить текущего преподавателя
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components/learning.yml#/CreateCourse'
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data: { $ref: '../components/learning.yml#/Course' }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }
+
+courses.get:
+  request:
+    operationId: getCourse
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/GetCourse' }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data: { $ref: '../components/learning.yml#/Course' }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }
+
+materials.list:
+  request:
+    operationId: listCourseMaterials
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/CourseResourceQuery' }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items: { $ref: '../components/learning.yml#/Material' }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }
+
+materials.create:
+  request:
+    operationId: createCourseMaterial
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/CreateMaterial' }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data: { $ref: '../components/learning.yml#/Material' }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }
+
+assignments.list:
+  request:
+    operationId: listAssignments
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/CourseResourceQuery' }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items: { $ref: '../components/learning.yml#/Assignment' }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }
+
+assignments.get:
+  request:
+    operationId: getAssignment
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/GetAssignment' }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data: { $ref: '../components/learning.yml#/Assignment' }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }
+
+assignments.create:
+  request:
+    operationId: createAssignment
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/CreateAssignment' }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data: { $ref: '../components/learning.yml#/Assignment' }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }
+
+variants.list:
+  request:
+    operationId: listAssignmentVariants
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/AssignmentQuery' }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items: { $ref: '../components/learning.yml#/AssignmentVariant' }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }
+
+variants.create:
+  request:
+    operationId: createAssignmentVariant
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/CreateVariant' }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data: { $ref: '../components/learning.yml#/AssignmentVariant' }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }
+
+variants.select:
+  request:
+    operationId: selectAssignmentVariant
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/SelectVariant' }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data: { $ref: '../components/learning.yml#/VariantSelection' }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }
+
+grades.list:
+  request:
+    operationId: listAssignmentGrades
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/GradeQuery' }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items: { $ref: '../components/learning.yml#/GradeRecord' }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }
+
+submissions.submit:
+  request:
+    operationId: submitAssignment
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/SubmitAssignment' }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema: { type: object, required: [data], properties: { data: { type: object } } }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }
+
+submissions.list:
+  request:
+    operationId: listSubmissions
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/SubmissionQuery' }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema: { type: object, required: [data], properties: { data: { type: array, items: { type: object } } } }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }
+
+submissions.review:
+  request:
+    operationId: reviewSubmission
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/ReviewSubmission' }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema: { type: object, required: [data], properties: { data: { type: object } } }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }
+
+submissions.file:
+  request:
+    operationId: getSubmissionFile
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/SubmissionFileQuery' }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema: { type: object, required: [data], properties: { data: { type: object } } }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }
+
+attendance.open:
+  request:
+    operationId: openAttendance
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/OpenAttendance' }
+    responses:
+      OK: { content: { application/json: { schema: { type: object } } } }
+      ERROR: { content: { application/json: { schema: { $ref: '../components/errors.yml#/ErrorResponse' } } } }
+
+attendance.context:
+  request:
+    operationId: getAttendanceContext
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/AttendanceSessionQuery' }
+    responses:
+      OK: { content: { application/json: { schema: { type: object } } } }
+      ERROR: { content: { application/json: { schema: { $ref: '../components/errors.yml#/ErrorResponse' } } } }
+
+attendance.claim:
+  request:
+    operationId: claimAttendance
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/ClaimAttendance' }
+    responses:
+      OK: { content: { application/json: { schema: { type: object } } } }
+      ERROR: { content: { application/json: { schema: { $ref: '../components/errors.yml#/ErrorResponse' } } } }
+
+attendance.list:
+  request:
+    operationId: listAttendance
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/AttendanceSessionQuery' }
+    responses:
+      OK: { content: { application/json: { schema: { type: object } } } }
+      ERROR: { content: { application/json: { schema: { $ref: '../components/errors.yml#/ErrorResponse' } } } }
+
+attendance.correct:
+  request:
+    operationId: correctAttendance
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/CorrectAttendance' }
+    responses:
+      OK: { content: { application/json: { schema: { type: object } } } }
+      ERROR: { content: { application/json: { schema: { $ref: '../components/errors.yml#/ErrorResponse' } } } }
+
+attendance.close:
+  request:
+    operationId: closeAttendance
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/AttendanceSessionQuery' }
+    responses:
+      OK: { content: { application/json: { schema: { type: object } } } }
+      ERROR: { content: { application/json: { schema: { $ref: '../components/errors.yml#/ErrorResponse' } } } }
+
+attendance.mine:
+  request:
+    operationId: getMyAttendance
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/AttendanceSessionQuery' }
+    responses:
+      OK: { content: { application/json: { schema: { type: object } } } }
+      ERROR: { content: { application/json: { schema: { $ref: '../components/errors.yml#/ErrorResponse' } } } }
+
+courseAnnouncements.list:
+  request:
+    operationId: listCourseAnnouncements
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/CourseAnnouncementQuery' }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data: { type: array, items: { $ref: '../components/learning.yml#/CourseAnnouncement' } }
+      ERROR: { content: { application/json: { schema: { $ref: '../components/errors.yml#/ErrorResponse' } } } }
+
+courseAnnouncements.create:
+  request:
+    operationId: createCourseAnnouncement
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/CreateCourseAnnouncement' }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data: { $ref: '../components/learning.yml#/CourseAnnouncement' }
+      ERROR: { content: { application/json: { schema: { $ref: '../components/errors.yml#/ErrorResponse' } } } }
+
+grades.create:
+  request:
+    operationId: createAssignmentGrade
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/learning.yml#/CreateGrade' }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data: { $ref: '../components/learning.yml#/GradeRecord' }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }

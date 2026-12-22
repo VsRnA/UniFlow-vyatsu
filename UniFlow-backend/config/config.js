@@ -10,6 +10,7 @@ const envVarsSchema = Joi.object({
   PORT: Joi.number().port().default(3001),
   JWT_SECRET: Joi.string().required()
     .description('JWT Secret required to sign'),
+  SERVICE_USER_CONTEXT_SECRET: Joi.string().min(32).required(),
   MYSQL_HOST: Joi.string().required()
     .description('MySQL host url'),
   MYSQL_PORT: Joi.number().default(3306),
@@ -38,6 +39,7 @@ const config = {
   env: envVars.NODE_ENV,
   port: envVars.PORT,
   jwtSecret: envVars.JWT_SECRET,
+  serviceUserContextSecret: envVars.SERVICE_USER_CONTEXT_SECRET,
   jwtExpiresIn: '7d',
   mysql: {
     username: envVars.MYSQL_USER,

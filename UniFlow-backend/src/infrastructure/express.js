@@ -82,6 +82,7 @@ function createController(route, openapiRoute) {
       const response = await requestContextStorage.run(createContextObject({
         requestId: Array.isArray(requestId) ? requestId[0] : requestId,
         userId: req.user?.id,
+        roles: req.user?.roles,
       }), () => Gateway.handler({
         route,
         request,
@@ -161,6 +162,14 @@ function handleFileUpload(req, res, next) {
   upload.single('file')(req, res, (err) => {
     if (err) {
       console.error('File upload error:', err);
+      if (err.code === 'LIMIT_FILE_SIZE') {
+        return res.status(413).json({
+          error: {
+            code: 'ERR_VALIDATION',
+            message: 'Максимальный размер файла — 10 МБ',
+          },
+        });
+      }
       const { error, statusCode } = Gateway.errorHandler(err);
       return res.status(statusCode).json({
         error,

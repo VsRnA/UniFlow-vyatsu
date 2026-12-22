@@ -97,3 +97,151 @@ schedule:
           application/json:
             schema:
               $ref: '../components/common.yml#/ErrorResponse'
+
+roomOverride:
+  parameters:
+    - name: scheduleId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  put:
+    operationId: setScheduleRoomOverride
+    summary: Временно изменить аудиторию занятия
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [room]
+            properties:
+              room: { type: string, minLength: 1, maxLength: 128 }
+    responses:
+      '200':
+        description: Временная аудитория установлена
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer }
+                data: { $ref: '../components/academic.yml#/ScheduleRoomOverride' }
+      '403':
+        description: Операция доступна назначенному преподавателю
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+  delete:
+    operationId: clearScheduleRoomOverride
+    summary: Вернуть аудиторию из исходного расписания
+    responses:
+      '200':
+        description: Временное изменение удалено
+        content:
+          application/json:
+            schema: { type: object, required: [statusCode, data], properties: { statusCode: { type: integer }, data: { type: object } } }
+      '403':
+        description: Операция доступна назначенному преподавателю
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
+myTeacherSchedule:
+  get:
+    operationId: getMyTeacherSchedule
+    summary: Получить расписание текущего пользователя как преподавателя
+    tags: [Расписание]
+    parameters:
+      - name: from
+        in: query
+        required: true
+        schema: { type: string, format: date }
+      - name: to
+        in: query
+        required: true
+        schema: { type: string, format: date }
+    responses:
+      '200':
+        description: Занятия преподавателя за диапазон дат
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  type: array
+                  items:
+                    $ref: '../components/academic.yml#/ScheduleItem'
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+      '403':
+        description: Пользователь не назначен преподавателем
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+      '500':
+        description: Academic-сервис недоступен
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+
+teacherSchedule:
+  get:
+    operationId: getTeacherSchedule
+    summary: Получить расписание преподавателя
+    tags: [Расписание]
+    parameters:
+      - name: teacherId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+      - name: from
+        in: query
+        required: true
+        schema: { type: string, format: date }
+      - name: to
+        in: query
+        required: true
+        schema: { type: string, format: date }
+    responses:
+      '200':
+        description: Занятия преподавателя за диапазон дат
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  type: array
+                  items:
+                    $ref: '../components/academic.yml#/ScheduleItem'
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+      '403':
+        description: Преподаватель не назначен
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+      '500':
+        description: Academic-сервис недоступен
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'

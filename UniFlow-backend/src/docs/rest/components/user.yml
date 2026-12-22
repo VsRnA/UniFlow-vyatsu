@@ -67,3 +67,139 @@ User:
     updatedAt:
       type: string
       format: date-time
+
+CreateSessionRequest:
+  type: object
+  additionalProperties: false
+  required: [email, password]
+  properties:
+    email:
+      type: string
+      format: email
+      maxLength: 254
+    password:
+      type: string
+      minLength: 1
+      maxLength: 72
+
+Session:
+  type: object
+  required: [token, tokenType, expiresIn, user]
+  properties:
+    token: { type: string }
+    tokenType: { type: string, enum: [JWT] }
+    expiresIn: { type: string }
+    user:
+      type: object
+      required: [id, email, firstName, lastName, roles]
+      properties:
+        id: { type: integer }
+        email: { type: string, format: email }
+        firstName: { type: string }
+        lastName: { type: string }
+        middleName: { type: string, nullable: true }
+        roles:
+          type: array
+          items: { type: string }
+
+CurrentUser:
+  type: object
+  required: [id, email, firstName, lastName, roles]
+  properties:
+    id: { type: integer }
+    email: { type: string, format: email }
+    firstName: { type: string }
+    lastName: { type: string }
+    middleName: { type: string, nullable: true }
+    roles:
+      type: array
+      items: { type: string }
+    selectedGroupId: { type: integer, nullable: true }
+    selectedGroup:
+      allOf:
+        - $ref: '#/StudyGroup'
+      nullable: true
+
+StudyGroup:
+  type: object
+  required: [id, code, name]
+  properties:
+    id: { type: integer }
+    code: { type: string }
+    name: { type: string }
+
+GroupMembership:
+  allOf:
+    - $ref: '#/StudyGroup'
+    - type: object
+      required: [role]
+      properties:
+        role:
+          type: string
+          enum: [student, teacher, leader]
+
+GroupMember:
+  type: object
+  required: [userId, firstName, lastName, role]
+  properties:
+    userId: { type: integer }
+    firstName: { type: string }
+    lastName: { type: string }
+    role:
+      type: string
+      enum: [student, teacher, leader]
+
+CreateGroupRequest:
+  type: object
+  additionalProperties: false
+  required: [code, name]
+  properties:
+    code:
+      type: string
+      minLength: 1
+      maxLength: 64
+      pattern: '.*\S.*'
+    name:
+      type: string
+      minLength: 1
+      maxLength: 128
+      pattern: '.*\S.*'
+
+AddGroupMemberRequest:
+  type: object
+  additionalProperties: false
+  required: [userId, role]
+  properties:
+    userId:
+      type: integer
+      minimum: 1
+    role:
+      type: string
+      enum: [student, teacher, leader]
+
+GroupMemberAssignment:
+  type: object
+  required: [userId, groupId, role, status]
+  properties:
+    userId: { type: integer }
+    groupId: { type: integer }
+    role: { type: string, enum: [student, teacher, leader] }
+    status: { type: string, enum: [active, removed] }
+
+RemovedGroupMember:
+  type: object
+  required: [userId, groupId, status]
+  properties:
+    userId: { type: integer }
+    groupId: { type: integer }
+    status: { type: string, enum: [removed] }
+
+SelectGroupRequest:
+  type: object
+  additionalProperties: false
+  required: [groupId]
+  properties:
+    groupId:
+      type: integer
+      minimum: 1
+      nullable: true

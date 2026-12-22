@@ -1,0 +1,12 @@
+openapi: 3.0.3
+info:
+  title: University service NATS API
+  description: NATS operations provided by service-university
+  version: 0.1.0
+paths:
+  university.system.v1.health:
+    $ref: './paths/system.yml#/v1.health'
+  university.announcements.v1.list:
+    $ref: './paths/announcements.yml#/v1.list'
+  university.announcements.v1.create:
+    $ref: './paths/announcements.yml#/v1.create'

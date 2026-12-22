@@ -17,7 +17,7 @@ Compose читает локальный `.env`. Для нового окруже
 
 ## Создание пользователя
 
-`POST /api/user/v1` принимает JSON:
+`POST /api/users/v1` принимает JSON:
 
 ```json
 {
@@ -32,7 +32,30 @@ Compose читает локальный `.env`. Для нового окруже
 
 Ответы: 200 при создании, 400 при ошибке ввода, 409 при повторном email.
 
+`POST /api/users/v1/session` принимает email и пароль и возвращает JWT для заголовка `Authorization: JWT <token>`.
+
 После установки зависимостей вне Docker для локального запуска укажите доступный адрес MySQL в `.env`, затем выполните `npm run migrate` и `npm start`.
+
+## Пилотная группа
+
+`GET /api/groups/v1?search=ИТ` находит активные группы для просмотра расписания. Администратор создаёт группу через `POST /api/groups/v1`. Пользователь выбирает группу через `PUT /api/users/v1/me/selected-group`; выбор группы не создаёт членство и сам по себе не даёт доступ к личным учебным данным.
+
+Администратор или преподаватель группы добавляет участника через `POST /api/groups/v1/{groupId}/members` с `userId` и ролью `student`, `teacher` или `leader`. Преподаватель может назначить старосту; староста может добавлять и исключать студентов, но не преподавателей и других старост. Исключённое членство сохраняется со статусом `removed`.
+
+Для ручного назначения администратора создайте обычную учётную запись через `POST /api/users/v1`, затем для выбранного `user_id` задайте primary role и assignment. Выполните в MySQL после миграций:
+
+```sql
+SET @user_id = 123;
+
+UPDATE users
+SET role_id = (SELECT id FROM user_roles WHERE key_word = 'admin')
+WHERE id = @user_id;
+
+INSERT IGNORE INTO user_role_assignments (user_id, user_role_id)
+SELECT @user_id, id FROM user_roles WHERE key_word = 'admin';
+```
+
+Первый этап использует локальную email/password сессию. Связь с MAX не включена и будет добавлена отдельной интеграцией.
 
 ## Расписание
 

@@ -30,6 +30,9 @@ ScheduleItem:
     teacher:
       type: string
       nullable: true
+    teacherUserId:
+      type: integer
+      nullable: true
     subgroup:
       type: string
       nullable: true
@@ -60,6 +63,21 @@ ScheduleRangeQuery:
       type: string
       minLength: 1
       maxLength: 64
+    from:
+      type: string
+      format: date
+    to:
+      type: string
+      format: date
+
+TeacherScheduleRangeQuery:
+  type: object
+  additionalProperties: false
+  required: [teacherUserId, from, to]
+  properties:
+    teacherUserId:
+      type: integer
+      minimum: 1
     from:
       type: string
       format: date
@@ -116,6 +134,10 @@ ReplaceScheduleRange:
             type: string
             nullable: true
             maxLength: 255
+          teacherUserId:
+            type: integer
+            nullable: true
+            minimum: 1
           room:
             type: string
             nullable: true
@@ -128,3 +150,18 @@ ReplaceScheduleRange:
             type: string
             nullable: true
             maxLength: 255
+
+ScheduleRoomOverrideCommand:
+  type: object
+  additionalProperties: false
+  required: [scheduleId, room]
+  properties:
+    scheduleId: { type: integer, minimum: 1 }
+    room: { type: string, minLength: 1, maxLength: 128 }
+
+ScheduleRoomOverrideQuery:
+  type: object
+  additionalProperties: false
+  required: [scheduleId]
+  properties:
+    scheduleId: { type: integer, minimum: 1 }

@@ -1,0 +1,22 @@
+v1.health:
+  request:
+    operationId: checkIntegrationHealth
+    description: Проверить доступность Integration service
+    tags:
+      - Система
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: object
+                  required: [service, status]
+                  properties:
+                    service:
+                      type: string
+                    status:
+                      type: string

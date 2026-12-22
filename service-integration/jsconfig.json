@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "#controllers/*": ["./controllers/*"],
+      "#infrastructure/*": ["./infrastructure/*"],
+      "#schemas": ["./infrastructure/schemas.js"],
+      "#config": ["./lib/config.js"],
+      "#db": ["./infrastructure/sequelize.js"]
+    }
+  }
+}

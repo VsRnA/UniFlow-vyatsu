@@ -1,0 +1,41 @@
+ListQuery:
+  type: object
+  additionalProperties: false
+  properties:
+    limit:
+      type: integer
+      minimum: 1
+      maximum: 100
+      default: 50
+    beforeId:
+      type: integer
+      minimum: 1
+
+CreateAnnouncement:
+  type: object
+  additionalProperties: false
+  required: [title, body]
+  properties:
+    title:
+      type: string
+      minLength: 1
+      maxLength: 255
+    body:
+      type: string
+      minLength: 1
+      maxLength: 20000
+    sourceUrl:
+      type: string
+      format: uri
+      maxLength: 2048
+
+Announcement:
+  type: object
+  additionalProperties: false
+  required: [id, title, body, publishedAt]
+  properties:
+    id: { type: integer }
+    title: { type: string }
+    body: { type: string }
+    sourceUrl: { type: string, nullable: true }
+    publishedAt: { type: string, format: date-time }

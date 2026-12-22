@@ -1,0 +1,830 @@
+courses:
+  get:
+    operationId: listCoursesForGroup
+    summary: Получить курсы учебной группы
+    tags: [Учёба]
+    parameters:
+      - name: groupCode
+        in: query
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 64 }
+    responses:
+      '200':
+        description: Курсы подтверждённой группы пользователя
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  type: array
+                  items: { $ref: '../components/academic.yml#/Course' }
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '403':
+        description: Требуется подтверждённое членство в группе
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+  post:
+    operationId: createCourseForGroup
+    summary: Создать курс в группе
+    tags: [Учёба]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/academic.yml#/CreateCourse' }
+    responses:
+      '201':
+        description: Курс создан и назначен текущему преподавателю
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 201 }
+                data: { $ref: '../components/academic.yml#/Course' }
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '403':
+        description: Операция доступна преподавателю группы
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
+course:
+  parameters:
+    - name: courseId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  get:
+    operationId: getCourseForMember
+    summary: Получить курс
+    tags: [Учёба]
+    responses:
+      '200':
+        description: Курс доступен подтверждённому участнику группы
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data: { $ref: '../components/academic.yml#/Course' }
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '403':
+        description: Требуется подтверждённое членство
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '404':
+        description: Курс не найден
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
+materials:
+  parameters:
+    - name: courseId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  get:
+    operationId: listCourseMaterialsForMember
+    summary: Получить опубликованные материалы курса
+    tags: [Учёба]
+    responses:
+      '200':
+        description: Опубликованные материалы
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  type: array
+                  items: { $ref: '../components/academic.yml#/Material' }
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '403':
+        description: Требуется подтверждённое членство
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+  post:
+    operationId: createCourseMaterial
+    summary: Добавить материал к курсу
+    tags: [Учёба]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/academic.yml#/CreateMaterial' }
+        multipart/form-data:
+          schema:
+            type: object
+            required: [title, materialType]
+            properties:
+              title: { type: string, minLength: 1, maxLength: 255 }
+              materialType: { type: string, enum: [lecture, lab, assessment, other] }
+              description: { type: string, maxLength: 20000 }
+              sourceUrl: { type: string, format: uri, maxLength: 2048 }
+              file: { type: string, format: binary }
+    responses:
+      '201':
+        description: Материал опубликован
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 201 }
+                data: { $ref: '../components/academic.yml#/Material' }
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '403':
+        description: Операция доступна преподавателю курса
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
+assignments:
+  parameters:
+    - name: courseId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  get:
+    operationId: listCourseAssignmentsForMember
+    summary: Получить задания и контрольные точки курса
+    tags: [Учёба]
+    responses:
+      '200':
+        description: Опубликованные задания; преподаватель также видит черновики
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  type: array
+                  items: { $ref: '../components/academic.yml#/Assignment' }
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '403':
+        description: Требуется подтверждённое членство
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+  post:
+    operationId: createCourseAssignment
+    summary: Создать задание или контрольную точку
+    tags: [Учёба]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/academic.yml#/CreateAssignment' }
+    responses:
+      '201':
+        description: Задание создано
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 201 }
+                data: { $ref: '../components/academic.yml#/Assignment' }
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '403':
+        description: Операция доступна преподавателю курса
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
+assignment:
+  parameters:
+    - name: assignmentId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  get:
+    operationId: getAssignmentForMember
+    summary: Получить подробности задания
+    tags: [Учёба]
+    responses:
+      '200':
+        description: Задание для участника группы
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data: { $ref: '../components/academic.yml#/Assignment' }
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '403':
+        description: Требуется подтверждённое членство
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '404':
+        description: Задание не найдено
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
+variants:
+  parameters:
+    - name: assignmentId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  get:
+    operationId: listAssignmentVariantsForMember
+    summary: Получить варианты и свободные места
+    tags: [Учёба]
+    responses:
+      '200':
+        description: Варианты задания с количеством занятых мест
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  type: array
+                  items: { $ref: '../components/academic.yml#/AssignmentVariant' }
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '403':
+        description: Требуется подтверждённое членство
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+  post:
+    operationId: createAssignmentVariant
+    summary: Создать вариант и лимит мест
+    tags: [Учёба]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/academic.yml#/CreateVariant' }
+    responses:
+      '201':
+        description: Вариант создан
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 201 }
+                data: { $ref: '../components/academic.yml#/AssignmentVariant' }
+      '403':
+        description: Операция доступна преподавателю курса
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
+variantSelection:
+  parameters:
+    - name: assignmentId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  post:
+    operationId: selectAssignmentVariant
+    summary: Выбрать или сменить вариант
+    tags: [Учёба]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/academic.yml#/SelectVariant' }
+    responses:
+      '200':
+        description: Выбранный вариант
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  type: object
+                  required: [assignmentId, variantId, label, userId]
+                  properties:
+                    assignmentId: { type: integer }
+                    variantId: { type: integer }
+                    label: { type: string }
+                    userId: { type: integer }
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '403':
+        description: Требуется подтверждённое членство
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '409':
+        description: Вариант заполнен
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
+grades:
+  parameters:
+    - name: assignmentId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  get:
+    operationId: listAssignmentGradesForTeacher
+    summary: Получить журнал оценок задания
+    tags: [Учёба]
+    responses:
+      '200':
+        description: История оценок, доступная преподавателю курса
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  type: array
+                  items: { $ref: '../components/academic.yml#/GradeRecord' }
+      '403':
+        description: Операция доступна преподавателю курса
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+  post:
+    operationId: createAssignmentGrade
+    summary: Выставить или исправить результат
+    tags: [Учёба]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/academic.yml#/CreateGrade' }
+    responses:
+      '201':
+        description: Новая запись в журнале оценок
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 201 }
+                data: { $ref: '../components/academic.yml#/GradeRecord' }
+      '400':
+        description: Неверный формат результата
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '403':
+        description: Операция доступна преподавателю курса
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
+myGrades:
+  parameters:
+    - name: assignmentId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  get:
+    operationId: listMyAssignmentGrades
+    summary: Получить историю собственного результата
+    tags: [Учёба]
+    responses:
+      '200':
+        description: История результатов текущего пользователя
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  type: array
+                  items: { $ref: '../components/academic.yml#/GradeRecord' }
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '403':
+        description: Требуется подтверждённое членство
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
+submissions:
+  parameters:
+    - name: assignmentId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  post:
+    operationId: submitAssignment
+    summary: Сдать файл PDF или DOCX
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            required: [file]
+            properties:
+              file: { type: string, format: binary }
+    responses:
+      '201':
+        description: Файл принят в приватное хранилище
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 201 }
+                data: { $ref: '../components/academic.yml#/Submission' }
+      '400':
+        description: Неверный формат или размер файла
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '413':
+        description: Размер файла больше 10 МБ
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '403':
+        description: Требуется подтверждённое членство в группе
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+  get:
+    operationId: listAssignmentSubmissions
+    summary: Получить сдачи для проверки преподавателем
+    responses:
+      '200':
+        description: Сдачи задания
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  type: array
+                  items: { $ref: '../components/academic.yml#/Submission' }
+      '403':
+        description: Операция доступна преподавателю группы
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
+submission:
+  parameters:
+    - name: submissionId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  patch:
+    operationId: reviewSubmission
+    summary: Изменить статус проверки сдачи
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/academic.yml#/ReviewSubmission' }
+    responses:
+      '200':
+        description: Статус сдачи изменён
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data: { $ref: '../components/academic.yml#/Submission' }
+      '403':
+        description: Операция доступна преподавателю курса
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
+mySubmissions:
+  parameters:
+    - name: assignmentId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  get:
+    operationId: listMyAssignmentSubmissions
+    summary: Получить собственные сдачи задания
+    responses:
+      '200':
+        description: Сдачи текущего пользователя
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  type: array
+                  items: { $ref: '../components/academic.yml#/Submission' }
+
+submissionFile:
+  parameters:
+    - name: submissionId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  get:
+    operationId: getSubmissionFile
+    summary: Получить временную ссылку на файл сдачи
+    responses:
+      '200':
+        description: Ссылка действует пять минут
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  type: object
+                  required: [url, expiresIn, fileName, contentType]
+                  properties:
+                    url: { type: string, format: uri }
+                    expiresIn: { type: integer }
+                    fileName: { type: string }
+                    contentType: { type: string }
+      '403':
+        description: Нет доступа к файлу
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
+attendanceOpen:
+  parameters:
+    - name: scheduleId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  post:
+    operationId: openScheduleAttendance
+    summary: Открыть отметку посещаемости и получить QR-токен
+    requestBody:
+      content:
+        application/json:
+          schema: { $ref: '../components/academic.yml#/OpenAttendance' }
+    responses:
+      '201':
+        description: Отметка открыта
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 201 }
+                data: { $ref: '../components/academic.yml#/AttendanceToken' }
+      '403':
+        description: Операция доступна назначенному преподавателю
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
+attendanceClaim:
+  parameters:
+    - name: sessionId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  post:
+    operationId: claimAttendance
+    summary: Заявить о присутствии по QR-токену
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/academic.yml#/AttendanceClaim' }
+    responses:
+      '200':
+        description: Заявка принята, статус не является официальным подтверждением
+        content:
+          application/json:
+            schema: { type: object, required: [statusCode, data], properties: { statusCode: { type: integer }, data: { type: object } } }
+      '403':
+        description: Нет доступа к группе или неверный QR-токен
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
+attendanceRecords:
+  parameters:
+    - name: sessionId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  get:
+    operationId: listAttendanceRecords
+    summary: Получить отметки и историю изменений занятия
+    responses:
+      '200':
+        description: Текущее состояние и аудит записей
+        content:
+          application/json:
+            schema: { type: object, required: [statusCode, data], properties: { statusCode: { type: integer }, data: { type: array, items: { type: object } } } }
+      '403':
+        description: Операция доступна назначенному преподавателю
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
+myAttendance:
+  parameters:
+    - name: sessionId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  get:
+    operationId: getMyAttendance
+    summary: Получить собственное состояние посещаемости и историю
+    responses:
+      '200':
+        description: Состояние текущего пользователя
+        content:
+          application/json:
+            schema: { type: object, required: [statusCode, data], properties: { statusCode: { type: integer }, data: { type: object } } }
+      '403':
+        description: Требуется подтверждённое членство в группе
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
+attendanceRecord:
+  parameters:
+    - name: sessionId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+    - name: userId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  put:
+    operationId: correctAttendanceRecord
+    summary: Зафиксировать или исправить посещаемость
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/academic.yml#/AttendanceCorrection' }
+    responses:
+      '200':
+        description: Запись сохранена и добавлена в аудит
+        content:
+          application/json:
+            schema: { type: object, required: [statusCode, data], properties: { statusCode: { type: integer }, data: { type: object } } }
+      '403':
+        description: Операция доступна назначенному преподавателю
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
+attendanceSession:
+  parameters:
+    - name: sessionId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  patch:
+    operationId: closeAttendanceSession
+    summary: Закрыть отметку посещаемости
+    responses:
+      '200':
+        description: Отметка закрыта
+        content:
+          application/json:
+            schema: { type: object, required: [statusCode, data], properties: { statusCode: { type: integer }, data: { type: object } } }
+      '403':
+        description: Операция доступна назначенному преподавателю
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
+courseAnnouncements:
+  parameters:
+    - name: courseId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  get:
+    operationId: listCourseAnnouncements
+    summary: Получить объявления предмета
+    responses:
+      '200':
+        description: Объявления подтверждённым участникам группы
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer }
+                data:
+                  type: array
+                  items: { $ref: '../components/academic.yml#/CourseAnnouncement' }
+      '403':
+        description: Требуется подтверждённое членство
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+  post:
+    operationId: createCourseAnnouncement
+    summary: Опубликовать объявление предмета
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/academic.yml#/CreateCourseAnnouncement' }
+    responses:
+      '201':
+        description: Объявление опубликовано
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 201 }
+                data: { $ref: '../components/academic.yml#/CourseAnnouncement' }
+      '403':
+        description: Операция доступна преподавателю группы
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }

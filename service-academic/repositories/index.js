@@ -1,1 +1,13 @@
 export * as rSchedules from './schedules/index.js';
+export * as rCourses from './courses/index.js';
+export * as rCourseMaterials from './courseMaterials/index.js';
+export * as rAssignments from './assignments/index.js';
+export * as rAssignmentVariants from './assignmentVariants/index.js';
+export * as rVariantSelections from './variantSelections/index.js';
+export * as rGradeRecords from './gradeRecords/index.js';
+export * as rSubmissions from './submissions/index.js';
+export * as rAttendanceSessions from './attendanceSessions/index.js';
+export * as rAttendanceRecords from './attendanceRecords/index.js';
+export * as rAttendanceChanges from './attendanceChanges/index.js';
+export * as rCourseAnnouncements from './courseAnnouncements/index.js';
+export * as rScheduleRoomOverrides from './scheduleRoomOverrides/index.js';

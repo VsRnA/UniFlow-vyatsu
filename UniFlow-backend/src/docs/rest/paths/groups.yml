@@ -1,0 +1,173 @@
+v1:
+  get:
+    operationId: listStudyGroups
+    summary: Найти группы для просмотра расписания
+    tags: [Учебные группы]
+    security: []
+    parameters:
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 64
+    responses:
+      '200':
+        description: Активные учебные группы
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  type: array
+                  items:
+                    $ref: '../components/user.yml#/StudyGroup'
+  post:
+    operationId: createStudyGroup
+    summary: Создать учебную группу
+    tags: [Учебные группы]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components/user.yml#/CreateGroupRequest'
+    responses:
+      '201':
+        description: Группа создана
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 201 }
+                data:
+                  $ref: '../components/user.yml#/StudyGroup'
+      '403':
+        description: Недостаточно прав
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+      '409':
+        description: Код группы уже существует
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+
+members:
+  parameters:
+    - name: groupId
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+  get:
+    operationId: listStudyGroupMembers
+    summary: Получить состав группы
+    tags: [Учебные группы]
+    responses:
+      '200':
+        description: Активные участники группы
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  type: array
+                  items:
+                    $ref: '../components/user.yml#/GroupMember'
+      '403':
+        description: Недостаточно прав
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+  post:
+    operationId: addStudyGroupMember
+    summary: Добавить пользователя в группу или назначить старостой
+    tags: [Учебные группы]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components/user.yml#/AddGroupMemberRequest'
+    responses:
+      '200':
+        description: Членство создано или восстановлено
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  $ref: '../components/user.yml#/GroupMemberAssignment'
+      '403':
+        description: Недостаточно прав
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+      '404':
+        description: Пользователь или группа не найдены
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+      '409':
+        description: Пользователь уже состоит в группе
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+
+member:
+  parameters:
+    - name: groupId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+    - name: userId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  delete:
+    operationId: removeStudyGroupMember
+    summary: Исключить пользователя из группы
+    tags: [Учебные группы]
+    responses:
+      '200':
+        description: Членство закрыто
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  $ref: '../components/user.yml#/RemovedGroupMember'
+      '403':
+        description: Недостаточно прав
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+      '404':
+        description: Активное членство не найдено
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'

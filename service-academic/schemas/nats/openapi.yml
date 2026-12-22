@@ -8,5 +8,63 @@ paths:
     $ref: './paths/schedule.yml#/v1.getToday'
   academic.schedule.v1.getRange:
     $ref: './paths/schedule.yml#/v1.getRange'
+  academic.schedule.v1.getTeacherRange:
+    $ref: './paths/schedule.yml#/v1.getTeacherRange'
   academic.schedule.v1.replaceRange:
     $ref: './paths/schedule.yml#/v1.replaceRange'
+  academic.schedule.v1.overrideRoom:
+    $ref: './paths/schedule.yml#/v1.overrideRoom'
+  academic.schedule.v1.clearRoomOverride:
+    $ref: './paths/schedule.yml#/v1.clearRoomOverride'
+  academic.courses.v1.list:
+    $ref: './paths/learning.yml#/courses.list'
+  academic.courses.v1.create:
+    $ref: './paths/learning.yml#/courses.create'
+  academic.courses.v1.get:
+    $ref: './paths/learning.yml#/courses.get'
+  academic.courseMaterials.v1.list:
+    $ref: './paths/learning.yml#/materials.list'
+  academic.courseMaterials.v1.create:
+    $ref: './paths/learning.yml#/materials.create'
+  academic.assignments.v1.list:
+    $ref: './paths/learning.yml#/assignments.list'
+  academic.assignments.v1.get:
+    $ref: './paths/learning.yml#/assignments.get'
+  academic.assignments.v1.create:
+    $ref: './paths/learning.yml#/assignments.create'
+  academic.assignmentVariants.v1.list:
+    $ref: './paths/learning.yml#/variants.list'
+  academic.assignmentVariants.v1.create:
+    $ref: './paths/learning.yml#/variants.create'
+  academic.assignmentVariants.v1.select:
+    $ref: './paths/learning.yml#/variants.select'
+  academic.grades.v1.list:
+    $ref: './paths/learning.yml#/grades.list'
+  academic.grades.v1.create:
+    $ref: './paths/learning.yml#/grades.create'
+  academic.submissions.v1.submit:
+    $ref: './paths/learning.yml#/submissions.submit'
+  academic.submissions.v1.list:
+    $ref: './paths/learning.yml#/submissions.list'
+  academic.submissions.v1.review:
+    $ref: './paths/learning.yml#/submissions.review'
+  academic.submissions.v1.file:
+    $ref: './paths/learning.yml#/submissions.file'
+  academic.attendance.v1.open:
+    $ref: './paths/learning.yml#/attendance.open'
+  academic.attendance.v1.context:
+    $ref: './paths/learning.yml#/attendance.context'
+  academic.attendance.v1.claim:
+    $ref: './paths/learning.yml#/attendance.claim'
+  academic.attendance.v1.list:
+    $ref: './paths/learning.yml#/attendance.list'
+  academic.attendance.v1.correct:
+    $ref: './paths/learning.yml#/attendance.correct'
+  academic.attendance.v1.close:
+    $ref: './paths/learning.yml#/attendance.close'
+  academic.attendance.v1.mine:
+    $ref: './paths/learning.yml#/attendance.mine'
+  academic.courseAnnouncements.v1.list:
+    $ref: './paths/learning.yml#/courseAnnouncements.list'
+  academic.courseAnnouncements.v1.create:
+    $ref: './paths/learning.yml#/courseAnnouncements.create'

@@ -1,0 +1,8 @@
+openapi: 3.0.3
+info:
+  title: Integration service NATS API
+  description: NATS operations provided by service-integration
+  version: 0.1.0
+paths:
+  integration.system.v1.health:
+    $ref: './paths/system.yml#/v1.health'

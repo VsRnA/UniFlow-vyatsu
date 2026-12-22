@@ -8,5 +8,8 @@ export default async (id, options) => db.User.findByPk(id, {
     through: {
       attributes: [],
     },
+  }, {
+    model: db.StudyGroup,
+    as: 'selectedGroup',
   }],
 });

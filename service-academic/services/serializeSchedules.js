@@ -1,5 +1,5 @@
 export default (schedules) => schedules.map((schedule) => {
-  const record = schedule.toJSON();
+  const record = typeof schedule.toJSON === 'function' ? schedule.toJSON() : schedule;
   return {
     id: record.id,
     groupCode: record.groupCode,
@@ -8,6 +8,7 @@ export default (schedules) => schedules.map((schedule) => {
     endsAt: record.endsAt,
     subject: record.subject,
     teacher: record.teacher,
+    teacherUserId: record.teacherUserId,
     room: record.room,
     subgroup: record.subgroup,
     sourceId: record.sourceId,

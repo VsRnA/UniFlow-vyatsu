@@ -17,13 +17,19 @@ const nav = [
 ] as const;
 type Page = typeof nav[number]['id'] | 'settings' | 'notifications' | 'search' | 'quick';
 const days = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
-const titles: Record<Page,string> = { day:'Мой день', schedule:'Расписание', courses:'Учёба', attendance:'Посещаемость', exams:'Экзамены', events:'События', requests:'Обращения', grades:'Баллы', faq:'Справка', settings:'Настройки', notifications:'Уведомления', search:'Поиск', quick:'Быстрый доступ' };
+const titles: Record<Page,string> = { day:'Главная', schedule:'Расписание', courses:'Учёба', attendance:'Посещаемость', exams:'Экзамены', events:'События', requests:'Обращения', grades:'Баллы', faq:'Справка', settings:'Настройки', notifications:'Уведомления', search:'Поиск', quick:'Быстрый доступ' };
+const stories = [
+ {title:'Всё о нашей нескучной жизни',category:'Студенческая жизнь',image:'/news/student-life.svg',body:'Новости студенческой жизни, мероприятия, проекты и инициативы студентов ВятГУ. Демонстрационная публикация.',url:'https://www.vyatsu.ru/'},
+ {title:'В ВятГУ состоится IT-хакатон по разработке сервисов MAX',category:'21 декабря · События',image:'/news/hackathon.webp',body:'Вятский государственный университет запускает IT-хакатон, посвящённый разработке сервисов для цифровой платформы MAX.',url:'https://www.vyatsu.ru/news/v-vyatguostoitsya-it-khakaton-po-razrabotke-servisov-max/'},
+ {title:'Студенты ВятГУ защитили проект «Заводыч»',category:'21 декабря · Студенческие проекты',image:'/news/zavodych.webp',body:'Студенческий проект был представлен экспертам в рамках Всероссийского конкурса студенческих инициатив.',url:'https://www.vyatsu.ru/'},
+];
 function App(){
  const [page,setPage]=useState<Page>('day');
+ const [returnPage,setReturnPage]=useState<Page>('day');
  const [role,setRole]=useState<'Студент'|'Преподаватель'>('Студент');
  const [day,setDay]=useState(0);
  const [week,setWeek]=useState(0);
- const [detail,setDetail]=useState<{title:string; body:string; action?:string}|null>(null);
+ const [detail,setDetail]=useState<{title:string; body:string; action?:string; url?:string}|null>(null);
  const [query,setQuery]=useState('');
  const [submitted,setSubmitted]=useState<string[]>([]);
  const [marked,setMarked]=useState(false);
@@ -36,12 +42,14 @@ function App(){
  const [filter,setFilter]=useState('Все');
  const [reports,setReports]=useState<Record<string,string>>({});
  const [marks,setMarks]=useState<Record<string,string>>({});
- const [newsOpen,setNewsOpen]=useState(false);
+ const [newsIndex,setNewsIndex]=useState(0);
+ const swipeStart=React.useRef<number|null>(null);
+ const swiped=React.useRef(false);
  const [attOpen,setAttOpen]=useState(false);
  const [toast,setToast]=useState('');
  const dateAt=(offset:number)=>new Date(2026,11,21+offset);
  const dateLabel=(offset:number)=>dateAt(offset).toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
- const go=(p:Page)=>{setPage(p);setSubject(null);setTab('Задания');setFilter('Все');setDetail(null);setQuery('');window.scrollTo(0,0)};
+ const go=(p:Page)=>{if(p==='day'){setDay(0);setWeek(0)}if(p==='notifications'&&page!=='notifications')setReturnPage(page);setPage(p);if(p!=='notifications'){setSubject(null);setTab('Задания');setFilter('Все')};setDetail(null);setQuery('');window.scrollTo(0,0)};
  const flash=(s:string)=>{setToast(s);window.setTimeout(()=>setToast(''),2500)};
  const openLesson=(l:typeof lessons[number])=>setDetail({title:l.title,body:l.type+' · '+l.time+' · '+l.room+' · '+l.teacher,action:'Посещаемость'});
  const openAssignment=(a:typeof assignments[number])=>setDetail({title:a.title,body:a.course+' · Срок: '+a.deadline+'\nПодготовьте работу и отметьте её как сданную в прототипе.',action:'Сдать работу'});
@@ -52,6 +60,20 @@ function App(){
  const assignmentRow=(a:typeof assignments[number])=><button className="task" key={a.title} onClick={()=>openAssignment(a)}><div className="task-icon"><FileText size={19}/></div><div className="min-w-0 flex-1 text-left"><strong>{a.title}</strong><div className="muted small">{a.course}</div><span className="deadline"><Clock3 size={13}/> {submitted.includes(a.title)?'Сдано':a.deadline}</span></div><ChevronRight size={16} className="dim"/></button>;
  const weekDays=()=> <div className="daystrip">{days.map((d,i)=><button key={d} className={day===i?'selected':''} onClick={()=>setDay(i)}><span>{d}</span><b>{dateAt(i+week*7).getDate()}</b></button>)}</div>;
  const actionItems=[...nav.map(n=>n.label),...lessons.map(l=>l.title),...assignments.map(a=>a.title)];
+ const currentStory=stories[newsIndex];
+ const handleNewsTouchStart=(event:React.TouchEvent<HTMLButtonElement>)=>{
+  swipeStart.current=event.touches[0].clientX;
+  swiped.current=false;
+ };
+ const handleNewsTouchEnd=(event:React.TouchEvent<HTMLButtonElement>)=>{
+  if(swipeStart.current===null)return;
+  const distance=event.changedTouches[0].clientX-swipeStart.current;
+  if(Math.abs(distance)>40){
+   swiped.current=true;
+   setNewsIndex(index=>Math.max(0,Math.min(stories.length-1,index+(distance<0?1:-1))));
+  }
+  swipeStart.current=null;
+ };
  return <div className="shell">
   <aside className="sidebar">
    <button className="brand" onClick={()=>go('day')}><span className="brand-icon"><PanelTop size={23}/></span><span>UniFlow</span></button>
@@ -60,23 +82,29 @@ function App(){
    <button className="profile" onClick={()=>go('settings')}><span className="avatar">АК</span><span className="text-left"><b>Алексей Климов</b><small>{role} · ИТ-21</small></span><Settings size={17}/></button>
   </aside>
   <main className="main">
-   <header className="top"><div className="flex items-center gap-3"><span className="top-crumb">UniFlow <ChevronRight size={14}/> {titles[page]}</span><span className="mobile-brand">UniFlow</span></div>
-   <div className="flex items-center gap-2"><button className="icon-btn" aria-label="Поиск" onClick={()=>go('search')}><Search size={20}/></button><button className="icon-btn relative" aria-label="Уведомления" onClick={()=>go('notifications')}><Bell size={20}/><i className="dot"/></button><button className="avatar top-avatar" onClick={()=>go('settings')}>АК</button></div></header>
+   <header className={page==='day'?'top home-top':'top app-top'}>
+    <button className="icon-btn header-bell relative" aria-label="Уведомления" onClick={()=>go('notifications')}><Bell size={21}/><i className="dot"/></button>
+    {page==='day'&&<strong>Добрый день, Алексей</strong>}
+    <button className="icon-btn header-profile" aria-label="Профиль" onClick={()=>go('settings')}><UserRound size={22}/></button>
+   </header>
    <div className="content">
-    <div className="heading"><div><h1>{titles[page]}</h1></div>{page==='day'&&<button className="outline desktop-only" onClick={()=>go('schedule')}><CalendarDays size={17}/> Расписание</button>}</div>
-    {page==='day'&&<>
-     <section className="news-block">
-      <div className="section-head"><div className="flex items-center gap-2"><Bell size={18}/><h2>Важные новости</h2></div><button className="text-link" onClick={()=>setNewsOpen(!newsOpen)}>{newsOpen?'Свернуть':'Все новости'} <ChevronRight size={15}/></button></div>
-      <button className="news-item" onClick={()=>setDetail({title:'Изменена аудитория по базам данных',body:'Практика 21 декабря пройдёт в аудитории 204. Время занятия остаётся прежним.'})}><span className="news-date">21 дек.</span><span className="text-left"><strong>Изменена аудитория по базам данных</strong><small>Расписание · Практика перенесена в ауд. 204</small></span><ChevronRight size={17}/></button>
-      {newsOpen&&<button className="news-item" onClick={()=>go('courses')}><span className="news-date">20 дек.</span><span className="text-left"><strong>Опубликована лабораторная работа № 4</strong><small>Базы данных · Учебные материалы</small></span><ChevronRight size={17}/></button>}
-     </section>
-     <div className="dashboard-grid"><div>
-      <section className="panel"><div className="section-head"><div><h2>Занятия сегодня</h2></div><button className="text-link" onClick={()=>go('schedule')}>Все <ChevronRight size={15}/></button></div>
-       {lessons.map(lessonRow)}
+    {page==='notifications'&&<button className="back-link notification-back" onClick={()=>setPage(returnPage)}><ChevronLeft size={18}/> Назад</button>}
+    {page!=='day'&&<div className="heading"><div><h1>{titles[page]}</h1></div></div>}
+    {page==='day'&&<div className="home-view compact-home">
+      <div className="home-week reference-week" aria-label="Дни недели">{[-1,0,1,2,3,4,5].map(offset=><button key={offset} className={day===offset?'current':''} aria-pressed={day===offset} onClick={()=>setDay(offset)}><span>{['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][offset+1]}</span><b>{dateAt(offset).getDate()}</b></button>)}</div>
+      <section className="news-carousel">
+       <div className="section-head"><h2>Новости ВятГУ</h2></div>
+       <button className="single-news" onTouchStart={handleNewsTouchStart} onTouchEnd={handleNewsTouchEnd} onClick={()=>{if(swiped.current){swiped.current=false;return}setDetail({title:currentStory.title,body:currentStory.body,url:currentStory.url})}}>
+          <div className="news-cover"><img src={currentStory.image} alt=""/><span className="news-counter">{newsIndex+1} / {stories.length}</span></div><span className="news-copy"><small>{currentStory.category}</small><strong>{currentStory.title}</strong></span>
+         </button>
+         <div className="news-pages" aria-label="Выбор новости">{stories.map((s,i)=><button key={s.title} className={i===newsIndex?'current':''} aria-label={'Новость '+(i+1)} aria-pressed={i===newsIndex} onClick={()=>setNewsIndex(i)}/>)}</div>
       </section>
-     </div></div>
-    </>}
-    {page==='schedule'&&<section className="panel"><div className="section-head"><h2>{dateLabel(week*7)} — {dateLabel(week*7+6)}</h2><div className="flex gap-2"><button className="icon-btn" onClick={()=>setWeek(w=>w-1)} aria-label="Предыдущая неделя"><ChevronLeft size={18}/></button><button className="icon-btn" onClick={()=>setWeek(w=>w+1)} aria-label="Следующая неделя"><ChevronRight size={18}/></button></div></div>{weekDays()}<h3 className="subhead">{days[day]}, {dateLabel(day+week*7)}</h3>{day<5?lessons.slice(0,day===2?2:3).map(lessonRow):<p className="empty">Занятий нет</p>}</section>}
+      <section className="home-lessons compact-lessons">
+       <div className="section-head"><h2>Занятия · {dateLabel(day)}</h2><button className="text-link" onClick={()=>{go('schedule');setWeek(day===-1?-1:0);if(day===-1)setDay(6)}}>Все <ChevronRight size={15}/></button></div>
+       {day>=0&&day<5?lessons.slice(0,day===2?2:3).map(lessonRow):<p className="empty">Занятий нет</p>}
+      </section>
+    </div>}
+    {page==='schedule'&&<section className="panel"><div className="section-head"><h2>{dateLabel(week*7)} — {dateLabel(week*7+6)}</h2><div className="flex gap-2"><button className="icon-btn" onClick={()=>setWeek(w=>w-1)} aria-label="Предыдущая неделя"><ChevronLeft size={18}/></button><button className="icon-btn" onClick={()=>setWeek(w=>w+1)} aria-label="Следующая неделя"><ChevronRight size={18}/></button></div></div>{weekDays()}<h3 className="subhead">{days[day]}, {dateLabel(day+week*7)}</h3>{day>=0&&day<5?lessons.slice(0,day===2?2:3).map(lessonRow):<p className="empty">Занятий нет</p>}</section>}
     {page==='courses'&&(!subject?<section className="panel subject-list">
       <div className="section-head"><h2>Мои предметы</h2><span className="count">{lessons.length} предмета</span></div>
       {lessons.map(l=><button className="subject-row" key={l.title} onClick={()=>{setSubject(l.title);setTab('Задания');setFilter('Все')}}>
@@ -110,11 +138,11 @@ function App(){
     {page==='settings'&&<section className="panel"><h2>Профиль</h2><div className="setting"><UserRound size={20}/> Алексей Климов</div><label className="field">Роль в прототипе<select value={role} onChange={e=>setRole(e.target.value as typeof role)}><option>Студент</option><option>Преподаватель</option></select></label><div className="setting">Группа <b>ИТ-21</b></div><label className="setting">Уведомления<input type="checkbox" checked={notifications} onChange={e=>setNotifications(e.target.checked)}/></label></section>}
     {page==='notifications'&&<section className="panel"><h2>Последние уведомления</h2>{['Изменена аудитория: Базы данных','Новое задание: Лабораторная работа № 4'].map((n,i)=><button className="task" key={n} onClick={()=>go(i?'courses':'schedule')}><Bell size={19}/><div className="text-left"><strong>{n}</strong><div className="muted small">Сегодня</div></div></button>)}</section>}
     {page==='search'&&<section className="panel"><input className="search-field" autoFocus placeholder="Предмет, раздел или задание" value={query} onChange={e=>setQuery(e.target.value)}/>{query&&actionItems.filter(x=>x.toLowerCase().includes(query.toLowerCase())).map(x=><button className="task" key={x} onClick={()=>{const n=nav.find(n=>n.label===x);if(n)go(n.id);else setDetail({title:x,body:'Результат поиска в UniFlow'})}}><Search size={16}/><strong>{x}</strong></button>)}</section>}
-  {page==='quick'&&<div className="quick-page"><section className="panel sections-list">{nav.filter(n=>['attendance','exams','events','requests','grades','faq'].includes(n.id)).map(n=><button className="resource-row" key={n.id} onClick={()=>go(n.id)}><strong>{n.label}</strong><ChevronRight size={17}/></button>)}</section></div>}
+  {page==='quick'&&<div className="quick-page"><section className="panel sections-list"><button className="resource-row" onClick={()=>go('search')}><strong>Поиск</strong><ChevronRight size={17}/></button>{nav.filter(n=>['attendance','exams','events','requests','grades','faq'].includes(n.id)).map(n=><button className="resource-row" key={n.id} onClick={()=>go(n.id)}><strong>{n.label}</strong><ChevronRight size={17}/></button>)}</section></div>}
    </div>
   </main>
-  <nav className="bottom" aria-label="Основная навигация">{[{id:'day',label:'Главная',icon:LayoutDashboard},{id:'schedule',label:'Расписание',icon:CalendarDays},{id:'quick',label:'Разделы',icon:PanelTop},{id:'courses',label:'Учёба',icon:BookOpen},{id:'settings',label:'Профиль',icon:UserRound}].map(n=><button key={n.id} className={page===n.id?'active':''} aria-current={page===n.id?'page':undefined} onClick={()=>go(n.id as Page)}><span className="nav-indicator"><n.icon size={21}/></span><span>{n.label}</span></button>)}</nav>
-  {detail&&<div className="overlay" onClick={()=>setDetail(null)}><div className="sheet" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><div className="handle"/><button className="close icon-btn" onClick={()=>setDetail(null)} aria-label="Закрыть"><X size={19}/></button><div className="eyebrow">UNIFLOW</div><h2>{detail.title}</h2><p className="detail-body">{detail.body}</p>{detail.action&&<button className="primary w-full" onClick={()=>{if(detail.action==='Посещаемость')go('attendance');else if(detail.action==='Сдать работу'){setSubmitted([...submitted,detail.title]);setDetail(null);flash('Работа отмечена как сданная')}else{setSaved(true);setDetail(null);flash('Событие сохранено')}}}>{detail.action==='Сохранить'&&saved?'Сохранено':detail.action}</button>}</div></div>}
+  <nav className="bottom" aria-label="Основная навигация">{[{id:'day',label:'Главная',icon:LayoutDashboard},{id:'schedule',label:'Расписание',icon:CalendarDays},{id:'quick',label:'Разделы',icon:PanelTop},{id:'courses',label:'Учёба',icon:BookOpen},{id:'settings',label:'Профиль',icon:UserRound}].map(n=><button key={n.id} className={(page===n.id?'active ':'')+(n.id==='quick'?'center-nav':'')} aria-current={page===n.id?'page':undefined} onClick={()=>go(n.id as Page)}><span className="nav-indicator"><n.icon size={21}/></span><span>{n.label}</span></button>)}</nav>
+  {detail&&<div className="overlay" onClick={()=>setDetail(null)}><div className="sheet" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><div className="handle"/><button className="close icon-btn" onClick={()=>setDetail(null)} aria-label="Закрыть"><X size={19}/></button><div className="eyebrow">UNIFLOW</div><h2>{detail.title}</h2><p className="detail-body">{detail.body}</p>{detail.url&&<a className="source-link" href={detail.url} target="_blank" rel="noreferrer">На сайт ВятГУ <ChevronRight size={15}/></a>}{detail.action&&<button className="primary w-full" onClick={()=>{if(detail.action==='Посещаемость')go('attendance');else if(detail.action==='Сдать работу'){setSubmitted([...submitted,detail.title]);setDetail(null);flash('Работа отмечена как сданная')}else{setSaved(true);setDetail(null);flash('Событие сохранено')}}}>{detail.action==='Сохранить'&&saved?'Сохранено':detail.action}</button>}</div></div>}
   {toast&&<div className="toast"><CheckCircle2 size={17}/> {toast}</div>}
  </div>
 }

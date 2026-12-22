@@ -34,6 +34,7 @@
   },
   "imports": {
     "#controllers/*": "./controllers/*",
+    "#services/*": "./services/*",
     "#infrastructure/*": "./infrastructure/*",
     "#schemas": "./infrastructure/schemas.js",
     "#repositories": "./repositories/index.js",

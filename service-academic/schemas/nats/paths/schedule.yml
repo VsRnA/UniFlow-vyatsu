@@ -8,8 +8,7 @@ v1.getToday:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
+            $ref: '../components/schedule.yml#/ScheduleQuery'
     responses:
       OK:
         content:
@@ -18,6 +17,60 @@ v1.getToday:
               type: object
               required:
                 - data
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../components/schedule.yml#/ScheduleItem'
+      ERROR:
+        content:
+          application/json:
+            schema:
+              $ref: '../components/errors.yml#/ErrorResponse'
+v1.getRange:
+  request:
+    operationId: getScheduleRange
+    description: Получить расписание группы за диапазон дат
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schedule.yml#/ScheduleRangeQuery'
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: '../components/schedule.yml#/ScheduleItem'
+      ERROR:
+        content:
+          application/json:
+            schema:
+              $ref: '../components/errors.yml#/ErrorResponse'
+v1.replaceRange:
+  request:
+    operationId: replaceScheduleRange
+    description: Атомарно заменить расписание группы за диапазон дат
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schedule.yml#/ReplaceScheduleRange'
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
               properties:
                 data:
                   type: array

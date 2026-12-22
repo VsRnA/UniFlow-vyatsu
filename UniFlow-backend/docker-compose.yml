@@ -1,7 +1,7 @@
 services:
   nats:
     image: nats:2-alpine
-    command: ["-m", "8222"]
+    command: ["--auth", "${NATS_TOKEN:?Set NATS_TOKEN}", "-m", "8222"]
     ports:
       - "4222:4222"
     healthcheck:
@@ -27,6 +27,21 @@ services:
       retries: 30
       start_period: 30s
 
+  academic-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${ACADEMIC_POSTGRES_USER:?Set ACADEMIC_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${ACADEMIC_POSTGRES_PASSWORD:?Set ACADEMIC_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${ACADEMIC_POSTGRES_DB:?Set ACADEMIC_POSTGRES_DB}
+      TZ: Europe/Kirov
+    volumes:
+      - academic_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   app:
     build: .
     env_file: .env
@@ -47,9 +62,18 @@ services:
     environment:
       NATS_HOST: nats
       NATS_PORT: 4222
+      NATS_TOKEN: ${NATS_TOKEN:?Set NATS_TOKEN}
       NATS_QUEUE_NAME: service_academic
+      APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Kirov}
+      POSTGRES_HOST: academic-postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${ACADEMIC_POSTGRES_USER:?Set ACADEMIC_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${ACADEMIC_POSTGRES_PASSWORD:?Set ACADEMIC_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${ACADEMIC_POSTGRES_DB:?Set ACADEMIC_POSTGRES_DB}
     depends_on:
       nats:
+        condition: service_healthy
+      academic-postgres:
         condition: service_healthy
     restart: unless-stopped
 
@@ -73,4 +97,5 @@ services:
 
 volumes:
   db_data:
+  academic_db_data:
   openapi_static:

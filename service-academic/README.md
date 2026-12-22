@@ -1,10 +1,10 @@
 # service-academic
 
-The root `index.js` validates configuration, initializes the gateway exported by `infrastructure/nats.js`, connects to PostgreSQL, registers NATS routes through `infrastructure/natsSubscribe.js`, and starts configured cron jobs. Configuration is described in `schemas/environment.yml`; copy `.env.example` to `.env` for local development. Cron entries live in `schemas/cron.yml` and use operation IDs from `operations`.
+The root `index.js` validates configuration, initializes the gateway exported by `infrastructure/nats.js`, connects to PostgreSQL, registers NATS routes through `infrastructure/natsSubscribe.js`, and starts configured cron jobs. The Docker image runs database migrations before starting the service. Configuration is described in `schemas/environment.yml`; copy `.env.example` to `.env` for local development. Cron entries live in `schemas/cron.yml` and use operation IDs from `operations`.
 
-NATS operations are declared in `schemas/nats/openapi.yml`, split by resource under `schemas/nats/paths`, and mapped to handlers in `operations`. Operation modules are loaded automatically when the service starts. The example operation is `academic.schedule.v1.getToday`.
+NATS operations are declared in `schemas/nats/openapi.yml`, split by resource under `schemas/nats/paths`, and mapped to handlers in `operations`. Operation modules are loaded automatically when the service starts. Schedule operations read PostgreSQL for today or a date range; `academic.schedule.v1.replaceRange` atomically imports records for one group and date range.
 
-The schedule returned by this operation is static demo data. By default, the service joins the `service_academic` queue group and responds using the NATS request/reply subject. NATS and PostgreSQL connection values are configured through environment variables listed in `.env.example`.
+The service does not seed schedule data. By default, it joins the `service_academic` queue group and responds using the NATS request/reply subject. NATS and PostgreSQL connection values are configured through environment variables listed in `.env.example`.
 
 ## Local startup
 

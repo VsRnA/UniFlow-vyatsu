@@ -1,0 +1,37 @@
+ScheduleItem:
+  type: object
+  required:
+    - id
+    - groupCode
+    - date
+    - startsAt
+    - endsAt
+    - subject
+  properties:
+    id:
+      type: integer
+    groupCode:
+      type: string
+    date:
+      type: string
+      format: date
+    startsAt:
+      type: string
+      format: time
+    endsAt:
+      type: string
+      format: time
+    subject:
+      type: string
+    teacher:
+      type: string
+      nullable: true
+    room:
+      type: string
+      nullable: true
+    subgroup:
+      type: string
+      nullable: true
+    sourceId:
+      type: string
+      nullable: true

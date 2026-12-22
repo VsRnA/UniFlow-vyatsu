@@ -5,4 +5,4 @@ COPY package*.json ./
 RUN npm install --omit=dev
 COPY . .
 
-CMD ["npm", "start"]
+CMD ["sh", "-c", "npm run db:migrate && exec npm start"]

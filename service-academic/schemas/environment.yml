@@ -1,6 +1,7 @@
 type: object
 additionalProperties: false
 required:
+  - NATS_TOKEN
   - POSTGRES_USER
   - POSTGRES_PASSWORD
   - POSTGRES_DB
@@ -16,7 +17,7 @@ properties:
     maximum: 65535
   NATS_TOKEN:
     type: string
-    default: ''
+    minLength: 1
   NATS_QUEUE_NAME:
     type: string
     default: service_academic
@@ -42,3 +43,7 @@ properties:
   CRON_ENABLE:
     type: boolean
     default: false
+  APP_TIMEZONE:
+    type: string
+    default: Europe/Kirov
+    minLength: 1

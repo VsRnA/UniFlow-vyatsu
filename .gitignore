@@ -5,3 +5,10 @@
 *.log
 .DS_Store
 .git-backup/
+
+# Codex and agent instructions
+**/codex/
+**/.codex/
+**/.agents/
+**/AGENTS*.md
+

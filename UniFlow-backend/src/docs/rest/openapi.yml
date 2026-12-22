@@ -13,6 +13,8 @@ paths:
     $ref: './paths/user.yml#/v1'
   /api/academic/v1/schedule/today:
     $ref: './paths/academic.yml#/today'
+  /api/academic/v1/schedule:
+    $ref: './paths/academic.yml#/schedule'
 components:
   securitySchemes:
     JWTToken:

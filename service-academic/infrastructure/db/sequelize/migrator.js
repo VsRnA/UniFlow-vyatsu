@@ -139,7 +139,7 @@ export default {
 
 function getModelTemplate(name) {
   return `/** @type {ModelDefinition} */
-export default (defineModel, defineAssociations, DataTypes) => {
+export default ({ defineModel, defineAssociations, DataTypes }) => {
   defineModel('${name}', {
     id: {
       autoIncrement: true,

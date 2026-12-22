@@ -5,6 +5,14 @@ today:
     tags:
       - Расписание
     security: []
+    parameters:
+      - name: groupCode
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
     responses:
       '200':
         description: Расписание, полученное через NATS request/reply
@@ -22,21 +30,69 @@ today:
                 data:
                   type: array
                   items:
-                    type: object
-                    required:
-                      - subject
-                      - startsAt
-                      - room
-                    properties:
-                      subject:
-                        type: string
-                      startsAt:
-                        type: string
-                        format: time
-                      room:
-                        type: string
+                    $ref: '../components/academic.yml#/ScheduleItem'
+      '400':
+        description: Некорректный код группы
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
       '500':
         description: Academic-сервис недоступен или произошла ошибка
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+schedule:
+  get:
+    operationId: getScheduleRange
+    summary: Получить расписание группы за даты
+    tags:
+      - Расписание
+    security: []
+    parameters:
+      - name: groupCode
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+    responses:
+      '200':
+        description: Занятия группы, отсортированные по дате и времени
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode:
+                  type: integer
+                data:
+                  type: array
+                  items:
+                    $ref: '../components/academic.yml#/ScheduleItem'
+      '400':
+        description: Некорректный диапазон дат или код группы
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
+      '500':
+        description: Academic-сервис недоступен
         content:
           application/json:
             schema:

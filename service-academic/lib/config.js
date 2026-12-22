@@ -27,6 +27,12 @@ export async function validateConfig() {
       }).join(', ');
     throw new Error(`Config validation error: ${errors}`);
   }
+
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: config.APP_TIMEZONE });
+  } catch {
+    throw new Error('Config validation error: APP_TIMEZONE must be a valid time zone');
+  }
 }
 
 export default config;

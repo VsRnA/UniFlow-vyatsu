@@ -1,1 +1,1 @@
-export { default as getToday } from './getToday.js';
+export { default as list } from './list.js';

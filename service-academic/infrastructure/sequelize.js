@@ -31,7 +31,11 @@ const applyAssociations = () => associationFns.forEach((fn) => fn(sequelize.mode
 const defineAssociations = (fn) => associationFns.push(fn);
 const defineModel = (...args) => sequelize.define(...args);
 modelModules.forEach((modelModule) => {
-  modelModule.default(defineModel, defineAssociations, DataTypes);
+  modelModule.default({
+    defineModel,
+    defineAssociations,
+    DataTypes,
+  });
 });
 applyAssociations();
 

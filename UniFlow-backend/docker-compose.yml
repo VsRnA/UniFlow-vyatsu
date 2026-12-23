@@ -180,7 +180,7 @@ services:
   rapidoc:
     image: nginx:alpine
     ports:
-      - "8080:80"
+      - "8081:80"
     volumes:
       - openapi_static:/usr/share/nginx/html:ro
     depends_on:
@@ -191,7 +191,7 @@ services:
   frontend:
     build: ../UniFlow-frontend
     ports:
-      - "${FRONTEND_PORT:-5173}:80"
+      - "${FRONTEND_PORT:-8080}:80"
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
       interval: 15s

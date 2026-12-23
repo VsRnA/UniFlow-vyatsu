@@ -4,7 +4,7 @@ Integration owns the external API, synchronization jobs, idempotency records and
 
 ## Внешний API ВятГУ
 
-HTTP API listens on `HTTP_PORT` (3002 in Compose). OpenAPI is available at `GET /api/integration/v1/openapi.yml`; the RapiDoc page is at `http://localhost:8080/integration.html`.
+HTTP API listens on `HTTP_PORT` (3002 in Compose). OpenAPI is available at `GET /api/integration/v1/openapi.yml`; the RapiDoc page is at `http://localhost:8081/integration.html`.
 
 All data methods require `Authorization: Bearer <INTEGRATION_API_TOKEN>`. Use separate random tokens for test and production, set them through deployment secrets, and rotate or revoke them when access changes.
 

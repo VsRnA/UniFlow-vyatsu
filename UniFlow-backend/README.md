@@ -9,7 +9,7 @@ docker compose up --build -d
 docker compose logs -f app
 ```
 
-Frontend доступен на порту `FRONTEND_PORT` (по умолчанию 5173), пользовательский API — на `HTTP_PORT` (по умолчанию 3001), интеграционный API ВятГУ — на `INTEGRATION_API_PORT` (по умолчанию 3002). Документация пользовательского API — на http://localhost:8080, интеграционного API — на http://localhost:8080/integration.html.
+Frontend доступен на порту `FRONTEND_PORT` (по умолчанию 8080), пользовательский API — на `HTTP_PORT` (по умолчанию 3001), интеграционный API ВятГУ — на `INTEGRATION_API_PORT` (по умолчанию 3002). RapiDoc доступен локально на http://localhost:8081 и http://localhost:8081/integration.html. В серверном окружении HTTPS reverse proxy направляет `app-hs.dcmail.ru` на порт 8080.
 
 Compose читает `UniFlow-backend/.env`. Один контейнер PostgreSQL создаёт три отдельные базы и пользователей для сервисов Academic, University и Integration; их данные и права остаются изолированными. `POSTGRES_ADMIN_PASSWORD` задаёт пароль администратора этого контейнера. Сервисные `.env` нужны только при отдельном запуске приложений вне Compose. `NATS_TOKEN` общий для backend и сервисов. `INTEGRATION_API_TOKEN` аутентифицирует клиент ВятГУ; `INTEGRATION_SERVICE_CONTEXT_SECRET` подписывает короткоживущие внутренние команды Integration. `CLAIM_CODE_PEPPER` используется только Integration для HMAC verifier; Backend получает verifier и не получает исходный код. S3 настроен в backend через `TIMEWEB_*`; ключи доступа храните только в локальном `.env`. Academic service каждую ночь в 00:00 по `APP_TIMEZONE` постранично получает группы и PDF у `service-schedule-parser`, затем заменяет расписание для каждого успешно разобранного диапазона. Импорт включается через `ACADEMIC_CRON_ENABLE`.
 

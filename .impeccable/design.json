@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T00:00:00Z",
+  "title": "Design System: UniFlow",
+  "extensions": {
+    "colorMeta": {
+      "primary": {"role": "primary", "displayName": "UniFlow Blue", "canonical": "#2d4d9d", "tonalRamp": ["#131e3a", "#1c2d59", "#243b78", "#2d4d9d", "#5270b6", "#8198cb", "#b4c2df", "#e8edf7"]},
+      "primary-deep": {"role": "primary", "displayName": "Deep VyatSU Blue", "canonical": "#233d80", "tonalRamp": ["#101a37", "#172b5e", "#1d3470", "#233d80", "#4e6396", "#7888ad", "#aeb9d0", "#e6e9f1"]},
+      "ink": {"role": "neutral", "displayName": "Ink", "canonical": "#1d2b42", "tonalRamp": ["#101722", "#182337", "#1d2b42", "#34435a", "#596579", "#8390a0", "#b5bdc8", "#e8ebef"]},
+      "muted": {"role": "neutral", "displayName": "Muted Ink", "canonical": "#647187", "tonalRamp": ["#252b34", "#394353", "#4d596c", "#647187", "#8490a2", "#a2acba", "#c2c9d2", "#e8ebef"]},
+      "neutral-bg": {"role": "neutral", "displayName": "Screen Ground", "canonical": "#f4f6f8", "tonalRamp": ["#242a31", "#394149", "#545e69", "#737e8b", "#9ba4ae", "#bec4cb", "#dce0e5", "#f4f6f8"]},
+      "paper": {"role": "neutral", "displayName": "Paper", "canonical": "#ffffff", "tonalRamp": ["#252a30", "#40474f", "#5c646d", "#79818b", "#a1a7ae", "#c3c7cc", "#e1e3e6", "#ffffff"]},
+      "campus-gold": {"role": "secondary", "displayName": "Campus Gold", "canonical": "#d7b83e", "tonalRamp": ["#31280d", "#574718", "#80691f", "#aa8c2c", "#d7b83e", "#e2cb6e", "#eddfa4", "#faf4df"]},
+      "success": {"role": "success", "displayName": "Success Green", "canonical": "#277554", "tonalRamp": ["#10251a", "#173e2b", "#20563c", "#277554", "#4c936f", "#7cb094", "#b1d0bd", "#e9f4ee"]},
+      "danger": {"role": "danger", "displayName": "Error Red", "canonical": "#a63c3c", "tonalRamp": ["#2d1111", "#4c1c1c", "#702929", "#a63c3c", "#bd6868", "#d09393", "#e3bcbc", "#f9eded"]}
+    },
+    "typographyMeta": {
+      "display": {"displayName": "Screen title", "purpose": "Page headings and first-screen hierarchy."},
+      "title": {"displayName": "Section title", "purpose": "Course, task, and section titles."},
+      "body": {"displayName": "Reading text", "purpose": "Instructions, supporting copy, and announcements."},
+      "label": {"displayName": "Compact label", "purpose": "Dates, status labels, and metadata."}
+    },
+    "shadows": [
+      {"name": "auth-card", "value": "0 16px 42px #20345a0c", "purpose": "Quiet separation of the authentication task from its background."},
+      {"name": "toast", "value": "0 9px 27px #1e315111", "purpose": "Temporary confirmation above the page."}
+    ],
+    "motion": [
+      {"name": "toast-in", "value": "180ms ease-out", "purpose": "Brief arrival for a temporary status confirmation."},
+      {"name": "shimmer", "value": "1400ms ease infinite", "purpose": "Loading placeholder only; disabled under reduced-motion preference."}
+    ],
+    "breakpoints": [
+      {"name": "rail-compact", "value": "1100px"},
+      {"name": "mobile", "value": "820px"},
+      {"name": "small-phone", "value": "390px"}
+    ]
+  },
+  "components": [
+    {"name": "Primary Button", "kind": "button", "refersTo": "button-primary", "description": "High-contrast action for a task the user can complete now.", "html": "<button class=\"ds-btn-primary\">Отправить на проверку</button>", "css": ".ds-btn-primary { min-height: 42px; padding: 0 14px; border: 0; border-radius: 8px; background: #2d4d9d; color: #fff; font: 700 12px/1.3 'DM Sans', sans-serif; } .ds-btn-primary:hover { background: #253f89; } .ds-btn-primary:focus-visible { outline: 3px solid #6b8fdb; outline-offset: 3px; } .ds-btn-primary:active { background: #233d80; } .ds-btn-primary:disabled { opacity: .5; }"},
+    {"name": "Secondary Button", "kind": "button", "refersTo": "button-secondary", "description": "Lower-priority navigation and reversible state changes.", "html": "<button class=\"ds-btn-secondary\">Открыть посещаемость</button>", "css": ".ds-btn-secondary { min-height: 42px; padding: 0 14px; border: 0; border-radius: 8px; background: #edf1fa; color: #233d80; font: 700 12px/1.3 'DM Sans', sans-serif; } .ds-btn-secondary:hover { background: #e4eaf6; } .ds-btn-secondary:focus-visible { outline: 3px solid #6b8fdb; outline-offset: 3px; } .ds-btn-secondary:active { background: #dce5f7; } .ds-btn-secondary:disabled { opacity: .5; }"},
+    {"name": "Learning Surface", "kind": "card", "refersTo": "surface", "description": "One related course or task area on the neutral page.", "html": "<section class=\"ds-surface\"><h2>Ближайшие дела</h2><p>Лабораторная работа № 4</p></section>", "css": ".ds-surface { padding: 18px; border: 1px solid #e2e7ed; border-radius: 12px; background: #fff; color: #1d2b42; font: 400 12px/1.5 'DM Sans', sans-serif; } .ds-surface h2 { margin: 0 0 8px; font-size: 17px; font-weight: 700; } .ds-surface p { margin: 0; color: #647187; }"},
+    {"name": "Work Status", "kind": "chip", "refersTo": "status-pill", "description": "Text and color together communicate assignment state.", "html": "<span class=\"ds-status ds-status-review\"><i></i>На проверке</span>", "css": ".ds-status { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 14px; color: #236449; background: #e9f4ee; font: 650 10px/1.3 'DM Sans', sans-serif; } .ds-status i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; } .ds-status-review { color: #72531b; background: #f8f0df; } .ds-status:focus-visible { outline: 3px solid #6b8fdb; outline-offset: 3px; }"},
+    {"name": "Mobile Navigation", "kind": "nav", "refersTo": "mobile-nav", "description": "Persistent labeled destinations within thumb reach.", "html": "<nav class=\"ds-mobile-nav\" aria-label=\"Основная навигация\"><button><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z\"/></svg><span>Сегодня</span></button></nav>", "css": ".ds-mobile-nav { display: flex; min-height: 68px; align-items: stretch; justify-content: center; border-top: 1px solid #dde3ea; background: #fff; } .ds-mobile-nav button { position: relative; display: grid; min-width: 64px; place-content: center; justify-items: center; gap: 4px; padding: 7px; color: #657288; font: 600 9px/1.3 'DM Sans', sans-serif; } .ds-mobile-nav svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; } .ds-mobile-nav button:hover, .ds-mobile-nav button[aria-current=page] { color: #233d80; } .ds-mobile-nav button:focus-visible { outline: 3px solid #6b8fdb; outline-offset: -3px; }"},
+    {"name": "Labeled Select", "kind": "input", "refersTo": "select", "description": "Native choice control for group, role, and state preview.", "html": "<label class=\"ds-field\">Учебная группа<select><option>ИТ-21 · 2 курс</option></select></label>", "css": ".ds-field { display: grid; gap: 7px; color: #1d2b42; font: 650 12px/1.35 'DM Sans', sans-serif; } .ds-field select { min-height: 43px; padding: 0 12px; border: 1px solid #d6dde7; border-radius: 8px; background: #fff; color: #1d2b42; font: 400 12px/1.4 'DM Sans', sans-serif; } .ds-field select:focus-visible { outline: 3px solid #6b8fdb; outline-offset: 3px; }"}
+  ],
+  "narrative": {
+    "northStar": "Учебный день без лишних шагов",
+    "overview": "UniFlow uses the familiar language of a mobile learning app, with hierarchy that makes the next class and due work easy to find. Course work stays close to the course that gives it context. Student and teacher surfaces share components while their navigation and first actions reflect their responsibilities.\n\nThe interface is designed for quick checks in a mobile WebView and longer course work on a wider screen. Blue identifies active navigation and actions. Gold is reserved for VyatSU context and selected deadline emphasis. Status labels always carry words as well as color.",
+    "keyCharacteristics": ["Familiar course, schedule, assignment, and review patterns.", "Clear role-based navigation with shared visual structure.", "Compact mobile rows with thumb-reachable primary navigation.", "Russian copy, direct action labels, and explicit work statuses."],
+    "rules": [{"name": "The Action Blue Rule", "body": "Saturated blue marks an available action or active location. Keep passive reading surfaces neutral.", "section": "colors"}],
+    "dos": ["Do use blue for the active destination and immediately available actions.", "Do state task status in Russian text even when a chip also uses color.", "Do keep mobile controls large enough for direct touch and show keyboard focus.", "Do use one consistent Lucide icon stroke and weight."],
+    "donts": ["Don't use gold, green, or red as the only way to distinguish a status.", "Don't use decorative gradients, glass, or icon tiles to fill empty space.", "Don't hide a role's unavailable action without explaining its permission boundary.", "Don't place unsupported features in the primary navigation."]
+  }
+}

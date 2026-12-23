@@ -2,9 +2,11 @@ import nats from '#infrastructure/nats.js';
 import { subscribeNats } from '#infrastructure/natsSubscribe.js';
 import { closeDatabase, connectDatabase } from '#infrastructure/sequelize.js';
 import createHttpServer from '#infrastructure/http.js';
+import startTelegramBot from '#infrastructure/telegramBot.js';
 import config, { validateConfig } from '#config';
 
 let httpServer;
+let telegramBot;
 
 try {
   await validateConfig();
@@ -16,6 +18,10 @@ try {
     httpServer.once('error', reject);
   });
   console.info(`Integration service is ready on HTTP port ${config.HTTP_PORT}`);
+  telegramBot = startTelegramBot({
+    token: config.TELEGRAM_BOT_TOKEN,
+    webAppUrl: config.TELEGRAM_WEBAPP_URL,
+  });
 
   let shuttingDown = false;
   async function shutdown(signal) {
@@ -25,7 +31,7 @@ try {
     if (httpServer?.listening) {
       await new Promise((resolve) => httpServer.close(resolve));
     }
-    await Promise.all([nats.drain(), closeDatabase()]);
+    await Promise.all([nats.drain(), closeDatabase(), telegramBot?.close()]);
   }
 
   process.once('SIGINT', () => shutdown('SIGINT').catch((error) => {

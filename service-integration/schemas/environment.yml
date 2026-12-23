@@ -53,6 +53,10 @@ properties:
   TELEGRAM_APPLICATION_ID:
     type: string
     default: ''
+  TELEGRAM_WEBAPP_URL:
+    type: string
+    pattern: '^https://[^\s]+$'
+    default: https://app-hs.dcmail.ru
   NATS_HOST:
     type: string
     default: 127.0.0.1

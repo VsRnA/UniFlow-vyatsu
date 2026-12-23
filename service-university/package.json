@@ -27,6 +27,7 @@
     "#controllers/*": "./controllers/*",
     "#infrastructure/*": "./infrastructure/*",
     "#schemas": "./infrastructure/schemas.js",
+    "#repositories": "./repositories/index.js",
     "#lib/*": "./lib/*",
     "#config": "./lib/config.js",
     "#db": "./infrastructure/sequelize.js"

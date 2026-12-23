@@ -1,0 +1,26 @@
+{
+  "name": "service-schedule-parser",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NATS service for parsing schedules from external sources",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "dotenv": "18.0.10",
+    "json-schema-ref-parser": "9.0.9",
+    "nats": "2.8.0",
+    "openapi-request-validator": "12.1.0",
+    "parse5": "8.1.1",
+    "pdfjs-dist": "6.5.438"
+  },
+  "imports": {
+    "#adapters/*": "./adapters/*",
+    "#infrastructure/*": "./infrastructure/*",
+    "#lib/*": "./lib/*",
+    "#schemas": "./infrastructure/schemas.js",
+    "#config": "./lib/config.js"
+  }
+}

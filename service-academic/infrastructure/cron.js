@@ -1,5 +1,6 @@
 import { CronJob } from 'cron';
 import schemas from '#schemas';
+import config from '#config';
 import { loadOperations } from './operations.js';
 
 const jobs = [];
@@ -19,7 +20,7 @@ export async function runCronTasks() {
       } catch (error) {
         console.error(`Cron task ${task.operationId} failed:`, error);
       }
-    });
+    }, null, false, config.APP_TIMEZONE);
     jobs.push(job);
     job.start();
   }

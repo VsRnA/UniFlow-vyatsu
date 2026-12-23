@@ -7,6 +7,9 @@ const databaseConfig = {
   host: process.env.MYSQL_HOST,
   port: Number(process.env.MYSQL_PORT || 3306),
   dialect: 'mysql',
+  dialectOptions: {
+    allowPublicKeyRetrieval: true,
+  },
   logging: false,
   migrationStorageTableName: 'schema_migrations',
 };

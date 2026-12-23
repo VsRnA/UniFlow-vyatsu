@@ -1,1 +1,3 @@
-[]
+- operationId: importGroupSchedules
+  cron: 0 0 * * *
+  payload: {}

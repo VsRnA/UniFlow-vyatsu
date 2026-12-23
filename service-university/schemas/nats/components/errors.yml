@@ -1,0 +1,19 @@
+ErrorResponse:
+  type: object
+  required:
+    - error
+  properties:
+    error:
+      type: object
+      required:
+        - name
+        - message
+        - code
+      properties:
+        name:
+          type: string
+        message:
+          type: string
+        code:
+          type: string
+        details: {}

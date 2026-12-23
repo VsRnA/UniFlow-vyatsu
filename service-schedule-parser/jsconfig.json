@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "baseUrl": "./",
+    "paths": {
+      "#adapters/*": ["./adapters/*"],
+      "#infrastructure/*": ["./infrastructure/*"],
+      "#lib/*": ["./lib/*"],
+      "#schemas": ["./infrastructure/schemas.js"],
+      "#config": ["./lib/config.js"]
+    }
+  }
+}

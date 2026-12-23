@@ -27,45 +27,25 @@ services:
       retries: 30
       start_period: 30s
 
-  academic-postgres:
+  postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: ${ACADEMIC_POSTGRES_USER:?Set ACADEMIC_POSTGRES_USER}
-      POSTGRES_PASSWORD: ${ACADEMIC_POSTGRES_PASSWORD:?Set ACADEMIC_POSTGRES_PASSWORD}
-      POSTGRES_DB: ${ACADEMIC_POSTGRES_DB:?Set ACADEMIC_POSTGRES_DB}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD}
+      POSTGRES_DB: postgres
+      ACADEMIC_POSTGRES_USER: ${ACADEMIC_POSTGRES_USER:?Set ACADEMIC_POSTGRES_USER}
+      ACADEMIC_POSTGRES_PASSWORD: ${ACADEMIC_POSTGRES_PASSWORD:?Set ACADEMIC_POSTGRES_PASSWORD}
+      ACADEMIC_POSTGRES_DB: ${ACADEMIC_POSTGRES_DB:?Set ACADEMIC_POSTGRES_DB}
+      UNIVERSITY_POSTGRES_USER: ${UNIVERSITY_POSTGRES_USER:?Set UNIVERSITY_POSTGRES_USER}
+      UNIVERSITY_POSTGRES_PASSWORD: ${UNIVERSITY_POSTGRES_PASSWORD:?Set UNIVERSITY_POSTGRES_PASSWORD}
+      UNIVERSITY_POSTGRES_DB: ${UNIVERSITY_POSTGRES_DB:?Set UNIVERSITY_POSTGRES_DB}
+      INTEGRATION_POSTGRES_USER: ${INTEGRATION_POSTGRES_USER:?Set INTEGRATION_POSTGRES_USER}
+      INTEGRATION_POSTGRES_PASSWORD: ${INTEGRATION_POSTGRES_PASSWORD:?Set INTEGRATION_POSTGRES_PASSWORD}
+      INTEGRATION_POSTGRES_DB: ${INTEGRATION_POSTGRES_DB:?Set INTEGRATION_POSTGRES_DB}
       TZ: Europe/Kirov
     volumes:
-      - academic_db_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
-
-  university-postgres:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_USER: ${UNIVERSITY_POSTGRES_USER:?Set UNIVERSITY_POSTGRES_USER}
-      POSTGRES_PASSWORD: ${UNIVERSITY_POSTGRES_PASSWORD:?Set UNIVERSITY_POSTGRES_PASSWORD}
-      POSTGRES_DB: ${UNIVERSITY_POSTGRES_DB:?Set UNIVERSITY_POSTGRES_DB}
-      TZ: Europe/Kirov
-    volumes:
-      - university_db_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
-
-  integration-postgres:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_USER: ${INTEGRATION_POSTGRES_USER:?Set INTEGRATION_POSTGRES_USER}
-      POSTGRES_PASSWORD: ${INTEGRATION_POSTGRES_PASSWORD:?Set INTEGRATION_POSTGRES_PASSWORD}
-      POSTGRES_DB: ${INTEGRATION_POSTGRES_DB:?Set INTEGRATION_POSTGRES_DB}
-      TZ: Europe/Kirov
-    volumes:
-      - integration_db_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init-databases.sh:/docker-entrypoint-initdb.d/10-init-databases.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -96,7 +76,8 @@ services:
       NATS_QUEUE_NAME: service_academic
       SERVICE_USER_CONTEXT_SECRET: ${SERVICE_USER_CONTEXT_SECRET:?Set SERVICE_USER_CONTEXT_SECRET}
       APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Kirov}
-      POSTGRES_HOST: academic-postgres
+      CRON_ENABLE: ${ACADEMIC_CRON_ENABLE:-true}
+      POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_USER: ${ACADEMIC_POSTGRES_USER:?Set ACADEMIC_POSTGRES_USER}
       POSTGRES_PASSWORD: ${ACADEMIC_POSTGRES_PASSWORD:?Set ACADEMIC_POSTGRES_PASSWORD}
@@ -104,8 +85,29 @@ services:
     depends_on:
       nats:
         condition: service_healthy
-      academic-postgres:
+      postgres:
         condition: service_healthy
+      service-schedule-parser:
+        condition: service_healthy
+    restart: unless-stopped
+
+  service-schedule-parser:
+    build: ../service-schedule-parser
+    environment:
+      NATS_HOST: nats
+      NATS_PORT: 4222
+      NATS_TOKEN: ${NATS_TOKEN:?Set NATS_TOKEN}
+      NATS_QUEUE_NAME: service_schedule_parser
+      VYATSU_SCHEDULE_INDEX_URL: ${VYATSU_SCHEDULE_INDEX_URL:-https://old.vyatsu.ru/studentu-1/spravochnaya-informatsiya/raspisanie-zanyatiy-dlya-studentov.html}
+    depends_on:
+      nats:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "infrastructure/healthcheck.js"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     restart: unless-stopped
 
   service-university:
@@ -116,7 +118,7 @@ services:
       NATS_TOKEN: ${NATS_TOKEN:?Set NATS_TOKEN}
       NATS_QUEUE_NAME: service_university
       SERVICE_USER_CONTEXT_SECRET: ${SERVICE_USER_CONTEXT_SECRET:?Set SERVICE_USER_CONTEXT_SECRET}
-      POSTGRES_HOST: university-postgres
+      POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_USER: ${UNIVERSITY_POSTGRES_USER:?Set UNIVERSITY_POSTGRES_USER}
       POSTGRES_PASSWORD: ${UNIVERSITY_POSTGRES_PASSWORD:?Set UNIVERSITY_POSTGRES_PASSWORD}
@@ -124,7 +126,7 @@ services:
     depends_on:
       nats:
         condition: service_healthy
-      university-postgres:
+      postgres:
         condition: service_healthy
     restart: unless-stopped
 
@@ -135,7 +137,7 @@ services:
       NATS_PORT: 4222
       NATS_TOKEN: ${NATS_TOKEN:?Set NATS_TOKEN}
       NATS_QUEUE_NAME: service_integration
-      POSTGRES_HOST: integration-postgres
+      POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_USER: ${INTEGRATION_POSTGRES_USER:?Set INTEGRATION_POSTGRES_USER}
       POSTGRES_PASSWORD: ${INTEGRATION_POSTGRES_PASSWORD:?Set INTEGRATION_POSTGRES_PASSWORD}
@@ -143,7 +145,7 @@ services:
     depends_on:
       nats:
         condition: service_healthy
-      integration-postgres:
+      postgres:
         condition: service_healthy
     restart: unless-stopped
 
@@ -165,9 +167,19 @@ services:
         condition: service_completed_successfully
     restart: unless-stopped
 
+  frontend:
+    build: ../UniFlow-frontend
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
 volumes:
   db_data:
-  academic_db_data:
-  university_db_data:
-  integration_db_data:
+  postgres_data:
   openapi_static:

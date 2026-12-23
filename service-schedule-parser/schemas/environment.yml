@@ -1,0 +1,25 @@
+type: object
+additionalProperties: false
+required:
+  - NATS_TOKEN
+properties:
+  NATS_HOST:
+    type: string
+    default: 127.0.0.1
+    minLength: 1
+  NATS_PORT:
+    type: integer
+    default: 4222
+    minimum: 1
+    maximum: 65535
+  NATS_TOKEN:
+    type: string
+    minLength: 1
+  NATS_QUEUE_NAME:
+    type: string
+    default: service_schedule_parser
+    minLength: 1
+  VYATSU_SCHEDULE_INDEX_URL:
+    type: string
+    default: https://old.vyatsu.ru/studentu-1/spravochnaya-informatsiya/raspisanie-zanyatiy-dlya-studentov.html
+    pattern: '^https://old\.vyatsu\.ru/'

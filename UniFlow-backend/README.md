@@ -9,9 +9,9 @@ docker compose up --build -d
 docker compose logs -f app
 ```
 
-API доступен на порту `HTTP_PORT` (по умолчанию 3001), документация RapiDoc на http://localhost:8080.
+Frontend доступен на порту `FRONTEND_PORT` (по умолчанию 5173), API — на `HTTP_PORT` (по умолчанию 3001), документация RapiDoc — на http://localhost:8080.
 
-Compose читает локальный `.env`. Для нового окружения скопируйте `.env.example` и задайте секреты JWT, NATS, MySQL и PostgreSQL для `service-academic`. `NATS_TOKEN` должен быть непустым: Compose включает аутентификацию брокера и передаёт одинаковый токен backend и academic-сервису. S3 пока не настроен, заполните `TIMEWEB_*` при подключении хранилища.
+Compose читает `UniFlow-backend/.env`. Один контейнер PostgreSQL создаёт три отдельные базы и пользователей для сервисов Academic, University и Integration; их данные и права остаются изолированными. `POSTGRES_ADMIN_PASSWORD` задаёт пароль администратора этого контейнера. Сервисные `.env` нужны только при отдельном запуске приложений вне Compose. `NATS_TOKEN` общий для backend и сервисов. S3 настроен в backend через `TIMEWEB_*`; ключи доступа храните только в локальном `.env`. Academic service каждую ночь в 00:00 по `APP_TIMEZONE` постранично получает группы и PDF у `service-schedule-parser`, затем заменяет расписание для каждого успешно разобранного диапазона. Импорт включается через `ACADEMIC_CRON_ENABLE`.
 
 При запуске контейнер ожидает готовности MySQL, применяет миграции из `migrations` и запускает сервер. Имена выполненных миграций хранятся в `schema_migrations`. Создавайте миграции командой `npx sequelize migration:generate --name название`; CLI использует `.sequelizerc` и настройки из `config/sequelize-cli.cjs`. Файлы миграций используют CommonJS с методами `up(queryInterface)` и `down(queryInterface)`. Для применения используйте `npx sequelize db:migrate`, для просмотра статуса — `npx sequelize db:migrate:status`, для отката последней миграции — `npx sequelize db:migrate:undo`. Откат может удалить данные. MySQL автоматически фиксирует DDL, поэтому транзакция не гарантирует откат изменения структуры.
 

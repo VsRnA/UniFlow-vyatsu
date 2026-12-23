@@ -1,0 +1,30 @@
+AttendanceExportResponse:
+  type: object
+  additionalProperties: false
+  required: [data]
+  properties:
+    data:
+      type: object
+      additionalProperties: false
+      required: [items, total, page, limit, unmappedCount]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [externalPersonId, groupCode, date, subject, startsAt, endsAt, state, changedAt]
+            properties:
+              externalPersonId: { type: string }
+              groupCode: { type: string }
+              date: { type: string, format: date }
+              subject: { type: string }
+              startsAt: { type: string }
+              endsAt: { type: string }
+              room: { type: string, nullable: true }
+              state: { type: string, enum: [claimed, present, absent] }
+              changedAt: { type: string, format: date-time }
+        total: { type: integer, minimum: 0 }
+        page: { type: integer, minimum: 1 }
+        limit: { type: integer, minimum: 1, maximum: 500 }
+        unmappedCount: { type: integer, minimum: 0 }

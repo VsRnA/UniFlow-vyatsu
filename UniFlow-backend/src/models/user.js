@@ -12,7 +12,7 @@ export default (sequelize, Sequelize) => {
     },
     passwordHash: {
       type: Sequelize.STRING(60),
-      allowNull: false,
+      allowNull: true,
       field: 'password_hash',
     },
     roleId: {
@@ -50,7 +50,7 @@ export default (sequelize, Sequelize) => {
     },
   });
 
-  User.associate = ({ StudyGroup, UserGroupMembership, UserRole, UserRoleAssignment }) => {
+  User.associate = ({ ExternalIdentity, StudyGroup, UserGroupMembership, UserRole, UserRoleAssignment }) => {
     User.belongsTo(UserRole, {
       foreignKey: 'roleId',
       as: 'primaryRole',
@@ -70,6 +70,10 @@ export default (sequelize, Sequelize) => {
       foreignKey: 'userId',
       otherKey: 'groupId',
       as: 'studyGroups',
+    });
+    User.hasMany(ExternalIdentity, {
+      foreignKey: 'userId',
+      as: 'externalIdentities',
     });
   };
   return User;

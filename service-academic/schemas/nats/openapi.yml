@@ -64,6 +64,8 @@ paths:
     $ref: './paths/learning.yml#/attendance.close'
   academic.attendance.v1.mine:
     $ref: './paths/learning.yml#/attendance.mine'
+  academic.integration.v1.exportAttendance:
+    $ref: './paths/learning.yml#/attendance.exportForIntegration'
   academic.courseAnnouncements.v1.list:
     $ref: './paths/learning.yml#/courseAnnouncements.list'
   academic.courseAnnouncements.v1.create:

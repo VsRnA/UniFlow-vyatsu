@@ -1,0 +1,56 @@
+claim:
+  post:
+    operationId: claimBotIdentity
+    summary: Привязать аккаунт бота по вузовскому коду
+    description: Проверяет подпись и свежесть запуска MAX, VK или Telegram, затем проверяет одноразовый код на совпадение с почтой студента.
+    tags: [Идентификация]
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [provider, launchData, email, claimCode]
+            properties:
+              provider: { type: string, enum: [max, vk, telegram] }
+              launchData: { type: string, minLength: 1, maxLength: 16384 }
+              email: { type: string, format: email, maxLength: 254 }
+              claimCode: { type: string, minLength: 8, maxLength: 128 }
+    responses:
+      '200':
+        description: Аккаунт привязан, возвращён токен UniFlow.
+      '400':
+        $ref: '../components/common.yml#/BadRequest'
+      '401':
+        description: Подпись платформы недействительна или код не принят.
+      '409':
+        $ref: '../components/common.yml#/Conflict'
+      '503':
+        $ref: '../components/common.yml#/Unavailable'
+authenticate:
+  post:
+    operationId: authenticateBotIdentity
+    summary: Войти через привязанный аккаунт бота
+    description: Проверяет подпись свежих стартовых параметров платформы и возвращает токен UniFlow для привязанного аккаунта.
+    tags: [Идентификация]
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [provider, launchData]
+            properties:
+              provider: { type: string, enum: [max, vk, telegram] }
+              launchData: { type: string, minLength: 1, maxLength: 16384 }
+    responses:
+      '200':
+        description: Токен UniFlow для связанного внешнего аккаунта.
+      '401':
+        description: Подпись платформы недействительна или аккаунт не привязан.
+      '503':
+        $ref: '../components/common.yml#/Unavailable'

@@ -1,0 +1,170 @@
+create:
+  post:
+    operationId: importUniversityDataset
+    summary: Импортировать пакет вузовских данных
+    description: |
+      Принимает факультеты, направления, периоды, дисциплины, группы, людей,
+      членства, назначения или занятия. Пакеты зависимых наборов отправляйте
+      по порядку из документации. Ссылки по внешним ID проверяются до записи.
+    tags: [Импорт]
+    security:
+      - IntegrationBearer: []
+    parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 128
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/catalog.yml#/ImportRequest' }
+    responses:
+      '200':
+        description: Пакет обработан; результат указан для каждой записи.
+        content:
+          application/json:
+            schema: { $ref: '../components/catalog.yml#/ImportResultResponse' }
+      '400':
+        $ref: '../components/common.yml#/BadRequest'
+      '401':
+        $ref: '../components/common.yml#/Unauthorized'
+      '409':
+        $ref: '../components/common.yml#/Conflict'
+      '503':
+        $ref: '../components/common.yml#/Unavailable'
+createExcel:
+  post:
+    operationId: importCatalogExcel
+    summary: Импортировать заполненный Excel-шаблон
+    description: Загружает один .xlsx с отдельными листами для каталогов. Данные обрабатываются в порядке зависимостей листов и используют тот же идемпотентный сценарий, что и JSON API.
+    tags: [Импорт]
+    security:
+      - IntegrationBearer: []
+    parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema: { type: string, minLength: 8, maxLength: 128 }
+    requestBody:
+      required: true
+      content:
+        application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+          schema: { type: string, format: binary }
+    responses:
+      '200':
+        description: Импорт обработанных листов в порядке зависимостей.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: object
+                  required: [sourceVersion, status, datasets]
+                  properties:
+                    sourceVersion: { type: string }
+                    status: { type: string, enum: [completed] }
+                    datasets:
+                      type: array
+                      items: { $ref: '../components/catalog.yml#/ImportResult' }
+      '400':
+        $ref: '../components/common.yml#/BadRequest'
+      '401':
+        $ref: '../components/common.yml#/Unauthorized'
+      '409':
+        $ref: '../components/common.yml#/Conflict'
+      '413':
+        description: XLSX-файл больше 5 МБ.
+      '503':
+        $ref: '../components/common.yml#/Unavailable'
+catalogTemplate:
+  get:
+    operationId: describeCatalogTemplate
+    summary: Получить описание Excel-шаблона
+    tags: [Шаблоны]
+    security:
+      - IntegrationBearer: []
+    responses:
+      '200':
+        description: Листы, колонки, порядок загрузки и ссылка на скачивание файла.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: object
+                  required: [templateVersion, fileName, downloadPath, importPath, sourceVersionCell, maxRowsPerDataset, importOrder, sheets]
+                  properties:
+                    templateVersion: { type: integer }
+                    fileName: { type: string }
+                    downloadPath: { type: string }
+                    importPath: { type: string }
+                    sourceVersionCell: { type: string }
+                    maxRowsPerDataset: { type: integer }
+                    importOrder: { type: array, items: { type: string } }
+                    sheets:
+                      type: array
+                      items:
+                        type: object
+                        required: [name, label, columns]
+                        properties:
+                          name: { type: string }
+                          label: { type: string }
+                          columns:
+                            type: array
+                            items:
+                              type: object
+                              required: [name, type, required, description]
+                              properties:
+                                name: { type: string }
+                                type: { type: string, enum: [string, integer, date, datetime] }
+                                required: { type: boolean }
+                                description: { type: string }
+      '401':
+        $ref: '../components/common.yml#/Unauthorized'
+downloadCatalogTemplate:
+  get:
+    operationId: downloadCatalogTemplate
+    summary: Скачать Excel-шаблон каталога ВятГУ
+    tags: [Шаблоны]
+    security:
+      - IntegrationBearer: []
+    responses:
+      '200':
+        description: XLSX-шаблон с инструкцией, листами наборов и отдельным листом с примерами.
+        content:
+          application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+            schema: { type: string, format: binary }
+      '401':
+        $ref: '../components/common.yml#/Unauthorized'
+get:
+  operationId: getVyatSUImport
+  summary: Получить статус импорта
+  tags: [Импорт]
+  security:
+    - IntegrationBearer: []
+  parameters:
+    - in: path
+      name: importId
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '200':
+      description: Статус импорта и результат обработки по внешним ID.
+      content:
+        application/json:
+          schema:
+            $ref: '../components/catalog.yml#/ImportResultResponse'
+    '401':
+      $ref: '../components/common.yml#/Unauthorized'
+    '404':
+      $ref: '../components/common.yml#/NotFound'

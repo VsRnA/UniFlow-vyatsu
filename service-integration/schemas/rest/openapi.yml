@@ -1,0 +1,34 @@
+openapi: 3.0.3
+info:
+  title: UniFlow API интеграции с ВятГУ
+  description: Импорт вузовских данных; согласованные выгрузки добавляются отдельными контрактами
+  version: 1.0.0
+servers:
+  - url: http://localhost:3002
+    description: Локальное окружение Docker
+security:
+  - IntegrationBearer: []
+paths:
+  /api/integration/v1/imports:
+    $ref: './paths/imports.yml#/create'
+  /api/integration/v1/imports/excel:
+    $ref: './paths/imports.yml#/createExcel'
+  /api/integration/v1/imports/{importId}:
+    $ref: './paths/imports.yml#/get'
+  /api/integration/v1/templates/catalog:
+    $ref: './paths/imports.yml#/catalogTemplate'
+  /api/integration/v1/templates/catalog.xlsx:
+    $ref: './paths/imports.yml#/downloadCatalogTemplate'
+  /api/integration/v1/attendance:
+    $ref: './paths/attendance.yml#/list'
+  /api/bot/v1/identities/claim:
+    $ref: './paths/identities.yml#/claim'
+  /api/bot/v1/identities/authenticate:
+    $ref: './paths/identities.yml#/authenticate'
+components:
+  securitySchemes:
+    IntegrationBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+      description: Токен интеграции ВятГУ. Для тестового и рабочего окружения используются разные токены.

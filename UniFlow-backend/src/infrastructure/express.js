@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import express from 'express';
 import passport from 'passport';
 import multer from 'multer';
@@ -8,6 +8,7 @@ import { loadOpenapiRoutes, validateRequest } from '#lib/openapi.js';
 import S3Storage from '#lib/storage.js';
 import { createContextObject, requestContextStorage } from '#infrastructure/context.js';
 import Auth from '../../config/passport.js';
+import config from '../../config/config.js';
 
 const ERROR_CODE_TO_HTTP_STATUS = {
   ERR_NOT_FOUND: 404,
@@ -17,6 +18,8 @@ const ERROR_CODE_TO_HTTP_STATUS = {
   ERR_UNAUTHORIZED: 401,
 };
 
+const INTEGRATION_AUDIENCE = 'uniflow-internal-services';
+
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
@@ -24,7 +27,10 @@ const upload = multer({
   },
 });
 
-const openapiRoutes = (await loadOpenapiRoutes('src/docs/rest/openapi.yml'))
+const openapiRoutes = (await Promise.all([
+  loadOpenapiRoutes('src/docs/rest/openapi.yml'),
+  loadOpenapiRoutes('src/docs/internal/openapi.yml'),
+])).flat()
   .reduce((routeMap, route) => ({
     ...routeMap,
     [route.path]: {
@@ -64,6 +70,10 @@ function buildMiddlewares(route, openapiRoute, auth) {
     middlewares.push((req, res, next) => auth.authenticate(req, res, next));
   }
 
+  if (route.integrationOnly) {
+    middlewares.push(verifyIntegrationAssertion);
+  }
+
   if (route.upload) {
     middlewares.push(handleFileUpload);
   }
@@ -71,6 +81,70 @@ function buildMiddlewares(route, openapiRoute, auth) {
   middlewares.push(createController(route, openapiRoute));
 
   return middlewares;
+}
+
+function verifyIntegrationAssertion(req, res, next) {
+  try {
+    const [payload, signature, extra] = String(req.headers['x-integration-assertion'] || '').split('.');
+    if (!payload || !signature || extra) throw new Error('Malformed assertion');
+
+    const expectedSignature = createHmac('sha256', config.integrationServiceContextSecret)
+      .update(payload)
+      .digest();
+    const actualSignature = Buffer.from(signature, 'base64url');
+    if (actualSignature.length !== expectedSignature.length
+      || !timingSafeEqual(actualSignature, expectedSignature)) {
+      throw new Error('Invalid assertion signature');
+    }
+
+    const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    const now = Math.floor(Date.now() / 1000);
+    const expectedBodyHash = createHmac('sha256', config.integrationServiceContextSecret)
+      .update(JSON.stringify(req.body ?? {}))
+      .digest('hex');
+    const requestPath = new URL(req.originalUrl, 'http://localhost').pathname;
+    if (claims.audience !== INTEGRATION_AUDIENCE
+      || claims.clientId !== 'vyatsu'
+      || !claims.scopes?.includes(routeScope(req.method, req.path))
+      || claims.issuedAt > now + 5
+      || claims.expiresAt < now
+      || claims.expiresAt - claims.issuedAt > 60
+      || claims.method !== req.method.toUpperCase()
+      || claims.path !== requestPath
+      || claims.bodyHash !== expectedBodyHash) {
+      throw new Error('Assertion does not match request');
+    }
+    return next();
+  } catch {
+    return res.status(401).json({
+      error: { code: 'ERR_UNAUTHORIZED', message: 'Недействительное подтверждение интеграции' },
+    });
+  }
+}
+
+function routeScope(method, path) {
+  if (method === 'POST' && path === '/api/internal/integration/v1/people/claims') {
+    return 'backend:people:claims:import';
+  }
+  if (method === 'POST' && path === '/api/internal/integration/v1/people/eligibility') {
+    return 'backend:people:eligibility:sync';
+  }
+  if (method === 'POST' && path === '/api/internal/integration/v1/identities/claim') {
+    return 'backend:identities:claim';
+  }
+  if (method === 'POST' && path === '/api/internal/integration/v1/identities/authenticate') {
+    return 'backend:identities:authenticate';
+  }
+  if (method === 'POST' && path === '/api/internal/integration/v1/groups/import') {
+    return 'backend:groups:import';
+  }
+  if (method === 'POST' && path === '/api/internal/integration/v1/memberships/import') {
+    return 'backend:memberships:import';
+  }
+  if (method === 'POST' && path === '/api/internal/integration/v1/attendance/identities') {
+    return 'backend:attendance:identity:lookup';
+  }
+  return '';
 }
 
 function createController(route, openapiRoute) {

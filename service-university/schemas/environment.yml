@@ -1,12 +1,16 @@
 type: object
 additionalProperties: false
 required:
+  - INTEGRATION_SERVICE_CONTEXT_SECRET
   - NATS_TOKEN
   - SERVICE_USER_CONTEXT_SECRET
   - POSTGRES_USER
   - POSTGRES_PASSWORD
   - POSTGRES_DB
 properties:
+  INTEGRATION_SERVICE_CONTEXT_SECRET:
+    type: string
+    minLength: 32
   NATS_HOST:
     type: string
     default: 127.0.0.1

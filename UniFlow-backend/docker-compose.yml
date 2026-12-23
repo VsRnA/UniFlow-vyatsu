@@ -75,6 +75,7 @@ services:
       NATS_TOKEN: ${NATS_TOKEN:?Set NATS_TOKEN}
       NATS_QUEUE_NAME: service_academic
       SERVICE_USER_CONTEXT_SECRET: ${SERVICE_USER_CONTEXT_SECRET:?Set SERVICE_USER_CONTEXT_SECRET}
+      INTEGRATION_SERVICE_CONTEXT_SECRET: ${INTEGRATION_SERVICE_CONTEXT_SECRET:?Set INTEGRATION_SERVICE_CONTEXT_SECRET}
       APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Kirov}
       CRON_ENABLE: ${ACADEMIC_CRON_ENABLE:-true}
       POSTGRES_HOST: postgres
@@ -118,6 +119,7 @@ services:
       NATS_TOKEN: ${NATS_TOKEN:?Set NATS_TOKEN}
       NATS_QUEUE_NAME: service_university
       SERVICE_USER_CONTEXT_SECRET: ${SERVICE_USER_CONTEXT_SECRET:?Set SERVICE_USER_CONTEXT_SECRET}
+      INTEGRATION_SERVICE_CONTEXT_SECRET: ${INTEGRATION_SERVICE_CONTEXT_SECRET:?Set INTEGRATION_SERVICE_CONTEXT_SECRET}
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_USER: ${UNIVERSITY_POSTGRES_USER:?Set UNIVERSITY_POSTGRES_USER}
@@ -132,7 +134,20 @@ services:
 
   service-integration:
     build: ../service-integration
+    ports:
+      - "${INTEGRATION_API_PORT:-3002}:3002"
     environment:
+      HTTP_PORT: 3002
+      INTEGRATION_API_TOKEN: ${INTEGRATION_API_TOKEN:?Set INTEGRATION_API_TOKEN}
+      INTEGRATION_SERVICE_CONTEXT_SECRET: ${INTEGRATION_SERVICE_CONTEXT_SECRET:?Set INTEGRATION_SERVICE_CONTEXT_SECRET}
+      CLAIM_CODE_PEPPER: ${CLAIM_CODE_PEPPER:?Set CLAIM_CODE_PEPPER}
+      BACKEND_API_URL: http://app:3001
+      MAX_BOT_TOKEN: ${MAX_BOT_TOKEN:-}
+      MAX_APPLICATION_ID: ${MAX_APPLICATION_ID:-vyatsu-max}
+      VK_APP_SECRET: ${VK_APP_SECRET:-}
+      VK_APPLICATION_ID: ${VK_APPLICATION_ID:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_APPLICATION_ID: ${TELEGRAM_APPLICATION_ID:-vyatsu-telegram}
       NATS_HOST: nats
       NATS_PORT: 4222
       NATS_TOKEN: ${NATS_TOKEN:?Set NATS_TOKEN}
@@ -147,12 +162,18 @@ services:
         condition: service_healthy
       postgres:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     restart: unless-stopped
 
   openapi-builder:
     build:
-      context: .
-      dockerfile: Dockerfile.openapi
+      context: ..
+      dockerfile: UniFlow-backend/Dockerfile.openapi
     volumes:
       - openapi_static:/openapi
 

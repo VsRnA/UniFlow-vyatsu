@@ -1,0 +1,41 @@
+list:
+  get:
+    operationId: exportAttendanceForVyatSU
+    summary: Выгрузить отмеченные записи посещаемости
+    description: Возвращает записи закрытых отметок для одной группы и диапазона дат. Студенты передаются по вузовскому externalPersonId; записи без однозначной вузовской привязки исключаются, их число возвращается отдельно.
+    tags: [Выгрузки]
+    security:
+      - IntegrationBearer: []
+    parameters:
+      - in: query
+        name: groupCode
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 64 }
+      - in: query
+        name: from
+        required: true
+        schema: { type: string, format: date }
+      - in: query
+        name: to
+        required: true
+        schema: { type: string, format: date }
+      - in: query
+        name: page
+        required: false
+        schema: { type: integer, minimum: 1, default: 1 }
+      - in: query
+        name: limit
+        required: false
+        schema: { type: integer, minimum: 1, maximum: 500, default: 100 }
+    responses:
+      '200':
+        description: Страница посещаемости и сведения о несопоставленных аккаунтах.
+        content:
+          application/json:
+            schema: { $ref: '../components/attendance.yml#/AttendanceExportResponse' }
+      '400':
+        $ref: '../components/common.yml#/BadRequest'
+      '401':
+        $ref: '../components/common.yml#/Unauthorized'
+      '503':
+        $ref: '../components/common.yml#/Unavailable'

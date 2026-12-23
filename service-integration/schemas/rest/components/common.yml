@@ -1,0 +1,41 @@
+ErrorResponse:
+  type: object
+  required: [error]
+  properties:
+    error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        requestId: { type: string }
+
+BadRequest:
+  description: Запрос не соответствует контракту.
+  content:
+    application/json:
+      schema: { $ref: '#/ErrorResponse' }
+
+Unauthorized:
+  description: Требуется действительный токен интеграции.
+  content:
+    application/json:
+      schema: { $ref: '#/ErrorResponse' }
+
+Conflict:
+  description: Ключ идемпотентности использован для другого запроса или импорт уже выполняется.
+  content:
+    application/json:
+      schema: { $ref: '#/ErrorResponse' }
+
+NotFound:
+  description: Импорт не найден.
+  content:
+    application/json:
+      schema: { $ref: '#/ErrorResponse' }
+
+Unavailable:
+  description: Сервис данных временно недоступен.
+  content:
+    application/json:
+      schema: { $ref: '#/ErrorResponse' }

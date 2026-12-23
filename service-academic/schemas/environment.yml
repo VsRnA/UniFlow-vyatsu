@@ -3,6 +3,7 @@ additionalProperties: false
 required:
   - NATS_TOKEN
   - SERVICE_USER_CONTEXT_SECRET
+  - INTEGRATION_SERVICE_CONTEXT_SECRET
   - POSTGRES_USER
   - POSTGRES_PASSWORD
   - POSTGRES_DB
@@ -20,6 +21,9 @@ properties:
     type: string
     minLength: 1
   SERVICE_USER_CONTEXT_SECRET:
+    type: string
+    minLength: 32
+  INTEGRATION_SERVICE_CONTEXT_SECRET:
     type: string
     minLength: 32
   NATS_QUEUE_NAME:

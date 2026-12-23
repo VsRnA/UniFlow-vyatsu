@@ -6,7 +6,7 @@ import { UnauthorizedError } from '#errors';
 
 export default async ({ payload }) => {
   const user = await rUsers.findByEmail(payload.email.trim().toLowerCase());
-  if (!user || !(await bcrypt.compare(payload.password, user.passwordHash))) {
+  if (!user?.passwordHash || !(await bcrypt.compare(payload.password, user.passwordHash))) {
     throw new UnauthorizedError('Неверный email или пароль');
   }
 

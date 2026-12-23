@@ -10,3 +10,7 @@ paths:
     $ref: './paths/announcements.yml#/v1.list'
   university.announcements.v1.create:
     $ref: './paths/announcements.yml#/v1.create'
+  university.catalog.v1.importBatch:
+    $ref: './paths/catalog.yml#/v1.importBatch'
+  university.people.v1.getAcademicContext:
+    $ref: './paths/catalog.yml#/v1.getAcademicContext'

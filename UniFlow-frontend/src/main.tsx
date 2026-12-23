@@ -1,8 +1,45 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { LayoutDashboard, CalendarDays, BookOpen, ClipboardCheck, GraduationCap, CalendarRange, MessagesSquare, Search, ChartNoAxesCombined, Bell, ChevronRight, ChevronLeft, Clock3, X, Settings, FileText, UserRound, Sparkles, CircleHelp, PanelTop, CheckCircle2 } from 'lucide-react';
 import { lessons, assignments, events } from './data';
 import './style.css';
+
+type BotProvider = 'max' | 'vk' | 'telegram';
+type BotLaunch = { provider: BotProvider; launchData: string } | null;
+
+declare global {
+ interface Window {
+  WebApp?: { initData?: string };
+  Telegram?: { WebApp?: { initData?: string; ready?: () => void } };
+ }
+}
+
+function readBotLaunch(): BotLaunch {
+ const telegramData = window.Telegram?.WebApp?.initData;
+ if (telegramData) return { provider:'telegram', launchData:telegramData };
+
+ const maxData = window.WebApp?.initData;
+ if (maxData) return { provider:'max', launchData:maxData };
+
+ const hashParams = new URLSearchParams(window.location.hash.slice(1));
+ const maxHashData = hashParams.get('WebAppData');
+ if (maxHashData) return { provider:'max', launchData:window.location.hash.slice(1) };
+
+ const vkData = window.location.search.slice(1);
+ if (new URLSearchParams(vkData).has('vk_user_id')) return { provider:'vk', launchData:vkData };
+ return null;
+}
+
+async function postBotIdentity(path:string, payload:Record<string,string>) {
+ const response = await fetch(`/api/bot/v1/identities/${path}`, {
+  method:'POST',
+  headers:{'content-type':'application/json'},
+  body:JSON.stringify(payload),
+ });
+ const result = await response.json().catch(()=>null);
+ if (!response.ok) throw new Error(result?.error?.message || 'Не удалось войти в UniFlow');
+ return result.data as {token:string; tokenType:string; expiresIn:string|number};
+}
 
 const nav = [
  { id:'day', label:'Мой день', icon:LayoutDashboard },
@@ -24,6 +61,39 @@ const stories = [
  {title:'Всё о нашей нескучной жизни',category:'Студенческая жизнь',image:'/news/student-life.svg',body:'Новости студенческой жизни, мероприятия, проекты и инициативы студентов ВятГУ. Демонстрационная публикация.',url:'https://www.vyatsu.ru/'},
 ];
 function App(){
+ const [launch]=useState<BotLaunch>(()=>readBotLaunch());
+ const [authStatus,setAuthStatus]=useState<'checking'|'claim'|'ready'|'error'>(launch?'checking':'claim');
+ const [authError,setAuthError]=useState('');
+ const [studentEmail,setStudentEmail]=useState('');
+ const [claimCode,setClaimCode]=useState('');
+ const [sessionToken,setSessionToken]=useState('');
+ const [claimBusy,setClaimBusy]=useState(false);
+ useEffect(()=>{
+  if(launch?.provider==='telegram')window.Telegram?.WebApp?.ready?.();
+  if(!launch){setAuthStatus('claim');return}
+  let active=true;
+  postBotIdentity('authenticate',{provider:launch.provider,launchData:launch.launchData})
+   .then(({token})=>{if(active){setSessionToken(token);setAuthStatus('ready')}})
+   .catch((error:Error)=>{if(active){setAuthError(error.message);setAuthStatus(error.message.includes('не привязан')?'claim':'error')}});
+  return ()=>{active=false};
+ },[launch]);
+ const submitClaim=async(event:React.FormEvent<HTMLFormElement>)=>{
+  event.preventDefault();
+  if(!launch)return;
+  setClaimBusy(true);
+  setAuthError('');
+  try{
+   const {token}=await postBotIdentity('claim',{
+    provider:launch.provider,
+    launchData:launch.launchData,
+    email:studentEmail.trim(),
+    claimCode:claimCode.trim(),
+   });
+   setSessionToken(token);
+   setAuthStatus('ready');
+  }catch(error){setAuthError((error as Error).message)}
+  finally{setClaimBusy(false)}
+ };
  const [page,setPage]=useState<Page>('day');
  const [returnPage,setReturnPage]=useState<Page>('day');
  const [role,setRole]=useState<'Студент'|'Преподаватель'>('Студент');
@@ -47,6 +117,13 @@ function App(){
  const swiped=React.useRef(false);
  const [attOpen,setAttOpen]=useState(false);
  const [toast,setToast]=useState('');
+ if(authStatus!=='ready')return <main className="auth-screen"><section className="auth-card"><div className="brand-icon">U</div><p className="eyebrow">ВХОД В UNIFLOW</p><h1>Подтвердите аккаунт ВятГУ</h1><p className="muted">Введите вузовскую почту и одноразовый код, который ВятГУ отправил вам.</p>
+  {!launch&&<div className="auth-message">Откройте UniFlow из бота MAX, VK или Telegram, чтобы продолжить.</div>}
+  {authStatus==='checking'&&<div className="auth-message">Проверяем привязку аккаунта…</div>}
+  {authStatus==='error'&&<div className="auth-error">{authError || 'Не удалось проверить запуск приложения. Откройте UniFlow через бота ещё раз.'}</div>}
+  {launch&&<form className="auth-form" onSubmit={submitClaim}><label className="field">Почта ВятГУ<input type="email" autoComplete="email" required value={studentEmail} onChange={event=>setStudentEmail(event.target.value)} placeholder="student@vyatsu.ru"/></label><label className="field">Одноразовый код<input required minLength={8} maxLength={128} autoComplete="one-time-code" value={claimCode} onChange={event=>setClaimCode(event.target.value)} placeholder="Код из письма"/></label>{authError&&<div className="auth-error">{authError}</div>}<button className="primary w-full" disabled={claimBusy}>{claimBusy?'Проверяем код…':'Подтвердить и войти'}</button></form>}
+  <small className="muted">{sessionToken?'Сеанс подтверждён.':'Код привязки одноразовый и действует ограниченное время.'}</small>
+ </section></main>;
  const dateAt=(offset:number)=>new Date(2026,11,21+offset);
  const dateLabel=(offset:number)=>dateAt(offset).toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
  const go=(p:Page)=>{if(p==='day'){setDay(0);setWeek(0)}if(p==='notifications'&&page!=='notifications')setReturnPage(page);setPage(p);if(p!=='notifications'){setSubject(null);setTab('Задания');setFilter('Все')};setDetail(null);setQuery('');window.scrollTo(0,0)};
@@ -87,7 +164,8 @@ function App(){
     <button className="icon-btn header-bell relative" aria-label="Уведомления" onClick={()=>go('notifications')}><Bell size={21}/><i className="dot"/></button>
     <button className="icon-btn header-profile" aria-label="Профиль" onClick={()=>go('settings')}><UserRound size={22}/></button>
    </header>
-   <div className="content">
+    <div className="content">
+    <div className="demo-banner">Аккаунт подтверждён. Разделы интерфейса пока показывают демонстрационные данные.</div>
     {page==='notifications'&&<button className="back-link notification-back" onClick={()=>setPage(returnPage)}><ChevronLeft size={18}/> Назад</button>}
     {page!=='day'&&<div className="heading"><div><h1>{titles[page]}</h1></div></div>}
     {page==='day'&&<div className="home-view compact-home">

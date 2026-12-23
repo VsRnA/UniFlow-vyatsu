@@ -15,6 +15,8 @@
   },
   "dependencies": {
     "ajv": "8.11.0",
+    "exceljs": "4.4.0",
+    "express": "4.22.3",
     "dotenv": "18.0.10",
     "json-schema-ref-parser": "9.0.9",
     "nats": "2.8.0",

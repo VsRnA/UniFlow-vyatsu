@@ -1,0 +1,198 @@
+importClaims:
+  post:
+    operationId: importUniversityIdentityClaims
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [sourceId, sourceVersion, claims]
+            properties:
+              sourceId: { type: string, minLength: 1, maxLength: 64 }
+              sourceVersion: { type: string, minLength: 1, maxLength: 128 }
+              claims:
+                type: array
+                minItems: 1
+                maxItems: 500
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [externalPersonId, email, firstName, lastName, status, hasActiveMembership]
+                  properties:
+                    externalPersonId: { type: string, minLength: 1, maxLength: 128 }
+                    email: { type: string, format: email, maxLength: 254 }
+                    firstName: { type: string, minLength: 1, maxLength: 100 }
+                    lastName: { type: string, minLength: 1, maxLength: 100 }
+                    middleName: { type: string, maxLength: 100, nullable: true }
+                    status: { type: string, enum: [active, inactive] }
+                    hasActiveMembership: { type: boolean }
+                    verifier: { type: string, pattern: '^[a-f0-9]{64}$', nullable: true }
+                    expiresAt: { type: string, format: date-time, nullable: true }
+    responses:
+      '200':
+        description: Коды привязки сохранены
+syncIdentityEligibility:
+  post:
+    operationId: syncUniversityIdentityEligibility
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [sourceId, identityEligibility]
+            properties:
+              sourceId: { type: string, minLength: 1, maxLength: 64 }
+              identityEligibility:
+                type: array
+                maxItems: 500
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [externalPersonId, hasActiveMembership]
+                  properties:
+                    externalPersonId: { type: string, minLength: 1, maxLength: 128 }
+                    hasActiveMembership: { type: boolean }
+    responses:
+      '200': { description: Eligibility привязки пересчитан по вузовским связям }
+claimIdentity:
+  post:
+    operationId: claimUniversityIdentity
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [sourceId, email, verifier, provider, applicationId, externalUserId]
+            properties:
+              sourceId: { type: string, minLength: 1, maxLength: 64 }
+              email: { type: string, format: email, maxLength: 254 }
+              verifier: { type: string, pattern: '^[a-f0-9]{64}$' }
+              provider: { type: string, enum: [max, vk, telegram] }
+              applicationId: { type: string, minLength: 1, maxLength: 128 }
+              externalUserId: { type: string, minLength: 1, maxLength: 128 }
+    responses:
+      '200':
+        description: Учётная запись привязана к каналу; ответ содержит JWT для первого входа
+authenticateIdentity:
+  post:
+    operationId: authenticateUniversityIdentity
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [provider, applicationId, externalUserId]
+            properties:
+              provider: { type: string, enum: [max, vk, telegram] }
+              applicationId: { type: string, minLength: 1, maxLength: 128 }
+              externalUserId: { type: string, minLength: 1, maxLength: 128 }
+    responses:
+      '200':
+        description: Возвращает JWT для уже привязанного внешнего аккаунта
+importGroups:
+  post:
+    operationId: importUniversityGroups
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [sourceId, sourceVersion, groups]
+            properties:
+              sourceId: { type: string, minLength: 1, maxLength: 64 }
+              sourceVersion: { type: string, minLength: 1, maxLength: 128 }
+              groups:
+                type: array
+                minItems: 1
+                maxItems: 500
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [externalId, code, name, status]
+                  properties:
+                    externalId: { type: string, minLength: 1, maxLength: 128 }
+                    code: { type: string, minLength: 1, maxLength: 64 }
+                    name: { type: string, minLength: 1, maxLength: 128 }
+                    status: { type: string, enum: [active, inactive, archived] }
+    responses:
+      '200': { description: Учебные группы синхронизированы }
+importMemberships:
+  post:
+    operationId: importUniversityMemberships
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [sourceId, sourceVersion, memberships]
+            properties:
+              sourceId: { type: string, minLength: 1, maxLength: 64 }
+              sourceVersion: { type: string, minLength: 1, maxLength: 128 }
+              memberships:
+                type: array
+                minItems: 1
+                maxItems: 500
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [externalId, personExternalId, groupExternalId, role, status]
+                  properties:
+                    externalId: { type: string, minLength: 1, maxLength: 128 }
+                    personExternalId: { type: string, minLength: 1, maxLength: 128 }
+                    groupExternalId: { type: string, minLength: 1, maxLength: 128 }
+                    role: { type: string, enum: [student, teacher, curator] }
+                    status: { type: string, enum: [active, inactive] }
+                    validFrom: { type: string, format: date }
+                    validTo: { type: string, format: date }
+              identityEligibility:
+                type: array
+                maxItems: 500
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [externalPersonId, hasActiveMembership]
+                  properties:
+                    externalPersonId: { type: string, minLength: 1, maxLength: 128 }
+                    hasActiveMembership: { type: boolean }
+    responses:
+      '200': { description: Учебные членства синхронизированы }
+resolveAttendanceIdentities:
+  post:
+    operationId: resolveUniversityAttendanceIdentities
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [sourceId, userIds]
+            properties:
+              sourceId: { type: string, minLength: 1, maxLength: 64 }
+              userIds:
+                type: array
+                minItems: 1
+                maxItems: 500
+                uniqueItems: true
+                items: { type: integer, minimum: 1 }
+    responses:
+      '200': { description: Соответствия внутренних и вузовских ID для текущей страницы посещаемости }

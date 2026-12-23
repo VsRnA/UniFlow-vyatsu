@@ -1,20 +1,30 @@
 import nats from '#infrastructure/nats.js';
 import { subscribeNats } from '#infrastructure/natsSubscribe.js';
 import { closeDatabase, connectDatabase } from '#infrastructure/sequelize.js';
-import { validateConfig } from '#config';
+import createHttpServer from '#infrastructure/http.js';
+import config, { validateConfig } from '#config';
+
+let httpServer;
 
 try {
   await validateConfig();
   await nats.initConnection();
   await connectDatabase();
   await subscribeNats();
-  console.info('Integration service is ready');
+  await new Promise((resolve, reject) => {
+    httpServer = createHttpServer().listen(config.HTTP_PORT, resolve);
+    httpServer.once('error', reject);
+  });
+  console.info(`Integration service is ready on HTTP port ${config.HTTP_PORT}`);
 
   let shuttingDown = false;
   async function shutdown(signal) {
     if (shuttingDown) return;
     shuttingDown = true;
     console.info(`Integration service shutting down (${signal})`);
+    if (httpServer?.listening) {
+      await new Promise((resolve) => httpServer.close(resolve));
+    }
     await Promise.all([nats.drain(), closeDatabase()]);
   }
 
@@ -29,5 +39,6 @@ try {
 } catch (error) {
   console.error('Integration service startup failed:', error);
   process.exitCode = 1;
+  if (httpServer?.listening) await new Promise((resolve) => httpServer.close(resolve));
   await Promise.allSettled([nats.close(), closeDatabase()]);
 }

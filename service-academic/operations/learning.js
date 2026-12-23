@@ -22,6 +22,7 @@ import listAttendance from '../controllers/attendance/list.js';
 import correctAttendance from '../controllers/attendance/correct.js';
 import closeAttendance from '../controllers/attendance/close.js';
 import getMyAttendance from '../controllers/attendance/getMine.js';
+import exportAttendanceForIntegration from '../controllers/attendance/exportForIntegration.js';
 import listCourseAnnouncements from '../controllers/courseAnnouncement/list.js';
 import createCourseAnnouncement from '../controllers/courseAnnouncement/create.js';
 
@@ -50,6 +51,7 @@ export default {
   correctAttendance: { handler: correctAttendance },
   closeAttendance: { handler: closeAttendance },
   getMyAttendance: { handler: getMyAttendance },
+  exportAttendanceForIntegration: { handler: exportAttendanceForIntegration },
   listCourseAnnouncements: { handler: listCourseAnnouncements },
   createCourseAnnouncement: { handler: createCourseAnnouncement },
 };

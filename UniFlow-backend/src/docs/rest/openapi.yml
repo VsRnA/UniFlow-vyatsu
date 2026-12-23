@@ -1,7 +1,7 @@
 openapi: 3.0.4
 info:
   title: UniFlow API
-  description: Публичный API UniFlow
+  description: Пользовательский REST API UniFlow
   version: 0.1.0
 servers:
   - url: http://localhost:3001

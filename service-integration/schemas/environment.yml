@@ -1,11 +1,58 @@
 type: object
 additionalProperties: false
 required:
+  - HTTP_PORT
+  - INTEGRATION_API_TOKEN
+  - INTEGRATION_SERVICE_CONTEXT_SECRET
+  - CLAIM_CODE_PEPPER
+  - BACKEND_API_URL
+  - MAX_BOT_TOKEN
+  - MAX_APPLICATION_ID
+  - VK_APP_SECRET
+  - VK_APPLICATION_ID
+  - TELEGRAM_BOT_TOKEN
+  - TELEGRAM_APPLICATION_ID
   - NATS_TOKEN
   - POSTGRES_USER
   - POSTGRES_PASSWORD
   - POSTGRES_DB
 properties:
+  HTTP_PORT:
+    type: integer
+    default: 3002
+    minimum: 1
+    maximum: 65535
+  INTEGRATION_API_TOKEN:
+    type: string
+    minLength: 32
+  INTEGRATION_SERVICE_CONTEXT_SECRET:
+    type: string
+    minLength: 32
+  CLAIM_CODE_PEPPER:
+    type: string
+    minLength: 32
+  BACKEND_API_URL:
+    type: string
+    default: http://127.0.0.1:3001
+    minLength: 1
+  MAX_BOT_TOKEN:
+    type: string
+    default: ''
+  MAX_APPLICATION_ID:
+    type: string
+    default: ''
+  VK_APP_SECRET:
+    type: string
+    default: ''
+  VK_APPLICATION_ID:
+    type: string
+    default: ''
+  TELEGRAM_BOT_TOKEN:
+    type: string
+    default: ''
+  TELEGRAM_APPLICATION_ID:
+    type: string
+    default: ''
   NATS_HOST:
     type: string
     default: 127.0.0.1

@@ -1,0 +1,237 @@
+FacultyRecord:
+  type: object
+  additionalProperties: false
+  required: [externalId, name, status]
+  properties:
+    externalId: { type: string, minLength: 1, maxLength: 128 }
+    name: { type: string, minLength: 1, maxLength: 254 }
+    shortName: { type: string, maxLength: 128 }
+    parentFacultyExternalId: { type: string, maxLength: 128 }
+    status: { type: string, enum: [active, inactive] }
+ProgramRecord:
+  type: object
+  additionalProperties: false
+  required: [externalId, facultyExternalId, code, name, status]
+  properties:
+    externalId: { type: string, minLength: 1, maxLength: 128 }
+    facultyExternalId: { type: string, minLength: 1, maxLength: 128 }
+    code: { type: string, minLength: 1, maxLength: 128 }
+    name: { type: string, minLength: 1, maxLength: 254 }
+    degreeLevel: { type: string, maxLength: 64 }
+    status: { type: string, enum: [active, inactive] }
+AcademicPeriodRecord:
+  type: object
+  additionalProperties: false
+  required: [externalId, name, startsOn, endsOn, status]
+  properties:
+    externalId: { type: string, minLength: 1, maxLength: 128 }
+    code: { type: string, maxLength: 128 }
+    name: { type: string, minLength: 1, maxLength: 254 }
+    startsOn: { type: string, format: date }
+    endsOn: { type: string, format: date }
+    status: { type: string, enum: [active, inactive, archived] }
+DisciplineRecord:
+  type: object
+  additionalProperties: false
+  required: [externalId, code, name, status]
+  properties:
+    externalId: { type: string, minLength: 1, maxLength: 128 }
+    code: { type: string, minLength: 1, maxLength: 128 }
+    name: { type: string, minLength: 1, maxLength: 254 }
+    status: { type: string, enum: [active, inactive, archived] }
+GroupRecord:
+  type: object
+  additionalProperties: false
+  required: [externalId, facultyExternalId, programExternalId, periodExternalId, code, name, status]
+  properties:
+    externalId: { type: string, minLength: 1, maxLength: 128 }
+    facultyExternalId: { type: string, minLength: 1, maxLength: 128 }
+    programExternalId: { type: string, minLength: 1, maxLength: 128 }
+    periodExternalId: { type: string, minLength: 1, maxLength: 128 }
+    code: { type: string, minLength: 1, maxLength: 64 }
+    name: { type: string, minLength: 1, maxLength: 128 }
+    studyYear: { type: integer, minimum: 1, maximum: 12 }
+    status: { type: string, enum: [active, inactive, archived] }
+PersonRecord:
+  type: object
+  additionalProperties: false
+  required: [externalPersonId, email, firstName, lastName, personType, status]
+  properties:
+    externalPersonId: { type: string, minLength: 1, maxLength: 128 }
+    email: { type: string, format: email, maxLength: 254 }
+    firstName: { type: string, minLength: 1, maxLength: 100 }
+    lastName: { type: string, minLength: 1, maxLength: 100 }
+    middleName: { type: string, maxLength: 100, nullable: true }
+    personType: { type: string, enum: [student, employee] }
+    status: { type: string, enum: [active, inactive] }
+    claimCode:
+      type: string
+      minLength: 8
+      maxLength: 128
+      description: Одноразовый код. Передаётся только в Integration и не хранится в исходном виде.
+    claimCodeExpiresAt: { type: string, format: date-time }
+MembershipRecord:
+  type: object
+  additionalProperties: false
+  required: [externalId, personExternalId, groupExternalId, periodExternalId, role, status]
+  properties:
+    externalId: { type: string, minLength: 1, maxLength: 128 }
+    personExternalId: { type: string, minLength: 1, maxLength: 128 }
+    groupExternalId: { type: string, minLength: 1, maxLength: 128 }
+    periodExternalId: { type: string, minLength: 1, maxLength: 128 }
+    role: { type: string, enum: [student, teacher, curator] }
+    validFrom: { type: string, format: date }
+    validTo: { type: string, format: date }
+    status: { type: string, enum: [active, inactive] }
+TeachingAssignmentRecord:
+  type: object
+  additionalProperties: false
+  required: [externalId, disciplineExternalId, groupExternalId, periodExternalId, teacherExternalId, status]
+  properties:
+    externalId: { type: string, minLength: 1, maxLength: 128 }
+    disciplineExternalId: { type: string, minLength: 1, maxLength: 128 }
+    groupExternalId: { type: string, minLength: 1, maxLength: 128 }
+    periodExternalId: { type: string, minLength: 1, maxLength: 128 }
+    teacherExternalId: { type: string, minLength: 1, maxLength: 128 }
+    validFrom: { type: string, format: date }
+    validTo: { type: string, format: date }
+    status: { type: string, enum: [active, inactive] }
+ScheduleRecord:
+  type: object
+  additionalProperties: false
+  required: [externalId, date, subject, startsAt, endsAt, lessonType, status]
+  properties:
+    externalId: { type: string, minLength: 1, maxLength: 128 }
+    assignmentExternalId: { type: string, maxLength: 128 }
+    date: { type: string, format: date }
+    subject: { type: string, minLength: 1, maxLength: 254 }
+    startsAt: { type: string, format: time }
+    endsAt: { type: string, format: time }
+    room: { type: string, maxLength: 128 }
+    teacher: { type: string, maxLength: 254 }
+    lessonType: { type: string, maxLength: 64 }
+    subgroup: { type: string, maxLength: 64 }
+    status: { type: string, enum: [active, cancelled] }
+
+ImportItem:
+  type: object
+  additionalProperties: false
+  required: [externalId, status]
+  properties:
+    externalId: { type: string }
+    status: { type: string, enum: [accepted, rejected] }
+    errorCode: { type: string }
+    identityStatus: { type: string, enum: [ready, pending_membership, inactive, not_requested] }
+ImportResult:
+  type: object
+  additionalProperties: false
+  required: [id, dataset, sourceVersion, status, receivedCount, acceptedCount, rejectedCount, items]
+  properties:
+    id: { type: string, format: uuid }
+    dataset: { type: string, enum: [faculties, programs, academic-periods, disciplines, groups, people, memberships, teaching-assignments, schedule] }
+    sourceVersion: { type: string }
+    status: { type: string, enum: [processing, completed, failed] }
+    receivedCount: { type: integer, minimum: 0 }
+    acceptedCount: { type: integer, minimum: 0 }
+    rejectedCount: { type: integer, minimum: 0 }
+    errorCode: { type: string }
+    items: { type: array, items: { $ref: '#/ImportItem' } }
+    createdAt: { type: string, format: date-time }
+    updatedAt: { type: string, format: date-time }
+ImportResultResponse:
+  type: object
+  additionalProperties: false
+  required: [data]
+  properties:
+    data: { $ref: '#/ImportResult' }
+ImportRequest:
+  oneOf:
+    - { $ref: '#/FacultyBatch' }
+    - { $ref: '#/ProgramBatch' }
+    - { $ref: '#/AcademicPeriodBatch' }
+    - { $ref: '#/DisciplineBatch' }
+    - { $ref: '#/GroupBatch' }
+    - { $ref: '#/PeopleBatch' }
+    - { $ref: '#/MembershipBatch' }
+    - { $ref: '#/TeachingAssignmentBatch' }
+    - { $ref: '#/ScheduleBatch' }
+FacultyBatch:
+  type: object
+  additionalProperties: false
+  required: [dataset, sourceVersion, records]
+  properties:
+    dataset: { type: string, enum: [faculties] }
+    sourceVersion: { type: string, minLength: 1, maxLength: 128 }
+    records: { type: array, minItems: 1, maxItems: 500, items: { $ref: '#/FacultyRecord' } }
+ProgramBatch:
+  type: object
+  additionalProperties: false
+  required: [dataset, sourceVersion, records]
+  properties:
+    dataset: { type: string, enum: [programs] }
+    sourceVersion: { type: string, minLength: 1, maxLength: 128 }
+    records: { type: array, minItems: 1, maxItems: 500, items: { $ref: '#/ProgramRecord' } }
+AcademicPeriodBatch:
+  type: object
+  additionalProperties: false
+  required: [dataset, sourceVersion, records]
+  properties:
+    dataset: { type: string, enum: [academic-periods] }
+    sourceVersion: { type: string, minLength: 1, maxLength: 128 }
+    records: { type: array, minItems: 1, maxItems: 500, items: { $ref: '#/AcademicPeriodRecord' } }
+DisciplineBatch:
+  type: object
+  additionalProperties: false
+  required: [dataset, sourceVersion, records]
+  properties:
+    dataset: { type: string, enum: [disciplines] }
+    sourceVersion: { type: string, minLength: 1, maxLength: 128 }
+    records: { type: array, minItems: 1, maxItems: 500, items: { $ref: '#/DisciplineRecord' } }
+GroupBatch:
+  type: object
+  additionalProperties: false
+  required: [dataset, sourceVersion, records]
+  properties:
+    dataset: { type: string, enum: [groups] }
+    sourceVersion: { type: string, minLength: 1, maxLength: 128 }
+    records: { type: array, minItems: 1, maxItems: 500, items: { $ref: '#/GroupRecord' } }
+PeopleBatch:
+  type: object
+  additionalProperties: false
+  required: [dataset, sourceVersion, records]
+  properties:
+    dataset: { type: string, enum: [people] }
+    sourceVersion: { type: string, minLength: 1, maxLength: 128 }
+    records: { type: array, minItems: 1, maxItems: 500, items: { $ref: '#/PersonRecord' } }
+MembershipBatch:
+  type: object
+  additionalProperties: false
+  required: [dataset, sourceVersion, records]
+  properties:
+    dataset: { type: string, enum: [memberships] }
+    sourceVersion: { type: string, minLength: 1, maxLength: 128 }
+    records: { type: array, minItems: 1, maxItems: 500, items: { $ref: '#/MembershipRecord' } }
+TeachingAssignmentBatch:
+  type: object
+  additionalProperties: false
+  required: [dataset, sourceVersion, records]
+  properties:
+    dataset: { type: string, enum: [teaching-assignments] }
+    sourceVersion: { type: string, minLength: 1, maxLength: 128 }
+    records: { type: array, minItems: 1, maxItems: 500, items: { $ref: '#/TeachingAssignmentRecord' } }
+ScheduleBatch:
+  type: object
+  additionalProperties: false
+  required: [dataset, sourceVersion, scope, records]
+  properties:
+    dataset: { type: string, enum: [schedule] }
+    sourceVersion: { type: string, minLength: 1, maxLength: 128 }
+    scope:
+      type: object
+      additionalProperties: false
+      required: [groupExternalId, from, to]
+      properties:
+        groupExternalId: { type: string, minLength: 1, maxLength: 128 }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+    records: { type: array, maxItems: 500, items: { $ref: '#/ScheduleRecord' } }

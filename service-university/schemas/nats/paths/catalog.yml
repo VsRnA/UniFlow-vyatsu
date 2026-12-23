@@ -1,0 +1,42 @@
+v1.importBatch:
+  request:
+    operationId: importUniversityCatalogBatch
+    description: Импортировать связанный набор данных от доверенного интеграционного сервиса
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '../components/catalog.yml#/CatalogImportEnvelope' }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema: { $ref: '../components/catalog.yml#/CatalogImportResult' }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }
+v1.getAcademicContext:
+  request:
+    operationId: getUniversityPersonAcademicContext
+    description: Найти активное вузовское обучение человека по его вузовской почте
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [sourceId, email]
+            properties:
+              sourceId: { type: string, minLength: 1, maxLength: 64 }
+              email: { type: string, format: email, maxLength: 254 }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema: { $ref: '../components/catalog.yml#/AcademicContextResult' }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }

@@ -10,7 +10,7 @@ type BotLaunch = { provider: BotProvider; launchData: string } | null;
 declare global {
  interface Window {
   WebApp?: { initData?: string };
-  Telegram?: { WebApp?: { initData?: string; ready?: () => void } };
+  Telegram?: { WebApp?: { initData?: string; ready?: () => void; expand?: () => void; requestFullscreen?: () => void } };
  }
 }
 
@@ -69,7 +69,12 @@ function App(){
  const [sessionToken,setSessionToken]=useState('');
  const [claimBusy,setClaimBusy]=useState(false);
  useEffect(()=>{
-  if(launch?.provider==='telegram')window.Telegram?.WebApp?.ready?.();
+  if(launch?.provider==='telegram'){
+   const telegramWebApp=window.Telegram?.WebApp;
+   telegramWebApp?.ready?.();
+   telegramWebApp?.expand?.();
+   telegramWebApp?.requestFullscreen?.();
+  }
   if(!launch){setAuthStatus('claim');return}
   let active=true;
   postBotIdentity('authenticate',{provider:launch.provider,launchData:launch.launchData})

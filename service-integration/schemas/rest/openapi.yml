@@ -4,8 +4,8 @@ info:
   description: Импорт вузовских данных; согласованные выгрузки добавляются отдельными контрактами
   version: 1.0.0
 servers:
-  - url: http://localhost:3002
-    description: Локальное окружение Docker
+  - url: /
+    description: Same-origin Integration API proxy
 security:
   - IntegrationBearer: []
 paths:

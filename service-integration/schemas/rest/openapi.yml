@@ -14,7 +14,7 @@ paths:
   /api/integration/v1/imports/excel:
     $ref: './paths/imports.yml#/createExcel'
   /api/integration/v1/imports/{importId}:
-    $ref: './paths/imports.yml#/get'
+    $ref: './paths/imports.yml#/getImport'
   /api/integration/v1/templates/catalog:
     $ref: './paths/imports.yml#/catalogTemplate'
   /api/integration/v1/templates/catalog.xlsx:

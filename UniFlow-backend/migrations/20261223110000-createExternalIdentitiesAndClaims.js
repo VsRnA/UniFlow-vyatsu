@@ -1,5 +1,4 @@
-/** @type {Migration} */
-export default {
+module.exports = {
   async up(queryInterface, DataTypes) {
     await queryInterface.changeColumn('users', 'password_hash', {
       type: DataTypes.STRING(60),

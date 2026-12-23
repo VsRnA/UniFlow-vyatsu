@@ -144,27 +144,28 @@ downloadCatalogTemplate:
             schema: { type: string, format: binary }
       '401':
         $ref: '../components/common.yml#/Unauthorized'
-get:
-  operationId: getVyatSUImport
-  summary: Получить статус импорта
-  tags: [Импорт]
-  security:
-    - IntegrationBearer: []
-  parameters:
-    - in: path
-      name: importId
-      required: true
-      schema:
-        type: string
-        format: uuid
-  responses:
-    '200':
-      description: Статус импорта и результат обработки по внешним ID.
-      content:
-        application/json:
-          schema:
-            $ref: '../components/catalog.yml#/ImportResultResponse'
-    '401':
-      $ref: '../components/common.yml#/Unauthorized'
-    '404':
-      $ref: '../components/common.yml#/NotFound'
+getImport:
+  get:
+    operationId: getVyatSUImport
+    summary: Получить статус импорта
+    tags: [Импорт]
+    security:
+      - IntegrationBearer: []
+    parameters:
+      - in: path
+        name: importId
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Статус импорта и результат обработки по внешним ID.
+        content:
+          application/json:
+            schema:
+              $ref: '../components/catalog.yml#/ImportResultResponse'
+      '401':
+        $ref: '../components/common.yml#/Unauthorized'
+      '404':
+        $ref: '../components/common.yml#/NotFound'

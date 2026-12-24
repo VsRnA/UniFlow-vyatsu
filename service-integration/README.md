@@ -58,7 +58,7 @@ The bot-facing routes do not use the university API bearer token:
 
 Integration validates the platform signature and a five-minute freshness window, extracts the provider-scoped user ID, then calls Backend over a signed internal request. Configure `MAX_BOT_TOKEN`/`MAX_APPLICATION_ID`, `VK_APP_SECRET`/`VK_APPLICATION_ID`, and `TELEGRAM_BOT_TOKEN`/`TELEGRAM_APPLICATION_ID` through deployment secrets. An unset platform credential disables that provider. A provider user ID alone is not proof of identity.
 
-When `TELEGRAM_BOT_TOKEN` is configured, Integration polls Telegram updates and replies to private `/start` messages with a Mini App button. `TELEGRAM_WEBAPP_URL` sets the button URL and defaults to `https://app-hs.dcmail.ru`.
+When `TELEGRAM_BOT_TOKEN` is configured, Integration polls Telegram updates and replies to private `/start` messages with a Mini App button. When `MAX_BOT_TOKEN` is configured, it polls MAX updates and replies to `bot_started` and `/start` events with a Mini App button. Both use `TELEGRAM_WEBAPP_URL` for the Mini App URL; it defaults to `https://app-hs.dcmail.ru`. MAX long polling is intended for initial integration; MAX recommends webhooks for production because polling has rate and event-retention limits.
 
 ## Run locally
 

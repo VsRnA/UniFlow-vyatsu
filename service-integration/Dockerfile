@@ -1,4 +1,5 @@
 FROM node:24-alpine
+RUN apk add --no-cache ca-certificates && update-ca-certificates
 WORKDIR /app
 
 COPY package*.json ./

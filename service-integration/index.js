@@ -26,7 +26,6 @@ try {
   });
   maxBot = startMaxBot({
     token: config.MAX_BOT_TOKEN,
-    webAppUrl: config.TELEGRAM_WEBAPP_URL,
   });
 
   let shuttingDown = false;

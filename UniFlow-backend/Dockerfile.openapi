@@ -4,6 +4,7 @@ COPY ./service-integration/schemas/rest /build/integration
 COPY ./service-integration/scripts/build-public-spec.js /build/build-public-spec.js
 WORKDIR /build
 RUN npm init -y \
+  && npm pkg set type=module \
   && npm install rapidoc@15.2.1 js-yaml@4.1.0 json-schema-ref-parser@9.0.9 --omit=dev \
   && mkdir public \
   && cp -rp node_modules/rapidoc/dist/rapidoc-min.js public/rapidoc-min.js \

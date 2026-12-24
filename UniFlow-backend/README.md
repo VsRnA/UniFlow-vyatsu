@@ -11,6 +11,18 @@ docker compose logs -f app
 
 Frontend доступен на порту `FRONTEND_PORT` (по умолчанию 8080), документация Backend API — на http://localhost:8081, Integration API — на http://localhost:8082. Пользовательский API слушает `HTTP_PORT` (по умолчанию 3001), интеграционный API ВятГУ — `INTEGRATION_API_PORT` (по умолчанию 3002). HTTPS reverse proxy фронтенда направляет `app-hs.dcmail.ru` на порт 8080.
 
+## Логи сервисов
+
+Compose поднимает Grafana, Loki и Grafana Alloy. Alloy автоматически собирает stdout/stderr контейнеров с меткой `com.uniflow.logs=true`; логи можно искать в Grafana через Explore → Loki. Grafana доступна только с локальной машины по `http://localhost:3000` (или `GRAFANA_PORT`), имя пользователя `admin`, пароль задается через `GRAFANA_ADMIN_PASSWORD`. Перед запуском добавьте в локальный `.env` `GRAFANA_ADMIN_PASSWORD` со своим паролем; `.env.example` не содержит этой настройки.
+
+Loki хранит логи семь дней в Docker volume `loki_data`. Данные Grafana и позиции Alloy сохраняются в `grafana_data` и `alloy_data`. Добавление нового контейнера в сбор требует метки `com.uniflow.logs: "true"`. Alloy читает Docker API через `/var/run/docker.sock`; монтирование сокета нужно для обнаружения и чтения логов контейнеров. Доступ к Docker socket дает агенту привилегированный доступ к Docker API, поэтому для production следует использовать ограниченный socket proxy или агент на хосте с минимальными правами.
+
+```sh
+docker compose up -d loki alloy grafana
+```
+
+Логи приложений пока выводятся обычными строками в stdout/stderr, поэтому поиск по сервису, контейнеру и тексту доступен сразу, а поля уровня/запроса пока не нормализованы во всех сервисах. Для сквозного поиска используйте существующий `requestId` там, где он присутствует в сообщении лога.
+
 Compose читает `UniFlow-backend/.env`. Один контейнер PostgreSQL создаёт три отдельные базы и пользователей для сервисов Academic, University и Integration; их данные и права остаются изолированными. `POSTGRES_ADMIN_PASSWORD` задаёт пароль администратора этого контейнера. Сервисные `.env` нужны только при отдельном запуске приложений вне Compose. `NATS_TOKEN` общий для backend и сервисов. `INTEGRATION_API_TOKEN` аутентифицирует клиент ВятГУ; `INTEGRATION_SERVICE_CONTEXT_SECRET` подписывает короткоживущие внутренние команды Integration. `CLAIM_CODE_PEPPER` используется только Integration для HMAC verifier; Backend получает verifier и не получает исходный код. S3 настроен в backend через `TIMEWEB_*`; ключи доступа храните только в локальном `.env`. Academic service каждую ночь в 00:00 по `APP_TIMEZONE` постранично получает группы и PDF у `service-schedule-parser`, затем заменяет расписание для каждого успешно разобранного диапазона. Импорт включается через `ACADEMIC_CRON_ENABLE`.
 
 При запуске контейнер ожидает готовности MySQL, применяет миграции из `migrations` и запускает сервер. Имена выполненных миграций хранятся в `schema_migrations`. Создавайте миграции командой `npx sequelize migration:generate --name название`; CLI использует `.sequelizerc` и настройки из `config/sequelize-cli.cjs`. Файлы миграций используют CommonJS с методами `up(queryInterface)` и `down(queryInterface)`. Для применения используйте `npx sequelize db:migrate`, для просмотра статуса — `npx sequelize db:migrate:status`, для отката последней миграции — `npx sequelize db:migrate:undo`. Откат может удалить данные. MySQL автоматически фиксирует DDL, поэтому транзакция не гарантирует откат изменения структуры.

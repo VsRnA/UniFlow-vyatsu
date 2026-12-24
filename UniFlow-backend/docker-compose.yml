@@ -1,9 +1,49 @@
 services:
+  loki:
+    image: grafana/loki:3.7.0
+    command: ["-config.file=/etc/loki/config.yml"]
+    volumes:
+      - ./infrastructure/observability/loki-config.yml:/etc/loki/config.yml:ro
+      - loki_data:/loki
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.23.0
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./infrastructure/observability/config.alloy:/etc/alloy/config.alloy:ro
+      - alloy_data:/var/lib/alloy/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - loki
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.4.1
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./infrastructure/observability/grafana-datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+    depends_on:
+      - loki
+    restart: unless-stopped
+
   nats:
     image: nats:2-alpine
     command: ["--auth", "${NATS_TOKEN:?Set NATS_TOKEN}", "-m", "8222"]
     ports:
       - "4222:4222"
+    labels:
+      com.uniflow.logs: "true"
     healthcheck:
       test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8222/healthz"]
       interval: 5s
@@ -20,6 +60,8 @@ services:
       TZ: Europe/Moscow
     volumes:
       - db_data:/var/lib/mysql
+    labels:
+      com.uniflow.logs: "true"
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
       interval: 5s
@@ -46,6 +88,8 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./infrastructure/postgres/init-databases.sh:/docker-entrypoint-initdb.d/10-init-databases.sh:ro
+    labels:
+      com.uniflow.logs: "true"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -60,6 +104,8 @@ services:
       NATS_PORT: 4222
     ports:
       - "${HTTP_PORT:-3001}:${PORT:-3001}"
+    labels:
+      com.uniflow.logs: "true"
     depends_on:
       mysql:
         condition: service_healthy
@@ -90,6 +136,8 @@ services:
         condition: service_healthy
       service-schedule-parser:
         condition: service_healthy
+    labels:
+      com.uniflow.logs: "true"
     restart: unless-stopped
 
   service-schedule-parser:
@@ -109,6 +157,8 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+    labels:
+      com.uniflow.logs: "true"
     restart: unless-stopped
 
   service-university:
@@ -130,6 +180,8 @@ services:
         condition: service_healthy
       postgres:
         condition: service_healthy
+    labels:
+      com.uniflow.logs: "true"
     restart: unless-stopped
 
   service-integration:
@@ -169,6 +221,8 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+    labels:
+      com.uniflow.logs: "true"
     restart: unless-stopped
 
   openapi-builder:
@@ -177,6 +231,8 @@ services:
       dockerfile: UniFlow-backend/Dockerfile.openapi
     volumes:
       - openapi_static:/openapi
+    labels:
+      com.uniflow.logs: "true"
 
   rapidoc:
     image: nginx:alpine
@@ -187,6 +243,8 @@ services:
     depends_on:
       openapi-builder:
         condition: service_completed_successfully
+    labels:
+      com.uniflow.logs: "true"
     restart: unless-stopped
 
   integration-docs:
@@ -199,6 +257,8 @@ services:
     depends_on:
       openapi-builder:
         condition: service_completed_successfully
+    labels:
+      com.uniflow.logs: "true"
     restart: unless-stopped
 
   university-integration-docs:
@@ -211,6 +271,8 @@ services:
     depends_on:
       openapi-builder:
         condition: service_completed_successfully
+    labels:
+      com.uniflow.logs: "true"
     restart: unless-stopped
 
   frontend:
@@ -223,9 +285,14 @@ services:
       timeout: 3s
       retries: 5
       start_period: 5s
+    labels:
+      com.uniflow.logs: "true"
     restart: unless-stopped
 
 volumes:
   db_data:
   postgres_data:
   openapi_static:
+  loki_data:
+  alloy_data:
+  grafana_data:

@@ -14,7 +14,6 @@
 - ВятГУ выдаёт студенту одноразовый код на вузовскую почту и загружает код вместе с вузовским ID и email через интеграционный API.
 - Пользовательский вход должен поддерживать несколько каналов ботов (MAX, VK, Telegram и следующие); идентификаторы провайдеров не взаимозаменяемы.
 - Начальный набор полей сначала проверяется на демонстрационном срезе; схему БД фиксируем миграциями после проверки.
-- Наблюдаемость, Grafana и Loki входят в целевую эксплуатацию.
 
 ## 2. Системные границы и владельцы данных
 
@@ -134,7 +133,6 @@ OpenAPI находится в `service-integration/schemas/rest`. VyatSU data me
 
 - Структурированные логи с request/correlation ID, без token, кода привязки и лишних PII.
 - Метрики API latency/errors, NATS timeout, DB saturation, import freshness/failure/row counts, attendance export volume, code claim failures/rate limits.
-- Grafana dashboards и Loki log aggregation; alert rules на недоступность, частые ошибки импорта, stale schedule и превышение очередей/задержек.
 - Health/readiness endpoints для сервисов и compose healthchecks.
 - Аудит бизнес-действий (импорт кем/когда/какая версия, claim/revoke identity, оценка и исправление посещения) отдельно от технических логов.
 - Начальный Compose остаётся development/reference deployment. Production observability stack требует отдельного профиля/deployment-конфигурации, ресурсов, retention и резервного копирования.
@@ -144,8 +142,6 @@ OpenAPI находится в `service-integration/schemas/rest`. VyatSU data me
 1. **Готово в коде:** Foundation API, University catalog slice и связи по external ID; раздельные сервисные контракты; identity claim/authentication с подписью MAX/VK/Telegram; расписание в Academic; минимизированный audited attendance export.
 2. **Следующий продуктовый срез:** подключить WebView к bot claim/authentication и Backend/Academic API; добавить UI состояний ожидания членства, ошибки кода и успешного входа.
 3. **Сверка предметных правил:** демонстрационные записи ВятГУ, переводы/отчисления, периоды членства, ручные назначения и разрешение конфликтов должны быть проверены с владельцами данных.
-4. **Эксплуатация:** запустить целевой Compose, настроить secrets платформ и интеграции, резервные копии, retention журналов и метрики/дашборды Grafana + Loki.
 5. **Дальнейшие API:** добавлять выгрузки кроме посещаемости только по подтверждённому сценарию, полям и правам доступа. Excel-шаблон и импорт реализованы на ExcelJS.
-8. **Operations:** Grafana/Loki/metrics/traces, alerting, backup/restore and deployment hardening.
 
 Для реальных bot-provider adapter понадобятся актуальные схемы подписи launch payload/callback и credentials отдельных bot apps. До их получения можно подготовить channel-neutral доменную модель и контракт provider verification, но нельзя включать непроверенную подделываемую identity в production.

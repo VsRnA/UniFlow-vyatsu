@@ -85,6 +85,7 @@ v1.getTeacherRange:
 v1.replaceRange:
   request:
     operationId: replaceScheduleRange
+    summary: Требуется подписанный контекст Integration со scope academic:schedule:replace
     description: Атомарно заменить расписание группы за диапазон дат
     requestBody:
       required: true

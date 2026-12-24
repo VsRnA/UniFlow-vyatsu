@@ -1,3 +1,4 @@
+import { getGroupRole } from '#services/groupAccess.js';
 import { NotFoundError } from '#errors';
 import { rStudyGroups, rUsers } from '#repos';
 
@@ -11,6 +12,7 @@ export default async ({ userId, groupId }) => {
       data: { groupId },
     });
   }
+  if (group) await getGroupRole({ groupCode: group.code, userId });
   await rUsers.updateSelectedGroup({ userId, groupId });
 
   return group && {

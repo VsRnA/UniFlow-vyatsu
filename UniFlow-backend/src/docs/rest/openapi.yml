@@ -57,6 +57,8 @@ paths:
     $ref: './paths/learning.yml#/submissionFile'
   /api/academic/v1/schedule/{scheduleId}/attendance:
     $ref: './paths/learning.yml#/attendanceOpen'
+  /api/academic/v1/attendance/history:
+    $ref: './paths/learning.yml#/attendanceHistory'
   /api/academic/v1/attendance/sessions/{sessionId}/claim:
     $ref: './paths/learning.yml#/attendanceClaim'
   /api/academic/v1/attendance/sessions/{sessionId}/records:

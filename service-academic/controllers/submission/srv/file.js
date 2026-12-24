@@ -5,11 +5,12 @@ import { rSubmissions } from '#repositories';
 export default async ({ payload, context }) => {
   const { userId } = assertServiceUser(context);
   const submission = await rSubmissions.get(payload.submissionId);
-  if (!submission) throw new NotFoundError('Сдача не найдена');
+  if (!submission?.assignment?.course?.isActive) throw new NotFoundError('Сдача не найдена');
   if (submission.userId !== userId && submission.assignment.course.teacherUserId !== userId) {
     throw new ForbiddenError('Нет доступа к файлу');
   }
   return {
+    groupCode: submission.assignment.course.groupCode,
     objectKey: submission.objectKey,
     fileName: submission.fileName,
     contentType: submission.contentType,

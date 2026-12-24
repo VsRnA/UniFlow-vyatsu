@@ -87,13 +87,20 @@ export default async ({ sourceId, dataset, sourceVersion, scope, records }) => s
   const items = [];
   for (const saved of savedRecords) {
     const item = { externalId: saved.externalId, status: 'accepted' };
-    if (dataset === 'people' && saved.record.personType === 'student' && saved.record.status === 'active') {
+    if (dataset === 'people' && saved.record.status === 'active') {
       item.identityEligible = await hasActiveMembership(saved.catalogRecord.id, transaction);
     }
-    if (dataset === 'memberships' && saved.record.role === 'student') {
+    if (dataset === 'memberships') {
       item.identityEligible = await hasActiveMembership(saved.resolvedReferences.person.id, transaction);
     }
-    if (dataset === 'schedule') item.groupCode = saved.resolvedReferences.group.code;
+    if (dataset === 'teaching-assignments') {
+      item.groupCode = saved.resolvedReferences.group.code;
+      item.courseName = saved.resolvedReferences.discipline.data.name;
+    }
+    if (dataset === 'schedule') {
+      item.groupCode = saved.resolvedReferences.group.code;
+      item.teacherExternalId = saved.resolvedReferences.assignment?.data.teacherExternalId;
+    }
     items.push(item);
   }
 
@@ -107,7 +114,7 @@ export default async ({ sourceId, dataset, sourceVersion, scope, records }) => s
         relationType,
       }, { transaction });
       for (const { sourceRecord: membership } of memberships) {
-        if (membership.dataset !== 'memberships' || membership.data.role !== 'student') continue;
+        if (membership.dataset !== 'memberships') continue;
         const person = (membership.outgoingRelations || []).find(({ relationType: type }) => type === 'person')?.targetRecord;
         if (person?.dataset === 'people') affectedPeople.set(person.id, person.externalId);
       }
@@ -187,6 +194,21 @@ function assertRelationsMatch(dataset, saved, references) {
     }
   }
 
+  if (dataset === 'memberships' && saved.record.role === 'teacher'
+    && references.person.data.personType !== 'employee') {
+    throw invalidReference({
+      dataset, externalId: saved.externalId, field: 'personExternalId',
+      referencedExternalId: saved.record.personExternalId, referencedDataset: 'employees',
+    });
+  }
+
+  if (dataset === 'teaching-assignments' && references.teacher.data.personType !== 'employee') {
+    throw invalidReference({
+      dataset, externalId: saved.externalId, field: 'teacherExternalId',
+      referencedExternalId: saved.record.teacherExternalId, referencedDataset: 'employees',
+    });
+  }
+
   if (dataset === 'schedule' && references.assignment
     && references.assignment.data.groupExternalId !== saved.record.groupExternalId) {
     throw invalidReference({
@@ -208,7 +230,6 @@ async function hasActiveMembership(personRecordId, transaction) {
   return relations.some(({ sourceRecord }) => {
     const membership = sourceRecord.data;
     if (sourceRecord.dataset !== 'memberships' || sourceRecord.status !== 'active'
-      || membership.role !== 'student'
       || (membership.validFrom && membership.validFrom > today)
       || (membership.validTo && membership.validTo < today)) return false;
     const links = sourceRecord.outgoingRelations || [];

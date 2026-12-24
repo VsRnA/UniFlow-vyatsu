@@ -6,6 +6,6 @@ export default async ({ params, context }) => {
   const role = await getGroupRole({ groupCode: course.groupCode, userId: context.user.id });
   return rAcademicAssignments.list({
     courseId: course.id,
-    includeDrafts: role === 'teacher',
+    includeDrafts: role === 'teacher' && course.teacherUserId === context.user.id,
   });
 };

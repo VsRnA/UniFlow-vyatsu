@@ -6,7 +6,7 @@ export default async ({ payload, context }) => {
   const { userId } = assertServiceUser(context);
   const assignment = await rAssignments.get(payload.assignmentId);
   if (!assignment) throw new NotFoundError('Задание не найдено');
-  const course = await rCourses.get(assignment.courseId);
+  const course = assignment.course;
   if (payload.forTeacher && course.teacherUserId !== userId) throw new ForbiddenError('Нет доступа к сдачам');
   const submissions = await rSubmissions.list({
     assignmentId: assignment.id,

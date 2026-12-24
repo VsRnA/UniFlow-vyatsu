@@ -18,7 +18,7 @@ export default async ({ payload, context }) => {
 
   const records = await rGradeRecords.list({
     assignmentId: assignment.id,
-    userId: payload.userId ?? userId,
+    userId: payload.userId,
   });
   return records.map((record) => ({
     id: record.id,

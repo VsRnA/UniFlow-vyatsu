@@ -127,6 +127,7 @@ AssignmentVariant:
     label: { type: string }
     capacity: { type: integer }
     selectedCount: { type: integer }
+    selectedByMe: { type: boolean }
 
 SelectVariant:
   type: object
@@ -242,3 +243,16 @@ ScheduleRoomOverride:
     source: { type: string }
     changedByUserId: { type: integer }
     changedAt: { type: string, format: date-time }
+
+AttendanceHistoryItem:
+  type: object
+  required: [sessionId, scheduleId, subject, date, startsAt, state, closesAt, mark]
+  properties:
+    sessionId: { type: integer }
+    scheduleId: { type: integer }
+    subject: { type: string }
+    date: { type: string, format: date }
+    startsAt: { type: string }
+    state: { type: string, enum: [open, closed] }
+    closesAt: { type: string, format: date-time }
+    mark: { type: string, nullable: true, enum: [claimed, present, absent, null] }

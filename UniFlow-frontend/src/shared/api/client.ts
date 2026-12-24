@@ -28,13 +28,13 @@ type ApiRequestOptions = {
 
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   const headers = new Headers();
-  if (options.body !== undefined) headers.set('content-type', 'application/json');
+  if (options.body !== undefined && !(options.body instanceof FormData)) headers.set('content-type', 'application/json');
   if (options.token) headers.set('authorization', `JWT ${options.token}`);
 
   const response = await fetch(`/api${path}`, {
     method: options.method || 'GET',
     headers,
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    body: options.body instanceof FormData ? options.body : JSON.stringify(options.body),
   });
   const envelope = await response.json().catch(() => null) as ApiEnvelope<T> | null;
 

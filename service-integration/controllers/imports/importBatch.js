@@ -12,7 +12,7 @@ export default async ({ payload, headers, context }) => {
 
 function validateRecords(dataset, records, scope) {
   const externalIds = new Set();
-  const studentEmails = new Set();
+  const emails = new Set();
   for (const record of records) {
     const externalId = dataset === 'people' ? record.externalPersonId : record.externalId;
     if (externalIds.has(externalId)) {
@@ -20,12 +20,12 @@ function validateRecords(dataset, records, scope) {
     }
     externalIds.add(externalId);
 
-    if (dataset === 'people' && record.personType === 'student') {
+    if (dataset === 'people') {
       const email = record.email.trim().toLowerCase();
-      if (studentEmails.has(email)) {
-        throw invalidRequest(`Почта студента ${email} повторяется в пакете`);
+      if (emails.has(email)) {
+        throw invalidRequest(`Почта ${email} повторяется в пакете`);
       }
-      studentEmails.add(email);
+      emails.add(email);
       if (record.claimCode && (!record.claimCodeExpiresAt
         || Date.parse(record.claimCodeExpiresAt) <= Date.now())) {
         throw invalidRequest(`Для записи ${record.externalPersonId} укажите будущий срок действия кода`);

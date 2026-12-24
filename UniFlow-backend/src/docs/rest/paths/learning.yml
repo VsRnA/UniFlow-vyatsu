@@ -828,3 +828,44 @@ courseAnnouncements:
         content:
           application/json:
             schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
+attendanceHistory:
+  get:
+    operationId: getAttendanceHistory
+    summary: Последние 100 собственных отметок или занятий преподавателя в группе
+    parameters:
+      - name: groupCode
+        in: query
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 64 }
+    responses:
+      '200':
+        description: История в обратном порядке открытия сессий
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer }
+                data: { type: array, items: { $ref: '../components/academic.yml#/AttendanceHistoryItem' } }
+      '400':
+        description: Ошибка запроса
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '401':
+        description: Требуется вход
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '403':
+        description: Нет членства
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '404':
+        description: Группа не найдена
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }

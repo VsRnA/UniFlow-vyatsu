@@ -196,3 +196,48 @@ resolveAttendanceIdentities:
                 items: { type: integer, minimum: 1 }
     responses:
       '200': { description: Соответствия внутренних и вузовских ID для текущей страницы посещаемости }
+
+resolveTeachers:
+  post:
+    operationId: resolveImportedTeachers
+    summary: Найти привязанные аккаунты преподавателей по вузовским ID
+    description: Подписанный запрос Integration со scope backend:teachers:resolve. Отсутствующие связи не входят в items.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [externalIds]
+            properties:
+              externalIds:
+                type: array
+                minItems: 1
+                maxItems: 500
+                uniqueItems: true
+                items: { type: string, minLength: 1, maxLength: 128 }
+    responses:
+      '200':
+        description: Привязанные аккаунты
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data, statusCode]
+              properties:
+                statusCode: { type: integer }
+                data:
+                  type: object
+                  required: [items]
+                  properties:
+                    items:
+                      type: array
+                      items:
+                        type: object
+                        required: [externalPersonId, userId]
+                        properties:
+                          externalPersonId: { type: string }
+                          userId: { type: integer }
+      '400': { description: Некорректный список }
+      '401': { description: Недействительная подпись }

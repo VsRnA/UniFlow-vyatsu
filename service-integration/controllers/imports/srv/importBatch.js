@@ -81,15 +81,20 @@ export default async ({ dataset, sourceVersion, scope, records, idempotencyKey, 
       },
     });
     const items = result.items || [];
+    if (dataset === 'teaching-assignments') {
+      await synchronizeCourses({ records, items, requestId });
+    }
     if (dataset === 'schedule') {
       await replaceAcademicSchedule({
+        items,
+        requestId,
         groupCode: result.groupCode,
         scope,
         records,
       });
     }
     if (dataset === 'people') {
-      await synchronizeStudentClaims({
+      await synchronizeClaims({
         records,
         items,
         sourceVersion,
@@ -157,10 +162,9 @@ export default async ({ dataset, sourceVersion, scope, records, idempotencyKey, 
   }
 };
 
-async function synchronizeStudentClaims({ records, items, sourceVersion, requestId }) {
+async function synchronizeClaims({ records, items, sourceVersion, requestId }) {
   const importedItems = new Map(items.map((item) => [item.externalId, item]));
   const claims = records
-    .filter(({ personType }) => personType === 'student')
     .map((person) => {
       const importedItem = importedItems.get(person.externalPersonId);
       const accepted = importedItem?.status === 'accepted';
@@ -234,8 +238,7 @@ async function synchronizeIdentityEligibility({ identityEligibility, requestId }
 async function synchronizeBackendMemberships({ records, items, sourceVersion, requestId }) {
   const importedItems = new Map(items.map((item) => [item.externalId, item]));
   const eligibilityEntries = records
-    .filter((membership) => membership.role === 'student'
-      && importedItems.get(membership.externalId)?.identityEligible !== undefined)
+    .filter((membership) => importedItems.get(membership.externalId)?.identityEligible !== undefined)
     .map((membership) => [membership.personExternalId, {
       externalPersonId: membership.personExternalId,
       hasActiveMembership: importedItems.get(membership.externalId)?.identityEligible === true,
@@ -263,19 +266,62 @@ async function synchronizeBackendMemberships({ records, items, sourceVersion, re
   });
 }
 
-async function replaceAcademicSchedule({ groupCode, scope, records }) {
+async function resolveTeachers(ids, requestId) {
+  const externalIds = [...new Set(ids.filter(Boolean))];
+  if (!externalIds.length) return new Map();
+  const result = await backendInternalRequest({
+    path: '/api/internal/integration/v1/teachers/resolve',
+    scope: 'backend:teachers:resolve',
+    requestId,
+    body: { externalIds },
+  });
+  const users = new Map(result.items.map((entry) => [entry.externalPersonId, entry.userId]));
+  if (externalIds.some((id) => !users.has(id))) {
+    throw invalidRequest('Сначала привяжите аккаунты преподавателей через бота и повторите загрузку');
+  }
+  return users;
+}
+
+function academicContext(requestId, scope) {
+  return {
+    requestId,
+    integrationAssertion: signIntegrationAssertion({ clientId: CLIENT_ID, scope, requestId }),
+  };
+}
+
+async function synchronizeCourses({ records, items, requestId }) {
+  const teachers = await resolveTeachers(records.map((record) => record.teacherExternalId), requestId);
+  const catalog = new Map(items.map((item) => [item.externalId, item]));
+  const courses = records.map((record) => ({
+    externalId: record.externalId,
+    name: catalog.get(record.externalId).courseName,
+    groupCode: catalog.get(record.externalId).groupCode,
+    teacherUserId: teachers.get(record.teacherExternalId),
+    isActive: record.status === 'active',
+  }));
+  await nats.request('academic.integration.v1.syncCourses', {
+    context: academicContext(requestId, 'academic:courses:sync'),
+    payload: { courses },
+  });
+}
+
+async function replaceAcademicSchedule({ groupCode, scope, records, items, requestId }) {
+  const teacherIds = new Map(items.map((item) => [item.externalId, item.teacherExternalId]));
+  const teachers = await resolveTeachers([...teacherIds.values()], requestId);
   await nats.request('academic.schedule.v1.replaceRange', {
+    context: academicContext(requestId, 'academic:schedule:replace'),
     payload: {
       groupCode,
       from: scope.from,
       to: scope.to,
       lessons: records
         .filter(({ status }) => status === 'active')
-        .map(({ date, subject, startsAt, endsAt, room, teacher, subgroup }) => ({
+        .map(({ externalId, date, subject, startsAt, endsAt, room, teacher, subgroup }) => ({
+          teacherUserId: teachers.get(teacherIds.get(externalId)) ?? null,
           date,
           subject,
-          startsAt,
-          endsAt,
+          startsAt: startsAt.length === 5 ? startsAt + ':00' : startsAt,
+          endsAt: endsAt.length === 5 ? endsAt + ':00' : endsAt,
           room: room || null,
           teacher: teacher || null,
           subgroup: subgroup || null,

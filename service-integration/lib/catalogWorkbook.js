@@ -74,13 +74,13 @@ export const DATASETS = [
     label: 'Студенты и сотрудники',
     columns: [
       text('externalPersonId', true, 'Устойчивый вузовский ID человека.'),
-      text('email', true, 'Вузовская почта; для студентов используется при привязке аккаунта.'),
+      text('email', true, 'Вузовская почта; используется при привязке аккаунта.'),
       text('firstName', true, 'Имя.'),
       text('lastName', true, 'Фамилия.'),
       text('middleName', false, 'Отчество.'),
       text('personType', true, 'student или employee.'),
       text('status', true, 'active или inactive.'),
-      text('claimCode', false, 'Одноразовый код студента. Перед загрузкой храните файл в защищённом месте.'),
+      text('claimCode', false, 'Одноразовый код для входа. Перед загрузкой храните файл в защищённом месте.'),
       column('claimCodeExpiresAt', 'datetime', false, 'Срок действия кода в ISO 8601, например 2026-12-24T12:00:00Z.'),
     ],
     examples: [
@@ -101,7 +101,10 @@ export const DATASETS = [
       date('validTo', false, 'Дата окончания действия, формат ГГГГ-ММ-ДД.'),
       text('status', true, 'active или inactive.'),
     ],
-    example: ['example-membership-01', 'example-student-01', 'example-group-01', 'example-period-01', 'student', '2026-09-01', '2027-01-31', 'active'],
+    examples: [
+      ['example-membership-01', 'example-student-01', 'example-group-01', 'example-period-01', 'student', '2026-09-01', '2027-01-31', 'active'],
+      ['example-membership-02', 'example-teacher-01', 'example-group-01', 'example-period-01', 'teacher', '2026-09-01', '2027-01-31', 'active'],
+    ],
   },
   {
     name: 'teaching-assignments',

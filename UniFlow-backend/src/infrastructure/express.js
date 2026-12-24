@@ -141,6 +141,9 @@ function routeScope(method, path) {
   if (method === 'POST' && path === '/api/internal/integration/v1/memberships/import') {
     return 'backend:memberships:import';
   }
+  if (method === 'POST' && path === '/api/internal/integration/v1/teachers/resolve') {
+    return 'backend:teachers:resolve';
+  }
   if (method === 'POST' && path === '/api/internal/integration/v1/attendance/identities') {
     return 'backend:attendance:identity:lookup';
   }

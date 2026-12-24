@@ -19,5 +19,5 @@ export function assertTeacher(role) {
 }
 
 export function assertStudent(role) {
-  if (!['student', 'leader'].includes(role)) throw new ForbiddenError('Сдавать работу может только студент');
+  if (!['student', 'leader'].includes(role)) throw new ForbiddenError('Требуется роль студента или старосты');
 }

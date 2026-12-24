@@ -1,13 +1,13 @@
-import db, { QueryTypes } from '#db';
+import { sequelize, QueryTypes } from '#db';
 
 export default async ({ groupCode, from, to, page, limit }) => {
   const offset = (page - 1) * limit;
   const replacements = { groupCode, from, to, limit, offset };
-  const where = `s.group_code = :groupCode
-    AND s.date >= :from AND s.date <= :to
+  const where = `schedules.group_code = :groupCode
+    AND schedules.date >= :from AND schedules.date <= :to
     AND attendance_sessions.state = 'closed'`;
   const [items, count] = await Promise.all([
-    db.sequelize.query(`
+    sequelize.query(`
       SELECT attendance_sessions.id AS "sessionId",
         attendance_records.user_id AS "userId",
         attendance_records.state AS "state",
@@ -25,7 +25,7 @@ export default async ({ groupCode, from, to, page, limit }) => {
       ORDER BY schedules.date ASC, schedules.starts_at ASC, attendance_records.user_id ASC
       LIMIT :limit OFFSET :offset
     `, { replacements, type: QueryTypes.SELECT }),
-    db.sequelize.query(`
+    sequelize.query(`
       SELECT COUNT(*) AS "total"
       FROM attendance_records
       INNER JOIN attendance_sessions ON attendance_sessions.id = attendance_records.session_id

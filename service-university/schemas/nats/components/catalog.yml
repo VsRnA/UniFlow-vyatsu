@@ -242,6 +242,9 @@ CatalogImportResult:
           externalId: { type: string }
           status: { type: string, enum: [accepted] }
           identityEligible: { type: boolean }
+          groupCode: { type: string }
+          courseName: { type: string }
+          teacherExternalId: { type: string }
 AcademicContextResult:
   type: object
   required: [person, memberships]

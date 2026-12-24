@@ -26,7 +26,13 @@ import exportAttendanceForIntegration from '../controllers/attendance/exportForI
 import listCourseAnnouncements from '../controllers/courseAnnouncement/list.js';
 import createCourseAnnouncement from '../controllers/courseAnnouncement/create.js';
 
+import attendanceHistory from '../controllers/attendance/history.js';
+
+import syncUniversityCourses from '../controllers/course/sync.js';
+
 export default {
+  syncUniversityCourses: { handler: syncUniversityCourses },
+  attendanceHistory: { handler: attendanceHistory },
   listCourses: { handler: listCourses },
   createCourse: { handler: createCourse },
   getCourse: { handler: getCourse },

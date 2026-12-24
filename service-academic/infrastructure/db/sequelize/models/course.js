@@ -1,6 +1,7 @@
 export default ({ defineModel, defineAssociations, DataTypes }) => {
   const Course = defineModel('Course', {
     id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+    externalId: { type: DataTypes.STRING(128), allowNull: true, unique: true, field: 'external_id' },
     groupCode: { type: DataTypes.STRING(64), allowNull: false, field: 'group_code' },
     name: { type: DataTypes.STRING(255), allowNull: false },
     termCode: { type: DataTypes.STRING(32), allowNull: true, field: 'term_code' },

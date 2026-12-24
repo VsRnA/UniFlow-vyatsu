@@ -6,15 +6,14 @@ import { rAttendanceChanges, rAttendanceRecords, rAttendanceSessions } from '#re
 
 export default async ({ payload, context }) => {
   const { userId } = assertServiceUser(context);
-  const session = await rAttendanceSessions.get(payload.sessionId);
-  if (!session) throw new NotFoundError('Отметка посещаемости не найдена');
-  if (session.state !== 'open' || Date.now() < new Date(session.opensAt).getTime() || Date.now() > new Date(session.closesAt).getTime()) {
-    throw new ConflictError('Отметка посещаемости сейчас закрыта');
-  }
-  if (!safeEqual(session.tokenHash, hash(payload.token))) throw new ForbiddenError('QR-токен недействителен');
-
   const result = await sequelize.transaction(async (transaction) => {
     const options = { sequelizeOptions: { transaction, lock: transaction.LOCK.UPDATE } };
+    const session = await rAttendanceSessions.get(payload.sessionId, options);
+    if (!session) throw new NotFoundError('Отметка посещаемости не найдена');
+    if (session.state !== 'open' || Date.now() < new Date(session.opensAt).getTime() || Date.now() > new Date(session.closesAt).getTime()) {
+      throw new ConflictError('Отметка посещаемости сейчас закрыта');
+    }
+    if (!safeEqual(session.tokenHash, hash(payload.token))) throw new ForbiddenError('QR-токен недействителен');
     const saved = await rAttendanceRecords.save({
       sessionId: session.id, userId, state: 'claimed', changedByUserId: userId, reason: null,
     }, options);

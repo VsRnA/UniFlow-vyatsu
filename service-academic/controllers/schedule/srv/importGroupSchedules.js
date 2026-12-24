@@ -32,6 +32,7 @@ async function importScheduleBatch(schedules) {
 
     try {
       await replaceScheduleRange({
+        fromParser: true,
         groupCode: result.groupCode,
         from: result.from,
         to: result.to,

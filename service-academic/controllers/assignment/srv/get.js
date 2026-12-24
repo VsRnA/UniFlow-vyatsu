@@ -5,7 +5,7 @@ import assertServiceUser from '#infrastructure/serviceUserContext.js';
 export default async ({ id, context }) => {
   const { userId } = assertServiceUser(context);
   const assignment = await rAssignments.get(id);
-  if (!assignment || (assignment.state !== 'published' && assignment.course.teacherUserId !== userId)) {
+  if (!assignment?.course?.isActive || (assignment.state !== 'published' && assignment.course.teacherUserId !== userId)) {
     throw new NotFoundError('Задание не найдено');
   }
   return {

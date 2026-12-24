@@ -21,7 +21,11 @@ export default async ({ path, scope, requestId, body }) => {
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(10000),
   });
-  if (response.ok) return response.json();
+  if (response.ok) {
+    const envelope = await response.json();
+    if (!Object.hasOwn(envelope, 'data')) throw new Error('Invalid Backend response');
+    return envelope.data;
+  }
 
   const responseBody = await response.json().catch(() => null);
   const safeStatus = [400, 401, 403, 404, 409, 429].includes(response.status);

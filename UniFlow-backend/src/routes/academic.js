@@ -30,7 +30,14 @@ import createCourseAnnouncement from '#controllers/academic/createCourseAnnounce
 import overrideScheduleRoom from '#controllers/academic/overrideScheduleRoom.js';
 import clearScheduleRoomOverride from '#controllers/academic/clearScheduleRoomOverride.js';
 
+import attendanceHistory from '#controllers/academic/attendanceHistory.js';
+
 export default [{
+  verb: 'get',
+  path: '/academic/v1/attendance/history',
+  handler: attendanceHistory,
+  authedOnly: true,
+}, {
   verb: 'get',
   path: '/academic/v1/schedule/today',
   handler: listSchedule,

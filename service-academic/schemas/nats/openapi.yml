@@ -70,3 +70,7 @@ paths:
     $ref: './paths/learning.yml#/courseAnnouncements.list'
   academic.courseAnnouncements.v1.create:
     $ref: './paths/learning.yml#/courseAnnouncements.create'
+  academic.attendance.v1.history:
+    $ref: './paths/learning.yml#/attendance.history'
+  academic.integration.v1.syncCourses:
+    $ref: './paths/learning.yml#/courses.sync'

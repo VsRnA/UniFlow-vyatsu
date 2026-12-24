@@ -18,3 +18,5 @@ paths:
     $ref: './paths/integration.yml#/importMemberships'
   /api/internal/integration/v1/attendance/identities:
     $ref: './paths/integration.yml#/resolveAttendanceIdentities'
+  /api/internal/integration/v1/teachers/resolve:
+    $ref: './paths/integration.yml#/resolveTeachers'

@@ -27,6 +27,5 @@ export default function BotAuthGate({ launch, status, error, busy, onClaim }: Bo
       {error && <p className="auth-error" role="alert">{error}</p>}
       <button className="primary wide" disabled={busy}>{busy ? <><span className="spinner"/> Проверяем код…</> : <><LogIn size={17}/> Подтвердить и войти</>}</button>
     </form>}
-    <small>Демо-данные в учебных разделах будут отмечены отдельно.</small>
   </section></main>;
 }

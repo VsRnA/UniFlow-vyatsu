@@ -38,6 +38,7 @@ export default async ({ sourceId, sourceVersion, memberships, identityEligibilit
       transaction,
       lock: transaction.LOCK.UPDATE,
     });
+    if (current?.userId) affectedMemberships.push({ userId: current.userId, groupId: current.groupId });
     const saved = current
       ? await current.update(values, { transaction })
       : await db.UniversityEnrollment.create(values, { transaction });

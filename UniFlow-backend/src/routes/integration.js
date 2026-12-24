@@ -6,7 +6,14 @@ import importMemberships from '#controllers/integration/importMemberships.js';
 import resolveAttendanceIdentities from '#controllers/integration/resolveAttendanceIdentities.js';
 import updateIdentityEligibility from '#controllers/integration/updateIdentityEligibility.js';
 
+import resolveTeachers from '#controllers/integration/resolveTeachers.js';
+
 export default [{
+  verb: 'post',
+  path: '/internal/integration/v1/teachers/resolve',
+  handler: resolveTeachers,
+  integrationOnly: true,
+}, {
   verb: 'post',
   path: '/internal/integration/v1/people/claims',
   handler: importIdentityClaims,

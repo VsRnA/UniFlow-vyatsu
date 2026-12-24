@@ -1,0 +1,7 @@
+import { getGroupRole } from '#services/groupAccess.js';
+import { rAcademicAttendance } from '#repos';
+
+export default async ({ query, context }) => {
+  const role = await getGroupRole({ groupCode: query.groupCode, userId: context.user.id });
+  return rAcademicAttendance.history({ groupCode: query.groupCode, teaching: role === 'teacher' });
+};

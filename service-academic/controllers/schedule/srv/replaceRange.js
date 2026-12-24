@@ -1,11 +1,12 @@
 import { Transaction } from 'sequelize';
 import { sequelize } from '#db';
-import { rSchedules } from '#repositories';
+import scheduleEntryKey from '#services/scheduleEntryKey.js';
+import { rSchedules, rAttendanceSessions } from '#repositories';
 import { ValidationError } from '#errors';
 import assertValidDateRange from '../lib/assertValidDateRange.js';
 import serializeSchedules from '#services/serializeSchedules.js';
 
-export default async ({ groupCode, from, to, lessons }) => {
+export default async ({ groupCode, from, to, lessons, fromParser = false }) => {
   assertValidDateRange(from, to);
 
   const hasInvalidLesson = lessons.some((lesson) => (
@@ -25,11 +26,30 @@ export default async ({ groupCode, from, to, lessons }) => {
     const options = { sequelizeOptions: { transaction } };
     const range = { groupCode, from, to };
 
-    await rSchedules.deleteRange(range, options);
-    if (!lessons.length) return [];
+    const existing = await rSchedules.list(range, {
+      sequelizeOptions: { transaction, lock: transaction.LOCK.UPDATE },
+    });
+    if (fromParser && existing.some((entry) => entry.sourceId === 'vyatsu')) {
+      return existing;
+    }
 
+    // Удаление занятия каскадно удаляет журнал. Сохраняем занятия с открытой или закрытой сессией.
+    const sessions = await rAttendanceSessions.listForSchedules({
+      scheduleIds: existing.map((entry) => entry.id),
+    }, options);
+    const protectedIds = new Set(sessions.map((session) => session.scheduleId));
+    const retained = existing.filter((entry) => protectedIds.has(entry.id));
     const records = lessons.map((lesson) => ({ ...lesson, groupCode }));
-    return rSchedules.bulkCreate(records, options);
+    for (const entry of retained) {
+      const key = scheduleEntryKey(entry);
+      const index = records.findIndex((record) => scheduleEntryKey(record) === key
+        && (record.teacherUserId ?? null) === entry.teacherUserId);
+      if (index < 0) throw new ValidationError('Нельзя заменить занятие с журналом посещаемости');
+      records.splice(index, 1);
+    }
+    await rSchedules.deleteRange({ ...range, excludeIds: [...protectedIds] }, options);
+    const created = records.length ? await rSchedules.bulkCreate(records, options) : [];
+    return [...retained, ...created];
   });
 
   return serializeSchedules(schedules);

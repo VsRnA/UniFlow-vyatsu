@@ -333,6 +333,7 @@ submissions.review:
 submissions.file:
   request:
     operationId: getSubmissionFile
+    description: Возвращает groupCode, objectKey, contentType и fileName для проверки членства и выдачи ссылки.
     requestBody:
       required: true
       content:
@@ -512,3 +513,53 @@ grades.create:
         content:
           application/json:
             schema: { $ref: '../components/errors.yml#/ErrorResponse' }
+
+attendance.history:
+  request:
+    operationId: attendanceHistory
+    description: Последние 100 собственных отметок или занятий преподавателя по подписанному контексту
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [groupCode, teaching]
+            properties:
+              groupCode: { type: string, minLength: 1, maxLength: 64 }
+              teaching: { type: boolean }
+    responses:
+      OK: { content: { application/json: { schema: { type: array, items: { $ref: '../components/learning.yml#/AttendanceHistoryItem' } } } } }
+      ERROR: { content: { application/json: { schema: { $ref: '../components/errors.yml#/ErrorResponse' } } } }
+
+courses.sync:
+  request:
+    operationId: syncUniversityCourses
+    description: Идемпотентное обновление назначений ВятГУ по externalId. Требуется scope academic:courses:sync.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [courses]
+            properties:
+              courses:
+                type: array
+                minItems: 1
+                maxItems: 500
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [externalId, name, groupCode, teacherUserId, isActive]
+                  properties:
+                    externalId: { type: string, minLength: 1, maxLength: 128 }
+                    name: { type: string, minLength: 1, maxLength: 255 }
+                    groupCode: { type: string, minLength: 1, maxLength: 64 }
+                    teacherUserId: { type: integer, minimum: 1 }
+                    isActive: { type: boolean }
+    responses:
+      OK: { content: { application/json: { schema: { type: object, required: [count], properties: { count: { type: integer } } } } } }
+      ERROR: { content: { application/json: { schema: { $ref: '../components/errors.yml#/ErrorResponse' } } } }

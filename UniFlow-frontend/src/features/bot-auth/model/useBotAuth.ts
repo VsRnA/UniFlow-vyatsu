@@ -1,0 +1,85 @@
+import { useCallback, useEffect, useState } from 'react';
+import { authenticateBotIdentity, claimBotIdentity } from '../api/bot-auth';
+import type { BotLaunch } from './types';
+
+const SESSION_KEY = 'uniflow.sessionToken';
+
+declare global {
+  interface Window {
+    WebApp?: { initData?: string };
+    Telegram?: { WebApp?: { initData?: string; ready?: () => void; expand?: () => void; requestFullscreen?: () => void } };
+  }
+}
+
+function readBotLaunch(): BotLaunch {
+  const telegramData = window.Telegram?.WebApp?.initData;
+  if (telegramData) return { provider: 'telegram', launchData: telegramData };
+  const maxData = window.WebApp?.initData;
+  if (maxData) return { provider: 'max', launchData: maxData };
+  const hash = new URLSearchParams(window.location.hash.slice(1));
+  if (hash.has('WebAppData')) return { provider: 'max', launchData: window.location.hash.slice(1) };
+  const query = window.location.search.slice(1);
+  if (new URLSearchParams(query).has('vk_user_id')) return { provider: 'vk', launchData: query };
+  return null;
+}
+
+export function useBotAuth() {
+  const [launch] = useState<BotLaunch>(() => readBotLaunch());
+  const [sessionToken, setSessionToken] = useState(() => sessionStorage.getItem(SESSION_KEY) || '');
+  const [status, setStatus] = useState<'checking' | 'claim' | 'ready' | 'error'>(launch ? 'checking' : sessionToken ? 'ready' : 'claim');
+  const [error, setError] = useState('');
+  const [claimBusy, setClaimBusy] = useState(false);
+
+  useEffect(() => {
+    if (launch?.provider === 'telegram') {
+      window.Telegram?.WebApp?.ready?.();
+      window.Telegram?.WebApp?.expand?.();
+      window.Telegram?.WebApp?.requestFullscreen?.();
+    }
+    if (!launch) return undefined;
+    let active = true;
+    authenticateBotIdentity({ provider: launch.provider, launchData: launch.launchData })
+      .then(({ token }) => {
+        if (!active) return;
+        sessionStorage.setItem(SESSION_KEY, token);
+        setSessionToken(token);
+        setStatus('ready');
+      })
+      .catch((cause: Error) => {
+        if (!active) return;
+        setError(cause.message);
+        setStatus(cause.message.toLocaleLowerCase('ru-RU').includes('не привязан') ? 'claim' : 'error');
+      });
+    return () => { active = false; };
+  }, [launch]);
+
+  const submitClaim = useCallback(async (email: string, claimCode: string) => {
+    if (!launch) return;
+    setClaimBusy(true);
+    setError('');
+    try {
+      const { token } = await claimBotIdentity({
+        provider: launch.provider,
+        launchData: launch.launchData,
+        email: email.trim(),
+        claimCode: claimCode.trim(),
+      });
+      sessionStorage.setItem(SESSION_KEY, token);
+      setSessionToken(token);
+      setStatus('ready');
+    } catch (cause) {
+      setError((cause as Error).message);
+    } finally {
+      setClaimBusy(false);
+    }
+  }, [launch]);
+
+  const invalidateSession = useCallback((message: string) => {
+    sessionStorage.removeItem(SESSION_KEY);
+    setSessionToken('');
+    setError(message);
+    setStatus('error');
+  }, []);
+
+  return { launch, sessionToken, status, error, claimBusy, submitClaim, invalidateSession };
+}

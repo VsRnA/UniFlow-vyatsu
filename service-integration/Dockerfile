@@ -1,5 +1,6 @@
 FROM node:24-alpine
 RUN apk add --no-cache ca-certificates && update-ca-certificates
+ENV NODE_USE_SYSTEM_CA=1
 WORKDIR /app
 
 COPY package*.json ./

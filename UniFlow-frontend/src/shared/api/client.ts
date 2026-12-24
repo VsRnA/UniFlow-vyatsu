@@ -24,6 +24,7 @@ type ApiRequestOptions = {
   token?: string;
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
+  signal?: AbortSignal;
 };
 
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
@@ -34,6 +35,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   const response = await fetch(`/api${path}`, {
     method: options.method || 'GET',
     headers,
+    signal: options.signal,
     body: options.body instanceof FormData ? options.body : JSON.stringify(options.body),
   });
   const envelope = await response.json().catch(() => null) as ApiEnvelope<T> | null;

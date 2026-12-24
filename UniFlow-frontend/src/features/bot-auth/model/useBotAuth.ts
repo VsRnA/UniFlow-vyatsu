@@ -17,6 +17,8 @@ function readBotLaunch(): BotLaunch {
   const maxData = window.WebApp?.initData;
   if (maxData) return { provider: 'max', launchData: maxData };
   const hash = new URLSearchParams(window.location.hash.slice(1));
+  const telegramLaunch = hash.get('tgWebAppData');
+  if (telegramLaunch) return { provider: 'telegram', launchData: telegramLaunch };
   if (hash.has('WebAppData')) return { provider: 'max', launchData: window.location.hash.slice(1) };
   const query = window.location.search.slice(1);
   if (new URLSearchParams(query).has('vk_user_id')) return { provider: 'vk', launchData: query };

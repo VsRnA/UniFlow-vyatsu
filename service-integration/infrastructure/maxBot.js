@@ -31,7 +31,11 @@ async function pollUpdates({ token, signal }) {
   let bot;
   while (!signal.aborted) {
     try {
-      bot ??= await callMaxApi(token, 'GET', '/me', undefined, signal);
+      if (!bot) {
+        const profile = await callMaxApi(token, 'GET', '/me', undefined, signal);
+        if (!profile.username) throw new Error('MAX /me returned no bot username for open_app');
+        bot = profile;
+      }
       const query = new URLSearchParams({ timeout: String(POLL_TIMEOUT_SECONDS), limit: '100' });
       if (marker != null) query.set('marker', String(marker));
       const result = await callMaxApi(token, 'GET', `/updates?${query}`, undefined, signal);
@@ -68,7 +72,14 @@ async function handleUpdate({ token, bot, update, signal }) {
     text: 'Откройте UniFlow:',
     attachments: [{
       type: 'inline_keyboard',
-      payload: { buttons: [[{ type: 'open_app', text: 'Открыть UniFlow', contact_id: bot.user_id }]] },
+      payload: {
+        buttons: [[{
+          type: 'open_app',
+          text: 'Открыть UniFlow',
+          web_app: bot.username,
+          contact_id: bot.user_id,
+        }]],
+      },
     }],
   }, signal);
 }

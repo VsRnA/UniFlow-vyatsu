@@ -28,13 +28,20 @@ export default function startMaxBot({ token }) {
 
 async function pollUpdates({ token, signal }) {
   let marker;
+  let bot;
   while (!signal.aborted) {
     try {
+      bot ??= await callMaxApi(token, 'GET', '/me', undefined, signal);
       const query = new URLSearchParams({ timeout: String(POLL_TIMEOUT_SECONDS), limit: '100' });
       if (marker != null) query.set('marker', String(marker));
       const result = await callMaxApi(token, 'GET', `/updates?${query}`, undefined, signal);
       for (const update of result.updates ?? []) {
-        await handleUpdate({ token, update, signal });
+        try {
+          await handleUpdate({ token, bot, update, signal });
+        } catch (error) {
+          if (![400, 403, 404].includes(error.status)) throw error;
+          console.error('MAX rejected start reply:', error.message);
+        }
       }
       if (result.marker != null) marker = result.marker;
     } catch (error) {
@@ -45,23 +52,23 @@ async function pollUpdates({ token, signal }) {
   }
 }
 
-async function handleUpdate({ token, update, signal }) {
-  let chatId;
+async function handleUpdate({ token, bot, update, signal }) {
+  let userId;
   if (update.update_type === 'bot_started') {
-    chatId = update.chat_id;
+    userId = update.user?.user_id;
   } else if (update.update_type === 'message_created') {
     const { message } = update;
     if (message?.recipient?.chat_type !== 'dialog' || message.sender?.is_bot) return;
     if (!/^\/start(?:\s|$)/.test(message.body?.text ?? '')) return;
-    chatId = message.recipient.chat_id;
+    userId = message.sender?.user_id;
   }
-  if (chatId == null) return;
+  if (userId == null) return;
 
-  await callMaxApi(token, 'POST', `/messages?chat_id=${encodeURIComponent(chatId)}`, {
+  await callMaxApi(token, 'POST', `/messages?user_id=${encodeURIComponent(userId)}`, {
     text: 'Откройте UniFlow:',
     attachments: [{
       type: 'inline_keyboard',
-      payload: { buttons: [[{ type: 'open_app', text: 'Открыть UniFlow' }]] },
+      payload: { buttons: [[{ type: 'open_app', text: 'Открыть UniFlow', contact_id: bot.user_id }]] },
     }],
   }, signal);
 }
@@ -83,7 +90,17 @@ async function callMaxApi(token, method, path, payload, signal) {
   response.setEncoding('utf8');
   for await (const chunk of response) body += chunk;
   if (response.statusCode !== 200) {
-    throw new Error(`MAX API ${method} returned HTTP ${response.statusCode}`);
+    let detail = '';
+    try {
+      const { code, message } = JSON.parse(body);
+      detail = [code, message].filter(Boolean).join(' ').replaceAll(token, '[redacted]')
+        .replace(/[\r\n]/g, ' ').slice(0, 250);
+    } catch {
+      // Proxies can return HTML instead of a MAX error.
+    }
+    const error = new Error(`MAX API ${method} returned HTTP ${response.statusCode} ${detail}`);
+    error.status = response.statusCode;
+    throw error;
   }
   const result = JSON.parse(body);
   if (result.success === false) throw new Error(`MAX API ${method} failed: ${result.code}`);

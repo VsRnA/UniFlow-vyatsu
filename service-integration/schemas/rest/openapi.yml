@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: UniFlow API интеграции с ВятГУ
-  description: Импорт вузовских данных; согласованные выгрузки добавляются отдельными контрактами
+  description: API интеграции с ВятГУ и внешними ботами.
   version: 1.0.0
 servers:
   - url: /

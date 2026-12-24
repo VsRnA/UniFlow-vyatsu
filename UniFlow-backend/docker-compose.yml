@@ -201,6 +201,18 @@ services:
         condition: service_completed_successfully
     restart: unless-stopped
 
+  university-integration-docs:
+    image: nginx:alpine
+    ports:
+      - "8089:80"
+    volumes:
+      - openapi_static:/usr/share/nginx/html:ro
+      - ./infrastructure/nginx/university-integration-docs.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      openapi-builder:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
   frontend:
     build: ../UniFlow-frontend
     ports:

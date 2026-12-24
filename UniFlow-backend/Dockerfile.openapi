@@ -1,15 +1,17 @@
 FROM node:24-alpine AS build
 COPY ./UniFlow-backend/src/docs /build/docs
 COPY ./service-integration/schemas/rest /build/integration
+COPY ./service-integration/scripts/build-public-spec.js /build/build-public-spec.js
 WORKDIR /build
 RUN npm init -y \
-  && npm install rapidoc@15.2.1 --omit=dev \
+  && npm install rapidoc@15.2.1 js-yaml@4.1.0 json-schema-ref-parser@9.0.9 --omit=dev \
   && mkdir public \
   && cp -rp node_modules/rapidoc/dist/rapidoc-min.js public/rapidoc-min.js \
   && mkdir public/openapi \
   && cp -rp docs/* public/openapi \
   && mkdir public/integration \
-  && cp -rp integration/* public/integration
+  && cp -rp integration/* public/integration \
+  && node ./build-public-spec.js ./integration/openapi.yml ./public/university/openapi.yml
 
 RUN echo $'<!doctype html> \
   <html> \
@@ -44,6 +46,23 @@ RUN echo $'<!doctype html> \
       > </rapi-doc> \
     </body> \
   </html>' >> public/integration.html
+
+RUN echo $'<!doctype html> \
+  <html> \
+    <head> \
+      <meta charset="utf-8"> \
+      <script type="module" src="./rapidoc-min.js"></script> \
+    </head> \
+    <body> \
+      <rapi-doc \
+        spec-url = "./university/openapi.yml" \
+        show-header = "false" \
+        show-method-in-nav-bar = "as-colored-block" \
+        schema-style = "table" \
+        persist-auth = "true" \
+      > </rapi-doc> \
+    </body> \
+  </html>' >> public/university.html
 
 FROM node:24-alpine
 COPY --from=build /build/public/ /dist

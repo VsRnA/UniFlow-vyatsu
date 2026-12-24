@@ -4,18 +4,24 @@ Integration owns the external API, synchronization jobs, idempotency records and
 
 ## Внешний API ВятГУ
 
-HTTP API listens on `HTTP_PORT` (3002 in Compose). OpenAPI is available at `GET /api/integration/v1/openapi.yml`; the standalone RapiDoc page is at `http://localhost:8082/`.
+HTTP API listens on `HTTP_PORT` (3002 in Compose). The full integration and bot documentation remains at `http://localhost:8082/`. The VyatSU-facing Excel documentation is published separately at `http://localhost:8089/` and contains only the template download and Excel import operations.
 
 All data methods require `Authorization: Bearer <INTEGRATION_API_TOKEN>`. Use separate random tokens for test and production, set them through deployment secrets, and rotate or revoke them when access changes.
 
-The VyatSU data API has these methods:
+The public VyatSU Excel API has these methods:
 
-- `POST /api/integration/v1/imports` imports one typed batch. It requires `Idempotency-Key` and accepts up to 500 records.
-- `GET /api/integration/v1/imports/{importId}` returns status, counts and per-record outcomes.
-- `GET /api/integration/v1/attendance` returns a filtered, paginated export of attendance records from closed sessions. Only existing attendance records are exported; an unmarked student is not inferred as absent. Unmapped user identities are excluded and counted.
-- `GET /api/integration/v1/templates/catalog` returns the workbook version, sheet order, field names, types and download URL.
 - `GET /api/integration/v1/templates/catalog.xlsx` downloads the current Excel template.
 - `POST /api/integration/v1/imports/excel` accepts a filled `.xlsx` file using the ExcelJS workbook schema.
+
+Other Integration API methods, including JSON batch import, attendance export and bot identity routes, are documented on the full integration page and are not part of the public VyatSU Excel contract. The `x-public` OpenAPI extension selects documentation operations only; runtime access continues to be controlled by route authentication.
+
+## Контекст учебного заведения и источник данных
+
+`sourceId` identifies the system/channel that supplies records; it is not the university identity. A university can later use multiple sources, and external IDs remain scoped to `{ sourceId, dataset }`. For the current single VyatSU client, Integration sets `sourceId` to `vyatsu` on the server, so Excel rows do not contain it.
+
+When another institution is onboarded, resolve each Integration credential to a server-side `{ institutionId, sourceId }` context. Do not accept either value from an import request. Add tenant storage and migration when that second-institution flow is implemented; the current single-client deployment does not need a speculative tenant table.
+
+Academic records form relationships rather than one tree: faculties may be nested; programs belong to faculties; groups connect programs, faculties and academic periods; disciplines are independent curriculum records; memberships connect people, groups and periods; teaching assignments connect teachers, groups, disciplines and periods; schedule rows belong to a group and date range. Add departments/chairs as organizational units only if the university supplies them as separate data with an agreed relation to programs.
 
 Excel template contains an instruction sheet, one empty data sheet per dataset and a separate `Примеры` sheet. The importer ignores the example sheet. Set `sourceVersion` in `Инструкция!B2`; keep the data sheet names and field headers. IDs should be stored as text. Dates use `YYYY-MM-DD`; each sheet accepts up to 500 records. `schedule` rows in one workbook must use the same group and full date range. An empty schedule snapshot is available through the JSON API.
 

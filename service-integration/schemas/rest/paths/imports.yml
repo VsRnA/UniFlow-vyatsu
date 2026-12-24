@@ -38,6 +38,7 @@ create:
         $ref: '../components/common.yml#/Unavailable'
 createExcel:
   post:
+    x-public: true
     operationId: importCatalogExcel
     summary: Импортировать заполненный Excel-шаблон
     description: Загружает один .xlsx с отдельными листами для каталогов. Данные обрабатываются в порядке зависимостей листов и используют тот же идемпотентный сценарий, что и JSON API.
@@ -131,6 +132,7 @@ catalogTemplate:
         $ref: '../components/common.yml#/Unauthorized'
 downloadCatalogTemplate:
   get:
+    x-public: true
     operationId: downloadCatalogTemplate
     summary: Скачать Excel-шаблон каталога ВятГУ
     tags: [Шаблоны]

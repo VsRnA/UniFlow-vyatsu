@@ -7,6 +7,7 @@ import { Artwork, BottomNavigation, Mascot, NavigationSidebar, type ArtworkName,
 import { demoAssignments, demoCourses, demoLessons, demoStudent, type HomeDestination } from '../model/home';
 import { studyCourses, type StudyTab } from '../model/study';
 import './student-home.css';
+import { MobileMore, MobileAttendance, CurrentLesson, ProfileButton } from './StudentMore';
 import { TaskList, AssistantPaused } from './TaskList';
 import { StudentAssignment, initialAssignment, type AssignmentState } from './StudentAssignment';
 import { StudyCourse, StudyCourseList } from './StudyCourse';
@@ -58,6 +59,14 @@ export default function StudentHome() {
   const [qrState, setQrState] = useState<'scan' | 'claimed' | 'expired' | 'camera-blocked'>('scan');
 
   const [assignment, setAssignment] = useState<AssignmentState | null>(initialAssignment);
+  const [mobile, setMobile] = useState(() => matchMedia('(max-width: 600px)').matches);
+  useEffect(() => {
+    const query = matchMedia('(max-width: 600px)');
+    const update = () => setMobile(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  const more = mobile && !assignment && (destination === 'profile' || destination === 'attendance');
   const tasks = destination === 'tasks';
   const [testDeadline, setTestDeadline] = useState<number | null>(null);
   const testing = testDeadline !== null;
@@ -76,6 +85,10 @@ export default function StudentHome() {
   };
   const activeDestination = assignment ? 'tasks' : destination;
   const iconPath = (id: string, icon: string, desktop = false) => {
+    if (more && !desktop) {
+      if (id === 'profile') return 'attendance/more-square.svg';
+      return (id === 'courses' ? 'assignment/' : 'study/') + icon;
+    }
     if (assignment || tasks) {
       if (id === 'courses' || id === 'tasks' || (desktop && id === 'schedule')) {
         return 'assignment/' + (desktop ? 'desktop-' : '') + icon;
@@ -103,14 +116,14 @@ export default function StudentHome() {
 
   const mobileHeader = <>
                   <div className="student-home__profile-mobile">
-                    <button className="student-home__profile-mobile-account" onClick={() => selectDestination('profile')}>
+                    <button className="student-home__profile-mobile-account" onClick={() => more ? open('Мой профиль') : selectDestination('profile')}>
                       <img src="/design-system/profile-avatar-reference.png" alt="" />
                       <span><b>Анна</b><small>ИТ-21 · 23 декабря</small></span>
                     </button>
                     <button className="student-home__mobile-assistant" aria-label="ИИ-помощник" onClick={() => open('ИИ-помощник')}><Mascot size="s" compact={tasks && testing} /></button>
-                    <button className="student-home__mobile-notifications" aria-label="Уведомления" onClick={() => open('Уведомления')}><img src={tasks ? '/design-system/tasks/notification.svg' : '/design-system/figma-mobile/notification.svg'} alt="" /></button>
+                    <button className="student-home__mobile-notifications" aria-label="Уведомления" onClick={() => open('Уведомления')}><img src={tasks || more ? '/design-system/tasks/notification.svg' : '/design-system/figma-mobile/notification.svg'} alt="" /></button>
                   </div>
-                  <button className="student-home__mobile-search" onClick={() => open('Поиск по UniFlow')}><img src={tasks ? '/design-system/tasks/search.svg' : '/design-system/figma-mobile/search-normal.svg'} alt="" /><span>Поиск по UniFlow</span></button>
+                  <button className="student-home__mobile-search" onClick={() => open('Поиск по UniFlow')}><img src={tasks || more ? '/design-system/tasks/search.svg' : '/design-system/figma-mobile/search-normal.svg'} alt="" /><span>Поиск по UniFlow</span></button>
   </>;
 
   return (
@@ -129,19 +142,22 @@ export default function StudentHome() {
           ] },
         ]}
         account={<><button className="student-home__sidebar-settings" type="button" onClick={() => open('Настройки')}><img src="/design-system/figma-mobile/setting-2.svg" alt="" /><span>Настройки</span></button>
-          <div className="student-home__account">
-            <button onClick={() => selectDestination('profile')}>
-              <img src="/design-system/study/profile.svg" alt="" />
-              <span>Мой профиль<small>Студент</small></span>
-              <img src="/design-system/study/more.svg" alt="" />
-            </button>
-          </div>
+          <ProfileButton onClick={() => selectDestination('profile')} />
         </>}
         onSelect={(id) => id === 'requests' ? open('Обращения') : id === 'help' ? open('Помощь и FAQ') : selectDestination(id)}
         className="student-home__sidebar"
       />
       <main className="student-home__main">
-        {assignment ? (
+        {more ? (
+          <div className="student-more" key={destination}>
+            <header>{mobileHeader}
+              {destination === 'attendance' && <CurrentLesson onScan={startQrCheckIn} />}
+            </header>
+            {destination === 'profile'
+              ? <MobileMore onOpen={open} onNavigate={selectDestination} />
+              : <MobileAttendance onOpen={open} />}
+          </div>
+        ) : assignment ? (
           <StudentAssignment initial={assignment} onBack={() => setAssignment(null)} onOpen={open} />
         ) : <>
         <header className={`student-home__topbar${selectedCourseId && destination === 'courses' ? ' is-course-detail' : ''}${(tasks || destination === 'courses' && !selectedCourseId) ? ' is-course-list' : ''}`}>

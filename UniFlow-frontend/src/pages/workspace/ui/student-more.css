@@ -1,0 +1,352 @@
+.student-more {
+  display: grid;
+  gap: 16px;
+  padding-bottom: 88px;
+  font:
+    400 14px/20px 'Inter Variable',
+    sans-serif;
+  font-optical-sizing: none;
+  font-variant-numeric: normal;
+  color: #171925;
+  background: #f6f7fa;
+}
+.student-more > header {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 0 0 24px 24px;
+  background: linear-gradient(to right, #6062df, #4747da);
+}
+.student-more .student-home__profile-mobile {
+  gap: 8px;
+}
+.student-more .student-home__profile-mobile-account span {
+  gap: 2px;
+}
+.student-more .student-home__profile-mobile-account small {
+  color: white;
+}
+.student-more section {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 24px;
+  background: white;
+}
+.student-more h1,
+.attendance-lesson h2 {
+  margin: 0;
+  color: #171925;
+  font: 600 22px/30px 'Inter Variable';
+  letter-spacing: -0.005em;
+}
+.student-more .more-menu {
+  gap: 16px;
+}
+.more-menu .student-home__account img:first-child {
+  width: 32px;
+  height: 32px;
+}
+.more-menu .student-home__account img:last-child,
+.more-menu nav img {
+  width: 20px;
+  height: 20px;
+}
+.more-menu nav {
+  display: grid;
+  border-top: 1px solid #e3e5ec;
+  padding-top: 16px;
+  gap: 4px;
+}
+.more-menu nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  height: 44px;
+  font-weight: 500;
+}
+.student-more .attendance-lesson {
+  border-radius: 16px;
+  gap: 8px;
+  font-weight: 500;
+}
+.attendance-lesson > div,
+.attendance-summary > div:first-child,
+.attendance-history > div,
+.attendance-history article > :is(button, div) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.student-more .mark {
+  padding: 4px 6px;
+  border-radius: 999px;
+  font: 500 12px/16px 'Inter Variable';
+  background: #f0f1f5;
+  color: #636777;
+}
+.student-more .present {
+  color: #176e46;
+  background: #eff9f3;
+}
+.student-more .absent {
+  color: #98233c;
+  background: #fff5f6;
+}
+.attendance-lesson .lesson-now {
+  color: #4f51e0;
+}
+.attendance-lesson .lesson-subject {
+  color: #636777;
+  font-weight: 400;
+}
+.attendance-lesson h2 {
+  margin-bottom: 4px;
+}
+.attendance-lesson img {
+  width: 56px;
+  height: 56px;
+  padding: 6px 4px;
+  transform: scale(0.9722, 0.9691);
+}
+.attendance-lesson .lesson-details {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 12px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #f0f1f5;
+}
+.attendance-lesson small,
+.attendance-history small {
+  display: block;
+  color: #636777;
+  font: 400 12px/16px 'Inter Variable';
+}
+.attendance-lesson .lesson-details small {
+  margin-bottom: 2px;
+}
+.attendance-lesson .lesson-checkin {
+  padding-top: 8px;
+  border-top: 1px solid #e3e5ec;
+}
+.attendance-lesson .lesson-checkin small {
+  margin-top: 2px;
+  color: #176e46;
+}
+.attendance-lesson button,
+.attendance-history > div button {
+  width: 124px;
+  height: 44px;
+  border-radius: 8px;
+  background: #4f51e0;
+  color: white;
+  font-weight: 500;
+}
+.attendance-summary > div:first-child {
+  color: #636777;
+}
+.attendance-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(
+    to right,
+    #176e46 85.31%,
+    white 85.31% 85.71%,
+    #98233c 85.71% 96.03%,
+    white 96.03% 96.43%,
+    #858a9a 96.43%
+  );
+}
+.attendance-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 24px;
+}
+.attendance-stats > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.attendance-stats img {
+  width: 8px;
+  height: 8px;
+}
+.attendance-stats b {
+  margin-left: auto;
+  font: 500 14px/20px 'Inter Variable';
+}
+.attendance-history h2 {
+  margin: 0;
+  font: 600 18px/26px 'Inter Variable';
+}
+.attendance-history > div button {
+  width: 116px;
+  background: #e7e8ff;
+  color: #171925;
+}
+.attendance-history h3 {
+  margin: 0;
+  font: 600 12px/16px 'Inter Variable';
+  color: #636777;
+}
+.attendance-history article > :is(button, div) {
+  width: 100%;
+  padding: 12px 0;
+  gap: 12px;
+  text-align: left;
+  font-weight: 500;
+  border-bottom: 1px solid #d3d6e0;
+}
+.attendance-history small {
+  margin-top: 4px;
+}
+.more-menu .student-home__account {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.student-home .student-more,
+.student-home .student-more * {
+  -webkit-font-smoothing: antialiased;
+  font-optical-sizing: none;
+}
+.student-home:has(.student-more) .student-home__figma-bottom-nav button {
+  padding-bottom: 9px;
+  padding-top: 7px;
+}
+.student-home:has(.student-more) .student-home__figma-bottom-nav span {
+  top: 3px;
+}
+.more-menu .student-home__account button {
+  height: 54px;
+}
+.more-menu .student-home__account small {
+  margin-top: 4px;
+  padding-left: 1px;
+}
+.attendance-stats span span {
+  align-self: flex-start;
+}
+.attendance-history h2 {
+  position: relative;
+  top: 1px;
+}
+.attendance-summary > div:first-child {
+  padding-right: 1px;
+}
+.attendance-history .mark {
+  min-width: 90px;
+  text-align: center;
+}
+.attendance-history .absent {
+  min-width: 82px;
+}
+.lesson-details span:first-child {
+  letter-spacing: 0.015em;
+}
+.student-more:has(dialog[open]) .attendance-lesson {
+  display: none;
+}
+.attendance-sheet {
+  position: fixed;
+  inset: auto auto 0 0;
+  margin: 0;
+  width: min(402px, 100vw);
+  max-width: 100%;
+  max-height: 100dvh;
+  border: 0;
+  padding: 0;
+  border-radius: 24px 24px 0 0;
+  color: inherit;
+}
+.attendance-sheet::backdrop {
+  background: #0d0f1f66;
+}
+body:has(.attendance-sheet[open]) {
+  overflow: hidden;
+}
+.attendance-sheet form {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+}
+.attendance-sheet button {
+  height: 44px;
+  font-weight: 500;
+  border-radius: 8px;
+  color: #4f51e0;
+}
+.attendance-filter::before {
+  content: '';
+  width: 36px;
+  height: 4px;
+  background: #d3d6e0;
+  border-radius: 4px;
+  justify-self: center;
+}
+.attendance-filter > div:first-child,
+.attendance-details dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.attendance-filter h2 {
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.attendance-filter > div button {
+  width: 96px;
+}
+.attendance-filter > div:nth-child(2) {
+  display: grid;
+  gap: 8px;
+}
+.attendance-filter select {
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  padding: 0 44px 0 16px;
+  font: 500 16px/24px 'Inter Variable';
+  background: #f0f1f5 url('/design-system/study/down.svg') no-repeat right 16px center / 20px;
+}
+.attendance-filter > button {
+  background: #4f51e0;
+  color: white;
+}
+.attendance-sheet .attendance-details {
+  padding: 24px 16px;
+}
+.attendance-details h2 {
+  font: 600 18px/26px 'Inter Variable';
+}
+.attendance-details .mark {
+  justify-self: start;
+}
+.attendance-details dl {
+  display: grid;
+  gap: 16px;
+  color: #636777;
+}
+.attendance-details dd {
+  font-weight: 500;
+  color: #171925;
+  text-align: right;
+}
+.attendance-details p {
+  padding-top: 16px;
+  border-top: 1px solid #d3d6e0;
+  font: 400 12px/16px 'Inter Variable';
+  color: #636777;
+}
+.attendance-details button[type='button'] {
+  background: #e7e8ff;
+  color: #171925;
+}

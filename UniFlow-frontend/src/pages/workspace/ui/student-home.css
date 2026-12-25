@@ -53,7 +53,16 @@
 .student-home__section-heading h2 { flex: 1; min-width: 0; margin: 0; font-size: 18px; font-weight: 600; line-height: 26px; letter-spacing: -.25px; }
 .student-home__section-heading > button { display: inline-flex; align-items: center; gap: 4px; padding: 2px 0; color: var(--home-purple); background: transparent; font-size: 14px; font-weight: 500; white-space: nowrap; }
 .student-home__lesson-list, .student-home__assignment-list { display: grid; }
-.student-home__lesson-row { display: grid; width: 100%; grid-template-columns: 54px 3px minmax(0, 1fr) 18px; align-items: start; gap: 12px; padding: 12px 0; border-top: 1px solid var(--home-border); background: transparent; text-align: left; }
+.student-home__lesson-row { display: grid; width: 100%; grid-template-columns: 54px 3px minmax(0, 1fr) 32px 18px; align-items: start; gap: 12px; padding: 12px 0; border-top: 1px solid var(--home-border); background: transparent; text-align: left; }
+.student-home__lesson-row > .student-home__artwork { align-self: center; width: 32px; height: 32px; flex-basis: 32px; }
+.student-home__lesson-row > .student-home__artwork .uf-artwork-asset { transform: scale(.3334); }
+.student-home__lesson-row .uf-artwork-asset--english > img,
+.student-home__assignment .uf-artwork-asset--essay > img,
+.student-home__assignment .uf-artwork-asset--practice > img { inset: 0; margin: auto; }
+.student-home__lesson-row .uf-artwork-asset--algorithms > img:nth-child(1) { left: 24px; top: 34px; }
+.student-home__lesson-row .uf-artwork-asset--algorithms > img:nth-child(2) { left: 8px; top: 53px; }
+.student-home__lesson-row .uf-artwork-asset--algorithms > img:nth-child(3) { left: 34px; top: 8px; }
+.student-home__lesson-row .uf-artwork-asset--algorithms > img:nth-child(4) { left: 60px; top: 53px; }
 .student-home__lesson-row > i { height: 66px; border-radius: 2px; background: #8182ed; }
 .student-home__lesson-row > i.is-warning { background: #88530d; }
 .student-home__lesson-row > svg { align-self: center; color: #858a9a; }
@@ -303,7 +312,7 @@
   .student-home__ai-promo { order: 7; }
   .student-home__news-section { order: 8; }
   .student-home__section { padding: 16px; border-radius: 20px; }
-  .student-home__lesson-row { grid-template-columns: 54px 3px minmax(0, 1fr) 18px; gap: 10px; }
+  .student-home__lesson-row { gap: 8px; }
   .student-home__lesson-copy b { font-size: 14px; line-height: 20px; }
   .student-home__lesson-copy small { font-size: 11px; }
   .student-home__section-heading h2 { font-size: 17px; }
@@ -331,15 +340,13 @@
   .student-schedule__controls { display: grid; gap: 12px; padding: 16px; border-radius: 0 0 24px 24px; background: #fff; }
   .student-schedule__view-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .student-schedule__view-heading h1 { display: block; margin: 0; font-size: 22px; font-weight: 600; line-height: 30px; }
-  .student-schedule__view-switch button { min-width: 62px; }
+  .student-schedule__view-switch, .student-schedule__week-view.is-visible { display: none; }
   .student-schedule__period { display: grid; grid-template-columns: 36px 36px minmax(0, 1fr) auto; gap: 8px; }
   .student-schedule__period > span { min-width: 0; padding: 0 4px; font-size: 14px; }
   .student-schedule__period .student-schedule__today { padding: 0 10px; font-size: 12px; }
-  .student-schedule__week-view.is-visible { margin: 0 16px; }
-  .student-schedule__week-scroll { border-radius: 20px; }
-  .student-schedule__week-grid { min-width: 900px; padding: 12px; }
   .student-schedule__calendar-card, .student-schedule__day-list { margin: 0 16px; padding: 16px; border-radius: 20px; }
-  .student-schedule__day-view.is-visible { gap: 12px; }
+  .student-schedule__day-view,
+  .student-schedule__day-view.is-visible { display: grid; gap: 12px; }
   .student-schedule__days button { min-height: 58px; }
   .student-schedule__day-list > header h2 { font-size: 16px; }
   .student-schedule__lesson { grid-template-columns: 48px 3px minmax(0, 1fr) 24px; gap: 10px; }
@@ -424,7 +431,7 @@
   .student-home__assignment-copy b { font-size: 14px; font-weight: 500; line-height: 20px; }
   .student-home__assignment-copy small, .student-home__due small { font-size: 12px; line-height: 16px; }
   .student-home__due b { font-size: 14px; line-height: 20px; }
-  .student-home__schedule-section { order: 4; height: 235px; padding: 16px; border-radius: 24px; }
+  .student-home__schedule-section { order: 4; padding: 16px; border-radius: 24px; }
   .student-home__figma-bottom-nav { position: fixed; z-index: 20; bottom: 0; left: 0; display: flex; width: min(100vw, 402px); height: 64px; border-top: 1px solid #e3e5ec; background: #fff; }
   .student-home__figma-bottom-nav button { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 0; color: #636777; }
   .student-home__figma-bottom-nav img { width: 24px; height: 24px; }
@@ -474,10 +481,8 @@
 .student-home__hero { height: 313px; grid-template-rows: 58px minmax(0, 1fr); overflow: hidden; }
 .student-home__lesson-link { display: none; }
 .student-home__schedule-section { height: 235px; overflow: hidden; }
-.student-home__lesson-row { height: 82px; grid-template-columns: 54px 3px minmax(0, 1fr) 32px 18px; align-items: center; padding: 8px 0; }
+.student-home__lesson-row { height: 82px; align-items: center; padding: 8px 0; }
 .student-home__lesson-row > i { height: 46px; }
-.student-home__lesson-row > .student-home__artwork { width: 32px; height: 32px; flex-basis: 32px; }
-.student-home__lesson-row > .student-home__artwork .uf-artwork-asset { transform: scale(.3334); }
 .student-home__assignments-section { height: 248px; overflow: hidden; }
 .student-home__assignment { height: 60px; min-height: 60px; padding: 10px 0; }
 .student-home__course-update { height: 126px; overflow: hidden; }

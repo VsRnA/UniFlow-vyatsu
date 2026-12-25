@@ -10,6 +10,7 @@ export default function startTelegramBot({ token, webAppUrl }) {
 
   const controller = new AbortController();
   const { signal } = controller;
+  const polling = pollUpdates({ token, webAppUrl, signal });
   const menu = callTelegramApi(token, 'setChatMenuButton', {
     menu_button: { type: 'web_app', text: 'Открыть UniFlow', web_app: { url: webAppUrl } },
   }, signal);
@@ -25,8 +26,6 @@ export default function startTelegramBot({ token, webAppUrl }) {
       if (!signal.aborted && result.status === 'rejected') console.error(result.reason.message);
     }
   });
-  const polling = pollUpdates({ token, webAppUrl, signal });
-
   return {
     close: async () => {
       controller.abort();
@@ -37,9 +36,15 @@ export default function startTelegramBot({ token, webAppUrl }) {
 
 async function pollUpdates({ token, webAppUrl, signal }) {
   let offset = 0;
+  let webhookRemoved = false;
 
   while (!signal.aborted) {
     try {
+      if (!webhookRemoved) {
+        await callTelegramApi(token, 'deleteWebhook', { drop_pending_updates: false }, signal);
+        webhookRemoved = true;
+      }
+
       const updates = await callTelegramApi(token, 'getUpdates', {
         offset,
         timeout: POLL_TIMEOUT_SECONDS,
@@ -95,7 +100,10 @@ async function callTelegramApi(token, method, payload, signal) {
 
   const result = await response.json().catch(() => null);
   if (!response.ok || !result?.ok) {
-    const error = new Error(`Telegram API ${method} returned HTTP ${response.status}`);
+    const description = typeof result?.description === 'string'
+      ? `: ${result.description.replace(/[\r\n]/g, ' ').slice(0, 250)}`
+      : '';
+    const error = new Error(`Telegram API ${method} returned HTTP ${response.status}${description}`);
     error.status = response.status;
     throw error;
   }

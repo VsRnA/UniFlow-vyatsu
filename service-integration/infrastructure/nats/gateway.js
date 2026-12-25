@@ -2,6 +2,14 @@ import { connect, JSONCodec } from 'nats';
 
 const codec = JSONCodec();
 
+const identityStatuses = new Map([
+  ['REQUEST_VALIDATION_FAILED', 400],
+  ['ERR_VALIDATION', 400],
+  ['ERR_UNAUTHORIZED', 401],
+  ['ERR_FORBIDDEN', 403],
+  ['ERR_CONFLICT', 409],
+]);
+
 export class NatsGateway {
   constructor({ host, port, user, pass, name, contextHook }) {
     this.host = host;
@@ -52,6 +60,9 @@ export class NatsGateway {
       error.name = response.error.name || 'NatsRequestError';
       error.code = response.error.code || 'ERR_NATS_REQUEST';
       error.data = response.error.details;
+      if (subject === 'backend.identities.v1.authenticate' || subject === 'backend.identities.v1.claim') {
+        error.statusCode = identityStatuses.get(error.code) || 500;
+      }
       throw error;
     }
 

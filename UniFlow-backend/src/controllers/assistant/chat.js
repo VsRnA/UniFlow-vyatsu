@@ -3,8 +3,9 @@ import config from '../../../config/config.js';
 const ASSISTANT_CHAT_URL = 'http://100.72.111.38:8103/api/v1/assistant/chat';
 
 export default async ({ payload }) => {
+  let response;
   try {
-    const response = await fetch(ASSISTANT_CHAT_URL, {
+    response = await fetch(ASSISTANT_CHAT_URL, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${config.assistantChatToken}`,
@@ -13,12 +14,18 @@ export default async ({ payload }) => {
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(25_000),
     });
-    const data = await response.json();
-    return { statusCode: response.status, data };
+    if (response.ok) return await response.json();
   } catch {
-    return {
-      statusCode: 503,
-      data: { error: { code: 'ERR_UNAVAILABLE', message: 'Сервис помощника временно недоступен' } },
-    };
+    throw unavailable(503);
   }
+
+  throw unavailable(response.status === 429 ? 429 : 503);
 };
+
+function unavailable(statusCode) {
+  const limited = statusCode === 429;
+  const error = new Error(limited ? 'Слишком много запросов к помощнику' : 'Сервис помощника временно недоступен');
+  error.statusCode = statusCode;
+  error.code = limited ? 'ERR_RATE_LIMITED' : 'ERR_UNAVAILABLE';
+  return error;
+}

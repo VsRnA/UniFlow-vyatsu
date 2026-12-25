@@ -46,7 +46,7 @@ export function subscribeNatsRoutes(options) {
         };
 
       try {
-        const routeMiddlewares = route.validator ? [validateRequest] : [];
+        const routeMiddlewares = route.validator ? [validateNatsRequest] : [];
         const operationMiddlewares = [
           ...middlewares,
           ...routeMiddlewares,
@@ -99,6 +99,12 @@ export function subscribeNatsRoutes(options) {
       synchronous: route.verb === 'queue',
     });
   });
+}
+
+function validateNatsRequest(request, route) {
+  // The NATS transport decodes JSON even when the publisher omits HTTP headers.
+  const validated = validateRequest({ ...request, headers: { 'content-type': 'application/json' } }, route);
+  return { ...validated, headers: request.headers };
 }
 
 function getErrorStatusCode(code) {

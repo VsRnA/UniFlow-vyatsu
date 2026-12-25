@@ -23,6 +23,9 @@ ScheduleItem:
       format: time
     subject:
       type: string
+    lessonType:
+      type: string
+      nullable: true
     teacher:
       type: string
       nullable: true

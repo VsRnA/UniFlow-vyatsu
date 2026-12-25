@@ -1,4 +1,5 @@
 import listSchedule from '#controllers/academic/list.js';
+import listScheduleGroups from '#controllers/academic/listScheduleGroups.js';
 import listTeacherSchedule from '#controllers/academic/listTeacherSchedule.js';
 import listCourses from '#controllers/academic/listCourses.js';
 import createCourse from '#controllers/academic/createCourse.js';
@@ -37,6 +38,10 @@ export default [{
   path: '/academic/v1/attendance/history',
   handler: attendanceHistory,
   authedOnly: true,
+}, {
+  verb: 'get',
+  path: '/academic/v1/schedule/groups',
+  handler: listScheduleGroups,
 }, {
   verb: 'get',
   path: '/academic/v1/schedule/today',

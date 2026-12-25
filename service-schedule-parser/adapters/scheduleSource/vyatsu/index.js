@@ -1,5 +1,5 @@
 import { parse } from 'parse5';
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { fileURLToPath } from 'node:url';
 import config from '#config';
 
@@ -237,65 +237,95 @@ async function readResponseBytes(response, maxSize) {
   return bytes;
 }
 
-function getDayDates(lines, timeRows) {
-  const timeColumnX = Math.min(...timeRows.map((row) => row.x));
-  return lines
-    .filter((line) => line.x < timeColumnX - 10 && parseDate(line.text))
-    .map((line) => ({ y: line.y, date: parseDate(line.text) }))
-    .sort((left, right) => right.y - left.y);
+// Horizontal rules crossing the time column delimit even very tall elective cells.
+function getTimeBorders(operators, timeX) {
+  const borders = [];
+  operators.fnArray.forEach((op, index) => {
+    if (op !== OPS.constructPath) return;
+    const box = operators.argsArray[index][2];
+    if (!box) return;
+    const [left, bottom, right, top] = box;
+    if (top - bottom <= 2 && left <= timeX + 10 && right >= timeX + 30) {
+      borders.push((top + bottom) / 2);
+    }
+  });
+  return borders.sort((a, b) => b - a);
 }
 
-function getLessonsForPage(items, fallbackDate, groupCode) {
-  const lines = groupItemsByLine(items);
-  const timeRows = getTimeRows(lines);
-  if (!timeRows.length) return [];
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+}
 
-  const dayDates = getDayDates(lines, timeRows);
-  const contentX = Math.min(...timeRows.map((row) => row.x)) + 20;
+export function splitLessonLines(lines, groupCode) {
+  const text = lines.map((line) => line.text).join(' ').replace(/\s+/gu, ' ').trim();
+  const pattern = new RegExp(
+    `(?:^|\\s)${escapeRegExp(groupCode)}(?:\\s*,?\\s*(\\d{1,2})\\s*подгруппа)?\\s+`,
+    'giu',
+  );
+  const starts = [...text.matchAll(pattern)];
+  return starts.map((match, index) => ({
+    text: text.slice(match.index + match[0].length, starts[index + 1]?.index).trim(),
+    subgroup: match[1] || null,
+  })).filter((block) => block.text);
+}
+
+function getLessonsForPage(items, operators, previousDay, groupCode) {
+  const timeRows = getTimeRows(groupItemsByLine(items));
+  if (!timeRows.length) return { lessons: [], lastDay: previousDay };
+
+  const timeX = Math.min(...timeRows.map((row) => row.x));
+  const borders = getTimeBorders(operators, timeX);
+  const dates = items.filter((item) => item.transform[4] < timeX)
+    .sort((a, b) => b.transform[5] - a.transform[5])
+    .map((item) => parseDate(item.str)).filter(Boolean);
+  const content = groupItemsByLine(items.filter((item) => item.transform[4] >= timeX + 20));
   const lessons = [];
-  let previousDate = fallbackDate;
+  let dayIndex = -1;
+  let date = previousDay;
 
-  for (let dayOffset = 0; dayOffset < timeRows.length; dayOffset += 7) {
-    const dayRows = timeRows.slice(dayOffset, dayOffset + 7);
-    const top = dayRows[0].y + 3;
-    const bottom = dayRows[dayRows.length - 1].y - 3;
-    const dayDate = dayDates.find((candidate) => candidate.y <= top && candidate.y >= bottom);
-    const date = dayDate?.date || (previousDate ? nextDate(previousDate) : null);
-    if (!date) throw new Error('Could not read a date for a timetable day');
-    previousDate = date;
-
-    for (let index = 0; index < dayRows.length; index += 1) {
-      const row = dayRows[index];
-      const previousRow = dayRows[index - 1];
-      const nextRow = dayRows[index + 1];
-      const topBoundary = previousRow ? (previousRow.y + row.y) / 2 : row.y + 20;
-      const bottomBoundary = nextRow ? (row.y + nextRow.y) / 2 : row.y - 20;
-      const content = lines
-        .filter((line) => line.x >= contentX && line.y <= topBoundary && line.y > bottomBoundary)
-        .flatMap((line) => line.items)
-        .filter((item) => item.x >= contentX)
-        .sort((left, right) => right.y - left.y || left.x - right.x)
-        .map((item) => item.text)
-        .join(' ')
-        .replace(/\s+/gu, ' ')
-        .trim();
-
-      if (!content) continue;
-      if (content.replace(/\s+/gu, '').toLocaleUpperCase('ru')
-        === groupCode.replace(/\s+/gu, '').toLocaleUpperCase('ru')) continue;
-      lessons.push({
-        date,
-        startsAt: `${row.startsAt}:00`,
-        endsAt: `${row.endsAt}:00`,
-        ...parseLessonContent(content),
-      });
+  for (const [rowIndex, row] of timeRows.entries()) {
+    const previousRow = timeRows[rowIndex - 1];
+    const nextRow = timeRows[rowIndex + 1];
+    // Vertical date labels are anchored near the bottom of their day.
+    if (!previousRow || row.startsAt <= previousRow.startsAt) {
+      dayIndex += 1;
+      date = dates[dayIndex] || (date && nextDate(date));
+      if (!date) throw new Error('Could not read a date for a timetable day');
     }
+
+    const topBoundary = borders.findLast((y) => y > row.y && (!previousRow || y < previousRow.y))
+      ?? (previousRow ? (previousRow.y + row.y) / 2 : row.y + 20);
+    const bottomBoundary = borders.find((y) => y < row.y && (!nextRow || y > nextRow.y))
+      ?? (nextRow ? (nextRow.y + row.y) / 2 : row.y - 20);
+    const contentLines = content.filter((line) => line.y <= topBoundary && line.y > bottomBoundary);
+
+    const normalizedGroupCode = groupCode.replace(/\s+/gu, '').toLocaleUpperCase('ru');
+    const slotText = contentLines.map((line) => line.text).join(' ');
+    if (!slotText || slotText.replace(/\s+/gu, '').toLocaleUpperCase('ru') === normalizedGroupCode) continue;
+
+    const splitLessons = splitLessonLines(contentLines, groupCode);
+    const records = splitLessons.length
+      ? splitLessons
+      : [{ text: slotText, subgroup: null }];
+
+    records.forEach((record) => lessons.push({
+      date,
+      startsAt: `${row.startsAt}:00`,
+      endsAt: `${row.endsAt}:00`,
+      ...parseLessonContent(record.text),
+      subgroup: record.subgroup,
+    }));
   }
 
-  return lessons;
+  return { lessons, lastDay: date };
 }
 
-function parseLessonContent(value) {
+const ROOM = /(?:^|\s)(\d{1,2}[-–]\d{2,4}[\p{L}]?|ауд\.?\s*\d+[\p{L}\d-]*)(?=\s|$)/iu;
+const ROOM_SUFFIX = new RegExp(ROOM.source + '$', 'iu');
+const NAME = /(?:^|\s)(\p{Lu}[\p{L}-]+\s+\p{Lu}\.\s*\p{Lu}\.)/u;
+const NAME_SUFFIX = new RegExp(NAME.source + '$', 'u');
+
+export function parseLessonContent(value) {
   const lessonTypes = [
     'Практическое занятие',
     'Лабораторное занятие',
@@ -310,27 +340,40 @@ function parseLessonContent(value) {
     'Зачёт',
     'Зачет',
   ];
-  const normalized = value.replace(/\s+/gu, ' ').trim();
-  const lower = normalized.toLocaleLowerCase('ru');
+  const normalized = value.replace(/\s+/gu, ' ').trim().replace(/_+$/u, '').trim();
+  const online = normalized.match(/#%\$(https:\/\/my\.mts-link\.ru\/[^\s#]+)#%\$$/iu);
+  const roomMatch = online && online[1].length <= 128 ? online : normalized.match(ROOM_SUFFIX);
+  const room = roomMatch?.[1].replace('–', '-') || null;
+  const body = roomMatch ? normalized.slice(0, roomMatch.index).trim() : normalized;
+  const name = body.match(NAME_SUFFIX);
+  const title = name ? body.slice(0, name.index).trim() : body;
+  const lower = title.toLocaleLowerCase('ru');
   const lessonType = lessonTypes
     .map((type) => ({ type, index: lower.indexOf(type.toLocaleLowerCase('ru')) }))
     .filter(({ index }) => index >= 0)
-    .sort((left, right) => left.index - right.index || right.type.length - left.type.length)[0];
+    .sort((left, right) => Number(left.type === 'Практика') - Number(right.type === 'Практика')
+      || left.index - right.index || right.type.length - left.type.length)[0];
 
-  let subject = normalized;
-  let details = '';
-  if (lessonType) {
-    subject = normalized.slice(0, lessonType.index).trim();
-    details = normalized.slice(lessonType.index + lessonType.type.length).trim();
+  let subject = title;
+  let details = name?.[1] || '';
+  let type;
+  if (lessonType?.type === 'Практика' && /^(?:Производственная|Учебная) практика(?=[\s.,№]|$)/iu.test(title)) {
+    type = 'Практика';
+    subject = title.replace(/\s*\.$/u, '');
+  } else if (lessonType) {
+    type = lessonType.type;
+    subject = title.slice(0, lessonType.index).trim();
+    details = body.slice(lessonType.index + lessonType.type.length).trim();
   }
 
-  const roomMatch = details.match(/(?:^|\s)(\d{1,2}[-–]\d{2,4}|ауд\.?\s*\d+[\w-]*)\s*$/iu);
-  const room = roomMatch?.[1]?.replace('–', '-') || null;
-  const teacher = (roomMatch ? details.slice(0, roomMatch.index) : details).trim() || null;
+  const teacher = details
+    .replace(/\(\d{1,3}\s+\d{1,3}\)\s+(?:Практическое занятие|Лабораторная работа|Лекция|Семинар)\s*/giu, '')
+    .replace(/\s+/gu, ' ')
+    .trim() || null;
 
-  if (!subject) subject = normalized;
+  if (!subject) subject = title || normalized;
   if (subject.length > 255) throw new Error('Parsed subject exceeds 255 characters');
-  return { subject, teacher, room };
+  return { subject, lessonType: type || null, teacher, room };
 }
 
 async function downloadPdf(sourceUrl) {
@@ -373,9 +416,11 @@ export async function parseGroupSchedule(schedule) {
       const page = await document.getPage(pageNumber);
       const textContent = await page.getTextContent();
       textPages.push(textContent.items.map((item) => item.str || '').join(' '));
-      const pageLessons = getLessonsForPage(textContent.items, lastParsedDate, schedule.groupCode);
+      const { lessons: pageLessons, lastDay } = getLessonsForPage(
+        textContent.items, await page.getOperatorList(), lastParsedDate, schedule.groupCode,
+      );
       lessons.push(...pageLessons);
-      if (pageLessons.length) lastParsedDate = pageLessons[pageLessons.length - 1].date;
+      lastParsedDate = lastDay;
       page.cleanup();
     }
   } finally {
@@ -390,6 +435,20 @@ export async function parseGroupSchedule(schedule) {
     throw new Error('Parsed lesson date is outside the PDF date range');
   }
 
+  for (const { subject, teacher, date, startsAt, subgroup } of lessons) {
+    const issues = [];
+    if (!subject || ROOM_SUFFIX.exec(subject)?.index === 0 || NAME_SUFFIX.exec(subject)?.index === 0) {
+      issues.push('missing subject');
+    }
+    if (NAME.test(subject)) issues.push('name in subject');
+    if (teacher?.match(GROUP_CODE_PATTERN)) issues.push('group in teacher');
+    if (teacher && ROOM.test(teacher)) issues.push('room in teacher');
+    if (teacher && (/Лекция|Лабораторная работа|Практическое занятие/iu.test(teacher)
+      || teacher.split(/\s+/u).length > 8)) issues.push('possible subject in teacher');
+    if (issues.length) console.warn('Suspicious schedule entry', {
+      groupCode: schedule.groupCode, date, startsAt, subgroup, issues,
+    });
+  }
   return { ...schedule, lessons };
 }
 

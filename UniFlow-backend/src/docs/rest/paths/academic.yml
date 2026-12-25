@@ -43,6 +43,36 @@ today:
           application/json:
             schema:
               $ref: '../components/common.yml#/ErrorResponse'
+scheduleGroups:
+  get:
+    operationId: listScheduleGroups
+    summary: Получить группы с сохранённым расписанием
+    tags:
+      - Расписание
+    security: []
+    responses:
+      '200':
+        description: Уникальные коды групп, присутствующие в расписании
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  type: array
+                  items:
+                    type: object
+                    required: [groupCode]
+                    properties:
+                      groupCode: { type: string }
+      '500':
+        description: Academic-сервис недоступен
+        content:
+          application/json:
+            schema:
+              $ref: '../components/common.yml#/ErrorResponse'
 schedule:
   get:
     operationId: getScheduleRange

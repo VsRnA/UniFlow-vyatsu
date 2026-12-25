@@ -8,6 +8,8 @@ paths:
     $ref: './paths/schedule.yml#/v1.getToday'
   academic.schedule.v1.getRange:
     $ref: './paths/schedule.yml#/v1.getRange'
+  academic.schedule.v1.listGroups:
+    $ref: './paths/schedule.yml#/v1.listGroups'
   academic.schedule.v1.getTeacherRange:
     $ref: './paths/schedule.yml#/v1.getTeacherRange'
   academic.schedule.v1.replaceRange:

@@ -32,6 +32,11 @@ export default async ({ groupCode, from, to, lessons, fromParser = false }) => {
     if (fromParser && existing.some((entry) => entry.sourceId === 'vyatsu')) {
       return existing;
     }
+    if (fromParser && existing.length && lessons.length * 2 <= existing.length) {
+      console.warn('Schedule count dropped by at least 50%', {
+        groupCode, from, to, previous: existing.length, incoming: lessons.length,
+      });
+    }
 
     // Удаление занятия каскадно удаляет журнал. Сохраняем занятия с открытой или закрытой сессией.
     const sessions = await rAttendanceSessions.listForSchedules({

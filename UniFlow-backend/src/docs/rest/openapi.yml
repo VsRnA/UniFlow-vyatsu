@@ -71,6 +71,8 @@ paths:
     $ref: './paths/learning.yml#/attendanceSession'
   /api/academic/v1/schedule/today:
     $ref: './paths/academic.yml#/today'
+  /api/academic/v1/schedule/groups:
+    $ref: './paths/academic.yml#/scheduleGroups'
   /api/academic/v1/schedule:
     $ref: './paths/academic.yml#/schedule'
   /api/academic/v1/schedule/{scheduleId}/room-override:

@@ -18,6 +18,9 @@ ScheduleItem:
       format: date
     subject:
       type: string
+    lessonType:
+      type: string
+      nullable: true
     startsAt:
       type: string
       format: time
@@ -133,7 +136,6 @@ ReplaceScheduleRange:
           teacher:
             type: string
             nullable: true
-            maxLength: 255
           teacherUserId:
             type: integer
             nullable: true

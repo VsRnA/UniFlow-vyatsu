@@ -55,6 +55,32 @@ v1.getRange:
             schema:
               $ref: '../components/errors.yml#/ErrorResponse'
 
+v1.listGroups:
+  request:
+    operationId: listScheduleGroups
+    description: Получить коды групп, для которых сохранено расписание
+    tags: [Расписание]
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    type: object
+                    required: [groupCode]
+                    properties:
+                      groupCode: { type: string }
+      ERROR:
+        content:
+          application/json:
+            schema:
+              $ref: '../components/errors.yml#/ErrorResponse'
+
 v1.getTeacherRange:
   request:
     operationId: getTeacherScheduleRange

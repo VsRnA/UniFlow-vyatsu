@@ -20,24 +20,42 @@ const DEFAULT_HEADERS = {
   'content-type': 'application/json',
 };
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const HTTP_METHODS = new Set(['get', 'post', 'put', 'patch', 'delete', 'options', 'head', 'trace']);
 
 export async function loadOpenapiRoutes(schemaFile) {
   const openapi = await $RefParser.dereference(schemaFile);
 
-  return Object.entries(openapi?.paths || {})
-    .flatMap(([path, methods]) => Object.entries(methods).map(([verb, props]) => ({
-      path: normalizePath(path),
-      verb,
-      operationId: props.operationId,
-      validator: new OpenAPIRequestValidator({
-        ...props,
-        ajvOptions: AJV_OPTIONS,
-        customFormats: CUSTOM_FORMATS,
-      }),
-      typeCast: props.parameters
-        ? new OpenAPIRequestCoercer(props)
-        : null,
-    })));
+  return Object.entries(openapi?.paths || {}).flatMap(([path, pathItem]) => {
+    const pathParameters = pathItem.parameters || [];
+
+    return Object.entries(pathItem)
+      .filter(([verb]) => HTTP_METHODS.has(verb.toLowerCase()))
+      .map(([verb, operation]) => {
+        const operationParameters = operation.parameters || [];
+        const operationParameterKeys = new Set(operationParameters.map(({ name, in: location }) => `${location}:${name}`));
+        const props = {
+          ...operation,
+          parameters: [
+            ...pathParameters.filter(({ name, in: location }) => !operationParameterKeys.has(`${location}:${name}`)),
+            ...operationParameters,
+          ],
+        };
+
+        return {
+          path: normalizePath(path),
+          verb: verb.toLowerCase(),
+          operationId: props.operationId,
+          validator: new OpenAPIRequestValidator({
+            ...props,
+            ajvOptions: AJV_OPTIONS,
+            customFormats: CUSTOM_FORMATS,
+          }),
+          typeCast: props.parameters.length
+            ? new OpenAPIRequestCoercer(props)
+            : null,
+        };
+      });
+  });
 }
 
 function normalizePath(path) {

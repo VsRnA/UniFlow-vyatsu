@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useBotSession } from '../../../features/bot-auth';
-import { ApiError, chatWithAssistant, type AssistantChatResponse, type AssistantResult } from '../../../shared/api';
+import { ApiError, chatWithAssistant, type AssistantChatResponse } from '../../../shared/api';
 import { Mascot } from '../../../shared/ui/ContentKit';
 import './student-assistant.css';
 
@@ -58,6 +58,12 @@ function Welcome({ onChoose }: { onChoose: (topic: Topic) => void }) {
   );
 }
 
+type Turn = {
+  question: string;
+  sentAt: string;
+  reply: 'waiting' | 'error' | AssistantChatResponse;
+};
+
 type Props = {
   home?: boolean;
   mobile: boolean;
@@ -68,13 +74,11 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
   const { sessionToken, invalidateSession } = useBotSession();
   const dialog = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState('');
-  const [question, setQuestion] = useState('');
-  const [results, setResults] = useState<AssistantResult[]>([]);
-  const [answer, setAnswer] = useState<AssistantChatResponse | null>(null);
-  const [sentAt, setSentAt] = useState('');
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const latest = turns.at(-1);
+  const waiting = latest?.reply === 'waiting';
   const chat = useRef<HTMLDivElement>(null);
-  const [status, setStatus] = useState<'start' | 'waiting' | 'error' | 'answer'>('start');
-  const waiting = status === 'waiting';
+  const followReply = useRef(true);
   const ready = !!draft.trim() && !waiting;
 
   useEffect(() => {
@@ -83,28 +87,40 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
     return () => panel.close();
   }, []);
 
+  useLayoutEffect(() => {
+    if (waiting && chat.current) {
+      followReply.current = true;
+      chat.current.scrollTop = chat.current.scrollHeight;
+    } else if (latest && followReply.current) {
+      chat.current?.lastElementChild?.scrollIntoView({ block: 'start' });
+    }
+  }, [latest, waiting]);
+
+  function updateReply(turn: Turn, reply: Turn['reply']) {
+    setTurns((history) => history.map((item) => item === turn ? { ...item, reply } : item));
+  }
+
   useEffect(() => {
-    if (!waiting) return;
+    if (!latest || latest.reply !== 'waiting') return;
+    const turn = latest;
     const controller = new AbortController();
     const timeout = window.setTimeout(() => {
       controller.abort();
-      setStatus('error');
+      updateReply(turn, 'error');
     }, 35000);
 
     async function search() {
       try {
-        const response = await chatWithAssistant(sessionToken, question, controller.signal);
+        const response = await chatWithAssistant(sessionToken, turn.question, controller.signal);
         if (controller.signal.aborted) return;
-        setAnswer(response);
-        setResults(response.results);
-        setStatus('answer');
+        updateReply(turn, response);
       } catch (error) {
         if (controller.signal.aborted) return;
         if (error instanceof ApiError && error.status === 401 && error.code === 'ERR_UNAUTHORIZED') {
           invalidateSession('Сессия истекла. Откройте UniFlow через бота ещё раз.');
           return;
         }
-        setStatus('error');
+        updateReply(turn, 'error');
       } finally {
         window.clearTimeout(timeout);
       }
@@ -115,16 +131,14 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
       window.clearTimeout(timeout);
       controller.abort();
     };
-  }, [waiting, question, sessionToken, invalidateSession]);
+  }, [latest, sessionToken, invalidateSession]);
 
   function submit(message: string) {
     const query = message.trim();
     if (!query || waiting) return;
-    chat.current?.scrollTo(0, 0);
-    setQuestion(query);
-    setSentAt(new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }));
+    const sentAt = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    setTurns((history) => [...history, { question: query, sentAt, reply: 'waiting' }]);
     setDraft('');
-    setStatus('waiting');
   }
 
   return (
@@ -141,25 +155,31 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
           onClose();
       }}
     >
-      <header className={home && status === 'start' && !draft ? 'ai-home-header' : undefined}>
+      <header className={home && !latest && !draft ? 'ai-home-header' : undefined}>
         {!mobile && <Mascot size="s" />}ИИ-помощник
         <button aria-label="Закрыть" onClick={onClose}>
           <Icon name={mobile ? 'back' : 'close'} />
         </button>
       </header>
-      <div ref={chat} className="ai-chat" aria-live="polite">
-        {status === 'start' ? (
-          <Welcome onChoose={(item) => submit(item.question)} />
-        ) : (
-          <>
+      <div
+        ref={chat}
+        className="ai-chat"
+        aria-live="polite"
+        onScroll={({ currentTarget }) => {
+          followReply.current = currentTarget.scrollHeight - currentTarget.scrollTop - currentTarget.clientHeight < 32;
+        }}
+      >
+        {!latest && <Welcome onChoose={(item) => submit(item.question)} />}
+        {turns.map((turn, index) => (
+          <div className="ai-turn" key={index}>
             <div className="ai-question">
-              {question}
+              {turn.question}
               <time>
-                {sentAt}
+                {turn.sentAt}
                 <Icon name="read" />
               </time>
             </div>
-            {waiting ? (
+            {turn.reply === 'waiting' ? (
               <section className="ai-wait">
                 <Mascot size="s" />
                 <div>
@@ -173,35 +193,26 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
                   <Mascot size="s" />
                   ИИ-помощник
                 </strong>
-                {status === 'error' ? (
+                {turn.reply === 'error' ? (
                   <>
                     <strong>Не удалось получить ответ.</strong>
                     <p>Проверь подключение к интернету и попробуй ещё раз.</p>
-                    <button onClick={() => setStatus('waiting')}>Повторить</button>
-                  </>
-                ) : results.length === 0 ? (
-                  <>
-                    {answer?.answer && <p>{answer.answer}</p>}
-                    {answer?.status === 'no_results' && <p>Подходящие документы не найдены.</p>}
-                    {answer?.status === 'degraded' && <p>Ответ сформирован без генерации; найденные материалы доступны ниже.</p>}
-                    {answer?.sources.map((item) => (
-                      <a className="ai-result" key={`source-${item.resource_id}`} href={item.url} target="_blank" rel="noopener noreferrer">
-                        <strong>Источник: {item.title}</strong>
-                        <span>{item.url}</span>
-                      </a>
-                    ))}
+                    {turn === latest && (
+                      <button onClick={() => updateReply(turn, 'waiting')}>Повторить</button>
+                    )}
                   </>
                 ) : (
                   <>
-                    {answer?.answer && <p>{answer.answer}</p>}
-                    {answer?.status === 'degraded' && <p>Ответ сформирован без генерации; найденные материалы доступны ниже.</p>}
-                    {answer?.sources.map((item) => (
+                    {turn.reply.answer && <p>{turn.reply.answer}</p>}
+                    {turn.reply.status === 'no_results' && <p>Подходящие документы не найдены.</p>}
+                    {turn.reply.status === 'degraded' && <p>Ответ сформирован без генерации; найденные материалы доступны ниже.</p>}
+                    {turn.reply.sources.map((item) => (
                       <a className="ai-result" key={`source-${item.resource_id}`} href={item.url} target="_blank" rel="noopener noreferrer">
                         <strong>Источник: {item.title}</strong>
                         <span>{item.url}</span>
                       </a>
                     ))}
-                    {results.map((item) => (
+                    {turn.reply.results.map((item) => (
                       <a
                         className="ai-result"
                         key={item.resource_id}
@@ -217,8 +228,8 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
                 )}
               </section>
             )}
-          </>
-        )}
+          </div>
+        ))}
       </div>
       <footer>
         <form

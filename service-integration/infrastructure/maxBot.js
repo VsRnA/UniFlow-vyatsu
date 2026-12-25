@@ -17,11 +17,20 @@ export default function startMaxBot({ token }) {
   }
 
   const controller = new AbortController();
-  const polling = pollUpdates({ token, signal: controller.signal });
+  const { signal } = controller;
+  const setup = callMaxApi(token, 'PATCH', '/me/commands', {
+    commands: [
+      { name: 'start', description: 'Открыть UniFlow' },
+      { name: 'help', description: 'Как запустить мини-приложение' },
+    ],
+  }, signal).catch((error) => {
+    if (!signal.aborted) console.error('MAX command registration failed:', error.message);
+  });
+  const polling = pollUpdates({ token, signal });
   return {
     close: async () => {
       controller.abort();
-      await polling;
+      await Promise.all([polling, setup]);
     },
   };
 }
@@ -63,13 +72,13 @@ async function handleUpdate({ token, bot, update, signal }) {
   } else if (update.update_type === 'message_created') {
     const { message } = update;
     if (message?.recipient?.chat_type !== 'dialog' || message.sender?.is_bot) return;
-    if (!/^\/start(?:\s|$)/.test(message.body?.text ?? '')) return;
+    if (typeof message.body?.text !== 'string') return;
     userId = message.sender?.user_id;
   }
   if (userId == null) return;
 
   await callMaxApi(token, 'POST', `/messages?user_id=${encodeURIComponent(userId)}`, {
-    text: 'Откройте UniFlow:',
+    text: 'Нажмите «Открыть UniFlow», чтобы посмотреть расписание и оценки.',
     attachments: [{
       type: 'inline_keyboard',
       payload: {

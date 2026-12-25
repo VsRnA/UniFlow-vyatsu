@@ -9,12 +9,28 @@ export default function startTelegramBot({ token, webAppUrl }) {
   }
 
   const controller = new AbortController();
-  const polling = pollUpdates({ token, webAppUrl, signal: controller.signal });
+  const { signal } = controller;
+  const menu = callTelegramApi(token, 'setChatMenuButton', {
+    menu_button: { type: 'web_app', text: 'Открыть UniFlow', web_app: { url: webAppUrl } },
+  }, signal);
+  const commands = callTelegramApi(token, 'setMyCommands', {
+    scope: { type: 'all_private_chats' },
+    commands: [
+      { command: 'start', description: 'Открыть UniFlow' },
+      { command: 'help', description: 'Как запустить мини-приложение' },
+    ],
+  }, signal);
+  const setup = Promise.allSettled([menu, commands]).then((results) => {
+    for (const result of results) {
+      if (!signal.aborted && result.status === 'rejected') console.error(result.reason.message);
+    }
+  });
+  const polling = pollUpdates({ token, webAppUrl, signal });
 
   return {
     close: async () => {
       controller.abort();
-      await polling;
+      await Promise.all([polling, setup]);
     },
   };
 }
@@ -31,7 +47,12 @@ async function pollUpdates({ token, webAppUrl, signal }) {
       }, signal);
 
       for (const update of updates) {
-        await handleUpdate({ token, webAppUrl, update });
+        try {
+          await handleUpdate({ token, webAppUrl, update, signal });
+        } catch (error) {
+          if (![400, 403, 404].includes(error.status)) throw error;
+          console.error('Telegram rejected launch reply:', error.message);
+        }
         offset = update.update_id + 1;
       }
     } catch (error) {
@@ -42,21 +63,20 @@ async function pollUpdates({ token, webAppUrl, signal }) {
   }
 }
 
-async function handleUpdate({ token, webAppUrl, update }) {
+async function handleUpdate({ token, webAppUrl, update, signal }) {
   const message = update.message;
-  if (message?.chat?.type !== 'private' || typeof message.text !== 'string') return;
-  if (!/^\/start(?:@\w+)?(?:\s|$)/.test(message.text)) return;
+  if (message?.chat?.type !== 'private' || message.from?.is_bot || typeof message.text !== 'string') return;
 
   await callTelegramApi(token, 'sendMessage', {
     chat_id: message.chat.id,
-    text: 'Откройте UniFlow:',
+    text: 'Нажмите «Открыть UniFlow», чтобы посмотреть расписание и оценки.',
     reply_markup: {
       inline_keyboard: [[{
         text: 'Открыть UniFlow',
         web_app: { url: webAppUrl },
       }]],
     },
-  });
+  }, signal);
 }
 
 async function callTelegramApi(token, method, payload, signal) {
@@ -75,7 +95,9 @@ async function callTelegramApi(token, method, payload, signal) {
 
   const result = await response.json().catch(() => null);
   if (!response.ok || !result?.ok) {
-    throw new Error(`Telegram API ${method} returned HTTP ${response.status}`);
+    const error = new Error(`Telegram API ${method} returned HTTP ${response.status}`);
+    error.status = response.status;
+    throw error;
   }
   return result.result;
 }

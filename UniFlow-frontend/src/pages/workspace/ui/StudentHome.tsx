@@ -1,3 +1,4 @@
+import { StudentAssistant } from './StudentAssistant';
 import { StudentTest } from './StudentTest';
 import { initialTest, TestScreen } from '../model/test';
 import { useEffect, useState } from 'react';
@@ -47,7 +48,11 @@ const destinationTitles: Record<HomeDestination, string> = {
   home: 'Главная', schedule: 'Расписание', courses: 'Курсы', tasks: 'Задания', profile: 'Профиль', attendance: 'Посещаемость', grades: 'Оценки и экзамены',
 };
 
-function SmallArtwork({ name }: { name: ArtworkName }) {
+function SmallArtwork({ name, context }: { name: ArtworkName; context?: boolean }) {
+  if (context && name === 'english') return <span className="ai-context-art"><img src="/design-system/assistant/english.svg" alt="" /></span>;
+  if (context && name === 'algorithms') return <span className="ai-context-art">
+    {['Connectors', 'Left', 'Top', 'Right'].map(layer => <img key={layer} src={`/design-system/assistant/Cube${layer}.svg`} alt="" />)}
+  </span>;
   return <span className="student-home__artwork"><Artwork name={name} /></span>;
 }
 
@@ -128,6 +133,7 @@ export default function StudentHome() {
     setQrState('scan');
     setQrActive(true);
   };
+  const assistantOpen = detail === 'ИИ-помощник' && !testing && !mobile;
   const mobileSelectedId = ['home', 'schedule', 'courses', 'tasks'].includes(activeDestination)
     ? activeDestination
     : 'profile';
@@ -172,7 +178,7 @@ export default function StudentHome() {
           ] },
         ]}
         account={<><button className="student-home__sidebar-settings" type="button" onClick={() => open('Настройки')}><img src="/design-system/figma-mobile/setting-2.svg" alt="" /><span>Настройки</span></button>
-          <ProfileButton onClick={() => selectDestination('profile')} />
+          {!assistantOpen && <ProfileButton onClick={() => selectDestination('profile')} />}
         </>}
         onSelect={(id) => id === 'requests' ? open('Обращения') : id === 'help' ? open('Помощь и FAQ') : selectDestination(id)}
         className="student-home__sidebar"
@@ -218,7 +224,7 @@ export default function StudentHome() {
                   <article className="student-home__current-lesson">
                     <div className="student-home__lesson-state"><span>Идёт сейчас</span><b>13 мин до конца</b></div>
                     <div className="student-home__current-main"><div><h2>Базы данных</h2><p>Смирнова О. В. · Лекция</p></div><SmallArtwork name="database" />
-                      <div className="student-home__time-place"><span><small>Время</small><b>10:10–11:40</b></span><span><small>Место</small><b>Корпус 1 · ауд. 304</b></span></div>
+                      <div className="student-home__time-place"><span><small>Время</small>{assistantOpen && <img alt="" src="/design-system/assistant/clock.svg" />}<b>10:10–11:40</b></span><span><small>Место</small><b>Корпус 1 · ауд. 304</b></span></div>
                     </div>
                     <div className="student-home__attendance-row"><span><b>QR-перекличка</b><small>Открыта до 11:40</small></span><button onClick={startQrCheckIn}>Отметиться</button></div>
                     <button className="student-home__lesson-link" onClick={() => selectDestination('schedule')}>Открыть расписание <ArrowRight size={16} /></button>
@@ -229,7 +235,7 @@ export default function StudentHome() {
                   <div className="student-home__section-heading"><h2>Далее сегодня</h2><button onClick={() => selectDestination('schedule')}>Расписание <ArrowRight size={16} /></button></div>
                   <div className="student-home__lesson-list">
                     {demoLessons.map((lesson) => <button className="student-home__lesson-row" key={lesson.title} onClick={() => open(lesson.title)}>
-                      <span className="student-home__lesson-time"><b>{lesson.time}</b><small>{lesson.end}</small></span><i className={lesson.changed ? 'is-warning' : ''} /><span className="student-home__lesson-copy"><b>{lesson.title}</b><small>{lesson.description}</small><small className={lesson.changed ? 'is-warning-text' : ''}>{lesson.place}{lesson.changed ? ' · Аудитория изменена' : ''}</small></span><SmallArtwork name={lesson.title === 'Алгоритмы' ? 'algorithms' : 'english'} /><ChevronRight size={18} />
+                      <span className="student-home__lesson-time"><b>{lesson.time}</b><small>{lesson.end}</small></span><i className={lesson.changed ? 'is-warning' : ''} /><span className="student-home__lesson-copy"><b>{lesson.title}</b><small>{lesson.description}</small><small className={lesson.changed ? 'is-warning-text' : ''}>{lesson.place}{lesson.changed && !assistantOpen ? ' · Аудитория изменена' : ''}</small></span><SmallArtwork context={assistantOpen} name={lesson.title === 'Алгоритмы' ? 'algorithms' : 'english'} /><ChevronRight size={18} />
                     </button>)}
                   </div>
                 </section>
@@ -306,12 +312,11 @@ export default function StudentHome() {
         onOpenSchedule={() => selectDestination('schedule')}
       />}
 
-      {detail === 'ИИ-помощник' && testing ? <AssistantPaused onClose={() => setDetail('')} /> : detail && <div className="student-home__dialog-backdrop" onClick={() => setDetail('')}>
+      {detail === 'ИИ-помощник' ? (testing ? <AssistantPaused onClose={() => setDetail('')} /> : <StudentAssistant home={destination === 'home'} mobile={mobile} onClose={() => setDetail('')} />) : detail && <div className="student-home__dialog-backdrop" onClick={() => setDetail('')}>
         <section className="student-home__dialog" role="dialog" aria-modal="true" aria-labelledby="student-home-dialog-title" onClick={(event) => event.stopPropagation()}>
           <button className="student-home__dialog-close" aria-label="Закрыть" onClick={() => { setNoticeRead(true); setDetail(''); }}><X size={20} /></button>
           <span className="student-home__dialog-eyebrow">Демонстрационные данные</span><h2 id="student-home-dialog-title">{detail}</h2>
           <p>Этот экран пока работает на моковых данных. Позже здесь появится актуальная информация из UniFlow.</p>
-          {detail.includes('ИИ') && <label className="student-home__prompt"><input placeholder="Напишите вопрос по учёбе" /><button onClick={() => setDetail('Ответ помощника')} aria-label="Отправить вопрос"><ArrowRight size={18} /></button></label>}
           <button className="student-home__dialog-action" onClick={() => setDetail('')}>Понятно</button>
         </section>
       </div>}

@@ -10,11 +10,11 @@ export function NewBadge({ children = 'Новое' }: { children?: ReactNode }) 
   return <span className="uf-new-badge">{children}</span>;
 }
 
-export function Mascot({ alt = 'Сова UniFlow', size = 'm', className = '', compact = false }: { compact?: boolean; alt?: string; size?: 's' | 'm' | 'l'; className?: string }) {
+export function Mascot({ alt = 'Сова UniFlow', size = 'm', className = '', compact = false, artwork }: { artwork?: string; compact?: boolean; alt?: string; size?: 's' | 'm' | 'l'; className?: string }) {
   const layers = ['feet', 'silhouette', 'belly', 'folded-wings', 'face', 'eyes', 'beak'] as const;
   return <span className={['uf-mascot', `uf-mascot--${size}`, className].filter(Boolean).join(' ')} role="img" aria-label={alt}>
     <span className="uf-mascot__owl" aria-hidden="true">
-      {layers.map((layer) => <img key={layer} className={`uf-mascot__layer uf-mascot__layer--${layer}`} src={`/design-system/${compact ? 'tasks/owl' : 'owl'}/${layer}.svg`} alt="" />)}
+      {layers.map((layer) => <img key={layer} className={`uf-mascot__layer uf-mascot__layer--${layer}`} src={`/design-system/${artwork ?? (compact ? 'tasks/owl' : 'owl')}/${layer}.svg`} alt="" />)}
     </span>
   </span>;
 }

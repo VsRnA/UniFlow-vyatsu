@@ -1,3 +1,5 @@
+import { StudentInbox } from './StudentInbox';
+import { notices } from '../model/inbox';
 import { StudentAccount } from './account/StudentAccount';
 import { StudentAssistant } from './StudentAssistant';
 import { StudentTest } from './StudentTest';
@@ -62,8 +64,10 @@ export default function StudentHome({ onSignOut }: { onSignOut: () => void }) {
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [studyTab, setStudyTab] = useState<StudyTab>('materials');
   const [account, setAccount] = useState<'profile' | 'settings' | null>(null);
+  const [examShortcut,setExamShortcut] = useState(false);
   const [detail, setDetail] = useState('');
-  const [noticeRead, setNoticeRead] = useState(false);
+  const inboxOpen = detail === 'Уведомления' || detail === 'Поиск по UniFlow';
+  const [unread, setUnread] = useState(() => notices.slice(0, 3).map(item => item.title));
   const [calendarMode, setCalendarMode] = useState<'day' | 'week'>('day');
   const [calendarWeek, setCalendarWeek] = useState(0);
   const [calendarDay, setCalendarDay] = useState(2);
@@ -91,6 +95,7 @@ export default function StudentHome({ onSignOut }: { onSignOut: () => void }) {
   const open = (title: string) => {
     if (title === 'Оценки и экзамены' || title.startsWith('Экзамен ·') || title.startsWith('Оценка ·')) {
       setDetail('');
+      setExamShortcut(title.startsWith('Экзамен ·'));
       setDestination('grades');
       window.scrollTo(0, 0);
       return;
@@ -113,6 +118,10 @@ export default function StudentHome({ onSignOut }: { onSignOut: () => void }) {
   };
   const activeDestination = assignment ? 'tasks' : destination;
   const iconPath = (id: string, icon: string, desktop = false) => {
+    if (inboxOpen && !desktop && activeDestination === 'home') {
+      const icons: Record<string, string> = { home: 'home', schedule: 'schedule', courses: 'book', tasks: 'tasks', profile: 'more' };
+      return 'inbox/' + icons[id] + '.svg';
+    }
     if (more && !desktop) {
       if (id === 'profile') return 'attendance/more-square.svg';
       return (id === 'courses' ? 'assignment/' : 'study/') + icon;
@@ -134,6 +143,7 @@ export default function StudentHome({ onSignOut }: { onSignOut: () => void }) {
     setTest(null);
     setQrActive(false);
     setAssignment(null);
+    setExamShortcut(false);
     setDestination(id as HomeDestination);
     setSelectedCourseId(null);
     if (id === 'schedule') setCalendarMode(window.matchMedia('(max-width: 820px)').matches ? 'day' : 'week');
@@ -149,8 +159,29 @@ export default function StudentHome({ onSignOut }: { onSignOut: () => void }) {
     ? activeDestination
     : 'profile';
 
-  if (destination === 'grades') {
-    return <StudentGrades
+  const inbox = inboxOpen && (
+        <StudentInbox search={detail === 'Поиск по UniFlow'} mobile={mobile} unread={unread} setUnread={setUnread}
+          onClose={() => setDetail('')}
+          onOpen={target => {
+            setDetail('');
+            if (studyCourses.some(course => course.id === target)) {
+              selectDestination('courses');
+              setStudyTab('materials');
+              setSelectedCourseId(target);
+            } else if (['schedule', 'tasks', 'grades'].includes(target)) {
+              selectDestination(target);
+            } else {
+              if (destination === 'grades') setDestination('home');
+              open(target);
+            }
+          }}
+        />
+      );
+  if (destination === 'grades' && !account) {
+    return <><StudentGrades
+      initialTab={examShortcut ? 'Экзамены' : 'Оценки'}
+      onNotifications={() => setDetail('Уведомления')}
+      onSettings={() => open('Настройки')}
       onNavigate={selectDestination}
       onOpenSubject={(subject) => {
         const course = studyCourses.find((item) => item.name === subject);
@@ -158,7 +189,7 @@ export default function StudentHome({ onSignOut }: { onSignOut: () => void }) {
         setDestination('courses');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }}
-    />;
+    />{inbox}</>;
   }
 
   const mobileHeader = <>
@@ -220,7 +251,7 @@ export default function StudentHome({ onSignOut }: { onSignOut: () => void }) {
           <div className="student-home__top-actions">
             <button className="student-home__search" onClick={() => open('Поиск по UniFlow')}><img src={tasks ? '/design-system/tasks/search.svg' : '/design-system/figma-mobile/search-normal.svg'} alt="" /><span>Поиск по UniFlow</span></button>
             <button className="student-home__assistant-shortcut" onClick={() => open('ИИ-помощник')}><Mascot size="s" compact={tasks && testing} /> ИИ-помощник</button>
-            <button className="student-home__icon-button" aria-label="Уведомления" onClick={() => open('Уведомления')}><img src="/design-system/figma-mobile/notification-outline.svg" alt="" />{!noticeRead && <i />}</button>
+            <button className="student-home__icon-button" aria-label="Уведомления" onClick={() => open('Уведомления')}><img src="/design-system/figma-mobile/notification-outline.svg" alt="" />{unread.length > 0 && !inboxOpen && <i />}</button>
             <button className="student-home__profile-shortcut" onClick={() => selectDestination('profile')}><img className="student-home__header-avatar" src="/design-system/profile-avatar-reference.png" alt="" /><span><b>{demoStudent.name}</b><small>Студент · {demoStudent.group}</small></span></button>
           </div>
           <button className="student-home__menu" aria-label="Открыть профиль" onClick={() => selectDestination('profile')}><Menu size={21} /></button>
@@ -326,9 +357,9 @@ export default function StudentHome({ onSignOut }: { onSignOut: () => void }) {
         onOpenSchedule={() => selectDestination('schedule')}
       />}
 
-      {detail === 'ИИ-помощник' ? (testing ? <AssistantPaused onClose={() => setDetail('')} /> : <StudentAssistant home={destination === 'home'} mobile={mobile} onClose={() => setDetail('')} />) : detail && <div className="student-home__dialog-backdrop" onClick={() => setDetail('')}>
+      {inboxOpen ? inbox : detail === 'ИИ-помощник' ? (testing ? <AssistantPaused onClose={() => setDetail('')} /> : <StudentAssistant home={destination === 'home'} mobile={mobile} onClose={() => setDetail('')} />) : detail && <div className="student-home__dialog-backdrop" onClick={() => setDetail('')}>
         <section className="student-home__dialog" role="dialog" aria-modal="true" aria-labelledby="student-home-dialog-title" onClick={(event) => event.stopPropagation()}>
-          <button className="student-home__dialog-close" aria-label="Закрыть" onClick={() => { setNoticeRead(true); setDetail(''); }}><X size={20} /></button>
+          <button className="student-home__dialog-close" aria-label="Закрыть" onClick={() => { setDetail(''); }}><X size={20} /></button>
           <span className="student-home__dialog-eyebrow">Демонстрационные данные</span><h2 id="student-home-dialog-title">{detail}</h2>
           <p>Этот экран пока работает на моковых данных. Позже здесь появится актуальная информация из UniFlow.</p>
           <button className="student-home__dialog-action" onClick={() => setDetail('')}>Понятно</button>

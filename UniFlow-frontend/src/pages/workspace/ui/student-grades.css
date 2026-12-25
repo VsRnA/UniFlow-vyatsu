@@ -1,183 +1,1163 @@
-.student-grades { min-height: 100vh; color: #171925; background: #f6f7fa; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-.student-grades * { box-sizing: border-box; }
-.grades-layout { display: flex; min-height: 100vh; }
-.grades-sidebar { position: fixed; inset: 0 auto 0 0; width: 256px; min-height: 100vh; padding: 16px 12px 12px; }
-.grades-sidebar .uf-navigation-sidebar__brand { font-size: 16px; line-height: 24px; }
-.grades-sidebar .uf-navigation-sidebar__caption { font-size: 9px; margin-bottom: 12px; }
-.grades-sidebar .uf-navigation-sidebar__group-title { font-size: 9px; }
-.grades-sidebar .uf-navigation-item { min-height: 34px; padding: 5px 12px; gap: 12px; font-size: 11px; line-height: 16px; }
-.grades-sidebar .uf-navigation-item__icon img { width: 16px; height: 16px; }
-.grades-sidebar .uf-navigation-sidebar__group { gap: 1px; }
-.grades-sidebar .uf-navigation-sidebar__group + .uf-navigation-sidebar__group { margin-top: 16px; }
-.grades-sidebar .uf-navigation-sidebar__account { padding-top: 12px; }
-.grades-sidebar .uf-nav-account { min-height: 54px; padding: 6px 10px; }
-.grades-main { width: calc(100% - 256px); min-height: 100vh; margin-left: 256px; }
-.grades-desktop-header { display: flex; height: 72px; align-items: center; gap: 12px; padding: 0 32px 0 24px; border-bottom: 1px solid #e3e5ec; background: #fff; }
-.grades-desktop-header h1 { flex: 1; margin: 0; font-size: 14px; font-weight: 600; line-height: 20px; }
-.grades-search { display: flex; height: 32px; align-items: center; gap: 8px; padding: 0 12px; border-radius: 8px; background: #f0f1f5; }
-.grades-search img { width: 16px; height: 16px; opacity: .7; }
-.grades-search input { width: 100%; min-width: 0; border: 0; outline: 0; color: #171925; background: transparent; font: 400 12px/16px Inter, sans-serif; }
-.grades-search input::placeholder { color: #777b89; }
-.grades-desktop-header > .grades-search { width: 384px; }
-.grades-assistant { display: flex; height: 32px; align-items: center; gap: 8px; padding: 0 10px; border-radius: 8px; background: #f0f1f5; font-size: 12px; }
-.grades-assistant img { width: 20px; height: 20px; }
-.grades-bell { display: grid; width: 32px; height: 32px; place-items: center; }
-.grades-bell img { width: 20px; height: 20px; }
-.grades-profile { display: flex; align-items: center; gap: 8px; }
-.grades-profile img { width: 32px; height: 32px; border-radius: 50%; }
-.grades-profile b, .grades-profile small { display: block; font-size: 11px; line-height: 14px; }
-.grades-profile small { color: #636777; font-size: 9px; }
-.grades-mobile-header, .grades-mobile-stack, .grades-mobile-nav { display: none; }
-.grades-content { display: grid; gap: 16px; padding: 24px 32px 40px; }
-.grades-filters { display: flex; height: 76px; align-items: center; gap: 24px; padding: 16px; border-radius: 24px; background: #fff; }
-.grades-tabs { display: flex; flex: 0 0 264px; height: 44px; padding: 4px; border-radius: 12px; background: #f0f1f5; }
-.grades-tabs button { flex: 1; border-radius: 8px; color: #666b7c; background: transparent; font: 500 14px/20px Inter, sans-serif; }
-.grades-tabs button.is-selected { color: #4f51e0; background: white; }
-.grades-semester, .grades-filter-button { display: flex; height: 44px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; border: 0; border-radius: 12px; color: #171925; background: #f0f1f5; font: 500 14px/20px Inter, sans-serif; }
-.grades-semester { flex: 0 0 248px; }
-.grades-filter-button { flex: 1; }
-.grades-filter-button b, .grades-semester b { font-size: 16px; font-weight: 400; }
-.grades-panel { min-width: 0; padding: 16px; border-radius: 24px; background: #fff; }
-.grades-panel h2 { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; font-size: 14px; font-weight: 600; line-height: 20px; }
-.grades-panel h2 span { color: #636777; font-size: 12px; font-weight: 400; }
-.grades-recent { height: 234px; }
-.grades-result-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.grades-result-card { display: flex; height: 164px; min-width: 0; flex-direction: column; padding: 12px; border-radius: 16px; background: #f0f1f5; }
-.grades-result-card__type { display: flex; align-items: center; justify-content: space-between; color: #636777; font-size: 12px; line-height: 16px; }
-.grades-result-card__type .uf-artwork-asset { width: 24px; height: 24px; }
-.grades-result-card__type .uf-artwork-asset img { max-width: 24px; max-height: 24px; }
-.grades-result-card > strong { margin-top: 4px; color: #4f51e0; font-size: 28px; font-weight: 600; line-height: 36px; }
-.grades-result-card > .grades-result-card__credit { font-size: 22px; }
-.grades-result-card > b { margin-top: 2px; overflow: hidden; font-size: 14px; font-weight: 600; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
-.grades-result-card > small { margin-top: 4px; overflow: hidden; color: #636777; font-size: 10px; line-height: 14px; text-overflow: ellipsis; white-space: nowrap; }
-.grades-disciplines { min-height: 471px; }
-.grades-disciplines h2 { margin-bottom: 4px; }
-.grades-subject { display: flex; width: 100%; height: 49px; align-items: center; gap: 12px; padding: 4px 0; border-bottom: 1px solid #e3e5ec; text-align: left; }
-.grades-subject:last-child { border-bottom: 0; }
-.grades-subject > .uf-artwork-asset { width: 40px; height: 40px; border-radius: 8px; background: #f0f1f5; }
-.grades-subject > .uf-artwork-asset img { max-width: 40px; max-height: 40px; }
-.grades-subject__copy { display: grid; flex: 1; min-width: 0; gap: 1px; }
-.grades-subject__copy b { overflow: hidden; font-size: 12px; font-weight: 600; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
-.grades-subject__copy small { overflow: hidden; color: #636777; font-size: 10px; line-height: 14px; text-overflow: ellipsis; white-space: nowrap; }
-.grades-credit-tag, .grades-score-tag { flex: 0 0 auto; padding: 4px 8px; border-radius: 20px; color: #176e46; background: #eff9f3; font-size: 11px; line-height: 16px; }
-.grades-arrow { color: #4f51e0; font-size: 20px; line-height: 24px; }
-.grades-score-tag { min-width: 24px; padding: 3px 7px; text-align: center; }
-.grades-result-card { width: 100%; color: inherit; text-align: left; cursor: pointer; transition: background .16s ease, transform .16s ease; }
-.grades-upcoming { display: flex; height: 248px; flex-direction: column; gap: 8px; }
-.grades-upcoming__feature { display: flex; width: 100%; height: 164px; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; border-radius: 16px; color: inherit; background: #f1f2ff; text-align: left; cursor: pointer; }
-.grades-upcoming__eyebrow { display: flex; width: 100%; align-items: center; justify-content: space-between; color: #4f51e0; font-size: 12px; line-height: 16px; }
-.grades-upcoming__eyebrow .uf-artwork-asset { width: 32px; height: 32px; }
-.grades-upcoming__eyebrow .uf-artwork-asset img { max-width: 32px; max-height: 32px; }
-.grades-upcoming__date { color: #4f51e0; font-size: 28px; font-weight: 600; line-height: 36px; }
-.grades-upcoming__subject { font-size: 16px; font-weight: 600; line-height: 24px; }
-.grades-upcoming__feature small { color: #636777; font-size: 12px; line-height: 16px; }
-.grades-upcoming__action { display: flex; width: 100%; height: 44px; align-items: center; justify-content: center; border-radius: 8px; color: white; background: #4f51e0; font-size: 14px; font-weight: 500; line-height: 20px; cursor: pointer; }
-.grades-exam-columns { display: grid; grid-template-columns: minmax(0, 754fr) minmax(0, 350fr); gap: 16px; }
-.grades-exam-main, .grades-exam-aside { display: flex; min-width: 0; flex-direction: column; gap: 16px; }
-.grades-session { display: flex; height: 529px; flex-direction: column; gap: 4px; }
-.grades-session h2 { margin: 0; font-size: 18px; line-height: 26px; }
-.grades-session__date { margin: 0; color: #636777; font-size: 12px; line-height: 16px; }
-.grades-session__divider { height: 1px; flex: 0 0 1px; background: #d3d6e0; }
-.grades-session-row { display: flex; width: 100%; height: 90px; flex: 0 0 90px; align-items: flex-start; gap: 12px; padding: 12px 0; text-align: left; cursor: pointer; }
-.grades-session-row__time { display: flex; width: 54px; flex: 0 0 54px; flex-direction: column; gap: 2px; white-space: nowrap; }
-.grades-session-row__time b { font-size: 16px; font-weight: 600; line-height: 24px; }
-.grades-session-row__time small { color: #636777; font-size: 12px; line-height: 16px; }
-.grades-session-row > i { width: 3px; height: 66px; flex: 0 0 3px; border-radius: 2px; background: #8182ed; }
-.grades-session-row__copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 2px; overflow: hidden; }
-.grades-session-row__copy b { overflow: hidden; font-size: 16px; font-weight: 600; line-height: 24px; text-overflow: ellipsis; white-space: nowrap; }
-.grades-session-row__copy small { overflow: hidden; color: #636777; font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
-.grades-session-row__copy span { font-size: 14px; line-height: 20px; }
-.grades-session-row > .uf-artwork-asset { width: 40px; height: 40px; flex: 0 0 40px; }
-.grades-session-row > .uf-artwork-asset img { max-width: 40px; max-height: 40px; }
-.grades-completed { height: 272px; }
-.grades-completed h2 { margin: 0 0 8px; font-size: 18px; line-height: 26px; }
-.grades-completed-row { display: flex; height: 68px; flex: 0 0 68px; align-items: center; gap: 12px; border-bottom: 1px solid #e3e5ec; }
-.grades-completed-row:last-child { border-bottom: 0; }
-.grades-completed-row > .uf-artwork-asset { width: 40px; height: 40px; flex: 0 0 40px; padding: 4px; border-radius: 8px; background: #f0f1f5; }
-.grades-completed-row > .uf-artwork-asset img { max-width: 40px; max-height: 40px; }
-.grades-completed-row > span { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 2px; }
-.grades-completed-row > span b { overflow: hidden; font-size: 14px; font-weight: 600; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
-.grades-completed-row > span small { color: #636777; font-size: 12px; line-height: 16px; }
-.grades-completed-row > i { padding: 4px 8px; border-radius: 999px; color: #176e46; background: #eff9f3; font-size: 11px; font-style: normal; line-height: 16px; }
-.grades-completed-row__arrow { color: #4f51e0; font-size: 20px; font-weight: 400; line-height: 24px; }
-.grades-result-card:hover { background: #e7e8ff; transform: translateY(-2px); }
-.grades-subject { cursor: pointer; }
-.grades-subject:hover { background: #f7f7ff; }
-.grades-profile { padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
-.grades-desktop-header button, .grades-mobile-header button, .grades-semester, .grades-filter-button, .grades-tabs button { cursor: pointer; }
-.grades-filter-button { min-width: 0; }
-.grades-filters--exams .grades-filter-button { display: none; }
-.grades-filters--exams .grades-semester { margin-left: auto; }
-select.grades-filter-button { appearance: none; }
-.grades-empty { margin: 18px 0; color: #777b89; font-size: 13px; }
-.grades-popover-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 20px; background: rgb(19 22 40 / 42%); }
-.grades-popover { width: min(440px, 100%); padding: 20px; border-radius: 20px; background: #fff; box-shadow: 0 20px 60px rgb(22 26 48 / 24%); }
-.grades-popover > header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.grades-popover h2 { margin: 0; font-size: 18px; line-height: 26px; }
-.grades-popover > header button { width: 32px; height: 32px; border-radius: 50%; color: #4a4e60; background: #f0f1f5; font-size: 24px; line-height: 24px; cursor: pointer; }
-.grades-popover > button:not(.grades-detail-action) { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: space-between; padding: 0 12px; border-radius: 10px; text-align: left; cursor: pointer; }
-.grades-popover > button.is-selected { color: #4f51e0; background: #f0f1ff; }
-.grades-filter-sheet > label { display: grid; gap: 8px; margin: 16px 0; color: #636777; font-size: 12px; }
-.grades-filter-sheet select { height: 44px; padding: 0 12px; border: 0; border-radius: 10px; color: #171925; background: #f0f1f5; font: 500 14px/20px Inter, sans-serif; }
-.grades-filter-actions { display: flex; gap: 10px; margin-top: 20px; }
-.grades-filter-actions button { min-height: 44px; flex: 1; border-radius: 10px; cursor: pointer; }
-.grades-filter-actions button:first-child { color: #4f51e0; background: #f0f1ff; }
-.grades-filter-actions button:last-child, .grades-detail-action { color: white; background: #4f51e0; }
-.grades-detail-score { display: flex; align-items: center; gap: 12px; margin: 18px 0; }
-.grades-detail-score .uf-artwork-asset { width: 48px; height: 48px; }
-.grades-detail-score strong { color: #4f51e0; font-size: 28px; }
-.grades-detail p { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
-.grades-detail > small { color: #636777; }
-.grades-detail-action { width: 100%; min-height: 44px; margin-top: 22px; border-radius: 10px; cursor: pointer; }
-.grades-assistant-dialog > p { color: #636777; font-size: 13px; line-height: 20px; }
-.grades-assistant-reply { padding: 10px 12px; border-radius: 10px; color: #35385e !important; background: #f0f1ff; }
-.grades-assistant-dialog form { display: flex; gap: 8px; margin-top: 18px; }
-.grades-assistant-dialog input { min-width: 0; height: 44px; flex: 1; padding: 0 12px; border: 0; border-radius: 10px; background: #f0f1f5; font: 400 13px/20px Inter, sans-serif; }
-.grades-assistant-dialog form button { padding: 0 14px; border-radius: 10px; color: white; background: #4f51e0; cursor: pointer; }
-.grades-assistant-dialog form button:disabled { opacity: .5; cursor: default; }
+.student-grades {
+  --uf-font-family: 'Inter Variable', sans-serif;
+  min-height: 100dvh;
+  background: #f6f7fa;
+  color: #171925;
+  font: 400 14px/20px var(--uf-font-family);
+  font-optical-sizing: none;
+  font-variant-numeric: normal;
+  -webkit-font-smoothing: antialiased;
+}
+.student-grades :where(button) {
+  cursor: pointer;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.student-grades button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.student-grades :is(h1, h2) {
+  color: #171925;
+  margin: 0;
+  font: 600 22px/30px var(--uf-font-family);
+  letter-spacing: 0.008em;
+}
+.student-grades small {
+  display: block;
+  color: #636777;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+}
+.grades-layout {
+  min-height: 100vh;
+}
+.grades-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  padding: 16px 12px;
+  overflow: auto;
+}
+.grades-sidebar img {
+  width: 20px;
+  height: 20px;
+}
+.grades-sidebar .uf-navigation-item,
+.grades-sidebar .grade-settings {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  height: 44px;
+  font-weight: 500;
+}
+.grades-sidebar .uf-navigation-item--selected {
+  color: #4f51e0;
+}
+.grades-sidebar .uf-navigation-sidebar__account {
+  border: none;
+  padding: 0;
+}
+.grades-sidebar .grade-settings {
+  height: 60px;
+  width: 100%;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e3e5ec;
+}
+.grades-sidebar .uf-nav-account {
+  padding: 8px 12px;
+  background: #f0f1f5;
+  border-radius: 12px;
+}
+.grades-main {
+  margin-left: 256px;
+}
+.grades-mobile-header,
+.grades-mobile-stack,
+.student-grades .grades-mobile-nav {
+  display: none;
+}
+.grades-desktop-header,
+.grade-back {
+  display: flex;
+  align-items: center;
+  height: 72px;
+  gap: 12px;
+  padding: 0 32px 0 24px;
+  background: white;
+  border-bottom: 1px solid #e3e5ec;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.grades-desktop-header h1 {
+  flex: 1;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: normal;
+}
+.grades-search,
+.grades-desktop-header .grades-assistant {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  height: 44px;
+  background: #f0f1f5;
+  border-radius: 12px;
+}
+.grades-search {
+  width: min(384px, 27vw);
+}
+.grades-search img {
+  width: 20px;
+  height: 20px;
+}
+.grades-search input {
+  width: 100%;
+  min-width: 0;
+  background: none;
+  color: #171925;
+  border: none;
+  padding: 0;
+  font: inherit;
+}
+.grades-search input::placeholder {
+  color: #636777;
+}
+.grades-desktop-header .grades-assistant {
+  width: 154px;
+  padding: 0 10px;
+  gap: 6px;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.grades-bell,
+.grade-back button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.grades-bell img,
+.grades-mobile-header__top button:last-child img {
+  width: 24px;
+  height: 24px;
+}
+.grades-profile,
+.grades-mobile-profile {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  width: 140px;
+}
+.grades-profile img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.grades-profile b {
+  font-weight: 600;
+}
+.grades-content,
+.grade-columns {
+  display: grid;
+  gap: 16px;
+  padding: 24px 32px 40px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.grades-filters,
+.grades-panel,
+.grade-columns > aside,
+.grade-summary {
+  min-width: 0;
+  padding: 16px;
+  background: white;
+  border-radius: 24px;
+}
+.grades-filters {
+  display: grid;
+  gap: 8px;
+}
+.grades-filters:not(.grades-filters--mobile) {
+  grid-template-columns: minmax(160px, 264fr) minmax(190px, 248fr) minmax(160px, 248fr) minmax(150px, 248fr);
+  column-gap: 24px;
+}
+.grades-tabs {
+  height: 44px;
+  display: flex;
+  gap: 2px;
+  background: #f0f1f5;
+  border-radius: 12px;
+  padding: 4px;
+}
+.grades-tabs button {
+  flex: 1;
+  color: #636777;
+  border-radius: 8px;
+  font-weight: 500;
+}
+.grades-tabs button.is-selected {
+  color: #4f51e0;
+  background: white;
+}
+.grade-choice {
+  position: relative;
+  min-width: 0;
+}
+.grade-choice > button,
+.grades-filter-sheet select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 44px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 12px;
+  color: #171925;
+  background: #f0f1f5;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: left;
+}
+.grade-choice > button img,
+.grade-back button img {
+  width: 20px;
+  height: 20px;
+}
+.grade-choice > button[aria-expanded='true'],
+.grades-filters:has(.grades-filter-sheet, .grade-menu) .grades-semester {
+  box-shadow: inset 0 0 0 1.5px #4f51e0;
+}
+.grade-menu {
+  position: absolute;
+  z-index: 4;
+  top: 48px;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #d3d6e0;
+  background: white;
+  border-radius: 12px;
+}
+.grade-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-left: 16px;
+  font-weight: 500;
+  font-size: 16px;
+  height: 48px;
+}
+.grade-menu button[aria-pressed='true'] {
+  background: #f1f2ff;
+  color: #4f51e0;
+}
+.grade-menu img {
+  width: 48px;
+  height: 48px;
+}
+.grades-panel h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 18px;
+  line-height: 26px;
+  letter-spacing: 0.003em;
+  margin-bottom: 8px;
+}
+.grades-panel h2 span {
+  font: 500 14px/20px var(--uf-font-family);
+  color: #636777;
+}
+.grades-recent h2 {
+  margin-bottom: 12px;
+}
+.grades-result-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.grades-result-list .grades-result-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  text-align: left;
+  padding: 16px;
+  gap: 8px;
+  background: #f0f1f5;
+  border-radius: 16px;
+}
+.grades-result-card__type,
+.grade-next > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #636777;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+.grades-result-card > strong,
+.grade-next strong {
+  color: #4f51e0;
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 600;
+}
+.grades-result-card > b,
+.grades-subject__copy b {
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+}
+.grades-result-card > b,
+.grades-result-card small,
+.grades-subject__copy > * {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.grades-disciplines,
+.grade-works {
+  padding-bottom: 8px;
+}
+.grades-disciplines .grades-subject,
+.grade-work {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 12px 0;
+  text-align: left;
+}
+.grades-subject + .grades-subject,
+.grade-work + .grade-work {
+  border-top: 1px solid #d3d6e0;
+}
+.grades-subject__copy,
+.grade-work > span:first-of-type {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+.grades-credit-tag {
+  border-radius: 16px;
+  min-width: 24px;
+  padding: 4px 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #176e46;
+  background: #eff9f3;
+  font-weight: 500;
+  text-align: center;
+}
+.grades-credit-tag.pending {
+  background: #f0f1f5;
+  color: #636777;
+}
+.grades-arrow {
+  color: #4f51e0;
+  font: 600 18px/26px var(--uf-font-family);
+}
+.grade-thumbnail,
+.grade-work > div {
+  display: grid;
+  place-items: center;
+  background: #f0f1f5;
+  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+}
+.grade-art {
+  width: 32px;
+  height: 32px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.grade-thumbnail .grade-art {
+  width: 42px;
+  height: 42px;
+}
+.grade-art img {
+  position: absolute;
+  width: 83.333%;
+  height: 83.333%;
+  object-fit: contain;
+}
+.grade-art-laboratory img:first-child {
+  left: 7%;
+  top: 15.52%;
+  width: 50.52%;
+  height: 68.16%;
+}
+.grade-art-laboratory img:last-child {
+  left: 36.47%;
+  top: 43.32%;
+  width: 55.2%;
+  height: 41.16%;
+}
+.grade-art-algorithms img:first-child {
+  width: 49.66%;
+  height: 27.4%;
+  left: 26.3%;
+  top: 35.44%;
+}
+.grade-art-algorithms img:not(:first-child) {
+  width: 29.68%;
+  height: 35.96%;
+  top: 47.72%;
+  left: 8.33%;
+}
+.grade-art-algorithms img:nth-child(3) {
+  top: 16.32%;
+  left: 35.16%;
+}
+.grade-art-algorithms img:nth-child(4) {
+  left: 61.99%;
+}
+.grade-back {
+  height: 68px;
+  padding-left: 16px;
+  font-size: 20px;
+  line-height: 28px;
+}
+.grade-back span {
+  display: none;
+}
+.grade-back strong {
+  font-weight: 600;
+}
+.grade-columns {
+  grid-template-columns: minmax(0, 754fr) minmax(280px, 350fr);
+  align-items: start;
+}
+.grade-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #636777;
+}
+.grade-summary h1 {
+  margin-bottom: 4px;
+}
+.grade-summary small {
+  margin-top: 4px;
+}
+.grade-summary .grade-art {
+  width: 64px;
+  height: 64px;
+}
+.grade-columns > aside {
+  grid-area: 1/2/3/3;
+}
+.grade-works {
+  grid-column: 1;
+}
+.grade-next,
+.grade-final {
+  display: grid;
+  gap: 8px;
+  background: #f1f2ff;
+  color: #636777;
+  border-radius: 16px;
+  padding: 16px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.grade-next > div {
+  color: #4f51e0;
+}
+.grade-final {
+  background: #eff9f3;
+  color: #176e46;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  padding: 12px;
+  gap: 10px;
+}
+.grade-final > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #636777;
+  font-weight: 400;
+}
+.grade-final strong {
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 600;
+  color: #176e46;
+}
+.grade-columns aside small {
+  margin-top: 12px;
+}
+.grade-work {
+  font-weight: 500;
+}
+.grade-work > div {
+  width: 40px;
+  height: 40px;
+}
+.grade-work .grade-art {
+  width: 38px;
+  height: 38px;
+}
+.grades-upcoming {
+  display: flex;
+  height: 248px;
+  flex-direction: column;
+  gap: 8px;
+}
+.grades-upcoming__feature {
+  display: flex;
+  width: 100%;
+  height: 164px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 16px;
+  color: inherit;
+  background: #f1f2ff;
+  text-align: left;
+  cursor: pointer;
+}
+.grades-upcoming__eyebrow {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  color: #4f51e0;
+  font-size: 12px;
+  line-height: 16px;
+}
+.grades-upcoming__eyebrow .uf-artwork-asset {
+  width: 32px;
+  height: 32px;
+}
+.grades-upcoming__eyebrow .uf-artwork-asset img {
+  max-width: 32px;
+  max-height: 32px;
+}
+.grades-upcoming__date {
+  color: #4f51e0;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 36px;
+}
+.grades-upcoming__subject {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.grades-upcoming__feature small {
+  color: #636777;
+  font-size: 12px;
+  line-height: 16px;
+}
+.grades-upcoming__action {
+  display: flex;
+  width: 100%;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: white;
+  background: #4f51e0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  cursor: pointer;
+}
+.grades-exam-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 754fr) minmax(0, 350fr);
+  gap: 16px;
+}
+.grades-exam-main,
+.grades-exam-aside {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+}
+.grades-session {
+  display: flex;
+  height: 529px;
+  flex-direction: column;
+  gap: 4px;
+}
+.grades-session h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+}
+.grades-session__date {
+  margin: 0;
+  color: #636777;
+  font-size: 12px;
+  line-height: 16px;
+}
+.grades-session__divider {
+  height: 1px;
+  flex: 0 0 1px;
+  background: #d3d6e0;
+}
+.grades-session-row {
+  display: flex;
+  width: 100%;
+  height: 90px;
+  flex: 0 0 90px;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  text-align: left;
+  cursor: pointer;
+}
+.grades-session-row__time {
+  display: flex;
+  width: 54px;
+  flex: 0 0 54px;
+  flex-direction: column;
+  gap: 2px;
+  white-space: nowrap;
+}
+.grades-session-row__time b {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.grades-session-row__time small {
+  color: #636777;
+  font-size: 12px;
+  line-height: 16px;
+}
+.grades-session-row > i {
+  width: 3px;
+  height: 66px;
+  flex: 0 0 3px;
+  border-radius: 2px;
+  background: #8182ed;
+}
+.grades-session-row__copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+.grades-session-row__copy b {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.grades-session-row__copy small {
+  overflow: hidden;
+  color: #636777;
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.grades-session-row__copy span {
+  font-size: 14px;
+  line-height: 20px;
+}
+.grades-session-row > .uf-artwork-asset {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+}
+.grades-session-row > .uf-artwork-asset img {
+  max-width: 40px;
+  max-height: 40px;
+}
+.grades-completed {
+  height: 272px;
+}
+.grades-completed h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  line-height: 26px;
+}
+.grades-completed-row {
+  display: flex;
+  height: 68px;
+  flex: 0 0 68px;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #e3e5ec;
+}
+.grades-completed-row:last-child {
+  border-bottom: 0;
+}
+.grades-completed-row > .uf-artwork-asset {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #f0f1f5;
+}
+.grades-completed-row > .uf-artwork-asset img {
+  max-width: 40px;
+  max-height: 40px;
+}
+.grades-completed-row > span {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+.grades-completed-row > span b {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.grades-completed-row > span small {
+  color: #636777;
+  font-size: 12px;
+  line-height: 16px;
+}
+.grades-completed-row > i {
+  padding: 4px 8px;
+  border-radius: 999px;
+  color: #176e46;
+  background: #eff9f3;
+  font-size: 11px;
+  font-style: normal;
+  line-height: 16px;
+}
+.grades-completed-row__arrow {
+  color: #4f51e0;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+.grades-empty {
+  margin: 18px 0;
+  color: #777b89;
+  font-size: 13px;
+}
+.grades-popover-backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(19 22 40 / 42%);
+}
+.grades-popover {
+  width: min(440px, 100%);
+  padding: 20px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgb(22 26 48 / 24%);
+}
+.grades-popover > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.grades-popover h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+}
+.grades-popover > header button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #4a4e60;
+  background: #f0f1f5;
+  font-size: 24px;
+  line-height: 24px;
+  cursor: pointer;
+}
+.grades-popover > button:not(.grades-detail-action) {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+.grades-filter-actions button:last-child,
+.grades-detail-action {
+  color: white;
+  background: #4f51e0;
+}
+.grades-detail-score {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+}
+.grades-detail-score .uf-artwork-asset {
+  width: 48px;
+  height: 48px;
+}
+.grades-detail-score strong {
+  color: #4f51e0;
+  font-size: 28px;
+}
+.grades-detail p {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.grades-detail > small {
+  color: #636777;
+}
+.grades-detail-action {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 22px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.grades-assistant-dialog > p {
+  color: #636777;
+  font-size: 13px;
+  line-height: 20px;
+}
+@media (min-width: 1250px) {
+  .grades-filters:not(.grades-filters--mobile) {
+    grid-template-columns: 264fr 20fr 248fr 20fr 248fr 248fr;
+    column-gap: 8px;
+  }
+
+  .grades-filters:not(.grades-filters--mobile) .grade-choice:nth-child(2) {
+    grid-column: 3;
+  }
+  .grades-filters:not(.grades-filters--mobile) .grade-choice:nth-child(3) {
+    grid-column: 5;
+  }
+}
+@media (min-width: 821px) and (max-width: 1250px) {
+  .grades-filters:not(.grades-filters--mobile) {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .grades-result-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grades-search {
+    width: 160px;
+  }
+  .grades-profile span,
+  .grades-desktop-header .grades-assistant {
+    display: none;
+  }
+  .grades-profile {
+    width: 36px;
+  }
+}
 @media (max-width: 820px) {
-  .student-grades { min-height: 100dvh; }
-  .grades-layout { display: block; min-height: 0; }
-  .grades-sidebar, .grades-desktop-header, .grades-content { display: none; }
-  .grades-main { width: 100%; min-height: 0; margin: 0; }
-  .grades-mobile-header { display: flex; height: 132px; flex-direction: column; gap: 12px; padding: 16px; border-radius: 0 0 24px 24px; background: linear-gradient(110deg, #6062df, #4747da); }
-  .grades-mobile-header__top { display: flex; height: 44px; align-items: center; gap: 8px; }
-  .grades-avatar { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%; object-fit: cover; }
-  .grades-mobile-header__identity { display: grid; flex: 1; gap: 2px; color: white; }
-  .grades-mobile-header__identity strong { font-size: 16px; line-height: 24px; }
-  .grades-mobile-header__identity span { font-size: 12px; line-height: 16px; }
-  .grades-owl { width: 28px; height: 28px; }
-  .grades-mobile-header__top button { display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; }
-  .grades-mobile-header__top button img { width: 24px; height: 24px; filter: brightness(0) invert(1); }
-  .grades-mobile-header .grades-search { height: 44px; flex: 0 0 44px; border-radius: 12px; }
-  .grades-mobile-header .grades-search input { font-size: 14px; line-height: 20px; }
-  .grades-mobile-stack { display: grid; gap: 16px; padding-bottom: 80px; }
-  .grades-filters--mobile { display: grid; height: 174px; grid-template-columns: 1fr 116px; gap: 12px 8px; margin-top: 16px; padding: 16px; border-radius: 24px; }
-  .grades-filters--mobile h1 { grid-column: 1 / -1; margin: 0; font-size: 22px; font-weight: 600; line-height: 30px; letter-spacing: -.5px; }
-  .grades-filters--mobile .grades-tabs { grid-column: 1 / -1; width: 100%; height: 44px; }
-  .grades-filters--mobile .grades-semester { width: 100%; min-width: 0; height: 44px; padding: 0 16px; }
-  .grades-filters--mobile .grades-filter-button { height: 44px; justify-content: center; padding: 0 8px; color: #171925; background: #e7e8ff; font-size: 14px; }
-  .grades-filters--mobile .grades-filter-button img { display: none; }
-  .grades-filters--exams .grades-semester { grid-column: 1 / -1; margin-left: 0; }
-  .grades-exam-columns { display: flex; flex-direction: column; gap: 16px; }
-  .grades-exam-main { display: contents; }
-  .grades-exam-aside { order: 0; }
-  .grades-exam-main > .grades-session { order: 1; height: 529px; overflow: hidden; }
-  .grades-exam-main > .grades-completed { order: 2; }
-  .grades-session-row > .uf-artwork-asset { width: 40px; height: 40px; }
-  .grades-panel { padding: 16px; border-radius: 24px; }
-  .grades-panel h2 { margin-bottom: 10px; font-size: 18px; line-height: 26px; }
-  .grades-recent { height: 234px; overflow: hidden; }
-  .grades-result-list { display: flex; width: max-content; gap: 12px; }
-  .grades-result-card { width: 206px; height: 164px; padding: 16px; }
-  .grades-result-card:hover { transform: none; }
-  .grades-disciplines { min-height: 471px; }
-  .grades-disciplines h2 { margin-bottom: 4px; }
-  .grades-subject { height: 69px; gap: 12px; }
-  .grades-subject__instructor { display: none; }
-  .grades-subject > .uf-artwork-asset { width: 44px; height: 44px; }
-  .grades-subject > .uf-artwork-asset img { max-width: 44px; max-height: 44px; }
-  .grades-subject__copy b { font-size: 14px; line-height: 20px; }
-  .grades-subject__copy small { font-size: 12px; line-height: 16px; }
-  .grades-mobile-nav { display: flex; }
+  .grades-layout {
+    min-height: 0;
+  }
+  .student-grades .grades-sidebar,
+  .grades-desktop-header,
+  .grades-content {
+    display: none;
+  }
+  .grades-main {
+    margin: 0;
+  }
+  .grades-mobile-header {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 0 0 24px 24px;
+    background: linear-gradient(90deg, #6062df, #4747da);
+    color: white;
+  }
+  .grades-mobile-header__top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .grades-mobile-header__top button:not(:first-child) {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+  .grades-mobile-profile {
+    flex: 1;
+  }
+  .grades-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+  }
+  .grades-mobile-header__identity {
+    display: grid;
+    gap: 2px;
+    font: 400 12px/16px var(--uf-font-family);
+  }
+  .grades-mobile-header__identity strong {
+    font: 600 16px/24px var(--uf-font-family);
+  }
+  .grades-search {
+    width: 100%;
+  }
+  .grades-mobile-stack,
+  .grade-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px 0 80px;
+  }
+  .grades-filters {
+    grid-template-columns: minmax(0, 1fr) 116px;
+    gap: 12px 8px;
+  }
+  .grades-filters h1,
+  .grades-tabs,
+  .grades-filters--exams .grade-choice {
+    grid-column: 1/-1;
+  }
+  .grades-filters .grades-filter-button {
+    background: #e7e8ff;
+    border-radius: 8px;
+    font-weight: 500;
+  }
+  .grade-menu {
+    width: 260px;
+    max-width: calc(100vw - 32px);
+  }
+  .grades-result-list {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .grades-result-card {
+    flex: 0 0 206px;
+  }
+  .student-grades .grades-mobile-nav {
+    display: flex;
+    padding: 4px 0 calc(4px + env(safe-area-inset-bottom));
+  }
+  .grades-mobile-nav button {
+    font: 500 12px/16px var(--uf-font-family);
+    color: #636777;
+  }
+  .grades-mobile-nav button[aria-current='page'] {
+    color: #4f51e0;
+  }
+  .grades-mobile-nav img {
+    width: 24px;
+    height: 24px;
+  }
+  .grades-mobile-nav .uf-bottom-navigation__label {
+    position: relative;
+    top: 2px;
+  }
+  .grade-back {
+    height: 60px;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+  }
+  .grade-back span {
+    display: block;
+    font: 600 18px/26px var(--uf-font-family);
+  }
+  .grade-back strong {
+    display: none;
+  }
+  .grade-back button {
+    position: absolute;
+    left: 8px;
+  }
+  .grade-summary {
+    border-radius: 24px 24px 0 0;
+  }
+  .grade-columns > aside {
+    grid-area: auto;
+    margin-top: -16px;
+    border-radius: 0 0 24px 24px;
+    padding-top: 0;
+  }
+  .grade-columns aside small {
+    margin-top: 16px;
+  }
+  .grades-popover-backdrop {
+    z-index: 40;
+  }
+  .grades-popover-backdrop:has(.grades-filter-sheet) {
+    padding: 0;
+    align-items: end;
+    background: #0d0f1f66;
+  }
+  .grades-filter-sheet {
+    display: grid;
+    gap: 8px;
+    padding: 24px;
+    background: white;
+    border-radius: 24px 24px 0 0;
+    width: 100%;
+  }
+  .grades-filter-sheet:before {
+    content: '';
+    margin: auto;
+    width: 36px;
+    height: 4px;
+    background: #d3d6e0;
+    border-radius: 4px;
+  }
+  .grades-filter-sheet header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 44px;
+    margin: 8px 0;
+    font: 600 22px/30px var(--uf-font-family);
+  }
+  .grades-filter-sheet header button {
+    font: 500 14px/20px var(--uf-font-family);
+    color: #4f51e0;
+    padding: 0 16px;
+  }
+  .grades-filter-sheet select {
+    appearance: none;
+    background: #f0f1f5 url('/design-system/grades/ChevronDown.svg') right 16px center / 20px no-repeat;
+  }
+  .grades-filter-sheet > button {
+    margin-top: 8px;
+    height: 44px;
+    color: white;
+    font-weight: 500;
+    background: #4f51e0;
+    border-radius: 8px;
+  }
+}
+
+.grades-sidebar .uf-navigation-sidebar__caption {
+  margin-top: 4px;
+}
+.grades-sidebar .uf-navigation-sidebar__group + .uf-navigation-sidebar__group {
+  margin-top: 16px;
+}
+.grade-work > div,
+.grade-work > span:first-of-type {
+  position: relative;
+  top: 4px;
+}
+.grade-work > span:first-of-type {
+  gap: 2px;
+}
+.grade-work > div {
+  width: 40px;
+}
+.grades-panel h2,
+.grade-back span,
+.grades-arrow {
+  position: relative;
+  top: 1px;
+}
+.grades-subject__copy {
+  gap: 2px;
+}
+.grades-subject .grades-credit-tag {
+  margin-right: -4px;
+}
+.grade-works .grades-credit-tag {
+  font-weight: 500;
+  letter-spacing: 0.004em;
+}
+.grades-mobile-nav .uf-bottom-navigation__icon {
+  transform: translateY(-1px);
+}
+.grades-mobile-nav .uf-bottom-navigation__label {
+  top: 1px;
+}
+.grades-filters--exams .grade-choice {
+  grid-column: -2/-1;
+}
+@media (max-width: 820px) {
+  .grades-filters--exams .grade-choice {
+    grid-column: 1/-1;
+  }
+  .grades-exam-columns {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .grades-exam-main {
+    display: contents;
+  }
+  .grades-session {
+    order: 1;
+  }
+  .grades-completed {
+    order: 2;
+  }
+  .grades-mobile-header {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+}
+
+@media (max-width: 820px) {
+  .grade-summary:has(.grade-art-programming) h1 {
+    font-size: 18px;
+    line-height: 26px;
+    letter-spacing: normal;
+  }
+  .student-grades:not(:has(.grade-columns)) .grades-layout {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+  .grades-mobile-header {
+    position: static;
+  }
+}
+@media (min-width: 1250px) {
+  .grades-filters--exams:not(.grades-filters--mobile) .grade-choice:nth-child(2) {
+    grid-column: 6;
+  }
+}
+body:has(.grades-filter-sheet) {
+  overflow: hidden;
+}
+.grades-sidebar .uf-nav-account {
+  height: 54px;
+}
+.grades-profile img {
+  object-fit: cover;
+}
+.grade-choice > button {
+  white-space: nowrap;
+  overflow: hidden;
 }

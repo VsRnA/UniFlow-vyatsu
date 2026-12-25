@@ -383,3 +383,10 @@ body:has(.student-ai[open]) {
   display: inline-block;
   width: 52px;
 }
+.ai-turn {
+  scroll-margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+.ai-turn + .ai-turn {
+  margin-top: 24px;
+}

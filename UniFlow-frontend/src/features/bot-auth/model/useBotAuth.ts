@@ -64,6 +64,7 @@ export function useBotAuth() {
       sessionStorage.setItem(SESSION_KEY, token);
       setSessionToken(token);
       setStatus('ready');
+      return true;
     } catch (cause) {
       setError((cause as Error).message);
     } finally {

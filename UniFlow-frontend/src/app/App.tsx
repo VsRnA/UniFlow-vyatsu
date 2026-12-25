@@ -7,6 +7,7 @@ export default function App() {
   const { launch, sessionToken, status, error, claimBusy, submitClaim, invalidateSession } = useBotAuth();
 
   const [signedOut, setSignedOut] = useState(false);
+  const [linked, setLinked] = useState(false);
   if (signedOut) return <SignedOut />;
 
   function signOut() {
@@ -14,14 +15,17 @@ export default function App() {
     setSignedOut(true);
   }
 
-  if (status !== 'ready' || !sessionToken) {
+  if (linked || status !== 'ready' || !sessionToken) {
     return (
       <BotAuthGate
         launch={launch}
         status={status}
         error={error}
         busy={claimBusy}
-        onClaim={submitClaim}
+        onClaim={async (email, code) => {
+          if (await submitClaim(email, code)) setLinked(true);
+        }}
+        onContinue={() => setLinked(false)}
       />
     );
   }

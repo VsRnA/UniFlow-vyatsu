@@ -160,6 +160,7 @@ body:has(.student-ai[open]) {
   max-width: 100%;
   background: #b5b7fa;
   padding: 4px 12px;
+  color: #171925;
   border-radius: 12px;
   overflow-wrap: anywhere;
 }

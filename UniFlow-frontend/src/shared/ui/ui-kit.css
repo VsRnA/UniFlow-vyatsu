@@ -363,9 +363,9 @@ select.uf-field__input { appearance: none; cursor: pointer; }
 .uf-assistant-message--user { justify-content: flex-end; }
 .uf-assistant-message__avatar { display: inline-grid; width: 32px; height: 32px; flex: 0 0 32px; place-items: center; border-radius: 50%; background: var(--uf-color-brand-subtle); }
 .uf-assistant-message__bubble { display: grid; max-width: min(80%, 520px); gap: 6px; padding: 12px 14px; border-radius: 16px 16px 16px 4px; background: var(--uf-color-background-primary); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
-.uf-assistant-message--user .uf-assistant-message__bubble { border-radius: 16px 16px 4px 16px; color: var(--uf-color-brand-on); background: var(--uf-color-brand); }
+.uf-assistant-message--user .uf-assistant-message__bubble { border-radius: 16px 16px 4px 16px; color: var(--uf-color-text-inverse); background: var(--uf-color-brand); }
 .uf-assistant-message__bubble time { justify-self: end; color: var(--uf-color-text-secondary); font-size: 11px; line-height: 14px; }
-.uf-assistant-message--user .uf-assistant-message__bubble time { color: var(--uf-color-brand-on-muted, #ffffffc7); }
+.uf-assistant-message--user .uf-assistant-message__bubble time { color: #ffffffc7; }
 .uf-assistant-composer { display: flex; align-items: flex-end; gap: 8px; padding: 12px; border: 1px solid var(--uf-color-border-secondary); border-radius: var(--uf-radius-card); background: var(--uf-color-surface-primary); }
 .uf-assistant-composer textarea { flex: 1; min-height: 40px; max-height: 160px; resize: vertical; border: 0; outline: 0; color: var(--uf-color-text-primary); background: transparent; font: 400 14px/20px var(--uf-font-family); }
 .uf-assistant-composer button { width: 40px; height: 40px; border: 0; border-radius: var(--uf-radius-control); color: var(--uf-color-text-inverse); background: var(--uf-color-brand); cursor: pointer; }
@@ -396,13 +396,13 @@ select.uf-field__input { appearance: none; cursor: pointer; }
 .uf-chat-item__badge { display: inline-grid; min-width: 20px; height: 20px; place-items: center; padding: 0 5px; border-radius: var(--uf-radius-full); color: var(--uf-color-text-inverse); background: var(--uf-color-brand); font-size: 11px; }
 .uf-message-status { display: block; flex: 0 0 16px; width: 16px; height: 16px; }
 .uf-message-bubble { display: grid; width: fit-content; max-width: min(80%, 375px); gap: 6px; padding: 8px 12px; border-radius: 12px; color: var(--uf-color-text-primary); background: var(--uf-color-background-primary); font-family: var(--uf-font-family); }
-.uf-message-bubble--outgoing { margin-left: auto; color: var(--uf-color-brand-on); background: var(--uf-color-brand); }
+.uf-message-bubble--outgoing { margin-left: auto; color: var(--uf-color-text-inverse); background: var(--uf-color-brand); }
 .uf-message-bubble__sender { font-size: 12px; font-weight: 600; line-height: 16px; }
 .uf-message-bubble p { margin: 0; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
 .uf-message-bubble__media { overflow: hidden; border-radius: var(--uf-radius-control); }
 .uf-message-bubble__media img { display: block; max-width: 100%; height: auto; }
 .uf-message-bubble footer { display: flex; align-items: center; justify-content: flex-end; gap: 5px; color: var(--uf-color-text-secondary); font-size: 11px; line-height: 14px; }
-.uf-message-bubble--outgoing footer { color: var(--uf-color-brand-on-muted, #ffffffc7); }
+.uf-message-bubble--outgoing footer { color: #ffffffc7; }
 .uf-homework-card { display: grid; gap: 2px; padding: 12px 16px 16px; color: var(--uf-color-text-primary); font-family: var(--uf-font-family); }
 .uf-homework-card strong { font-size: 16px; font-weight: 500; line-height: 24px; }
 .uf-homework-card > span { color: var(--uf-color-text-secondary); font-size: 16px; line-height: 24px; }

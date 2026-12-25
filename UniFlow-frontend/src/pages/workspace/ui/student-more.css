@@ -7,8 +7,8 @@
     sans-serif;
   font-optical-sizing: none;
   font-variant-numeric: normal;
-  color: #171925;
-  background: #f6f7fa;
+  color: var(--uf-color-text-primary);
+  background: var(--uf-color-background-primary);
 }
 .student-more > header {
   display: grid;
@@ -31,12 +31,12 @@
   gap: 12px;
   padding: 16px;
   border-radius: 24px;
-  background: white;
+  background: var(--uf-color-surface-primary);
 }
 .student-more h1,
 .attendance-lesson h2 {
   margin: 0;
-  color: #171925;
+  color: var(--uf-color-text-primary);
   font: 600 22px/30px 'Inter Variable';
   letter-spacing: -0.005em;
 }
@@ -54,7 +54,7 @@
 }
 .more-menu nav {
   display: grid;
-  border-top: 1px solid #e3e5ec;
+  border-top: 1px solid var(--uf-color-border-secondary);
   padding-top: 16px;
   gap: 4px;
 }
@@ -83,22 +83,22 @@
   padding: 4px 6px;
   border-radius: 999px;
   font: 500 12px/16px 'Inter Variable';
-  background: #f0f1f5;
-  color: #636777;
+  background: var(--uf-color-surface-secondary);
+  color: var(--uf-color-text-secondary);
 }
 .student-more .present {
-  color: #176e46;
-  background: #eff9f3;
+  color: var(--uf-color-text-success);
+  background: var(--uf-color-surface-success);
 }
 .student-more .absent {
-  color: #98233c;
-  background: #fff5f6;
+  color: var(--uf-color-text-error);
+  background: var(--uf-color-surface-error);
 }
 .attendance-lesson .lesson-now {
-  color: #4f51e0;
+  color: var(--uf-color-text-accent);
 }
 .attendance-lesson .lesson-subject {
-  color: #636777;
+  color: var(--uf-color-text-secondary);
   font-weight: 400;
 }
 .attendance-lesson h2 {
@@ -116,12 +116,12 @@
   gap: 12px;
   padding: 6px 12px;
   border-radius: 12px;
-  background: #f0f1f5;
+  background: var(--uf-color-surface-secondary);
 }
 .attendance-lesson small,
 .attendance-history small {
   display: block;
-  color: #636777;
+  color: var(--uf-color-text-secondary);
   font: 400 12px/16px 'Inter Variable';
 }
 .attendance-lesson .lesson-details small {
@@ -129,11 +129,11 @@
 }
 .attendance-lesson .lesson-checkin {
   padding-top: 8px;
-  border-top: 1px solid #e3e5ec;
+  border-top: 1px solid var(--uf-color-border-secondary);
 }
 .attendance-lesson .lesson-checkin small {
   margin-top: 2px;
-  color: #176e46;
+  color: var(--uf-color-text-success);
 }
 .attendance-lesson button,
 .attendance-history > div button {
@@ -145,7 +145,7 @@
   font-weight: 500;
 }
 .attendance-summary > div:first-child {
-  color: #636777;
+  color: var(--uf-color-text-secondary);
 }
 .attendance-bar {
   height: 8px;
@@ -185,13 +185,13 @@
 }
 .attendance-history > div button {
   width: 116px;
-  background: #e7e8ff;
-  color: #171925;
+  background: var(--uf-color-navigation-selected);
+  color: var(--uf-color-text-primary);
 }
 .attendance-history h3 {
   margin: 0;
   font: 600 12px/16px 'Inter Variable';
-  color: #636777;
+  color: var(--uf-color-text-secondary);
 }
 .attendance-history article > :is(button, div) {
   width: 100%;
@@ -199,7 +199,7 @@
   gap: 12px;
   text-align: left;
   font-weight: 500;
-  border-bottom: 1px solid #d3d6e0;
+  border-bottom: 1px solid var(--uf-color-border-primary);
 }
 .attendance-history small {
   margin-top: 4px;
@@ -278,13 +278,13 @@ body:has(.attendance-sheet[open]) {
   height: 44px;
   font-weight: 500;
   border-radius: 8px;
-  color: #4f51e0;
+  color: var(--uf-color-text-accent);
 }
 .attendance-filter::before {
   content: '';
   width: 36px;
   height: 4px;
-  background: #d3d6e0;
+  background: var(--uf-color-border-primary);
   border-radius: 4px;
   justify-self: center;
 }
@@ -315,7 +315,7 @@ body:has(.attendance-sheet[open]) {
   border-radius: 12px;
   padding: 0 44px 0 16px;
   font: 500 16px/24px 'Inter Variable';
-  background: #f0f1f5 url('/design-system/study/down.svg') no-repeat right 16px center / 20px;
+  background: var(--uf-color-surface-secondary) url('/design-system/study/down.svg') no-repeat right 16px center / 20px;
 }
 .attendance-filter > button {
   background: #4f51e0;
@@ -333,20 +333,20 @@ body:has(.attendance-sheet[open]) {
 .attendance-details dl {
   display: grid;
   gap: 16px;
-  color: #636777;
+  color: var(--uf-color-text-secondary);
 }
 .attendance-details dd {
   font-weight: 500;
-  color: #171925;
+  color: var(--uf-color-text-primary);
   text-align: right;
 }
 .attendance-details p {
   padding-top: 16px;
-  border-top: 1px solid #d3d6e0;
+  border-top: 1px solid var(--uf-color-border-primary);
   font: 400 12px/16px 'Inter Variable';
-  color: #636777;
+  color: var(--uf-color-text-secondary);
 }
 .attendance-details button[type='button'] {
-  background: #e7e8ff;
-  color: #171925;
+  background: var(--uf-color-navigation-selected);
+  color: var(--uf-color-text-primary);
 }

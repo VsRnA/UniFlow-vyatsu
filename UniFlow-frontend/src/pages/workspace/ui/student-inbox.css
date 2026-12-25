@@ -11,7 +11,7 @@ body:has(.inbox) {
   font-variant-numeric: normal;
   font-optical-sizing: none;
   -webkit-font-smoothing: antialiased;
-  color: #636777;
+  color: var(--uf-color-text-secondary);
 }
 .inbox button {
   border: 0;
@@ -21,8 +21,8 @@ body:has(.inbox) {
 }
 .inbox-panel,
 .inbox-results {
-  background: white;
-  border: 1px solid #e3e5ec;
+  background: var(--uf-color-surface-primary);
+  border: 1px solid var(--uf-color-border-secondary);
   border-radius: 16px;
   box-shadow: 0 8px 28px #171a2924;
   overflow: auto;
@@ -47,7 +47,7 @@ body:has(.inbox) {
 .inbox h2 {
   display: flex;
   align-items: center;
-  color: #171925;
+  color: var(--uf-color-text-primary);
   font-size: 18px;
   font-weight: 600;
   line-height: 26px;
@@ -75,13 +75,13 @@ body:has(.inbox) {
 }
 .inbox-controls {
   padding: 0 16px 8px;
-  border-bottom: 1px solid #e3e5ec;
+  border-bottom: 1px solid var(--uf-color-border-secondary);
 }
 .inbox .uf-notification-filters {
   display: flex;
   gap: 2px;
   padding: 4px;
-  background: #f0f1f5;
+  background: var(--uf-color-surface-secondary);
   border-radius: 12px;
 }
 .inbox .uf-notification-filters button {
@@ -91,11 +91,11 @@ body:has(.inbox) {
   font: inherit;
   font-weight: 500;
   border-radius: 8px;
-  color: #636777;
+  color: var(--uf-color-text-secondary);
 }
 .inbox .uf-notification-filters button[aria-pressed='true'] {
-  background: white;
-  color: #4f51e0;
+  background: var(--uf-color-surface-primary);
+  color: var(--uf-color-text-accent);
 }
 .inbox-actions {
   display: flex;
@@ -111,7 +111,7 @@ body:has(.inbox) {
   padding: 0 12px;
   height: 44px;
   font-weight: 500;
-  color: #4f51e0;
+  color: var(--uf-color-text-accent);
 }
 .inbox-long {
   display: none;
@@ -149,8 +149,8 @@ body:has(.inbox) {
 }
 .inbox .inbox-empty button {
   border-radius: 8px;
-  background: #e7e8ff;
-  color: #171925;
+  background: var(--uf-color-navigation-selected);
+  color: var(--uf-color-text-primary);
 }
 .inbox .inbox-row {
   display: flex;
@@ -163,7 +163,7 @@ body:has(.inbox) {
   line-height: 16px;
 }
 .inbox-row + .inbox-row {
-  border-top: 1px solid #e3e5ec;
+  border-top: 1px solid var(--uf-color-border-secondary);
 }
 .inbox-copy,
 .inbox-date {
@@ -177,7 +177,7 @@ body:has(.inbox) {
 }
 .inbox-row b {
   font-weight: 600;
-  color: #171925;
+  color: var(--uf-color-text-primary);
   font-size: 16px;
   line-height: 24px;
 }
@@ -188,13 +188,13 @@ body:has(.inbox) {
   font-size: 18px;
   line-height: 26px;
   font-weight: 600;
-  color: #4f51e0;
+  color: var(--uf-color-text-accent);
 }
 .inbox-badge {
   font-weight: 500;
   padding: 4px 6px;
-  background: #f1f2ff;
-  color: #4f51e0;
+  background: var(--uf-color-brand-subtle);
+  color: var(--uf-color-text-accent);
   border-radius: 16px;
 }
 .inbox-row.is-task b,
@@ -215,8 +215,8 @@ body:has(.inbox) {
   gap: 2px;
 }
 .is-task:has(.icon-lab) .inbox-badge {
-  color: #88530d;
-  background: #fff9eb;
+  color: var(--uf-color-text-warning);
+  background: var(--uf-color-surface-warning);
 }
 .inbox .is-course {
   align-items: center;
@@ -227,7 +227,7 @@ body:has(.inbox) {
   width: 44px;
   flex: none;
   border-radius: 12px;
-  background: #f0f1f5;
+  background: var(--uf-color-surface-secondary);
   display: grid;
   place-items: center;
 }
@@ -322,7 +322,7 @@ body:has(.inbox) {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #f0f1f5;
+  background: var(--uf-color-surface-secondary);
   padding: 0 12px;
   height: 44px;
   border-radius: 12px;
@@ -338,10 +338,10 @@ body:has(.inbox) {
   border: 0;
   outline: 0;
   font: inherit;
-  color: #171925;
+  color: var(--uf-color-text-primary);
 }
 .inbox-field input::placeholder {
-  color: #636777;
+  color: var(--uf-color-text-secondary);
 }
 .inbox-field input::-webkit-search-cancel-button {
   display: none;
@@ -361,14 +361,14 @@ body:has(.inbox) {
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
-  color: #636777;
+  color: var(--uf-color-text-secondary);
 }
 .inbox-results h2 span {
   margin-left: auto;
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
-  color: #636777;
+  color: var(--uf-color-text-secondary);
 }
 .inbox-quick > div {
   margin: 8px 0;
@@ -380,7 +380,7 @@ body:has(.inbox) {
 @media (max-width: 600px) {
   .inbox {
     bottom: 64px;
-    background: #f6f7fa;
+    background: var(--uf-color-background-primary);
     overflow: auto;
     scrollbar-width: none;
   }
@@ -404,7 +404,7 @@ body:has(.inbox) {
     top: 0;
     z-index: 1;
     justify-content: center;
-    background: white;
+    background: var(--uf-color-surface-primary);
   }
   .inbox header button {
     position: absolute;
@@ -414,7 +414,7 @@ body:has(.inbox) {
   .inbox-field {
     margin: 16px 0;
     width: 100%;
-    background: white;
+    background: var(--uf-color-surface-primary);
     border-radius: 24px;
     padding: 16px;
     border: 0;
@@ -427,7 +427,7 @@ body:has(.inbox) {
     font-size: 18px;
     line-height: 26px;
     font-weight: 600;
-    color: #171925;
+    color: var(--uf-color-text-primary);
   }
   .inbox-field > div {
     margin-top: 8px;

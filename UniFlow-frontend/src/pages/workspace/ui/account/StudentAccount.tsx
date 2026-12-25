@@ -1,3 +1,4 @@
+import { themes, useTheme } from '../../../../shared/theme';
 import { useState, type ReactNode } from 'react';
 import { AccountNavigation, Icon } from './AccountNavigation';
 import './account.css';
@@ -24,7 +25,6 @@ const categories = [
   ['Обращения', 'Ответы и изменения статуса'],
   ['Мероприятия', 'Напоминания о сохранённых событиях'],
 ];
-const themes = ['Системная', 'Светлая', 'Тёмная'];
 const channels: Channel[] = ['Telegram', 'MAX', 'VK'];
 
 function Card({ title, children, count }: { title: string; children: ReactNode; count?: number }) {
@@ -189,12 +189,11 @@ type Props = {
 
 export function StudentAccount({ initial, mobile, navigate, open, close, onSignOut }: Props) {
   const [page, setPage] = useState<Page>(initial);
-  const [theme, setTheme] = useState(themes[0]);
+  const { theme, setTheme, dark } = useTheme();
   const [external, setExternal] = useState(true);
   const [disabled, setDisabled] = useState(['MAX']);
   const [linked, setLinked] = useState<Channel[]>(['Telegram', 'MAX']);
   const [confirm, setConfirm] = useState(false);
-  const dark = theme === 'Тёмная' && (page === 'theme' || page === 'settings');
   const settingsPage = page === 'settings';
   const [channelOrigin, setChannelOrigin] = useState<'notifications' | 'channels'>('channels');
   const parents: Partial<Record<Page, Page>> = {

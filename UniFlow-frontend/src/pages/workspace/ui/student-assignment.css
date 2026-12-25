@@ -4,10 +4,10 @@
     400 14px/20px AssignmentInter,
     sans-serif;
   font-variant-numeric: normal;
-  color: #171925;
+  color: var(--uf-color-text-primary);
 }
 .sa {
-  background: #f6f7fa;
+  background: var(--uf-color-background-primary);
   height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -37,7 +37,7 @@
 .sa small {
   display: block;
   font: 400 12px/16px AssignmentInter;
-  color: #636777;
+  color: var(--uf-color-text-secondary);
 }
 .sa button {
   background: none;
@@ -56,7 +56,7 @@
   align-items: center;
   gap: 8px;
   padding: 12px 16px;
-  background: white;
+  background: var(--uf-color-surface-primary);
   font: 600 20px/28px AssignmentInter;
 }
 .sa > header button {
@@ -87,7 +87,7 @@
   gap: 16px;
 }
 .sa-card {
-  background: white;
+  background: var(--uf-color-surface-primary);
   border-radius: 24px;
   padding: 16px;
   gap: 12px;
@@ -110,18 +110,18 @@
 .sa-facts,
 .sa .sa-muted,
 .sa-score {
-  color: #636777;
+  color: var(--uf-color-text-secondary);
 }
 .sa-summary b,
 .sa-materials button h2,
 .sa .sa-add,
 .sa .sa-upload,
 .sa-option[aria-pressed='true'] small {
-  color: #4f51e0;
+  color: var(--uf-color-text-accent);
 }
 .sa-summary h1,
 .sa-facts b {
-  color: #171925;
+  color: var(--uf-color-text-primary);
 }
 .sa .uf-artwork-laboratory {
   width: 56px;
@@ -141,7 +141,7 @@
 }
 .sa-facts,
 .sa-hint {
-  border-top: 1px solid #d3d6e0;
+  border-top: 1px solid var(--uf-color-border-primary);
   padding-top: 12px;
 }
 .sa-facts {
@@ -173,7 +173,7 @@
   padding: 12px 0;
 }
 .sa-materials button + button {
-  border-top: 1px solid #d3d6e0;
+  border-top: 1px solid var(--uf-color-border-primary);
 }
 .sa-materials button span:first-child {
   display: grid;
@@ -182,7 +182,7 @@
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: #f0f1f5;
+  background: var(--uf-color-surface-secondary);
 }
 .sa-materials small {
   margin-top: 4px;
@@ -192,7 +192,7 @@
   align-self: flex-start;
 }
 .sa .sa-badge {
-  background: #f0f1f5;
+  background: var(--uf-color-surface-secondary);
   border-radius: 999px;
   font-weight: 500;
   padding: 4px 6px;
@@ -210,19 +210,19 @@
   padding: 8px 16px;
 }
 .sa .sa-action.secondary {
-  background: #e7e8ff;
-  color: #171925;
+  background: var(--uf-color-navigation-selected);
+  color: var(--uf-color-text-primary);
 }
 .sa .sa-action:disabled {
-  background: #f0f1f5;
-  color: #666b7c;
+  background: var(--uf-color-surface-secondary);
+  color: var(--uf-color-text-tertiary);
   opacity: 1;
 }
 .sa .sa-box,
 .sa button.sa-option,
 .sa textarea,
 .sa button.sa-upload {
-  background: #f0f1f5;
+  background: var(--uf-color-surface-secondary);
   padding: 12px;
   border-radius: 12px;
 }
@@ -245,7 +245,7 @@
   width: 100%;
 }
 .sa textarea::placeholder {
-  color: #636777;
+  color: var(--uf-color-text-secondary);
   opacity: 1;
 }
 .sa button.sa-option {
@@ -264,7 +264,7 @@
   border-radius: 50%;
 }
 .sa .sa-option:disabled {
-  color: #636777;
+  color: var(--uf-color-text-secondary);
   opacity: 1;
 }
 .sa-picker {
@@ -281,29 +281,29 @@
 }
 .sa button.sa-option[aria-pressed='true'],
 .sa [data-state='review'] .sa-badge {
-  background: #f1f2ff;
+  background: var(--uf-color-brand-subtle);
 }
 .sa [data-state='review'] .sa-badge {
-  color: #4f51e0;
+  color: var(--uf-color-text-accent);
 }
 .sa [data-state='graded'] .sa-badge,
 .sa .sa-success {
-  background: #eff9f3;
-  color: #176e46;
+  background: var(--uf-color-surface-success);
+  color: var(--uf-color-text-success);
 }
 .sa [data-state='expired'] .sa-badge {
-  background: #fff5f6;
-  color: #98233c;
+  background: var(--uf-color-surface-error);
+  color: var(--uf-color-text-error);
 }
 .sa .sa-error {
-  color: #98233c;
+  color: var(--uf-color-text-error);
 }
 .sa :is([data-state='resubmit'], [data-state='revision']) .sa-badge {
-  background: #fff9eb;
-  color: #88530d;
+  background: var(--uf-color-surface-warning);
+  color: var(--uf-color-text-warning);
 }
 .sa .sa-warning {
-  color: #88530d;
+  color: var(--uf-color-text-warning);
   font-weight: 500;
 }
 .sa .sa-tight {
@@ -339,7 +339,7 @@
   gap: 8px;
 }
 .sa-score strong {
-  color: #176e46;
+  color: var(--uf-color-text-success);
   font: 600 32px/40px AssignmentInter;
   letter-spacing: -0.01em;
 }

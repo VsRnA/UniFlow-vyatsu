@@ -115,6 +115,20 @@
 }
 
 [data-uf-theme="dark"] {
+  color-scheme: dark;
+  --uf-color-text-accent: #b5b7fa;
+  --uf-color-text-success: #83dcb1;
+  --uf-color-text-warning: #ffce84;
+  --uf-color-text-error: #ef97a7;
+  --uf-color-icon-accent: var(--uf-color-text-accent);
+  --uf-color-icon-success: var(--uf-color-text-success);
+  --uf-color-icon-warning: var(--uf-color-text-warning);
+  --uf-color-icon-error: var(--uf-color-text-error);
+  --uf-color-surface-success: #173d32;
+  --uf-color-surface-warning: #45351f;
+  --uf-color-surface-error: #482734;
+  --uf-color-brand-subtle: #303254;
+  --uf-color-button-error: var(--uf-color-surface-error);
   --uf-color-text-primary: #f0f1f5;
   --uf-color-text-secondary: #b7bac7;
   --uf-color-text-tertiary: #a7acbb;

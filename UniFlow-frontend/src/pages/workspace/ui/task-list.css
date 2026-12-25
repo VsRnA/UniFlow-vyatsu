@@ -1,6 +1,6 @@
 .student-home.task-page {
   width: 100%;
-  background: #f6f7fa;
+  background: var(--uf-color-background-primary);
 }
 .task-page .student-home__figma-bottom-nav {
   left: 0;
@@ -22,7 +22,7 @@
   font:
     400 14px/20px AssignmentInter,
     sans-serif;
-  color: #171925;
+  color: var(--uf-color-text-primary);
   font-variant-numeric: normal;
 }
 .task-ui :is(h1, h2) {
@@ -38,7 +38,7 @@
 }
 .task-ui small {
   display: block;
-  color: #636777;
+  color: var(--uf-color-text-secondary);
   font: 400 12px/16px AssignmentInter;
 }
 .task-ui button {
@@ -64,7 +64,7 @@
   padding: 24px 32px;
 }
 .task-ui section {
-  background: white;
+  background: var(--uf-color-surface-primary);
   border-radius: 24px;
   padding: 16px;
 }
@@ -92,18 +92,18 @@
   display: flex;
   flex: 0 1 366px;
   border-radius: 12px;
-  background: #f0f1f5;
+  background: var(--uf-color-surface-secondary);
   padding: 4px;
   height: 44px;
   gap: 2px;
 }
 .task-tabs button {
   flex: 1;
-  color: #636777;
+  color: var(--uf-color-text-secondary);
 }
 .task-tabs [aria-pressed='true'] {
-  background: white;
-  color: #4f51e0;
+  background: var(--uf-color-surface-primary);
+  color: var(--uf-color-text-accent);
   border-radius: 8px;
 }
 .task-fields {
@@ -120,7 +120,7 @@
   border-radius: 12px;
   color: inherit;
   padding: 0 38px 0 16px;
-  background: #f0f1f5 url('/design-system/study/down.svg') right 16px center no-repeat;
+  background: var(--uf-color-surface-secondary) url('/design-system/study/down.svg') right 16px center no-repeat;
 }
 .task-ui .task-group {
   padding-bottom: 4px;
@@ -135,7 +135,7 @@
 }
 .task-group h2 span {
   font: 500 14px/20px AssignmentInter;
-  color: #636777;
+  color: var(--uf-color-text-secondary);
 }
 .task-ui .task-row {
   width: 100%;
@@ -147,14 +147,14 @@
   letter-spacing: -0.005em;
 }
 .task-row + .task-row {
-  border-top: 1px solid #d3d6e0;
+  border-top: 1px solid var(--uf-color-border-primary);
 }
 .task-row .student-home__artwork {
   width: 40px;
   height: 40px;
   flex: none;
   border-radius: 12px;
-  background: #f0f1f5;
+  background: var(--uf-color-surface-secondary);
 }
 .task-row .uf-artwork-asset {
   top: 1px;
@@ -195,29 +195,29 @@
   font: 500 12px/16px AssignmentInter;
   border-radius: 999px;
   padding: 4px 6px;
-  background: #f0f1f5;
-  color: #636777;
+  background: var(--uf-color-surface-secondary);
+  color: var(--uf-color-text-secondary);
 }
 .task-tag.warning {
-  background: #fff9eb;
-  color: #88530d;
+  background: var(--uf-color-surface-warning);
+  color: var(--uf-color-text-warning);
 }
 .task-tag.available {
-  background: #f1f2ff;
-  color: #4f51e0;
+  background: var(--uf-color-brand-subtle);
+  color: var(--uf-color-text-accent);
 }
 .task-tag.success {
-  background: #eff9f3;
-  color: #176e46;
+  background: var(--uf-color-surface-success);
+  color: var(--uf-color-text-success);
 }
 .task-tag.error {
-  background: #fff5f6;
-  color: #98233c;
+  background: var(--uf-color-surface-error);
+  color: var(--uf-color-text-error);
 }
 .task-ui :is(.task-secondary, .task-action) {
   height: 44px;
   border-radius: 8px;
-  background: #e7e8ff;
+  background: var(--uf-color-navigation-selected);
   padding: 0 16px;
 }
 .task-ui .task-action {
@@ -231,7 +231,7 @@
 }
 .task-found > span,
 .task-active > span {
-  color: #636777;
+  color: var(--uf-color-text-secondary);
 }
 .task-ui .task-active {
   position: relative;
@@ -242,7 +242,7 @@
   gap: 8px;
   align-items: center;
   font-weight: 500;
-  color: #4f51e0;
+  color: var(--uf-color-text-accent);
   letter-spacing: 0.005em;
 }
 .task-active button {
@@ -284,13 +284,13 @@
   content: '';
   width: 36px;
   height: 4px;
-  background: #d3d6e0;
+  background: var(--uf-color-border-primary);
   border-radius: 2px;
   align-self: center;
 }
 .task-sheet .task-heading button {
   padding: 0 16px;
-  color: #4f51e0;
+  color: var(--uf-color-text-accent);
   height: 44px;
 }
 .task-modal .task-fields {

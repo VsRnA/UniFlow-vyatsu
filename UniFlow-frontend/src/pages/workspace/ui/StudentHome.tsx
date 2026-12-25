@@ -1,3 +1,4 @@
+import { StudentAccount } from './account/StudentAccount';
 import { StudentAssistant } from './StudentAssistant';
 import { StudentTest } from './StudentTest';
 import { initialTest, TestScreen } from '../model/test';
@@ -56,10 +57,11 @@ function SmallArtwork({ name, context }: { name: ArtworkName; context?: boolean 
   return <span className="student-home__artwork"><Artwork name={name} /></span>;
 }
 
-export default function StudentHome() {
+export default function StudentHome({ onSignOut }: { onSignOut: () => void }) {
   const [destination, setDestination] = useState<HomeDestination>(() => initialTest() === null ? 'home' : 'tasks');
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [studyTab, setStudyTab] = useState<StudyTab>('materials');
+  const [account, setAccount] = useState<'profile' | 'settings' | null>(null);
   const [detail, setDetail] = useState('');
   const [noticeRead, setNoticeRead] = useState(false);
   const [calendarMode, setCalendarMode] = useState<'day' | 'week'>('day');
@@ -103,6 +105,10 @@ export default function StudentHome() {
       window.scrollTo(0, 0);
       return;
     }
+    if (title === 'Мой профиль' || title === 'Настройки') {
+      setAccount(title === 'Настройки' ? 'settings' : 'profile');
+      return;
+    }
     setDetail(title);
   };
   const activeDestination = assignment ? 'tasks' : destination;
@@ -120,6 +126,11 @@ export default function StudentHome() {
     return navigationIcon(id, id === activeDestination, icon, desktop);
   };
   const selectDestination = (id: string) => {
+    if (id === 'profile' && !mobile) {
+      setAccount('profile');
+      return;
+    }
+    setAccount(null);
     setTest(null);
     setQrActive(false);
     setAssignment(null);
@@ -164,6 +175,8 @@ export default function StudentHome() {
 
   return (
     <div className={tasks && !assignment ? "student-home task-page" : "student-home"}>
+      {account ? <StudentAccount initial={account} onSignOut={onSignOut} mobile={mobile} navigate={selectDestination}
+        open={open} close={() => setAccount(null)} /> : <>
       <NavigationSidebar
         role="Student"
         brand="UniFlow"
@@ -304,6 +317,7 @@ export default function StudentHome() {
         </button>)}
       </nav>
 
+      </>}
       {qrActive && <QrExperience
         state={qrState}
         onStateChange={setQrState}

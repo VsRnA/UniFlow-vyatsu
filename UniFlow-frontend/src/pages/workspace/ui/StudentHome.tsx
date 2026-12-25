@@ -3,10 +3,11 @@ import {
   ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, ChevronRight,
   CheckCircle2, Home, Menu, TriangleAlert, UserRound, X,
 } from 'lucide-react';
-import { AnnouncementRow, Artwork, BottomNavigation, CourseCard, CourseHeader, CourseTabs, Mascot, MaterialRow, NavigationSidebar, type ArtworkName, type NavigationLink } from '../../../shared/ui';
+import { Artwork, BottomNavigation, Mascot, NavigationSidebar, type ArtworkName, type NavigationLink } from '../../../shared/ui';
 import { demoAssignments, demoCourses, demoLessons, demoStudent, type HomeDestination } from '../model/home';
-import { studyAnnouncements, studyAssignments, studyCourses, studyMaterials, type StudyTab } from '../model/study';
+import { studyCourses, type StudyTab } from '../model/study';
 import './student-home.css';
+import { StudyCourse, StudyCourseList } from './StudyCourse';
 
 const navigation: NavigationLink[] = [
   { id: 'home', label: 'Главная', icon: <Home size={20} /> },
@@ -23,6 +24,10 @@ const desktopNavigation: NavigationLink[] = [
   { id: 'attendance', label: 'Посещаемость', icon: <img src="/design-system/figma-mobile/clock.svg" alt="" /> },
   { id: 'grades', label: 'Оценки и экзамены', icon: <img src="/design-system/figma-mobile/award.svg" alt="" /> },
 ];
+const studyNavigation = desktopNavigation.map(item => {
+  const icon = item.id === 'courses' ? 'desktop-book' : item.id === 'home' ? 'desktop-home' : null;
+  return icon ? { ...item, icon: <img src={`/design-system/study/${icon}.svg`} alt="" /> } : item;
+});
 const scheduleMobileNavigation = navigation.map((item) => ({
   ...item,
   label: item.id === 'courses' ? 'Учёба' : item.id === 'profile' ? 'Ещё' : item.label,
@@ -65,6 +70,18 @@ export default function StudentHome() {
     ? destination
     : 'profile';
 
+  const mobileHeader = <>
+                  <div className="student-home__profile-mobile">
+                    <button className="student-home__profile-mobile-account" onClick={() => selectDestination('profile')}>
+                      <img src="/design-system/profile-avatar-reference.png" alt="" />
+                      <span><b>Анна</b><small>ИТ-21 · 23 декабря</small></span>
+                    </button>
+                    <button className="student-home__mobile-assistant" aria-label="ИИ-помощник" onClick={() => open('ИИ-помощник')}><Mascot size="s" /></button>
+                    <button className="student-home__mobile-notifications" aria-label="Уведомления" onClick={() => open('Уведомления')}><img src="/design-system/figma-mobile/notification.svg" alt="" /></button>
+                  </div>
+                  <button className="student-home__mobile-search" onClick={() => open('Поиск по UniFlow')}><img src="/design-system/figma-mobile/search-normal.svg" alt="" /><span>Поиск по UniFlow</span></button>
+  </>;
+
   return (
     <div className="student-home">
       <NavigationSidebar
@@ -72,13 +89,21 @@ export default function StudentHome() {
         brand="UniFlow"
         selectedId={destination}
         groups={[
-          { title: 'Учёба', items: desktopNavigation },
+          { title: 'Учёба', items: destination === 'courses' ? studyNavigation : desktopNavigation },
           { title: 'Университет', items: [
             { id: 'requests', label: 'Обращения', icon: <img src="/design-system/figma-mobile/message-question.svg" alt="" /> },
-            { id: 'help', label: 'Помощь и FAQ', icon: <img src="/design-system/figma-mobile/info-circle.svg" alt="" /> },
+            { id: 'help', label: 'Помощь и FAQ', icon: <img src={destination === 'courses' ? '/design-system/study/info.svg' : '/design-system/figma-mobile/info-circle.svg'} alt="" /> },
           ] },
         ]}
-        account={<button className="student-home__sidebar-settings" type="button" onClick={() => open('Настройки')}><img src="/design-system/figma-mobile/setting-2.svg" alt="" /><span>Настройки</span></button>}
+        account={<><button className="student-home__sidebar-settings" type="button" onClick={() => open('Настройки')}><img src="/design-system/figma-mobile/setting-2.svg" alt="" /><span>Настройки</span></button>
+          {destination === 'courses' && <div className="study-account">
+            <button onClick={() => selectDestination('profile')}>
+              <img src="/design-system/study/profile.svg" alt="" />
+              <span>Мой профиль<small>Студент</small></span>
+              <img src="/design-system/study/more.svg" alt="" />
+            </button>
+          </div>}
+        </>}
         onSelect={(id) => id === 'requests' ? open('Обращения') : id === 'help' ? open('Помощь и FAQ') : selectDestination(id)}
         className="student-home__sidebar"
       />
@@ -96,20 +121,13 @@ export default function StudentHome() {
           <button className="student-home__menu" aria-label="Открыть профиль" onClick={() => selectDestination('profile')}><Menu size={21} /></button>
         </header>
 
+        {destination === 'courses' && !selectedCourseId && <div className="student-home__hero study-mobile">{mobileHeader}</div>}
         {destination === 'home' ? (
           <div className="student-home__content">
             <div className="student-home__grid">
               <section className="student-home__day-column">
                 <section className="student-home__hero">
-                  <div className="student-home__profile-mobile">
-                    <button className="student-home__profile-mobile-account" onClick={() => selectDestination('profile')}>
-                      <img src="/design-system/profile-avatar-reference.png" alt="" />
-                      <span><b>Анна</b><small>ИТ-21 · 23 декабря</small></span>
-                    </button>
-                    <button className="student-home__mobile-assistant" aria-label="ИИ-помощник" onClick={() => open('ИИ-помощник')}><Mascot size="s" /></button>
-                    <button className="student-home__mobile-notifications" aria-label="Уведомления" onClick={() => open('Уведомления')}><img src="/design-system/figma-mobile/notification.svg" alt="" /></button>
-                  </div>
-                  <button className="student-home__mobile-search" onClick={() => open('Поиск по UniFlow')}><img src="/design-system/figma-mobile/search-normal.svg" alt="" /><span>Поиск по UniFlow</span></button>
+                  {mobileHeader}
                   <div className="student-home__greeting"><h1>Привет, {demoStudent.name}!</h1><p>{demoStudent.day} · {demoStudent.group}</p></div>
                   <article className="student-home__current-lesson">
                     <div className="student-home__lesson-state"><span>Идёт сейчас</span><b>13 мин до конца</b></div>
@@ -189,7 +207,7 @@ export default function StudentHome() {
           { id: 'tasks', label: 'Задания', icon: 'note.svg' },
           { id: 'profile', label: 'Ещё', icon: 'more-square.svg' },
         ].map((item) => <button key={item.id} className={item.id === mobileSelectedId ? 'is-selected' : ''} onClick={() => selectDestination(item.id)}>
-          <img src={`/design-system/figma-mobile/${item.icon}`} alt="" /><span>{item.label}</span>
+          <img src={`/design-system/${destination === 'courses' ? 'study' : 'figma-mobile'}/${item.icon}`} alt="" /><span>{item.label}</span>
         </button>)}
       </nav>
 
@@ -251,34 +269,6 @@ function DemoDestination({ destination, selectedCourse, studyTab, onStudyTabChan
     {destination === 'grades' && <div className="student-home__grade-grid"><button className="student-home__grade-card student-home__exam-card" onClick={() => onOpen('Экзамен · Базы данных')}><div><span>Экзамен</span><SmallArtwork name="exam" /></div><strong>26 дек.</strong><b>Базы данных</b><small>10:00 · корпус 1, ауд. 304</small></button><button className="student-home__grade-card" onClick={() => onOpen('Оценка · Лабораторная № 3')}><div><span>Оценка</span><SmallArtwork name="laboratory" /></div><strong>8/10</strong><b>Лабораторная № 3</b><small>Базы данных · 21 дек.</small></button></div>}
     {destination === 'attendance' && <div className="student-home__attendance-card"><CheckCircle2 size={26} /><span><b>Отметка по паре «Базы данных»</b><small>23 декабря · 10:10–11:40 · на проверке преподавателем</small></span><button onClick={onSchedule}>К расписанию <ArrowRight size={15} /></button></div>}
   </section>;
-}
-
-function StudyCourseList({ onSelectCourse }: { onSelectCourse: (id: string) => void }) {
-  const [semester, setSemester] = useState('3 семестр · 2026/27');
-  return <div className="student-study__list-page">
-    <header className="student-study__list-header"><div><h1>Мои курсы</h1><p>6 дисциплин</p></div><label className="student-study__semester"><span className="sr-only">Семестр</span><select value={semester} onChange={(event) => setSemester(event.target.value)}><option>3 семестр · 2026/27</option><option>2 семестр · 2025/26</option><option>1 семестр · 2025/26</option></select><ChevronRight size={16} /></label></header>
-    <div className="student-study__course-grid">{studyCourses.map((course) => <CourseCard key={course.id} title={course.name} subtitle={course.teacher} artwork={<Artwork name={course.artwork} />} trailing={<span className="student-study__course-status">{course.activity && <span className="student-study__status student-study__status--warning">{course.activity}</span>}{course.fresh && <span className="student-study__status student-study__status--fresh">Новые материалы</span>}<ChevronRight size={18} /> </span>} onClick={() => onSelectCourse(course.id)} />)}</div>
-  </div>;
-}
-
-function StudyCourse({ course, tab, onTabChange, onBack, onOpen, onSelectCourse }: {
-  course: (typeof studyCourses)[number]; tab: StudyTab; onTabChange: (tab: StudyTab) => void; onBack: () => void; onOpen: (title: string) => void; onSelectCourse: (id: string) => void;
-}) {
-  const otherCourses = studyCourses.filter((item) => item.id !== course.id);
-  const tabs = [{ id: 'materials', label: 'Материалы' }, { id: 'assignments', label: 'Задания' }, { id: 'announcements', label: 'Объявления' }];
-  return <div className="student-study__detail-page">
-    <header className="student-study__nested-header"><button onClick={onBack} aria-label="Назад к курсам"><ArrowLeft size={20} /></button><b>Курс</b><span /></header>
-    <div className="student-study__course-toolbar"><CourseHeader title={course.name} subtitle={`${course.teacher} · ИТ-21 · 3 семестр`} artwork={<Artwork name={course.artwork} />} />
-      <CourseTabs items={tabs} selected={tab} onSelect={(id) => onTabChange(id as StudyTab)} label="Раздел курса" className="student-study__tabs" /></div>
-    <div className="student-study__detail-content">
-      <div className="student-study__primary">
-        {tab === 'materials' && <section className="student-study__panel"><header><h2>Материалы курса</h2><span>5</span></header>{studyMaterials.map((item) => <MaterialRow key={item.title} title={item.title} meta={item.meta} artwork={<SmallArtwork name={item.artwork} />} trailing={<span className="student-study__row-trailing">{item.fresh && <span className="student-study__new">Новое</span>}<ChevronRight size={18} /></span>} onClick={() => onOpen(item.title)} />)}</section>}
-        {tab === 'assignments' && <section className="student-study__panel"><header><h2>Задания</h2></header><h3 className="student-study__group-title">К сдаче</h3>{studyAssignments.filter((item) => item.state === 'К сдаче').map((item) => <MaterialRow key={item.title} title={item.title} description={item.description} meta={item.due} artwork={<SmallArtwork name={item.artwork} />} trailing={<ChevronRight size={18} />} onClick={() => onOpen(item.title)} />)}<h3 className="student-study__group-title">Отправленные</h3>{studyAssignments.filter((item) => item.state !== 'К сдаче').map((item) => <MaterialRow key={item.title} title={item.title} description={item.description} meta={`${item.due} · ${item.state}`} artwork={<SmallArtwork name={item.artwork} />} trailing={<ChevronRight size={18} />} onClick={() => onOpen(item.title)} />)}</section>}
-        {tab === 'announcements' && <section className="student-study__panel"><header><h2>Объявления</h2><span>3</span></header>{studyAnnouncements.map((item) => <AnnouncementRow key={item.title} title={item.title} body={item.description} date={item.date} icon={<span className="student-study__announcement-icon">i</span>} trailing={<ChevronRight size={18} />} onClick={() => onOpen(item.title)} />)}</section>}
-      </div>
-      <aside className="student-study__other"><h2>Другие курсы</h2>{otherCourses.map((item) => <CourseCard key={item.id} title={item.name} subtitle={item.teacher} artwork={<Artwork name={item.artwork} />} trailing={<ChevronRight size={16} />} onClick={() => onSelectCourse(item.id)} />)}</aside>
-    </div>
-  </div>;
 }
 
 type QrState = 'scan' | 'claimed' | 'expired' | 'camera-blocked';

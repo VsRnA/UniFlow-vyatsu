@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "inter-ui": "^4.1.1",
     "jsqr": "^1.4.0",
     "lucide-react": "^0.468.0",
     "qrcode.react": "^4.2.0",

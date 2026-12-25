@@ -1,0 +1,490 @@
+.student-home.task-page {
+  width: 100%;
+  background: #f6f7fa;
+}
+.task-page .student-home__figma-bottom-nav {
+  left: 0;
+  width: 100%;
+}
+.task-page .student-home__account button {
+  border-radius: 8px;
+}
+.task-page .student-home__account small {
+  font-weight: 500;
+}
+.task-page:has(.task-active) .student-home__assistant-shortcut {
+  color: #17192573;
+}
+.task-page:has(.task-active) .student-home__assistant-shortcut .uf-mascot {
+  opacity: 0.42;
+}
+.task-ui {
+  font:
+    400 14px/20px AssignmentInter,
+    sans-serif;
+  color: #171925;
+  font-variant-numeric: normal;
+}
+.task-ui :is(h1, h2) {
+  margin: 0;
+  color: inherit;
+  font: 600 18px/26px AssignmentInter;
+  letter-spacing: normal;
+}
+.task-ui h1 {
+  font-size: 22px;
+  line-height: 30px;
+  letter-spacing: -0.005em;
+}
+.task-ui small {
+  display: block;
+  color: #636777;
+  font: 400 12px/16px AssignmentInter;
+}
+.task-ui button {
+  font: 500 14px/20px AssignmentInter;
+  border: none;
+  background: none;
+  color: inherit;
+  padding: 0;
+}
+.task-list,
+.task-columns,
+.task-columns > div,
+.task-tools,
+.task-fields,
+.task-active,
+.task-found,
+.task-modal > div {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.task-list {
+  padding: 24px 32px;
+}
+.task-ui section {
+  background: white;
+  border-radius: 24px;
+  padding: 16px;
+}
+.task-columns,
+.task-tools,
+.task-fields {
+  flex-direction: row;
+}
+.task-columns > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.task-columns > div + div {
+  width: min(400px, 40%);
+}
+.task-tools {
+  justify-content: space-between;
+}
+.task-heading,
+.task-tools small,
+.task-empty {
+  display: none;
+}
+.task-tabs {
+  display: flex;
+  flex: 0 1 366px;
+  border-radius: 12px;
+  background: #f0f1f5;
+  padding: 4px;
+  height: 44px;
+  gap: 2px;
+}
+.task-tabs button {
+  flex: 1;
+  color: #636777;
+}
+.task-tabs [aria-pressed='true'] {
+  background: white;
+  color: #4f51e0;
+  border-radius: 8px;
+}
+.task-fields {
+  gap: 8px;
+  flex: 0 1 504px;
+}
+.task-fields select {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  font: 500 16px/24px AssignmentInter;
+  border: none;
+  border-radius: 12px;
+  color: inherit;
+  padding: 0 38px 0 16px;
+  background: #f0f1f5 url('/design-system/study/down.svg') right 16px center no-repeat;
+}
+.task-ui .task-group {
+  padding-bottom: 4px;
+}
+.task-group h2,
+.task-heading {
+  align-items: center;
+  justify-content: space-between;
+}
+.task-group h2 {
+  display: flex;
+}
+.task-group h2 span {
+  font: 500 14px/20px AssignmentInter;
+  color: #636777;
+}
+.task-ui .task-row {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  letter-spacing: -0.005em;
+}
+.task-row + .task-row {
+  border-top: 1px solid #d3d6e0;
+}
+.task-row .student-home__artwork {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  background: #f0f1f5;
+}
+.task-row .uf-artwork-asset {
+  top: 1px;
+  left: 1px;
+  transform: scale(0.39583333);
+}
+.task-quiz {
+  position: relative;
+  width: 38px;
+  height: 38px;
+}
+.task-quiz img {
+  position: absolute;
+  left: 14.06%;
+  top: 7.81%;
+}
+.task-quiz img + img {
+  left: 40.63%;
+  top: 35.94%;
+}
+.task-copy {
+  flex: 1;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+.task-copy small:first-child {
+  margin: -2px 0 2px;
+}
+.task-date {
+  text-align: right;
+  white-space: nowrap;
+}
+.task-date small {
+  margin-top: 2px;
+}
+.task-tag {
+  font: 500 12px/16px AssignmentInter;
+  border-radius: 999px;
+  padding: 4px 6px;
+  background: #f0f1f5;
+  color: #636777;
+}
+.task-tag.warning {
+  background: #fff9eb;
+  color: #88530d;
+}
+.task-tag.available {
+  background: #f1f2ff;
+  color: #4f51e0;
+}
+.task-tag.success {
+  background: #eff9f3;
+  color: #176e46;
+}
+.task-tag.error {
+  background: #fff5f6;
+  color: #98233c;
+}
+.task-ui :is(.task-secondary, .task-action) {
+  height: 44px;
+  border-radius: 8px;
+  background: #e7e8ff;
+  padding: 0 16px;
+}
+.task-ui .task-action {
+  background: #4f51e0;
+  color: white;
+  letter-spacing: 0.002em;
+}
+.task-found,
+.task-active {
+  gap: 8px;
+}
+.task-found > span,
+.task-active > span {
+  color: #636777;
+}
+.task-ui .task-active {
+  position: relative;
+  padding-right: 216px;
+}
+.task-active > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 500;
+  color: #4f51e0;
+  letter-spacing: 0.005em;
+}
+.task-active button {
+  position: absolute;
+  right: 16px;
+  width: 184px;
+  top: calc(50% - 22px);
+}
+.task-modal {
+  max-width: none;
+  border: none;
+  border-radius: 24px;
+  margin: auto;
+  padding: 0;
+  width: min(370px, 100% - 32px);
+  font-size: 16px;
+  line-height: 24px;
+}
+.task-modal > div {
+  padding: 24px;
+}
+.task-modal:not(.task-sheet) {
+  max-height: calc(100dvh - 32px);
+}
+.task-modal::backdrop {
+  background: #0d0f1f66;
+}
+
+.task-sheet {
+  margin: auto 0 0;
+  width: 100%;
+  max-width: none;
+  border-radius: 24px 24px 0 0;
+}
+.task-sheet > div {
+  padding-bottom: 28px;
+}
+.task-sheet > div:before {
+  content: '';
+  width: 36px;
+  height: 4px;
+  background: #d3d6e0;
+  border-radius: 2px;
+  align-self: center;
+}
+.task-sheet .task-heading button {
+  padding: 0 16px;
+  color: #4f51e0;
+  height: 44px;
+}
+.task-modal .task-fields {
+  flex-direction: column;
+  flex: none;
+}
+.task-modal select {
+  flex: none;
+}
+body:has(.task-modal[open]) {
+  overflow: hidden;
+}
+@media (max-width: 1150px) {
+  .task-columns {
+    flex-direction: column;
+  }
+  .task-columns > div + div {
+    width: auto;
+  }
+  .task-columns > div:empty {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .task-list {
+    padding: 16px 0 80px;
+  }
+  .task-tools {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .task-tools .task-fields,
+  .task-found {
+    display: none;
+  }
+  .task-tools small,
+  .task-ui .task-empty {
+    display: block;
+  }
+  .task-tabs {
+    flex: none;
+  }
+  .task-heading {
+    display: flex;
+  }
+  .task-heading .task-secondary {
+    min-width: 116px;
+  }
+  .task-ui .task-active {
+    gap: 12px;
+    padding-right: 16px;
+  }
+  .task-active > div {
+    justify-content: space-between;
+  }
+  .task-active button {
+    position: static;
+    width: auto;
+  }
+}
+.task-page,
+.task-ui {
+  -webkit-font-smoothing: antialiased;
+}
+.task-ui h2 {
+  position: relative;
+  top: 1px;
+  letter-spacing: -0.005em;
+}
+.task-row .uf-artwork-laboratory__canvas {
+  inset: 0;
+}
+.task-row .uf-artwork-laboratory__canvas img {
+  transform: none;
+}
+.task-row .uf-artwork-laboratory__flask img {
+  left: -2.79%;
+}
+.task-row .uf-artwork-asset--essay img {
+  position: absolute;
+  left: 13.79%;
+  top: 8.33%;
+}
+.task-row .uf-artwork-asset--practice img {
+  position: absolute;
+  left: 11.9%;
+  top: 8.33%;
+}
+.task-page .student-home__assistant-shortcut {
+  width: 154px;
+  gap: 6px;
+}
+.task-page .student-home__topbar,
+.task-page .student-home__hero {
+  font-family: AssignmentInter;
+}
+.task-page .student-home__figma-bottom-nav button {
+  font-family: AssignmentInter;
+  position: relative;
+  top: -1px;
+}
+.task-copy,
+.task-date {
+  position: relative;
+  top: 1px;
+}
+.task-copy .task-tag {
+  position: relative;
+  top: -1px;
+}
+.task-page .student-home__profile-shortcut {
+  width: 148px;
+  justify-content: start;
+}
+.task-page .student-home__profile-shortcut small {
+  font-weight: 400;
+  line-height: 16px;
+}
+.task-page .student-home__profile-mobile-account small {
+  color: white;
+  font-weight: 400;
+}
+.task-page .student-home__profile-mobile-account b {
+  font-weight: 600;
+}
+.task-page .student-home__mobile-search {
+  font-weight: 400;
+}
+.task-ui .task-row,
+.task-ui h2,
+.task-ui .task-tabs button,
+.task-ui .task-secondary {
+  font-family: 'Inter Variable';
+  font-optical-sizing: none;
+}
+.task-page .student-home__topbar {
+  padding-right: 24px;
+}
+.task-page .student-home__topbar .student-home__icon-button {
+  padding: 0;
+}
+.task-page .student-home__topbar .student-home__search {
+  font-weight: 400;
+}
+.task-page .student-home__profile-mobile-account small,
+.task-page .student-home__profile-shortcut small {
+  font-variant-numeric: normal;
+}
+.task-date,
+.task-tag {
+  letter-spacing: normal;
+}
+.task-copy small {
+  letter-spacing: 0.002em;
+}
+.task-modal:not(.task-sheet) > div > div {
+  letter-spacing: 0.002em;
+}
+.task-page .student-home__mobile-search span {
+  position: relative;
+  top: -1px;
+  letter-spacing: 0.003em;
+}
+
+.task-ui .task-group h2 {
+  letter-spacing: -0.01em;
+}
+.task-ui .task-group h2 span {
+  position: relative;
+  top: -1px;
+  letter-spacing: normal;
+}
+.task-page .student-home__hero {
+  font-variant-numeric: normal;
+}
+.task-page .student-home__profile-shortcut > span:last-child {
+  gap: 2px;
+}
+.task-page .student-home__profile-mobile-account > span {
+  gap: 2px;
+}
+.task-page .student-home__figma-bottom-nav span {
+  letter-spacing: 0.002em;
+}
+.task-ui .task-copy small:last-child {
+  letter-spacing: normal;
+}
+@media (min-width: 601px) and (max-width: 970px) {
+  .task-tools {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .task-tools .task-tabs,
+  .task-tools .task-fields {
+    flex: none;
+  }
+}

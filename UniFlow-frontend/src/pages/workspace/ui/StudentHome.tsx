@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, ChevronRight,
   CheckCircle2, Home, Menu, TriangleAlert, UserRound, X,
@@ -7,6 +7,8 @@ import { Artwork, BottomNavigation, Mascot, NavigationSidebar, type ArtworkName,
 import { demoAssignments, demoCourses, demoLessons, demoStudent, type HomeDestination } from '../model/home';
 import { studyCourses, type StudyTab } from '../model/study';
 import './student-home.css';
+import { TaskList, AssistantPaused } from './TaskList';
+import { StudentAssignment, initialAssignment, type AssignmentState } from './StudentAssignment';
 import { StudyCourse, StudyCourseList } from './StudyCourse';
 
 const navigation: NavigationLink[] = [
@@ -16,18 +18,20 @@ const navigation: NavigationLink[] = [
   { id: 'tasks', label: 'Задания', icon: <Check size={20} /> },
   { id: 'profile', label: 'Профиль', icon: <UserRound size={20} /> },
 ];
-const desktopNavigation: NavigationLink[] = [
-  { id: 'home', label: 'Главная', icon: <img src="/design-system/figma-mobile/home-2.svg" alt="" /> },
-  { id: 'schedule', label: 'Расписание', icon: <img src="/design-system/figma-mobile/calendar.svg" alt="" /> },
-  { id: 'courses', label: 'Курсы', icon: <img src="/design-system/figma-mobile/book.svg" alt="" /> },
-  { id: 'tasks', label: 'Задания', icon: <img src="/design-system/figma-mobile/note.svg" alt="" /> },
-  { id: 'attendance', label: 'Посещаемость', icon: <img src="/design-system/figma-mobile/clock.svg" alt="" /> },
-  { id: 'grades', label: 'Оценки и экзамены', icon: <img src="/design-system/figma-mobile/award.svg" alt="" /> },
+const desktopNavigation = [
+  { id: 'home', label: 'Главная', icon: 'home-2.svg' },
+  { id: 'schedule', label: 'Расписание', icon: 'calendar.svg' },
+  { id: 'courses', label: 'Курсы', icon: 'book.svg' },
+  { id: 'tasks', label: 'Задания', icon: 'note.svg' },
+  { id: 'attendance', label: 'Посещаемость', icon: 'clock.svg' },
+  { id: 'grades', label: 'Оценки и экзамены', icon: 'award.svg' },
 ];
-const studyNavigation = desktopNavigation.map(item => {
-  const icon = item.id === 'courses' ? 'desktop-book' : item.id === 'home' ? 'desktop-home' : null;
-  return icon ? { ...item, icon: <img src={`/design-system/study/${icon}.svg`} alt="" /> } : item;
-});
+function navigationIcon(id: string, selected: boolean, fallback: string, desktop = false) {
+  if (id === 'home' && !selected) return desktop ? 'study/desktop-home.svg' : 'study/home-2.svg';
+  if (id === 'courses' && selected) return desktop ? 'study/desktop-book.svg' : 'study/book.svg';
+  return `figma-mobile/${fallback}`;
+}
+
 const scheduleMobileNavigation = navigation.map((item) => ({
   ...item,
   label: item.id === 'courses' ? 'Учёба' : item.id === 'profile' ? 'Ещё' : item.label,
@@ -53,9 +57,36 @@ export default function StudentHome() {
   const [qrActive, setQrActive] = useState(false);
   const [qrState, setQrState] = useState<'scan' | 'claimed' | 'expired' | 'camera-blocked'>('scan');
 
-  const open = (title: string) => setDetail(title);
+  const [assignment, setAssignment] = useState<AssignmentState | null>(initialAssignment);
+  const tasks = destination === 'tasks';
+  const [testDeadline, setTestDeadline] = useState<number | null>(null);
+  const testing = testDeadline !== null;
+  useEffect(() => {
+    if (!testDeadline) return;
+    const timer = window.setTimeout(() => setTestDeadline(null), testDeadline - Date.now());
+    return () => window.clearTimeout(timer);
+  }, [testDeadline]);
+  const open = (title: string) => {
+    if (title === demoAssignments[0].title) {
+      setAssignment('ordinary');
+      window.scrollTo(0, 0);
+      return;
+    }
+    setDetail(title);
+  };
+  const activeDestination = assignment ? 'tasks' : destination;
+  const iconPath = (id: string, icon: string, desktop = false) => {
+    if (assignment || tasks) {
+      if (id === 'courses' || id === 'tasks' || (desktop && id === 'schedule')) {
+        return 'assignment/' + (desktop ? 'desktop-' : '') + icon;
+      }
+      if (!desktop && id !== 'home') return 'study/' + icon;
+    }
+    return navigationIcon(id, id === activeDestination, icon, desktop);
+  };
   const selectDestination = (id: string) => {
     setQrActive(false);
+    setAssignment(null);
     setDestination(id as HomeDestination);
     setSelectedCourseId(null);
     if (id === 'schedule') setCalendarMode(window.matchMedia('(max-width: 820px)').matches ? 'day' : 'week');
@@ -66,8 +97,8 @@ export default function StudentHome() {
     setQrState('scan');
     setQrActive(true);
   };
-  const mobileSelectedId = ['home', 'schedule', 'courses', 'tasks'].includes(destination)
-    ? destination
+  const mobileSelectedId = ['home', 'schedule', 'courses', 'tasks'].includes(activeDestination)
+    ? activeDestination
     : 'profile';
 
   const mobileHeader = <>
@@ -76,52 +107,58 @@ export default function StudentHome() {
                       <img src="/design-system/profile-avatar-reference.png" alt="" />
                       <span><b>Анна</b><small>ИТ-21 · 23 декабря</small></span>
                     </button>
-                    <button className="student-home__mobile-assistant" aria-label="ИИ-помощник" onClick={() => open('ИИ-помощник')}><Mascot size="s" /></button>
-                    <button className="student-home__mobile-notifications" aria-label="Уведомления" onClick={() => open('Уведомления')}><img src="/design-system/figma-mobile/notification.svg" alt="" /></button>
+                    <button className="student-home__mobile-assistant" aria-label="ИИ-помощник" onClick={() => open('ИИ-помощник')}><Mascot size="s" compact={tasks && testing} /></button>
+                    <button className="student-home__mobile-notifications" aria-label="Уведомления" onClick={() => open('Уведомления')}><img src={tasks ? '/design-system/tasks/notification.svg' : '/design-system/figma-mobile/notification.svg'} alt="" /></button>
                   </div>
-                  <button className="student-home__mobile-search" onClick={() => open('Поиск по UniFlow')}><img src="/design-system/figma-mobile/search-normal.svg" alt="" /><span>Поиск по UniFlow</span></button>
+                  <button className="student-home__mobile-search" onClick={() => open('Поиск по UniFlow')}><img src={tasks ? '/design-system/tasks/search.svg' : '/design-system/figma-mobile/search-normal.svg'} alt="" /><span>Поиск по UniFlow</span></button>
   </>;
 
   return (
-    <div className="student-home">
+    <div className={tasks && !assignment ? "student-home task-page" : "student-home"}>
       <NavigationSidebar
         role="Student"
         brand="UniFlow"
-        selectedId={destination}
+        selectedId={activeDestination}
         groups={[
-          { title: 'Учёба', items: destination === 'courses' ? studyNavigation : desktopNavigation },
+          { title: 'Учёба', items: desktopNavigation.map(({ icon, ...item }) => ({
+            ...item, icon: <img src={`/design-system/${iconPath(item.id, icon, true)}`} alt="" />,
+          })) },
           { title: 'Университет', items: [
             { id: 'requests', label: 'Обращения', icon: <img src="/design-system/figma-mobile/message-question.svg" alt="" /> },
-            { id: 'help', label: 'Помощь и FAQ', icon: <img src={destination === 'courses' ? '/design-system/study/info.svg' : '/design-system/figma-mobile/info-circle.svg'} alt="" /> },
+            { id: 'help', label: 'Помощь и FAQ', icon: <img src="/design-system/study/info.svg" alt="" /> },
           ] },
         ]}
         account={<><button className="student-home__sidebar-settings" type="button" onClick={() => open('Настройки')}><img src="/design-system/figma-mobile/setting-2.svg" alt="" /><span>Настройки</span></button>
-          {destination === 'courses' && <div className="study-account">
+          <div className="student-home__account">
             <button onClick={() => selectDestination('profile')}>
               <img src="/design-system/study/profile.svg" alt="" />
               <span>Мой профиль<small>Студент</small></span>
               <img src="/design-system/study/more.svg" alt="" />
             </button>
-          </div>}
+          </div>
         </>}
         onSelect={(id) => id === 'requests' ? open('Обращения') : id === 'help' ? open('Помощь и FAQ') : selectDestination(id)}
         className="student-home__sidebar"
       />
       <main className="student-home__main">
-        <header className={`student-home__topbar${selectedCourseId && destination === 'courses' ? ' is-course-detail' : ''}${destination === 'courses' && !selectedCourseId ? ' is-course-list' : ''}`}>
+        {assignment ? (
+          <StudentAssignment initial={assignment} onBack={() => setAssignment(null)} onOpen={open} />
+        ) : <>
+        <header className={`student-home__topbar${selectedCourseId && destination === 'courses' ? ' is-course-detail' : ''}${(tasks || destination === 'courses' && !selectedCourseId) ? ' is-course-list' : ''}`}>
           {destination === 'courses' && !selectedCourseId && <span className="student-study__topbar-title">Учёба</span>}
+          {tasks && <span className="student-study__topbar-title">Задания</span>}
           {destination === 'home' && <h1 className="student-home__desktop-title">Главная</h1>}
           <button className="student-home__mobile-brand" onClick={() => selectDestination('home')} aria-label="На главную">UniFlow</button>
           <div className="student-home__top-actions">
-            <button className="student-home__search" onClick={() => open('Поиск по UniFlow')}><img src="/design-system/figma-mobile/search-normal.svg" alt="" /><span>Поиск по UniFlow</span></button>
-            <button className="student-home__assistant-shortcut" onClick={() => open('ИИ-помощник')}><Mascot size="s" /> ИИ-помощник</button>
+            <button className="student-home__search" onClick={() => open('Поиск по UniFlow')}><img src={tasks ? '/design-system/tasks/search.svg' : '/design-system/figma-mobile/search-normal.svg'} alt="" /><span>Поиск по UniFlow</span></button>
+            <button className="student-home__assistant-shortcut" onClick={() => open('ИИ-помощник')}><Mascot size="s" compact={tasks && testing} /> ИИ-помощник</button>
             <button className="student-home__icon-button" aria-label="Уведомления" onClick={() => open('Уведомления')}><img src="/design-system/figma-mobile/notification-outline.svg" alt="" />{!noticeRead && <i />}</button>
             <button className="student-home__profile-shortcut" onClick={() => selectDestination('profile')}><img className="student-home__header-avatar" src="/design-system/profile-avatar-reference.png" alt="" /><span><b>{demoStudent.name}</b><small>Студент · {demoStudent.group}</small></span></button>
           </div>
           <button className="student-home__menu" aria-label="Открыть профиль" onClick={() => selectDestination('profile')}><Menu size={21} /></button>
         </header>
 
-        {destination === 'courses' && !selectedCourseId && <div className="student-home__hero study-mobile">{mobileHeader}</div>}
+        {(tasks || destination === 'courses' && !selectedCourseId) && <div className="student-home__hero study-mobile">{mobileHeader}</div>}
         {destination === 'home' ? (
           <div className="student-home__content">
             <div className="student-home__grid">
@@ -180,7 +217,7 @@ export default function StudentHome() {
               </aside>
             </div>
           </div>
-        ) : <DemoDestination
+        ) : tasks ? <TaskList deadline={testDeadline} onStart={() => setTestDeadline(Date.now() + (18 * 60 + 42) * 1000)} onAssignment={() => setAssignment('ordinary')} onOpen={open} /> : <DemoDestination
           destination={destination}
           selectedCourse={destination === 'courses' ? studyCourses.find((course) => course.id === selectedCourseId) ?? null : null}
           studyTab={studyTab}
@@ -197,8 +234,9 @@ export default function StudentHome() {
           onStartQr={startQrCheckIn}
           onSchedule={() => selectDestination('schedule')}
         />}
+        </>}
       </main>
-      <BottomNavigation items={destination === 'schedule' ? scheduleMobileNavigation : navigation} selectedId={destination} onSelect={selectDestination} className="student-home__bottom-nav" />
+      <BottomNavigation items={destination === 'schedule' ? scheduleMobileNavigation : navigation} selectedId={activeDestination} onSelect={selectDestination} className="student-home__bottom-nav" />
       <nav className="student-home__figma-bottom-nav" aria-label="Основная навигация">
         {[
           { id: 'home', label: 'Главная', icon: 'home-2.svg' },
@@ -207,7 +245,7 @@ export default function StudentHome() {
           { id: 'tasks', label: 'Задания', icon: 'note.svg' },
           { id: 'profile', label: 'Ещё', icon: 'more-square.svg' },
         ].map((item) => <button key={item.id} className={item.id === mobileSelectedId ? 'is-selected' : ''} onClick={() => selectDestination(item.id)}>
-          <img src={`/design-system/${destination === 'courses' ? 'study' : 'figma-mobile'}/${item.icon}`} alt="" /><span>{item.label}</span>
+          <img src={`/design-system/${iconPath(item.id, item.icon)}`} alt="" /><span>{item.label}</span>
         </button>)}
       </nav>
 
@@ -219,7 +257,7 @@ export default function StudentHome() {
         onOpenSchedule={() => selectDestination('schedule')}
       />}
 
-      {detail && <div className="student-home__dialog-backdrop" onClick={() => setDetail('')}>
+      {detail === 'ИИ-помощник' && testing ? <AssistantPaused onClose={() => setDetail('')} /> : detail && <div className="student-home__dialog-backdrop" onClick={() => setDetail('')}>
         <section className="student-home__dialog" role="dialog" aria-modal="true" aria-labelledby="student-home-dialog-title" onClick={(event) => event.stopPropagation()}>
           <button className="student-home__dialog-close" aria-label="Закрыть" onClick={() => { setNoticeRead(true); setDetail(''); }}><X size={20} /></button>
           <span className="student-home__dialog-eyebrow">Демонстрационные данные</span><h2 id="student-home-dialog-title">{detail}</h2>
@@ -264,7 +302,6 @@ function DemoDestination({ destination, selectedCourse, studyTab, onStudyTabChan
     {destination === 'courses' && (selectedCourse
       ? <StudyCourse course={selectedCourse} tab={studyTab} onTabChange={onStudyTabChange} onBack={() => onSelectCourse('')} onOpen={onOpen} onSelectCourse={onSelectCourse} />
       : <StudyCourseList onSelectCourse={onSelectCourse} />)}
-    {destination === 'tasks' && <div className="student-home__destination-card">{demoAssignments.map((assignment) => <button key={assignment.title} onClick={() => onOpen(assignment.title)}><SmallArtwork name={assignment.artwork} /><span><strong>{assignment.title}</strong><small>{assignment.course} · {assignment.due} в {assignment.time}</small></span><ChevronRight size={18} /></button>)}</div>}
     {destination === 'profile' && <div className="student-home__profile-card"><span className="student-home__avatar">А</span><span><b>{demoStudent.name} Иванова</b><small>Студент · группа {demoStudent.group}</small></span><button onClick={() => onOpen('Настройки профиля')}>Настроить профиль <ArrowRight size={15} /></button></div>}
     {destination === 'grades' && <div className="student-home__grade-grid"><button className="student-home__grade-card student-home__exam-card" onClick={() => onOpen('Экзамен · Базы данных')}><div><span>Экзамен</span><SmallArtwork name="exam" /></div><strong>26 дек.</strong><b>Базы данных</b><small>10:00 · корпус 1, ауд. 304</small></button><button className="student-home__grade-card" onClick={() => onOpen('Оценка · Лабораторная № 3')}><div><span>Оценка</span><SmallArtwork name="laboratory" /></div><strong>8/10</strong><b>Лабораторная № 3</b><small>Базы данных · 21 дек.</small></button></div>}
     {destination === 'attendance' && <div className="student-home__attendance-card"><CheckCircle2 size={26} /><span><b>Отметка по паре «Базы данных»</b><small>23 декабря · 10:10–11:40 · на проверке преподавателем</small></span><button onClick={onSchedule}>К расписанию <ArrowRight size={15} /></button></div>}

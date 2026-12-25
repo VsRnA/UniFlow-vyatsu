@@ -328,12 +328,6 @@
     height: 132px;
     background: linear-gradient(to right, #6062df, #4747da);
   }
-  .student-home:has(.student-study) .student-home__figma-bottom-nav {
-    bottom: 0;
-  }
-  .student-home:has(.student-study) .student-home__figma-bottom-nav img {
-    opacity: 1;
-  }
   .study-heading select {
     width: 100%;
   }
@@ -365,56 +359,6 @@
     position: absolute;
     left: 8px;
   }
-}
-@font-face {
-  font-family: 'Inter Variable';
-  src: url('inter-ui/variable/InterVariable.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-}
-.student-home:has(.student-study) .student-home__sidebar {
-  padding: 16px 12px;
-  font-family: inherit;
-}
-.student-home:has(.student-study) .uf-navigation-sidebar__caption {
-  margin-top: 4px;
-}
-.student-home:has(.student-study) .uf-navigation-sidebar__group + .uf-navigation-sidebar__group {
-  margin-top: 16px;
-}
-.student-home:has(.student-study) .uf-navigation-item,
-.student-home:has(.student-study) .student-home__sidebar-settings {
-  font-weight: 500;
-}
-.study-account {
-  border-top: 1px solid #e3e5ec;
-  margin-top: 16px;
-  padding-top: 16px;
-}
-.study-account button {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  text-align: left;
-  background: #f0f1f5;
-  padding: 8px 12px;
-  gap: 8px;
-  border-radius: 12px;
-  font-weight: 500;
-}
-.study-account span {
-  flex: 1;
-}
-.study-account small {
-  display: block;
-  color: #636777;
-  font: 400 12px/16px 'Inter Variable';
-  margin-top: 2px;
-}
-.study-account img:first-child {
-  padding: 6px;
-  border-radius: 8px;
-  background: white;
 }
 .student-home .is-course-list {
   padding-left: 24px;
@@ -458,10 +402,6 @@
 }
 .study-mobile .student-home__profile-mobile {
   gap: 8px;
-}
-.student-home:has(.student-study) .student-home__figma-bottom-nav span {
-  position: relative;
-  top: 2px;
 }
 @media (max-width: 600px) {
   .study-back {

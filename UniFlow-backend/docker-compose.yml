@@ -62,7 +62,9 @@ services:
       retries: 20
 
   app:
-    build: .
+    build:
+      context: ..
+      dockerfile: UniFlow-backend/Dockerfile
     env_file: ../.env
     environment:
       NATS_HOST: nats

@@ -74,17 +74,50 @@ type Props = {
   onClose: () => void;
 };
 
-function SummaryDownload({ markdown }: { markdown: string }) {
-  function download() {
-    const file = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
+function SummaryDownload({ markdown, mobile }: { markdown: string; mobile: boolean }) {
+  const [notice, setNotice] = useState('');
+  const [showSource, setShowSource] = useState(false);
+
+  async function download() {
+    setNotice('');
+    const file = new File([markdown], 'Конспект.md', { type: 'text/markdown' });
+    if (mobile && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+      }
+    }
+
     const link = document.createElement('a');
     link.href = URL.createObjectURL(file);
-    link.download = 'Конспект.md';
+    link.download = file.name;
+    document.body.append(link);
     link.click();
-    window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    if (mobile) setNotice('Если скачивание не началось, скопируйте Markdown и сохраните его в файл Конспект.md.');
   }
 
-  return <button type="button" onClick={download}>Скачать конспект (.md)</button>;
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(markdown);
+      setNotice('Markdown скопирован.');
+    } catch {
+      setShowSource(true);
+      setNotice('Выделите и скопируйте текст из поля ниже.');
+    }
+  }
+
+  return (
+    <div className="ai-summary-actions">
+      <button type="button" onClick={download}>{mobile ? 'Сохранить' : 'Скачать'} конспект (.md)</button>
+      {mobile && <button type="button" onClick={copy}>Скопировать Markdown</button>}
+      {notice && <p role="status">{notice}</p>}
+      {showSource && <textarea readOnly aria-label="Исходный Markdown" rows={5} value={markdown} onFocus={event => event.target.select()} />}
+    </div>
+  );
 }
 
 export function StudentAssistant({ home, mobile, onClose }: Props) {
@@ -252,7 +285,7 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
                     <Markdown skipHtml components={{ img: () => null, a: ({ children }) => <>{children}</> }}>
                       {turn.reply.markdown || ''}
                     </Markdown>
-                    {turn.reply.markdown && <SummaryDownload markdown={turn.reply.markdown} />}
+                    {turn.reply.markdown && <SummaryDownload mobile={mobile} markdown={turn.reply.markdown} />}
                   </div>
                 ) : (
                   <>

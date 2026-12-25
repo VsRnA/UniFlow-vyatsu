@@ -483,3 +483,15 @@ body:has(.student-ai[open]) {
   box-sizing: border-box;
   padding: 8px 8px 24px;
 }
+
+.ai-summary-actions {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ai-summary-actions textarea {
+  width: 100%;
+  box-sizing: border-box;
+  user-select: text;
+}

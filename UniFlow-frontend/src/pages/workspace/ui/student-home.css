@@ -455,7 +455,7 @@
 }
 
 /* Desktop messengers may host the mini app in a narrow, portrait webview. */
-@media (min-width: 601px) and (max-width: 820px) and (pointer: fine) {
+@media (min-width: 601px) and (max-width: 820px) {
   .student-home__sidebar { display: flex !important; }
   .student-home__main { margin-left: 256px; }
   .student-home__topbar { position: sticky; height: 64px; justify-content: flex-end; padding: 0 16px; }

@@ -1,2 +1,2 @@
 export { ApiError, apiRequest } from './client';
-export { searchAssistant, type AssistantResult } from './assistant';
+export { chatWithAssistant, type AssistantChatResponse, type AssistantResult } from './assistant';

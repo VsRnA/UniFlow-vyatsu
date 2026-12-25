@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { searchAssistant, type AssistantResult } from '../../../shared/api';
+import { chatWithAssistant, type AssistantChatResponse, type AssistantResult } from '../../../shared/api';
 import { Mascot } from '../../../shared/ui/ContentKit';
 import './student-assistant.css';
 
@@ -68,6 +68,7 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
   const [draft, setDraft] = useState('');
   const [question, setQuestion] = useState('');
   const [results, setResults] = useState<AssistantResult[]>([]);
+  const [answer, setAnswer] = useState<AssistantChatResponse | null>(null);
   const [sentAt, setSentAt] = useState('');
   const chat = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<'start' | 'waiting' | 'error' | 'answer'>('start');
@@ -90,9 +91,10 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
 
     async function search() {
       try {
-        const items = await searchAssistant(question, controller.signal);
+        const response = await chatWithAssistant(question, controller.signal);
         if (controller.signal.aborted) return;
-        setResults(items);
+        setAnswer(response);
+        setResults(response.results);
         setStatus('answer');
       } catch {
         if (!controller.signal.aborted) setStatus('error');
@@ -171,20 +173,40 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
                     <button onClick={() => setStatus('waiting')}>Повторить</button>
                   </>
                 ) : results.length === 0 ? (
-                  <p>Ничего не найдено. Попробуй изменить запрос.</p>
+                  <>
+                    {answer?.answer && <p>{answer.answer}</p>}
+                    {answer?.status === 'no_results' && <p>Подходящие документы не найдены.</p>}
+                    {answer?.status === 'degraded' && <p>Ответ сформирован без генерации; найденные материалы доступны ниже.</p>}
+                    {answer?.sources.map((item) => (
+                      <a className="ai-result" key={`source-${item.resource_id}`} href={item.url} target="_blank" rel="noopener noreferrer">
+                        <strong>Источник: {item.title}</strong>
+                        <span>{item.url}</span>
+                      </a>
+                    ))}
+                  </>
                 ) : (
-                  results.map((item) => (
-                    <a
-                      className="ai-result"
-                      key={item.resource_id}
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <strong>{item.title}</strong>
-                      <span>{item.url}</span>
-                    </a>
-                  ))
+                  <>
+                    {answer?.answer && <p>{answer.answer}</p>}
+                    {answer?.status === 'degraded' && <p>Ответ сформирован без генерации; найденные материалы доступны ниже.</p>}
+                    {answer?.sources.map((item) => (
+                      <a className="ai-result" key={`source-${item.resource_id}`} href={item.url} target="_blank" rel="noopener noreferrer">
+                        <strong>Источник: {item.title}</strong>
+                        <span>{item.url}</span>
+                      </a>
+                    ))}
+                    {results.map((item) => (
+                      <a
+                        className="ai-result"
+                        key={item.resource_id}
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <strong>{item.title}</strong>
+                        <span>{item.url}</span>
+                      </a>
+                    ))}
+                  </>
                 )}
               </section>
             )}

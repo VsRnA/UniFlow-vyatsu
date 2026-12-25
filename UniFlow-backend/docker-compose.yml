@@ -69,6 +69,7 @@ services:
       NATS_PORT: 4222
       NATS_USER: uniflow_backend
       NATS_PASSWORD: ${NATS_BACKEND_PASSWORD:?Set NATS_BACKEND_PASSWORD}
+      ASSISTANT_CHAT_TOKEN: ${ASSISTANT_CHAT_TOKEN:?Set ASSISTANT_CHAT_TOKEN}
     ports:
       - "${HTTP_PORT:-3001}:${PORT:-3001}"
     depends_on:

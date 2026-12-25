@@ -1,7 +1,18 @@
+import { apiRequest } from './client';
+
 export type AssistantResult = {
   resource_id: string;
   title: string;
   url: string;
+};
+
+export type AssistantChatResponse = {
+  answer: string;
+  results: AssistantResult[];
+  sources: AssistantResult[];
+  query_type: string;
+  status: 'answered' | 'no_results' | 'degraded';
+  degraded_reason: string | null;
 };
 
 function isSearchResult(item: unknown): item is AssistantResult {
@@ -17,17 +28,23 @@ function isSearchResult(item: unknown): item is AssistantResult {
   }
 }
 
-export async function searchAssistant(query: string, signal: AbortSignal): Promise<AssistantResult[]> {
-  const response = await fetch('/assistant/search', {
+export async function chatWithAssistant(query: string, signal: AbortSignal): Promise<AssistantChatResponse> {
+  const token = sessionStorage.getItem('uniflow.sessionToken') || undefined;
+  const payload = await apiRequest<Partial<AssistantChatResponse>>('/assistant/v1/chat', {
+    token,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query, limit: 5 }),
-    credentials: 'omit',
+    body: { query, limit: 5 },
     signal,
   });
-  if (!response.ok) throw new Error('Поиск недоступен');
-
-  const payload = await response.json();
-  if (!Array.isArray(payload?.results)) throw new Error('Неверный формат ответа поиска');
-  return payload.results.filter(isSearchResult);
+  if (typeof payload?.answer !== 'string' || !Array.isArray(payload.results) || !Array.isArray(payload.sources)) {
+    throw new Error('Неверный формат ответа помощника');
+  }
+  return {
+    answer: payload.answer,
+    results: payload.results.filter(isSearchResult),
+    sources: payload.sources.filter(isSearchResult),
+    query_type: payload.query_type || 'unknown',
+    status: payload.status || 'answered',
+    degraded_reason: payload.degraded_reason || null,
+  };
 }

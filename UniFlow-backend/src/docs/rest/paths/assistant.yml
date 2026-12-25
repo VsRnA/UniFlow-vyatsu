@@ -1,0 +1,27 @@
+chat:
+  post:
+    operationId: chatWithAssistant
+    summary: Получить ответ ИИ-помощника
+    tags: [ИИ-помощник]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [query]
+            properties:
+              query: { type: string, minLength: 1 }
+              limit: { type: integer, minimum: 1, maximum: 10, default: 5 }
+    responses:
+      '200':
+        description: Ответ помощника и найденные материалы
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      '401':
+        description: Требуется авторизация UniFlow
+      '429':
+        description: Превышен лимит запросов помощника
+      '503':
+        description: Сервис помощника временно недоступен

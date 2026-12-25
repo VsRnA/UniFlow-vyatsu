@@ -27,6 +27,8 @@ paths:
     $ref: './rest/paths/groups.yml#/member'
   /api/announcements/v1:
     $ref: './rest/paths/announcements.yml#/v1'
+  /api/assistant/v1/chat:
+    $ref: './rest/paths/assistant.yml#/chat'
   /api/academic/v1/courses:
     $ref: './rest/paths/learning.yml#/courses'
   /api/academic/v1/courses/{courseId}:

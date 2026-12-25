@@ -527,6 +527,7 @@ attendance.history:
             additionalProperties: false
             required: [groupCode, teaching]
             properties:
+              includeOpen: { type: boolean, default: false, description: Добавить активные сессии без отметки студента }
               groupCode: { type: string, minLength: 1, maxLength: 64 }
               teaching: { type: boolean }
     responses:

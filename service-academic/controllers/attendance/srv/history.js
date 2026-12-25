@@ -7,6 +7,7 @@ export default ({ payload, context }) => {
     groupCode: payload.groupCode,
     teacherUserId: payload.teaching ? userId : undefined,
     userId,
+    includeOpen: payload.includeOpen === true,
     limit: 100,
   });
 };

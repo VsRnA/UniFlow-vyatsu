@@ -32,7 +32,7 @@ export default function App() {
 
   return (
     <BotSessionContext.Provider value={{ sessionToken, invalidateSession }}>
-      <StudentHome onSignOut={signOut} />
+      <StudentHome key={sessionToken} onSignOut={signOut} />
     </BotSessionContext.Provider>
   );
 }

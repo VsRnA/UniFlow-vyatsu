@@ -8,12 +8,15 @@ export default (query, options) => sequelize.query(`
   JOIN schedules s ON s.id = a.schedule_id
   LEFT JOIN attendance_records r ON r.session_id = a.id AND r.user_id = :userId
   WHERE s.group_code = :groupCode
-    AND ${query.teacherUserId === undefined ? 'r.id IS NOT NULL' : 's.teacher_user_id = :teacherUserId'}
+    AND ${query.teacherUserId === undefined
+    ? "(r.id IS NOT NULL OR (:includeOpen AND a.state = 'open' AND a.opens_at <= NOW() AND a.closes_at > NOW()))"
+    : 's.teacher_user_id = :teacherUserId'}
   ORDER BY a.opens_at DESC, a.id DESC LIMIT :limit
 `, {
   ...options?.sequelizeOptions,
   type: QueryTypes.SELECT,
   replacements: {
+    includeOpen: query.includeOpen === true,
     groupCode: query.groupCode, userId: query.userId,
     teacherUserId: query.teacherUserId, limit: query.limit,
   },

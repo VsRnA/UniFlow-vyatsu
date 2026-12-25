@@ -6,5 +6,5 @@ export default async (query, options) => db.Submission.findAll({
     ...(query.assignmentId && { assignmentId: query.assignmentId }),
     ...(query.userId && { userId: query.userId }),
   },
-  order: [['createdAt', 'DESC']],
+  order: [['createdAt', 'DESC'], ['id', 'DESC']],
 });

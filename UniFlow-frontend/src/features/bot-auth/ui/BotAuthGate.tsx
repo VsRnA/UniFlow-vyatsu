@@ -39,12 +39,6 @@ export default function BotAuthGate({ launch, status, error, busy, onClaim, onCo
           <div>
             <h1>Аккаунт привязан</h1>Теперь вам доступны расписание, задания и другие учебные данные.
           </div>
-          <div className="bot-person">
-            <img src="/design-system/profile-avatar-reference.png" alt="" />
-            <div>
-              <strong>Анна Морозова</strong>ИТ-21 · 2 курс
-            </div>
-          </div>
           <p>В следующий раз просто откройте UniFlow в подключённом мессенджере.</p>
           <button onClick={onContinue}>Перейти в UniFlow</button>
         </>

@@ -2,18 +2,8 @@ import { useState, useEffect } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { apiRequest } from '../../../shared/api';
 import type { ScheduleItem } from '../../../entities/schedule';
-import { academic, useData, dateTime, type Api, type Member } from '../model/learning';
+import { academic, useData, useAttendance, dateTime, type Api, type Member } from '../model/learning';
 import { Editor } from './Learning';
-type Session = {
-  sessionId: number;
-  scheduleId: number;
-  state: string;
-  closesAt: string;
-  mark: string | null;
-  date: string;
-  startsAt: string;
-  subject: string;
-};
 type Ticket = { sessionId: number; token: string; closesAt: string };
 const labels: Record<string, string> = {
   present: 'Присутствует',
@@ -54,8 +44,7 @@ export function Attendance({
   members: Member[];
   userId: number;
 }) {
-  const path = academic + '/attendance/history?' + new URLSearchParams({ groupCode: group });
-  const history = useData(api, path, () => api.get<Session[]>(path));
+  const history = useAttendance(api, group);
   const [ticket, setTicket] = useState<Ticket>();
   const [selected, select] = useState<number>();
   const session = history?.find((s) => s.sessionId === selected);
@@ -141,7 +130,7 @@ export function Attendance({
         )}
       </section>
       <div className="section-title">
-        <h2>История занятий</h2>
+        <h2>Последние занятия · до 100 записей</h2>
         <button className="text-button" onClick={api.retry}>
           Обновить
         </button>
@@ -214,7 +203,13 @@ export function Attendance({
                   · Список
                 </button>
               ) : (
-                <span>{s.mark && labels[s.mark]}</span>
+                <span>
+                  {s.mark
+                    ? labels[s.mark]
+                    : Date.parse(s.closesAt) > Date.now()
+                      ? 'Открыта до ' + dateTime(s.closesAt)
+                      : 'Время истекло'}
+                </span>
               )}
             </div>
           ))

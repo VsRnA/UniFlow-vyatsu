@@ -1,14 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { apiRequest, ApiError } from '../../../shared/api';
 export type Course = { id: number; name: string; teacherUserId: number; termCode: string | null };
 export type Assignment = {
   id: number;
   courseId: number;
+  courseName?: string;
   title: string;
   instructions: string;
   dueAt: string;
   state: string;
   allowResubmission: boolean;
+  mySubmissionState?: string;
+  myScore?: number;
+  myOutcome?: 'passed' | 'failed';
 };
 export type Submission = {
   id: number;
@@ -35,14 +39,25 @@ export type Material = {
   sourceUrl: string | null;
 };
 export type Member = { userId: number; firstName: string; lastName: string; role: string };
-export type Variant = { id: number; label: string; capacity: number; selectedByMe: boolean; selectedCount: number };
+export type Variant = {
+  id: number;
+  label: string;
+  capacity: number;
+  selectedByMe: boolean;
+  selectedCount: number;
+};
 export const academic = '/academic/v1';
 export const coursesPath = academic + '/courses';
 export const assignmentPath = (id: number) => academic + '/assignments/' + id;
 export const dateTime = (date: string) =>
-  new Date(date).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
+  new Date(date).toLocaleString('ru-RU', {
+    timeZone: 'Europe/Kirov',
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
 export function useLearningApi(token: string, expire: (message: string) => void) {
   const [revision, refresh] = useState(0);
+  const running = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -52,7 +67,8 @@ export function useLearningApi(token: string, expire: (message: string) => void)
     else setError(e instanceof Error ? e.message : 'Ошибка запроса');
   }
   async function run(action: () => Promise<unknown>, success = '', reload = true) {
-    if (busy) return;
+    if (running.current) return;
+    running.current = true;
     setBusy(true);
     setError('');
     setMessage('');
@@ -65,6 +81,7 @@ export function useLearningApi(token: string, expire: (message: string) => void)
       fail(e);
       return false;
     } finally {
+      running.current = false;
       setBusy(false);
     }
   }
@@ -96,6 +113,7 @@ export type Api = ReturnType<typeof useLearningApi>;
 export function useData<T>(api: Api, key: string, load: () => Promise<T>) {
   const [result, setResult] = useState<{ key: string; value: T; revision: number }>();
   useEffect(() => {
+    setResult(undefined);
     if (!key) return;
     let active = true;
     load()
@@ -109,17 +127,48 @@ export function useData<T>(api: Api, key: string, load: () => Promise<T>) {
       active = false;
     };
   }, [key, api.revision, api.token]);
-  return result?.key === key ? result.value : undefined;
+  return result?.key === key && result.revision === api.revision ? result.value : undefined;
 }
 export function useCourses(api: Api, group: string) {
   const key = group ? coursesPath + '?' + new URLSearchParams({ groupCode: group }) : '';
   return useData(api, key, () => api.get<Course[]>(key));
 }
 export function useTasks(api: Api, courses: Course[] | undefined) {
-  return useData(api, courses ? JSON.stringify(courses.map((c) => c.id)) : '', async () => {
-    const lists = await Promise.all(
+  const result = useData(api, courses ? JSON.stringify(courses.map((c) => c.id)) : '', async () => {
+    const lists = await Promise.allSettled(
       courses!.map((c) => api.get<Assignment[]>(coursesPath + '/' + c.id + '/assignments')),
     );
-    return lists.flat().sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt));
+    const failed = lists.filter((result) => result.status === 'rejected');
+    const unauthorized = failed.find(
+      (result) => result.reason instanceof ApiError && result.reason.status === 401,
+    );
+    if (unauthorized) throw unauthorized.reason;
+    const items = lists.flatMap((result, index) =>
+      result.status === 'fulfilled'
+        ? result.value.map((item) => ({ ...item, courseName: courses![index].name }))
+        : [],
+    );
+    return { items: items.sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt)), missing: failed.length };
   });
+  useEffect(() => {
+    if (result?.missing)
+      api.fail(new Error('Список заданий неполный. Не загружено курсов: ' + result.missing));
+  }, [result]);
+  return result?.items;
+}
+
+export type Session = {
+  sessionId: number;
+  scheduleId: number;
+  state: string;
+  closesAt: string;
+  mark: string | null;
+  date: string;
+  startsAt: string;
+  subject: string;
+};
+
+export function useAttendance(api: Api, groupCode: string) {
+  const path = academic + '/attendance/history?' + new URLSearchParams({ groupCode, includeOpen: 'true' });
+  return useData(api, groupCode ? path : '', () => api.get<Session[]>(path));
 }

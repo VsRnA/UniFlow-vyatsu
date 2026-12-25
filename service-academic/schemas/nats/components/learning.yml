@@ -106,6 +106,12 @@ Assignment:
     dueAt: { type: string, format: date-time }
     state: { type: string, enum: [draft, published, closed] }
     allowResubmission: { type: boolean }
+    mySubmissionState:
+      description: Последняя попытка текущего пользователя в списке заданий
+      type: string
+      enum: [pending, submitted, returned, accepted, rejected, expired]
+    myScore: { type: number, description: Последняя оценка текущего пользователя в баллах }
+    myOutcome: { type: string, enum: [passed, failed] }
 
 AssignmentQuery:
   type: object

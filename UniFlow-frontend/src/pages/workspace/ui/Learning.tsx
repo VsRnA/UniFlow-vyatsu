@@ -68,8 +68,13 @@ export function Tasks({ items, open }: { items?: Assignment[]; open: (task: Assi
             </span>
             <span className="assignment-copy">
               <strong>{a.title}</strong>
+              {a.courseName && <small>{a.courseName}</small>}
               <small>
-                {a.state === 'draft' ? 'Черновик · ' : ''}До {dateTime(a.dueAt)}
+                {a.mySubmissionState && states[a.mySubmissionState] + ' · '}
+                {a.myScore !== undefined && 'Балл: ' + a.myScore + ' · '}
+                {a.myOutcome && (a.myOutcome === 'passed' ? 'Зачёт · ' : 'Незачёт · ')}
+                {a.state === 'draft' ? 'Черновик · ' : ''}
+                {Date.parse(a.dueAt) <= Date.now() ? 'Срок истёк ' : 'До '}{dateTime(a.dueAt)}
               </small>
             </span>
             <ChevronRight size={18} />
@@ -429,6 +434,7 @@ export function AssignmentPanel({
               </label>
             </Editor>
           )}
+          {!grades && !api.error && <p>Загрузка оценок…</p>}
           {grades?.length === 0 && <p>Оценок пока нет</p>}
           {grades?.map((g) => (
             <p key={g.id}>

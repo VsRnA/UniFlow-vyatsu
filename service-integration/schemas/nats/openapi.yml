@@ -6,3 +6,15 @@ info:
 paths:
   integration.system.v1.health:
     $ref: './paths/system.yml#/v1.health'
+  integration.imports.v1.get:
+    $ref: './paths/imports.yml#/v1.get'
+  integration.imports.v1.create:
+    $ref: './paths/imports.yml#/v1.create'
+  integration.imports.v1.importExcel:
+    $ref: './paths/imports.yml#/v1.importExcel'
+  integration.templates.v1.get:
+    $ref: './paths/templates.yml#/v1.get'
+  integration.templates.v1.getObject:
+    $ref: './paths/templates.yml#/v1.getObject'
+  integration.attendance.v1.formatExport:
+    $ref: './paths/attendance.yml#/v1.formatExport'

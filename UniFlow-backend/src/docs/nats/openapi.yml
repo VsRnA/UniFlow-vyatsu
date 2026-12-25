@@ -1,0 +1,22 @@
+openapi: 3.0.4
+info:
+  title: UniFlow Backend NATS operations
+  description: Private commands consumed from the trusted Integration service.
+  version: 1.0.0
+paths:
+  /backend.people.claims.v1.import:
+    $ref: './paths/integration.yml#/importClaims'
+  /backend.people.eligibility.v1.update:
+    $ref: './paths/integration.yml#/updateIdentityEligibility'
+  /backend.groups.v1.import:
+    $ref: './paths/integration.yml#/importGroups'
+  /backend.memberships.v1.import:
+    $ref: './paths/integration.yml#/importMemberships'
+  /backend.teachers.v1.resolve:
+    $ref: './paths/integration.yml#/resolveTeachers'
+  /backend.attendance.identities.v1.resolve:
+    $ref: './paths/integration.yml#/resolveAttendanceIdentities'
+  /backend.identities.v1.claim:
+    $ref: './paths/integration.yml#/claimIdentity'
+  /backend.identities.v1.authenticate:
+    $ref: './paths/integration.yml#/authenticateIdentity'

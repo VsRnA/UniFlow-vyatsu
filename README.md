@@ -2,6 +2,8 @@
 
 Monorepo for UniFlow backend services.
 
+[План рефакторинга инфраструктуры и API](REFACTOR_PLAN.md)
+
 ## Projects
 
 - `UniFlow-backend` — shared API, authentication, user and role management.
@@ -15,7 +17,9 @@ Each service is an independent Node.js application with its own `package.json`, 
 
 Shared engineering rules are in [`codex/rules/`](codex/rules/).
 
-Run the frontend, backend, Academic, Schedule Parser, University and Integration services with `docker compose` from `UniFlow-backend/`. Copy `.env.example` to `.env` first. The Compose stack uses one PostgreSQL container with separate databases and service users for Academic, University and Integration. The frontend is on port 8080, Backend API docs on 8081, and standalone Integration API docs on 8082. Integration exposes its versioned API on port 3002.
+Run the stack from the repository root. Copy [`.env.example`](.env.example) to `.env`, replace its placeholders, then use `make up`, `make down`, `make restart`, and `make logs`. The root Compose file uses one PostgreSQL container with separate databases and service users for Academic, University and Integration. The development API proxy listens on port 8083 and forwards `/api/` to Backend; Integration's legacy API remains on port 3002 during migration.
+
+For production, combine `docker-compose.yml` with `docker-compose.prod.yml` after external callers have moved to Backend, and provide `NGINX_PROD_CONF` and `NGINX_PROD_CERTS`. The externally managed Nginx config must terminate TLS, redirect HTTP to HTTPS, and proxy only `/api/` to Backend. Internal service ports are not published by the production override; the legacy Integration HTTP port therefore will no longer be reachable externally.
 
 ## Обновление и первая загрузка ВятГУ
 

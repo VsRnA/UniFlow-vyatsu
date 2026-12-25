@@ -1,0 +1,232 @@
+claimIdentityPublic:
+  post:
+    operationId: claimBotIdentity
+    summary: Подтвердить привязку аккаунта бота
+    security:
+      - IntegrationToken: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [email, claimCode, provider, launchData]
+            properties:
+              email: { type: string, format: email, maxLength: 254 }
+              claimCode: { type: string, minLength: 8, maxLength: 128 }
+              provider: { type: string, enum: [max, vk, telegram] }
+              launchData: { type: string, minLength: 1, maxLength: 16384 }
+    responses:
+      '200': { description: Channel identity linked }
+      '400': { description: Invalid claim code or provider }
+      '401': { description: Invalid integration credentials or launch proof }
+      '409': { description: Channel or email is already linked }
+authenticateIdentityPublic:
+  post:
+    operationId: authenticateBotIdentity
+    summary: Войти через привязанный аккаунт бота
+    security:
+      - IntegrationToken: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [provider, launchData]
+            properties:
+              provider: { type: string, enum: [max, vk, telegram] }
+              launchData: { type: string, minLength: 1, maxLength: 16384 }
+    responses:
+      '200': { description: JWT for a linked account }
+      '401': { description: Invalid integration credentials, launch proof, or identity }
+create:
+  post:
+    operationId: importUniversityDataset
+    summary: Импортировать пакет вузовских данных
+    security:
+      - IntegrationToken: []
+    parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema: { type: string, minLength: 8, maxLength: 128 }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../../../../../service-integration/schemas/rest/components/catalog.yml#/ImportRequest'
+    responses:
+      '200':
+        description: Пакет обработан
+        content:
+          application/json:
+            schema:
+              $ref: '../../../../../service-integration/schemas/rest/components/catalog.yml#/ImportResultResponse'
+      '400': { description: Invalid import payload }
+      '401': { description: Invalid integration credentials }
+      '409': { description: Idempotency conflict }
+      '503': { description: Integration service unavailable }
+      '504': { description: Integration request timed out }
+catalogTemplate:
+  get:
+    operationId: describeCatalogTemplate
+    summary: Получить описание Excel-шаблона каталога
+    security:
+      - IntegrationToken: []
+    responses:
+      '200':
+        description: Metadata for the catalog workbook
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: object
+                  required: [templateVersion, fileName, downloadPath, importPath, sourceVersionCell, maxRowsPerDataset, importOrder, sheets]
+                  properties:
+                    templateVersion: { type: integer }
+                    fileName: { type: string }
+                    downloadPath: { type: string }
+                    importPath: { type: string }
+                    sourceVersionCell: { type: string }
+                    maxRowsPerDataset: { type: integer }
+                    importOrder: { type: array, items: { type: string } }
+                    sheets: { type: array, items: { type: object } }
+      '401': { description: Invalid integration credentials }
+      '503': { description: Integration service unavailable }
+      '504': { description: Integration request timed out }
+attendanceExport:
+  get:
+    operationId: exportAttendanceForVyatSU
+    summary: Выгрузить посещаемость для ВятГУ
+    security:
+      - IntegrationToken: []
+    parameters:
+      - in: query
+        name: groupCode
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 64 }
+      - in: query
+        name: from
+        required: true
+        schema: { type: string, format: date }
+      - in: query
+        name: to
+        required: true
+        schema: { type: string, format: date }
+      - in: query
+        name: page
+        required: false
+        schema: { type: integer, minimum: 1, default: 1 }
+      - in: query
+        name: limit
+        required: false
+        schema: { type: integer, minimum: 1, maximum: 500, default: 100 }
+    responses:
+      '200':
+        description: Страница посещаемости и сведения о несопоставленных аккаунтах
+        content:
+          application/json:
+            schema:
+              $ref: '../../../../../service-integration/schemas/rest/components/attendance.yml#/AttendanceExportResponse'
+      '400': { description: Invalid date range or pagination }
+      '401': { description: Invalid integration credentials }
+      '503': { description: An owner service is unavailable }
+      '504': { description: An owner service timed out }
+createExcel:
+  post:
+    operationId: importCatalogExcel
+    summary: Импортировать заполненный Excel-шаблон
+    x-public: true
+    security:
+      - IntegrationToken: []
+    parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema: { type: string, minLength: 8, maxLength: 128 }
+    requestBody:
+      required: true
+      content:
+        application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+          schema: { type: string, format: binary }
+    responses:
+      '200':
+        description: XLSX workbook imported
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data, statusCode]
+              properties:
+                statusCode: { type: integer, enum: [200] }
+                data: { type: object }
+      '400': { description: Invalid workbook or idempotency key }
+      '401': { description: Invalid integration credentials }
+      '503': { description: Integration service unavailable }
+      '504': { description: Integration request timed out }
+downloadCatalogTemplate:
+  get:
+    operationId: downloadCatalogTemplate
+    summary: Скачать Excel-шаблон каталога
+    x-public: true
+    security:
+      - IntegrationToken: []
+    responses:
+      '200':
+        description: XLSX workbook
+        content:
+          application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+            schema: { type: string, format: binary }
+      '401': { description: Invalid integration credentials }
+      '503': { description: Integration service unavailable }
+      '504': { description: Integration request timed out }
+getImport:
+  get:
+    operationId: getIntegrationImport
+    summary: Получить статус импорта
+    security:
+      - IntegrationToken: []
+    x-public: false
+    parameters:
+      - name: importId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Статус импорта
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data, statusCode]
+              properties:
+                statusCode: { type: integer, enum: [200] }
+                data:
+                  type: object
+                  required: [id, dataset, sourceVersion, status, receivedCount, acceptedCount, rejectedCount, items, createdAt, updatedAt]
+                  properties:
+                    id: { type: string, format: uuid }
+                    dataset: { type: string }
+                    sourceVersion: { type: string, nullable: true }
+                    status: { type: string }
+                    receivedCount: { type: integer }
+                    acceptedCount: { type: integer }
+                    rejectedCount: { type: integer }
+                    items: { type: array, items: { type: object } }
+                    errorCode: { type: string, nullable: true }
+                    createdAt: { type: string, format: date-time }
+                    updatedAt: { type: string, format: date-time }
+      '401': { description: Недействительные учётные данные интеграции }
+      '404': { description: Импорт не найден }
+      '503': { description: Сервис Integration недоступен }
+      '504': { description: Истекло время ожидания ответа Integration }

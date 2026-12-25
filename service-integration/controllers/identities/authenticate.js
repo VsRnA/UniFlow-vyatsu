@@ -1,12 +1,10 @@
+import nats from '#infrastructure/nats.js';
 import verifyProviderLaunch from '#lib/verifyProviderLaunch.js';
-import backendInternalRequest from '#lib/backendInternalRequest.js';
 
 export default async ({ payload, context }) => {
   const identity = verifyProviderLaunch({ provider: payload.provider, launchData: payload.launchData });
-  return backendInternalRequest({
-    path: '/api/internal/integration/v1/identities/authenticate',
-    scope: 'backend:identities:authenticate',
-    requestId: context.requestId,
-    body: { provider: payload.provider, ...identity },
+  return nats.request('backend.identities.v1.authenticate', {
+    payload: { provider: payload.provider, ...identity },
+    context: { requestId: context.requestId },
   });
 };

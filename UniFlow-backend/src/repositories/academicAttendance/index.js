@@ -6,3 +6,4 @@ export { default as correct } from './correct.js';
 export { default as close } from './close.js';
 export { default as getMine } from './getMine.js';
 export { default as history } from './history.js';
+export { default as exportForIntegration } from './exportForIntegration.js';

@@ -2,11 +2,12 @@
 
 ## Запуск в Docker
 
-Из каталога `UniFlow-backend`:
+Из корня репозитория:
 
 ```sh
-docker compose up --build -d
-docker compose logs -f app
+cp .env.example .env
+make up
+make logs
 ```
 
 Frontend доступен на порту `FRONTEND_PORT` (по умолчанию 8080), документация Backend API — на http://localhost:8081, Integration API — на http://localhost:8082. Пользовательский API слушает `HTTP_PORT` (по умолчанию 3001), интеграционный API ВятГУ — `INTEGRATION_API_PORT` (по умолчанию 3002). HTTPS reverse proxy фронтенда направляет `app-hs.dcmail.ru` на порт 8080.
@@ -17,7 +18,7 @@ Frontend доступен на порту `FRONTEND_PORT` (по умолчани
 
 ## Настройки
 
-Compose читает `UniFlow-backend/.env`. Один контейнер PostgreSQL создаёт три отдельные базы и пользователей для сервисов Academic, University и Integration; их данные и права остаются изолированными. `POSTGRES_ADMIN_PASSWORD` задаёт пароль администратора этого контейнера. Сервисные `.env` нужны только при отдельном запуске приложений вне Compose. `NATS_TOKEN` общий для backend и сервисов. `INTEGRATION_API_TOKEN` аутентифицирует клиент ВятГУ; `INTEGRATION_SERVICE_CONTEXT_SECRET` подписывает короткоживущие внутренние команды Integration. `CLAIM_CODE_PEPPER` используется только Integration для HMAC verifier; Backend получает verifier и не получает исходный код. S3 настроен в backend через `TIMEWEB_*`; ключи доступа храните только в локальном `.env`. Academic service каждую ночь в 00:00 по `APP_TIMEZONE` постранично получает группы и PDF у `service-schedule-parser`, затем заменяет расписание для каждого успешно разобранного диапазона. Импорт включается через `ACADEMIC_CRON_ENABLE`.
+Root Compose reads the root `.env`. PostgreSQL provisions separate databases and users for Academic, University and Integration; their data and permissions remain isolated. NATS uses per-service users/passwords with subject-level ACLs; replace each NATS password independently. `INTEGRATION_API_TOKEN` authenticates VyatSU clients; `INTEGRATION_SERVICE_CONTEXT_SECRET` signs short-lived internal compatibility requests. `CLAIM_CODE_PEPPER` is shared by Backend and Integration for claim-code verifier generation. Backend S3 settings use `TIMEWEB_*`; keep those credentials only in the local `.env`. Academic imports schedule pages nightly at 00:00 in `APP_TIMEZONE`, then replaces only successfully parsed ranges; `ACADEMIC_CRON_ENABLE` controls that job.
 
 При запуске контейнер ожидает готовности MySQL, применяет миграции из `migrations` и запускает сервер. Имена выполненных миграций хранятся в `schema_migrations`. Создавайте миграции командой `npx sequelize migration:generate --name название`; CLI использует `.sequelizerc` и настройки из `config/sequelize-cli.cjs`. Файлы миграций используют CommonJS с методами `up(queryInterface)` и `down(queryInterface)`. Для применения используйте `npx sequelize db:migrate`, для просмотра статуса — `npx sequelize db:migrate:status`, для отката последней миграции — `npx sequelize db:migrate:undo`. Откат может удалить данные. MySQL автоматически фиксирует DDL, поэтому транзакция не гарантирует откат изменения структуры.
 
@@ -71,8 +72,16 @@ SELECT @user_id, id FROM user_roles WHERE key_word = 'admin';
 
 ## NATS
 
-Gateway использует официальный пакет `nats` и находится в `src/infrastructure/nats.js`. Соединение запускается только при заполненном `NATS_HOST`; адрес, порт, токен и имя очереди задаются через `NATS_HOST`, `NATS_PORT`, `NATS_TOKEN` и `NATS_QUEUE_NAME`.
+Gateway использует официальный пакет `nats` и находится в `src/infrastructure/nats.js`. Соединение запускается только при заполненном `NATS_HOST`; адрес, порт, имя пользователя, пароль и имя очереди задаются через `NATS_HOST`, `NATS_PORT`, `NATS_USER`, `NATS_PASSWORD` и `NATS_QUEUE_NAME`. NATS ACL ограничивает публикацию и подписку конкретными subjects каждого сервиса; для request/reply разрешены ответы в inbox вызывающего клиента.
 
-Gateway предоставляет `publish(subject, payload)`, `request(subject, payload, { timeout })` и `subscribe(subject, handler, { queueName, synchronus })`. HTTP request id и пользовательский контекст переносятся через `AsyncLocalStorage` в NATS payload. Для регистрации операций по OpenAPI-style описаниям используется `subscribeNatsRoutes` из `src/infrastructure/natsSubscribe.js`; входные сообщения передаются handler как `{ payload, query, context, headers }`, ответы request/reply оборачиваются в `{ data }`, ошибки — в `{ error }`.
+Gateway предоставляет `publish(subject, payload)`, `request(subject, payload, { timeout })` и `subscribe(subject, handler, { queueName, synchronous })`. HTTP request id и пользовательский контекст переносятся через `AsyncLocalStorage` в NATS payload. Для регистрации Backend-команд Integration используется схема `src/docs/nats/openapi.yml` и `subscribeNatsRoutes` из `src/infrastructure/natsSubscribe.js`; входные сообщения передаются handler как `{ payload, query, context, headers }`, ответы request/reply оборачиваются в `{ data }`, ошибки — в `{ error }`. NATS timeout возвращается через HTTP как 504, отсутствие доступного сервиса — как 503.
+
+HTTP-контракты маршрутов Backend описываются в `src/docs/openapi.yml`; `src/docs/rest/paths`, `src/docs/internal/paths` и `src/docs/rest/components` содержат подключаемые модули. `npm run openapi:validate` проверяет разрешение ссылок и уникальность `operationId`, `npm run openapi:build` собирает `src/docs/dist/openapi.dev.json` и `src/docs/dist/openapi.public.json`. Public включает только операции с `x-public: true`.
+
+`GET /docs/dev` и `/docs/dev/openapi.json` требуют пользовательский JWT. `GET /docs/public` и `/docs/public/openapi.json` доступны без аутентификации; из Public исключены все методы без `x-public: true`.
+
+Excel импорт принимает raw XLSX до 5 МБ и сохраняет его под UUID-ключом `integration/transient/imports/`; Integration удаляет файл после обработки, а lifecycle policy удаляет оставшиеся временные объекты через сутки. Шаблон хранится по фиксированному ключу `integration/templates/catalog.xlsx`, и Backend отдаёт его содержимое с безопасным именем файла.
+
+HTTP и NATS завершают каждый запрос JSON-логом с requestId, стабильным operationId/subject, статусом, длительностью и кодом ошибки без записи payload или токенов. Накопительные счётчики запросов, ошибок, timeout и длительности находятся в памяти процесса и доступны на `/internal/metrics`; Nginx не проксирует этот путь, а production Compose не публикует порт Backend. Счётчики сбрасываются при перезапуске процесса.
 
 В Compose запускаются NATS, MySQL, PostgreSQL, backend и `../service-academic`. Оба сервиса применяют миграции при старте контейнера. NATS доступен контейнерам по адресу `nats:4222` и локальной машине на `localhost:4222`.

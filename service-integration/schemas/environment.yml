@@ -5,17 +5,22 @@ required:
   - INTEGRATION_API_TOKEN
   - INTEGRATION_SERVICE_CONTEXT_SECRET
   - CLAIM_CODE_PEPPER
-  - BACKEND_API_URL
   - MAX_BOT_TOKEN
   - MAX_APPLICATION_ID
   - VK_APP_SECRET
   - VK_APPLICATION_ID
   - TELEGRAM_BOT_TOKEN
   - TELEGRAM_APPLICATION_ID
-  - NATS_TOKEN
+  - NATS_USER
+  - NATS_PASSWORD
   - POSTGRES_USER
   - POSTGRES_PASSWORD
   - POSTGRES_DB
+  - TIMEWEB_ACCESS_KEY_ID
+  - TIMEWEB_SECRET_ACCESS_KEY
+  - TIMEWEB_BUCKET_NAME
+  - TIMEWEB_REGION
+  - TIMEWEB_ENDPOINT
 properties:
   HTTP_PORT:
     type: integer
@@ -31,10 +36,21 @@ properties:
   CLAIM_CODE_PEPPER:
     type: string
     minLength: 32
-  BACKEND_API_URL:
+  TIMEWEB_ACCESS_KEY_ID:
     type: string
-    default: http://127.0.0.1:3001
-    minLength: 1
+    default: ''
+  TIMEWEB_SECRET_ACCESS_KEY:
+    type: string
+    default: ''
+  TIMEWEB_BUCKET_NAME:
+    type: string
+    default: ''
+  TIMEWEB_REGION:
+    type: string
+    default: ru-1
+  TIMEWEB_ENDPOINT:
+    type: string
+    default: https://s3.twcstorage.ru
   MAX_BOT_TOKEN:
     type: string
     default: ''
@@ -66,7 +82,10 @@ properties:
     default: 4222
     minimum: 1
     maximum: 65535
-  NATS_TOKEN:
+  NATS_USER:
+    type: string
+    minLength: 1
+  NATS_PASSWORD:
     type: string
     minLength: 1
   NATS_QUEUE_NAME:

@@ -8,7 +8,8 @@ try {
   await validateConfig();
   connection = await connect({
     servers: `${config.NATS_HOST}:${config.NATS_PORT}`,
-    token: config.NATS_TOKEN,
+    user: config.NATS_USER,
+    pass: config.NATS_PASSWORD,
     maxReconnectAttempts: 0,
   });
   const message = await connection.request(

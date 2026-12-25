@@ -11,6 +11,8 @@
     "dev": "NODE_ENV=development nodemon --trace-warnings",
     "lint": "npx eslint . --ext .js,.cjs",
     "lint:fix": "npx eslint . --ext .js,.cjs --fix",
+    "openapi:validate": "node scripts/openapi.js --validate",
+    "openapi:build": "node scripts/openapi.js",
     "migrate": "npx sequelize db:migrate",
     "migrate:undo": "npx sequelize db:migrate:undo",
     "migrate:create": "npx sequelize migration:generate"

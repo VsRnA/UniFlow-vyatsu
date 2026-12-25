@@ -1,7 +1,8 @@
 type: object
 additionalProperties: false
 required:
-  - NATS_TOKEN
+  - NATS_USER
+  - NATS_PASSWORD
   - SERVICE_USER_CONTEXT_SECRET
   - INTEGRATION_SERVICE_CONTEXT_SECRET
   - POSTGRES_USER
@@ -17,7 +18,10 @@ properties:
     default: 4222
     minimum: 1
     maximum: 65535
-  NATS_TOKEN:
+  NATS_USER:
+    type: string
+    minLength: 1
+  NATS_PASSWORD:
     type: string
     minLength: 1
   SERVICE_USER_CONTEXT_SECRET:

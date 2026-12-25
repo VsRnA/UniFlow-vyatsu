@@ -1,8 +1,8 @@
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc.js';
 import timezone from 'dayjs/plugin/timezone.js';
-import nats from '#nats';
-import replaceScheduleRange from './replaceRange.js';
+import { rScheduleParser } from '#repositories';
+import applyScheduleRange from '#services/applyScheduleRange.js';
 import config from '#config';
 
 dayjs.extend(utc);
@@ -10,19 +10,12 @@ dayjs.extend(timezone);
 
 const PARSER_PAGE_SIZE = 50;
 const PARSER_BATCH_SIZE = 5;
-const IMPORT_SUBJECTS = {
-  list: 'scheduleParser.v1.listGroupSchedules',
-  parse: 'scheduleParser.v1.parseGroupSchedules',
-};
-
 function getLocalDate(timeZone) {
   return dayjs().tz(timeZone).format('YYYY-MM-DD');
 }
 
 async function importScheduleBatch(schedules) {
-  const response = await nats.request(IMPORT_SUBJECTS.parse, {
-    payload: { schedules },
-  }, { timeout: 60000 });
+  const response = await rScheduleParser.parseGroupSchedules({ schedules }, { timeout: 60000 });
 
   for (const result of response.results) {
     if (result.error) {
@@ -31,7 +24,7 @@ async function importScheduleBatch(schedules) {
     }
 
     try {
-      await replaceScheduleRange({
+      await applyScheduleRange({
         fromParser: true,
         groupCode: result.groupCode,
         from: result.from,
@@ -57,9 +50,10 @@ export default async () => {
   let skippedGroups = 0;
 
   while (page !== null) {
-    const response = await nats.request(IMPORT_SUBJECTS.list, {
-      payload: { date, page, pageSize: PARSER_PAGE_SIZE },
-    }, { timeout: 60000 });
+    const response = await rScheduleParser.listGroupSchedules(
+      { date, page, pageSize: PARSER_PAGE_SIZE },
+      { timeout: 60000 },
+    );
 
     for (let offset = 0; offset < response.schedules.length; offset += PARSER_BATCH_SIZE) {
       const schedules = response.schedules.slice(offset, offset + PARSER_BATCH_SIZE);

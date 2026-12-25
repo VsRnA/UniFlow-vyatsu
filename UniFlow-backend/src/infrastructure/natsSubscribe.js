@@ -1,6 +1,8 @@
+import { performance } from 'node:perf_hooks';
 import config from '#config/config.js';
 import { requestContextStorage } from '#infrastructure/context.js';
 import { validateRequest } from '#lib/openapi.js';
+import { recordRequest, writeRequestLog } from '#infrastructure/observability.js';
 
 /**
  * Register NATS operations from OpenAPI-style route definitions.
@@ -24,6 +26,9 @@ export function subscribeNatsRoutes(options) {
 
     const subscribe = natsGateway.subscribe.bind(natsGateway);
     return subscribe(route.path, async ({ payload, headers, reply }) => {
+      const startedAt = performance.now();
+      let statusCode = 200;
+      let errorCode;
       const [replyOnce, isDone] = createOnceWrapper(reply);
       let request = payload && (payload.payload !== undefined || payload.query !== undefined)
         ? {
@@ -60,7 +65,8 @@ export function subscribeNatsRoutes(options) {
           data: result,
         });
       } catch (error) {
-        console.error(`NATS operation failed for ${route.path}:`, error);
+        statusCode = error.statusCode || getErrorStatusCode(error.code);
+        errorCode = error.code || 'ERR_APP';
         await replyOnce({
           error: {
             id: error.id,
@@ -70,12 +76,40 @@ export function subscribeNatsRoutes(options) {
             details: error.data,
           },
         });
+      } finally {
+        const durationMs = performance.now() - startedAt;
+        const requestId = request?.context?.requestId;
+        recordRequest({
+          protocol: 'nats', operation: route.operationId, statusCode, durationMs, errorCode,
+        });
+        writeRequestLog({
+          level: statusCode >= 500 ? 'error' : 'info',
+          event: statusCode >= 400 ? 'nats.operation.failed' : 'nats.operation.completed',
+          requestId,
+          protocol: 'nats',
+          operation: route.operationId,
+          statusCode,
+          durationMs,
+          errorCode,
+        });
       }
     }, {
       queueName: route.verb === 'eventbus' ? undefined : queueName,
-      synchronus: route.verb === 'queue',
+      synchronous: route.verb === 'queue',
     });
   });
+}
+
+function getErrorStatusCode(code) {
+  return {
+    ERR_UNAUTHORIZED: 401,
+    ERR_FORBIDDEN: 403,
+    ERR_NOT_FOUND: 404,
+    ERR_VALIDATION: 400,
+    ERR_CONFLICT: 409,
+    ERR_NATS_UNAVAILABLE: 503,
+    ERR_NATS_TIMEOUT: 504,
+  }[code] || 500;
 }
 
 function createOnceWrapper(reply) {

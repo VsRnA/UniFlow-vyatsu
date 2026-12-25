@@ -1,13 +1,10 @@
 import assertIntegrationClient from '#infrastructure/integrationClient.js';
+import assertSourceIdMatchesClient from './lib/authorization.js';
 import importBatch from './srv/importBatch.js';
 
 export default async ({ payload, context }) => {
   const claims = assertIntegrationClient(context, 'university:catalog:import');
-  if (payload.sourceId !== claims.clientId) {
-    const error = new Error('Источник данных не соответствует клиенту интеграции');
-    error.code = 'ERR_FORBIDDEN';
-    throw error;
-  }
+  assertSourceIdMatchesClient(payload.sourceId, claims.clientId);
 
   return importBatch({
     sourceId: payload.sourceId,

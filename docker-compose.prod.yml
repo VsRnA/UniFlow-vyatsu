@@ -1,0 +1,37 @@
+# Production overlay. Supply an externally managed Nginx TLS config and cert directory.
+# The config must listen on 80/443, redirect HTTP to HTTPS, and proxy /api/ only to app:3001.
+services:
+  nats:
+    ports: !reset []
+
+  mysql:
+    ports: !reset []
+
+  postgres:
+    ports: !reset []
+
+  app:
+    ports: !reset []
+
+  service-integration:
+    ports: !reset []
+
+  api-proxy:
+    ports: !override
+      - "80:80"
+      - "443:443"
+    volumes: !override
+      - ${NGINX_PROD_CONF:?Set NGINX_PROD_CONF to the externally managed TLS config}:/etc/nginx/conf.d/default.conf:ro
+      - ${NGINX_PROD_CERTS:?Set NGINX_PROD_CERTS to the externally managed certificate directory}:/run/nginx/tls:ro
+
+  rapidoc:
+    ports: !reset []
+
+  integration-docs:
+    ports: !reset []
+
+  university-integration-docs:
+    ports: !reset []
+
+  frontend:
+    ports: !reset []

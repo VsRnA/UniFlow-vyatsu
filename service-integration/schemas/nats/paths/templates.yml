@@ -1,0 +1,60 @@
+v1.get:
+  request:
+    operationId: getIntegrationCatalogTemplate
+    description: Получить описание Excel-шаблона каталога
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: object
+                  required: [templateVersion, fileName, downloadPath, importPath, sourceVersionCell, maxRowsPerDataset, importOrder, sheets]
+                  properties:
+                    templateVersion: { type: integer }
+                    fileName: { type: string }
+                    downloadPath: { type: string }
+                    importPath: { type: string }
+                    sourceVersionCell: { type: string }
+                    maxRowsPerDataset: { type: integer }
+                    importOrder: { type: array, items: { type: string } }
+                    sheets:
+                      type: array
+                      items:
+                        type: object
+                        required: [name, label, columns]
+                        properties:
+                          name: { type: string }
+                          label: { type: string }
+                          columns:
+                            type: array
+                            items:
+                              type: object
+                              required: [name, type, required, description]
+                              properties:
+                                name: { type: string }
+                                type: { type: string }
+                                required: { type: boolean }
+                                description: { type: string }
+v1.getObject:
+  request:
+    operationId: getIntegrationCatalogTemplateObject
+    description: Создать шаблон XLSX во временном объектном хранилище
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: object
+                  required: [objectKey, contentType, fileName]
+                  properties:
+                    objectKey: { type: string }
+                    contentType: { type: string }
+                    fileName: { type: string }

@@ -26,6 +26,7 @@ export default class Gateway {
   static errorHandler(err) {
     const upstreamStatus = {
       ERR_FORBIDDEN: 403, ERR_NOT_FOUND: 404, ERR_VALIDATION: 400, ERR_CONFLICT: 409,
+      ERR_NATS_UNAVAILABLE: 503, ERR_NATS_TIMEOUT: 504,
     }[err.code];
     if (err.data?.subject && upstreamStatus) {
       return { statusCode: upstreamStatus, error: { code: err.code, message: err.message } };
@@ -45,8 +46,6 @@ export default class Gateway {
         error,
       };
     }
-
-    console.error('Unhandled error:', err);
 
     return {
       statusCode: 500,

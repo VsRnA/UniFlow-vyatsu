@@ -1,0 +1,80 @@
+v1.create:
+  request:
+    operationId: createIntegrationImport
+    description: Принять и синхронно обработать типизированный импорт
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [dataset, sourceVersion, records, idempotencyKey]
+            properties:
+              dataset: { type: string }
+              sourceVersion: { type: string }
+              scope: { type: object }
+              records: { type: array, maxItems: 500, items: { type: object } }
+              idempotencyKey: { type: string, minLength: 8, maxLength: 128 }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema: { type: object }
+v1.importExcel:
+  request:
+    operationId: importIntegrationCatalogExcel
+    description: Импортировать XLSX из временного объектного хранилища и удалить его после обработки
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [objectKey, idempotencyKey]
+            properties:
+              objectKey:
+                type: string
+                pattern: '^integration/transient/imports/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\.xlsx$'
+              idempotencyKey: { type: string, minLength: 8, maxLength: 128 }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema: { type: object }
+v1.get:
+  request:
+    operationId: getIntegrationImport
+    description: Получить статус импорта по идентификатору
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [id]
+            properties:
+              id: { type: string, format: uuid }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: object
+                  required: [id, dataset, status, receivedCount, acceptedCount, rejectedCount, items, createdAt, updatedAt]
+                  properties:
+                    id: { type: string, format: uuid }
+                    dataset: { type: string }
+                    sourceVersion: { type: string, nullable: true }
+                    status: { type: string }
+                    receivedCount: { type: integer }
+                    acceptedCount: { type: integer }
+                    rejectedCount: { type: integer }
+                    items: { type: array, items: { type: object } }
+                    errorCode: { type: string }
+                    createdAt: { type: string, format: date-time }
+                    updatedAt: { type: string, format: date-time }

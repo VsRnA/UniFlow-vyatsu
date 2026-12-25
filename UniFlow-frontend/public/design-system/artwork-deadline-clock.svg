@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="55" height="56" viewBox="0 0 55 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="clock">
+<path id="Vector" d="M29 56C43.3594 56 55 44.3594 55 30C55 15.6406 43.3594 4 29 4C14.6406 4 3 15.6406 3 30C3 44.3594 14.6406 56 29 56Z" fill="#5961D9"/>
+<path id="Vector_2" d="M26 52C40.3594 52 52 40.3594 52 26C52 11.6406 40.3594 0 26 0C11.6406 0 0 11.6406 0 26C0 40.3594 11.6406 52 26 52Z" fill="#323A86"/>
+<path id="Vector_3" d="M26 7V10M7 26H10M26 42V45M42 26H45" stroke-width="3" stroke-linecap="round" stroke="#BACBFF"/>
+<g id="hands">
+<path id="Vector_4" d="M26 15V26L36 32" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="#F4C65D"/>
+<path id="Vector_5" d="M26 29C27.6569 29 29 27.6569 29 26C29 24.3431 27.6569 23 26 23C24.3431 23 23 24.3431 23 26C23 27.6569 24.3431 29 26 29Z" fill="#F4C65D"/>
+</g>
+</g>
+</svg>

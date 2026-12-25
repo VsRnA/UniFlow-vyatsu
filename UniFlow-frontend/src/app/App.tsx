@@ -1,5 +1,5 @@
-import WorkspacePage from '../pages/workspace';
+import StudentHome from '../pages/workspace/ui/StudentHome';
 
 export default function App() {
-  return <WorkspacePage />;
+  return <StudentHome />;
 }

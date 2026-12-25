@@ -5,7 +5,8 @@ import { NatsGateway } from './nats/gateway.js';
 export default new NatsGateway({
   host: config.NATS_HOST,
   port: config.NATS_PORT,
-  token: config.NATS_TOKEN,
+  user: config.NATS_USER,
+  pass: config.NATS_PASSWORD,
   name: 'service-university',
   contextHook,
 });

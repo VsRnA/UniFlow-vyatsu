@@ -1,0 +1,279 @@
+name: uniflow-backend
+
+services:
+  nats:
+    image: nats:2-alpine
+    command: ["--config", "/etc/nats/nats.conf"]
+    environment:
+      NATS_BACKEND_PASSWORD: ${NATS_BACKEND_PASSWORD:?Set NATS_BACKEND_PASSWORD}
+      NATS_ACADEMIC_PASSWORD: ${NATS_ACADEMIC_PASSWORD:?Set NATS_ACADEMIC_PASSWORD}
+      NATS_UNIVERSITY_PASSWORD: ${NATS_UNIVERSITY_PASSWORD:?Set NATS_UNIVERSITY_PASSWORD}
+      NATS_INTEGRATION_PASSWORD: ${NATS_INTEGRATION_PASSWORD:?Set NATS_INTEGRATION_PASSWORD}
+      NATS_SCHEDULE_PARSER_PASSWORD: ${NATS_SCHEDULE_PARSER_PASSWORD:?Set NATS_SCHEDULE_PARSER_PASSWORD}
+    ports:
+      - "4222:4222"
+    volumes:
+      - ./infrastructure/nats/nats.conf:/etc/nats/nats.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8222/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DB:?Set MYSQL_DB}
+      MYSQL_USER: ${MYSQL_USER:?Set MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+      TZ: Europe/Moscow
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD}
+      POSTGRES_DB: postgres
+      ACADEMIC_POSTGRES_USER: ${ACADEMIC_POSTGRES_USER:?Set ACADEMIC_POSTGRES_USER}
+      ACADEMIC_POSTGRES_PASSWORD: ${ACADEMIC_POSTGRES_PASSWORD:?Set ACADEMIC_POSTGRES_PASSWORD}
+      ACADEMIC_POSTGRES_DB: ${ACADEMIC_POSTGRES_DB:?Set ACADEMIC_POSTGRES_DB}
+      UNIVERSITY_POSTGRES_USER: ${UNIVERSITY_POSTGRES_USER:?Set UNIVERSITY_POSTGRES_USER}
+      UNIVERSITY_POSTGRES_PASSWORD: ${UNIVERSITY_POSTGRES_PASSWORD:?Set UNIVERSITY_POSTGRES_PASSWORD}
+      UNIVERSITY_POSTGRES_DB: ${UNIVERSITY_POSTGRES_DB:?Set UNIVERSITY_POSTGRES_DB}
+      INTEGRATION_POSTGRES_USER: ${INTEGRATION_POSTGRES_USER:?Set INTEGRATION_POSTGRES_USER}
+      INTEGRATION_POSTGRES_PASSWORD: ${INTEGRATION_POSTGRES_PASSWORD:?Set INTEGRATION_POSTGRES_PASSWORD}
+      INTEGRATION_POSTGRES_DB: ${INTEGRATION_POSTGRES_DB:?Set INTEGRATION_POSTGRES_DB}
+      TZ: Europe/Kirov
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init-databases.sh:/docker-entrypoint-initdb.d/10-init-databases.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: ./UniFlow-backend
+    env_file: ./.env
+    environment:
+      NATS_HOST: nats
+      NATS_PORT: 4222
+      NATS_USER: uniflow_backend
+      NATS_PASSWORD: ${NATS_BACKEND_PASSWORD:?Set NATS_BACKEND_PASSWORD}
+    ports:
+      - "${HTTP_PORT:-3001}:${PORT:-3001}"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      nats:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "const port=process.env.PORT||3001; fetch('http://127.0.0.1:'+port+'/internal/health').then((response)=>process.exit(response.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  api-proxy:
+    image: nginx:alpine
+    ports:
+      - "${API_PROXY_PORT:-8083}:80"
+    volumes:
+      - ./infrastructure/nginx/backend.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      app:
+        condition: service_started
+    restart: unless-stopped
+
+  service-academic:
+    build: ./service-academic
+    environment:
+      NATS_HOST: nats
+      NATS_PORT: 4222
+      NATS_USER: service_academic
+      NATS_PASSWORD: ${NATS_ACADEMIC_PASSWORD:?Set NATS_ACADEMIC_PASSWORD}
+      NATS_QUEUE_NAME: service_academic
+      SERVICE_USER_CONTEXT_SECRET: ${SERVICE_USER_CONTEXT_SECRET:?Set SERVICE_USER_CONTEXT_SECRET}
+      INTEGRATION_SERVICE_CONTEXT_SECRET: ${INTEGRATION_SERVICE_CONTEXT_SECRET:?Set INTEGRATION_SERVICE_CONTEXT_SECRET}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Kirov}
+      CRON_ENABLE: ${ACADEMIC_CRON_ENABLE:-true}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${ACADEMIC_POSTGRES_USER:?Set ACADEMIC_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${ACADEMIC_POSTGRES_PASSWORD:?Set ACADEMIC_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${ACADEMIC_POSTGRES_DB:?Set ACADEMIC_POSTGRES_DB}
+    depends_on:
+      nats:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      service-schedule-parser:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "infrastructure/healthcheck.js"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  service-schedule-parser:
+    build: ./service-schedule-parser
+    environment:
+      NATS_HOST: nats
+      NATS_PORT: 4222
+      NATS_USER: service_schedule_parser
+      NATS_PASSWORD: ${NATS_SCHEDULE_PARSER_PASSWORD:?Set NATS_SCHEDULE_PARSER_PASSWORD}
+      NATS_QUEUE_NAME: service_schedule_parser
+      VYATSU_SCHEDULE_INDEX_URL: ${VYATSU_SCHEDULE_INDEX_URL:-https://old.vyatsu.ru/studentu-1/spravochnaya-informatsiya/raspisanie-zanyatiy-dlya-studentov.html}
+    depends_on:
+      nats:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "infrastructure/healthcheck.js"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  service-university:
+    build: ./service-university
+    environment:
+      NATS_HOST: nats
+      NATS_PORT: 4222
+      NATS_USER: service_university
+      NATS_PASSWORD: ${NATS_UNIVERSITY_PASSWORD:?Set NATS_UNIVERSITY_PASSWORD}
+      NATS_QUEUE_NAME: service_university
+      SERVICE_USER_CONTEXT_SECRET: ${SERVICE_USER_CONTEXT_SECRET:?Set SERVICE_USER_CONTEXT_SECRET}
+      INTEGRATION_SERVICE_CONTEXT_SECRET: ${INTEGRATION_SERVICE_CONTEXT_SECRET:?Set INTEGRATION_SERVICE_CONTEXT_SECRET}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${UNIVERSITY_POSTGRES_USER:?Set UNIVERSITY_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${UNIVERSITY_POSTGRES_PASSWORD:?Set UNIVERSITY_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${UNIVERSITY_POSTGRES_DB:?Set UNIVERSITY_POSTGRES_DB}
+    depends_on:
+      nats:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "infrastructure/healthcheck.js"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  service-integration:
+    build: ./service-integration
+    ports:
+      - "${INTEGRATION_API_PORT:-3002}:3002"
+    environment:
+      HTTP_PORT: 3002
+      INTEGRATION_API_TOKEN: ${INTEGRATION_API_TOKEN:?Set INTEGRATION_API_TOKEN}
+      INTEGRATION_SERVICE_CONTEXT_SECRET: ${INTEGRATION_SERVICE_CONTEXT_SECRET:?Set INTEGRATION_SERVICE_CONTEXT_SECRET}
+      CLAIM_CODE_PEPPER: ${CLAIM_CODE_PEPPER:?Set CLAIM_CODE_PEPPER}
+      TIMEWEB_ACCESS_KEY_ID: ${TIMEWEB_ACCESS_KEY_ID:-}
+      TIMEWEB_SECRET_ACCESS_KEY: ${TIMEWEB_SECRET_ACCESS_KEY:-}
+      TIMEWEB_BUCKET_NAME: ${TIMEWEB_BUCKET_NAME:-}
+      TIMEWEB_REGION: ${TIMEWEB_REGION:-ru-1}
+      TIMEWEB_ENDPOINT: ${TIMEWEB_ENDPOINT:-https://s3.twcstorage.ru}
+      MAX_BOT_TOKEN: ${MAX_BOT_TOKEN:-}
+      MAX_APPLICATION_ID: ${MAX_APPLICATION_ID:-vyatsu-max}
+      VK_APP_SECRET: ${VK_APP_SECRET:-}
+      VK_APPLICATION_ID: ${VK_APPLICATION_ID:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_APPLICATION_ID: ${TELEGRAM_APPLICATION_ID:-vyatsu-telegram}
+      TELEGRAM_WEBAPP_URL: ${TELEGRAM_WEBAPP_URL:-https://app-hs.dcmail.ru}
+      NATS_HOST: nats
+      NATS_PORT: 4222
+      NATS_USER: service_integration
+      NATS_PASSWORD: ${NATS_INTEGRATION_PASSWORD:?Set NATS_INTEGRATION_PASSWORD}
+      NATS_QUEUE_NAME: service_integration
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${INTEGRATION_POSTGRES_USER:?Set INTEGRATION_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${INTEGRATION_POSTGRES_PASSWORD:?Set INTEGRATION_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${INTEGRATION_POSTGRES_DB:?Set INTEGRATION_POSTGRES_DB}
+    depends_on:
+      nats:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "infrastructure/healthcheck.js"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  openapi-builder:
+    build:
+      context: .
+      dockerfile: UniFlow-backend/Dockerfile.openapi
+    volumes:
+      - openapi_static:/openapi
+
+  rapidoc:
+    image: nginx:alpine
+    ports:
+      - "8081:80"
+    volumes:
+      - openapi_static:/usr/share/nginx/html:ro
+    depends_on:
+      openapi-builder:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  integration-docs:
+    image: nginx:alpine
+    ports:
+      - "8082:80"
+    volumes:
+      - openapi_static:/usr/share/nginx/html:ro
+      - ./infrastructure/nginx/integration-docs.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      openapi-builder:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  university-integration-docs:
+    image: nginx:alpine
+    ports:
+      - "8089:80"
+    volumes:
+      - openapi_static:/usr/share/nginx/html:ro
+      - ./infrastructure/nginx/university-integration-docs.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      openapi-builder:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  frontend:
+    build: ./UniFlow-frontend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  postgres_data:
+  openapi_static:

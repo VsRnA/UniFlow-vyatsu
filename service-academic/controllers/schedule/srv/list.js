@@ -1,6 +1,6 @@
 import { rSchedules, rScheduleRoomOverrides } from '#repositories';
 import config from '#config';
-import assertValidDateRange from '../lib/assertValidDateRange.js';
+import assertValidDateRange from '#services/assertValidDateRange.js';
 import getDateInTimeZone from '#services/getDateInTimeZone.js';
 import serializeSchedules from '#services/serializeSchedules.js';
 import assertServiceUser from '#infrastructure/serviceUserContext.js';

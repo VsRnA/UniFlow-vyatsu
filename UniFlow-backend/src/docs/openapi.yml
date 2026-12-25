@@ -1,0 +1,124 @@
+openapi: 3.0.4
+info:
+  title: UniFlow API
+  description: Пользовательский REST API UniFlow
+  version: 0.1.0
+servers:
+  - url: http://localhost:3001
+    description: Local Docker server
+security:
+  - JWTToken: []
+paths:
+  /api/users/v1:
+    $ref: './rest/paths/user.yml#/v1'
+  /api/users/v1/session:
+    $ref: './rest/paths/user.yml#/session'
+  /api/users/v1/me:
+    $ref: './rest/paths/user.yml#/me'
+  /api/users/v1/me/groups:
+    $ref: './rest/paths/user.yml#/myGroups'
+  /api/users/v1/me/selected-group:
+    $ref: './rest/paths/user.yml#/selectedGroup'
+  /api/groups/v1:
+    $ref: './rest/paths/groups.yml#/v1'
+  /api/groups/v1/{groupId}/members:
+    $ref: './rest/paths/groups.yml#/members'
+  /api/groups/v1/{groupId}/members/{userId}:
+    $ref: './rest/paths/groups.yml#/member'
+  /api/announcements/v1:
+    $ref: './rest/paths/announcements.yml#/v1'
+  /api/academic/v1/courses:
+    $ref: './rest/paths/learning.yml#/courses'
+  /api/academic/v1/courses/{courseId}:
+    $ref: './rest/paths/learning.yml#/course'
+  /api/academic/v1/courses/{courseId}/materials:
+    $ref: './rest/paths/learning.yml#/materials'
+  /api/academic/v1/courses/{courseId}/announcements:
+    $ref: './rest/paths/learning.yml#/courseAnnouncements'
+  /api/academic/v1/courses/{courseId}/assignments:
+    $ref: './rest/paths/learning.yml#/assignments'
+  /api/academic/v1/assignments/{assignmentId}:
+    $ref: './rest/paths/learning.yml#/assignment'
+  /api/academic/v1/assignments/{assignmentId}/variants:
+    $ref: './rest/paths/learning.yml#/variants'
+  /api/academic/v1/assignments/{assignmentId}/variant-selection:
+    $ref: './rest/paths/learning.yml#/variantSelection'
+  /api/academic/v1/assignments/{assignmentId}/grades:
+    $ref: './rest/paths/learning.yml#/grades'
+  /api/academic/v1/assignments/{assignmentId}/grades/me:
+    $ref: './rest/paths/learning.yml#/myGrades'
+  /api/academic/v1/assignments/{assignmentId}/submissions:
+    $ref: './rest/paths/learning.yml#/submissions'
+  /api/academic/v1/assignments/{assignmentId}/submissions/me:
+    $ref: './rest/paths/learning.yml#/mySubmissions'
+  /api/academic/v1/submissions/{submissionId}:
+    $ref: './rest/paths/learning.yml#/submission'
+  /api/academic/v1/submissions/{submissionId}/file:
+    $ref: './rest/paths/learning.yml#/submissionFile'
+  /api/academic/v1/schedule/{scheduleId}/attendance:
+    $ref: './rest/paths/learning.yml#/attendanceOpen'
+  /api/academic/v1/attendance/history:
+    $ref: './rest/paths/learning.yml#/attendanceHistory'
+  /api/academic/v1/attendance/sessions/{sessionId}/claim:
+    $ref: './rest/paths/learning.yml#/attendanceClaim'
+  /api/academic/v1/attendance/sessions/{sessionId}/records:
+    $ref: './rest/paths/learning.yml#/attendanceRecords'
+  /api/academic/v1/attendance/sessions/{sessionId}/records/me:
+    $ref: './rest/paths/learning.yml#/myAttendance'
+  /api/academic/v1/attendance/sessions/{sessionId}/records/{userId}:
+    $ref: './rest/paths/learning.yml#/attendanceRecord'
+  /api/academic/v1/attendance/sessions/{sessionId}:
+    $ref: './rest/paths/learning.yml#/attendanceSession'
+  /api/academic/v1/schedule/today:
+    $ref: './rest/paths/academic.yml#/today'
+  /api/academic/v1/schedule:
+    $ref: './rest/paths/academic.yml#/schedule'
+  /api/academic/v1/schedule/{scheduleId}/room-override:
+    $ref: './rest/paths/academic.yml#/roomOverride'
+  /api/academic/v1/schedule/me:
+    $ref: './rest/paths/academic.yml#/myTeacherSchedule'
+  /api/academic/v1/teachers/{teacherId}/schedule:
+    $ref: './rest/paths/academic.yml#/teacherSchedule'
+  /api/integration/v1/imports/{importId}:
+    $ref: './rest/paths/integration.yml#/getImport'
+  /api/integration/v1/imports:
+    $ref: './rest/paths/integration.yml#/create'
+  /api/integration/v1/imports/excel:
+    $ref: './rest/paths/integration.yml#/createExcel'
+  /api/integration/v1/templates/catalog.xlsx:
+    $ref: './rest/paths/integration.yml#/downloadCatalogTemplate'
+  /api/integration/v1/templates/catalog:
+    $ref: './rest/paths/integration.yml#/catalogTemplate'
+  /api/integration/v1/attendance:
+    $ref: './rest/paths/integration.yml#/attendanceExport'
+  /api/bot/v1/identities/claim:
+    $ref: './rest/paths/integration.yml#/claimIdentityPublic'
+  /api/bot/v1/identities/authenticate:
+    $ref: './rest/paths/integration.yml#/authenticateIdentityPublic'
+  /api/internal/integration/v1/people/claims:
+    $ref: './internal/paths/integration.yml#/importClaims'
+  /api/internal/integration/v1/people/eligibility:
+    $ref: './internal/paths/integration.yml#/syncIdentityEligibility'
+  /api/internal/integration/v1/identities/claim:
+    $ref: './internal/paths/integration.yml#/claimIdentity'
+  /api/internal/integration/v1/identities/authenticate:
+    $ref: './internal/paths/integration.yml#/authenticateIdentity'
+  /api/internal/integration/v1/groups/import:
+    $ref: './internal/paths/integration.yml#/importGroups'
+  /api/internal/integration/v1/memberships/import:
+    $ref: './internal/paths/integration.yml#/importMemberships'
+  /api/internal/integration/v1/attendance/identities:
+    $ref: './internal/paths/integration.yml#/resolveAttendanceIdentities'
+  /api/internal/integration/v1/teachers/resolve:
+    $ref: './internal/paths/integration.yml#/resolveTeachers'
+components:
+  securitySchemes:
+    JWTToken:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: 'JWT <token>'
+    IntegrationToken:
+      type: http
+      scheme: bearer
+      description: Integration service API token

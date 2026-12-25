@@ -1,0 +1,59 @@
+v1.formatExport:
+  request:
+    operationId: formatIntegrationAttendanceExport
+    description: Сопоставить академические отметки с внешними ID и записать аудит выгрузки
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [groupCode, from, to, page, limit, items, total, identities]
+            properties:
+              groupCode: { type: string, minLength: 1, maxLength: 64 }
+              from: { type: string, format: date }
+              to: { type: string, format: date }
+              page: { type: integer, minimum: 1 }
+              limit: { type: integer, minimum: 1, maximum: 500 }
+              total: { type: integer, minimum: 0 }
+              items:
+                type: array
+                maxItems: 500
+                items:
+                  type: object
+                  required: [userId, groupCode, date, subject, startsAt, endsAt, state, changedAt]
+                  properties:
+                    userId: { type: integer }
+                    groupCode: { type: string }
+                    date: { type: string, format: date }
+                    subject: { type: string }
+                    startsAt: { type: string }
+                    endsAt: { type: string }
+                    room: { type: string, nullable: true }
+                    state: { type: string }
+                    changedAt: { type: string, format: date-time }
+              identities:
+                type: array
+                items:
+                  type: object
+                  required: [userId, externalPersonId]
+                  properties:
+                    userId: { type: integer }
+                    externalPersonId: { type: string }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: object
+                  required: [items, total, page, limit, unmappedCount]
+                  properties:
+                    items: { type: array, items: { type: object } }
+                    total: { type: integer }
+                    page: { type: integer }
+                    limit: { type: integer }
+                    unmappedCount: { type: integer }

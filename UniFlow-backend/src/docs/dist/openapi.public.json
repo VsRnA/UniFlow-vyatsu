@@ -1,0 +1,129 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "UniFlow API",
+    "description": "Пользовательский REST API UniFlow",
+    "version": "0.1.0"
+  },
+  "servers": [],
+  "security": [],
+  "paths": {
+    "/api/integration/v1/imports/excel": {
+      "post": {
+        "operationId": "importCatalogExcel",
+        "summary": "Импортировать заполненный Excel-шаблон",
+        "x-public": true,
+        "security": [
+          {
+            "IntegrationToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "XLSX workbook imported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "statusCode"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "enum": [
+                        200
+                      ]
+                    },
+                    "data": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid workbook or idempotency key"
+          },
+          "401": {
+            "description": "Invalid integration credentials"
+          },
+          "503": {
+            "description": "Integration service unavailable"
+          },
+          "504": {
+            "description": "Integration request timed out"
+          }
+        }
+      }
+    },
+    "/api/integration/v1/templates/catalog.xlsx": {
+      "get": {
+        "operationId": "downloadCatalogTemplate",
+        "summary": "Скачать Excel-шаблон каталога",
+        "x-public": true,
+        "security": [
+          {
+            "IntegrationToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "XLSX workbook",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid integration credentials"
+          },
+          "503": {
+            "description": "Integration service unavailable"
+          },
+          "504": {
+            "description": "Integration request timed out"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "IntegrationToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Integration service API token"
+      }
+    }
+  }
+}

@@ -17,3 +17,7 @@ export * as rAcademicSubmissions from './academicSubmissions/index.js';
 export * as rAcademicAttendance from './academicAttendance/index.js';
 export * as rAcademicCourseAnnouncements from './academicCourseAnnouncements/index.js';
 export * as rAcademicScheduleRoomOverrides from './academicScheduleRoomOverrides/index.js';
+export * as rIntegrationImports from './integrationImports/index.js';
+export * as rIntegrationTemplates from './integrationTemplates/index.js';
+export * as rIntegrationAttendance from './integrationAttendance/index.js';
+export * as rIntegrationIdentities from './integrationIdentities/index.js';

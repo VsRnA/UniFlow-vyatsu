@@ -239,10 +239,16 @@ async function readResponseBytes(response, maxSize) {
 
 function getDayDates(lines, timeRows) {
   const timeColumnX = Math.min(...timeRows.map((row) => row.x));
-  return lines
-    .filter((line) => line.x < timeColumnX - 10 && parseDate(line.text))
-    .map((line) => ({ y: line.y, date: parseDate(line.text) }))
-    .sort((left, right) => right.y - left.y);
+  const dates = [];
+
+  for (const line of lines) {
+    if (line.x >= timeColumnX - 10) continue;
+
+    const date = parseDate(line.text);
+    if (date) dates.push({ y: line.y, date });
+  }
+
+  return dates.sort((left, right) => right.y - left.y);
 }
 
 function getLessonsForPage(items, fallbackDate, groupCode) {

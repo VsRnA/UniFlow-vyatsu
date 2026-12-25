@@ -71,3 +71,7 @@ npm start
 ```
 
 The service joins the `service_integration` NATS queue group by default. To check its request/reply route, send an empty JSON object to `integration.system.v1.health`.
+
+Backend-owned routes can request import status with `integration.imports.v1.get` (`payload.id`), submit JSON with `integration.imports.v1.create`, import an XLSX object with `integration.imports.v1.importExcel`, and read catalog-template metadata with `integration.templates.v1.get`. `integration.templates.v1.getObject` generates the XLSX in shared object storage. Attendance export formatting and audit use `integration.attendance.v1.formatExport`; Backend supplies the Academic page and resolved identity mappings. Legacy HTTP routes remain available while callers move.
+
+For XLSX import, Backend uploads to `integration/transient/imports/{uuid}.xlsx` and calls `integration.imports.v1.importExcel` with the object key and idempotency key. Integration validates the prefix, downloads and processes the file, then deletes it in `finally`. Configure an object-store lifecycle expiration of one day on `integration/transient/imports/` as recovery for interrupted workers. The catalog template is generated to the stable `integration/templates/catalog.xlsx` key and is not covered by the transient lifecycle rule.

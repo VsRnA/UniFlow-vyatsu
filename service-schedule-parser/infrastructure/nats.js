@@ -7,7 +7,8 @@ let connection;
 export async function connectNats() {
   connection = await connect({
     servers: `${config.NATS_HOST}:${config.NATS_PORT}`,
-    token: config.NATS_TOKEN,
+    user: config.NATS_USER,
+    pass: config.NATS_PASSWORD,
     name: 'service-schedule-parser',
     maxReconnectAttempts: -1,
     reconnectTimeWait: 1000,

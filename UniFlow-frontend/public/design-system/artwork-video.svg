@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="56" height="47" viewBox="0 0 56 47" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="video-player">
+<path id="Vector" d="M4 0H47C49 0 50 1 52 3L55 6C56 7 56 8 56 10V42C56 45 54 47 51 47H9C7 47 6 46 4 44L1 41C0 40 0 38 0 36V5C0 2 1 0 4 0Z" fill="#323A86"/>
+<path id="Vector_2" d="M47 0H4C1.79086 0 0 1.79086 0 4V38C0 40.2091 1.79086 42 4 42H47C49.2091 42 51 40.2091 51 38V4C51 1.79086 49.2091 0 47 0Z" fill="#5961D9"/>
+<path id="Vector_3" d="M20 10L35 19L20 28V10Z" fill="white"/>
+<g id="timeline">
+<path id="Vector_4" d="M42.5 34H8.5C7.67157 34 7 34.6716 7 35.5C7 36.3284 7.67157 37 8.5 37H42.5C43.3284 37 44 36.3284 44 35.5C44 34.6716 43.3284 34 42.5 34Z" fill="#BACBFF"/>
+<path id="Vector_5" d="M28.5 34H8.5C7.67157 34 7 34.6716 7 35.5C7 36.3284 7.67157 37 8.5 37H28.5C29.3284 37 30 36.3284 30 35.5C30 34.6716 29.3284 34 28.5 34Z" fill="#79DDEB"/>
+</g>
+</g>
+</svg>

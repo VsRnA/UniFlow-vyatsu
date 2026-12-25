@@ -1,0 +1,143 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --uf-font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --uf-color-text-primary: #171925;
+  --uf-color-text-secondary: #636777;
+  --uf-color-text-tertiary: #666b7c;
+  --uf-color-text-inverse: #fff;
+  --uf-color-text-disabled: #666b7c;
+  --uf-color-text-accent: #4f51e0;
+  --uf-color-text-error: #98233c;
+  --uf-color-text-warning: #88530d;
+  --uf-color-text-success: #176e46;
+
+  --uf-color-icon-primary: #171925;
+  --uf-color-icon-secondary: #636777;
+  --uf-color-icon-tertiary: #666b7c;
+  --uf-color-icon-inverse: #fff;
+  --uf-color-icon-disabled: #c1c5d1;
+  --uf-color-icon-accent: #4f51e0;
+  --uf-color-icon-error: #98233c;
+  --uf-color-icon-warning: #88530d;
+  --uf-color-icon-success: #176e46;
+
+  --uf-color-brand: #4f51e0;
+  --uf-color-brand-hover: #4747da;
+  --uf-color-brand-active: #383bb1;
+  --uf-color-brand-accent: #6062df;
+  --uf-color-brand-accent-tone: #8182ed;
+  --uf-color-brand-subtle: #f1f2ff;
+  --uf-color-navigation-selected: #e7e8ff;
+  --uf-color-brand-soft: #b5b7fa;
+  --uf-color-brand-on: #fff;
+
+  --uf-color-surface-primary: #fff;
+  --uf-color-surface-secondary: #f0f1f5;
+  --uf-color-surface-inverse: #202230;
+  --uf-color-surface-accent: #b5b7fa;
+  --uf-color-surface-success: #eff9f3;
+  --uf-color-surface-warning: #fff9eb;
+  --uf-color-surface-error: #fff5f6;
+  --uf-color-background-primary: #f6f7fa;
+  --uf-color-background-secondary: #f0f1f5;
+  --uf-color-background-inverse: #202230;
+  --uf-color-background-disabled: #e3e5ec;
+
+  --uf-color-border-primary: #d3d6e0;
+  --uf-color-border-secondary: #e3e5ec;
+  --uf-color-border-tertiary: #f0f1f5;
+  --uf-color-border-control: #858a9a;
+  --uf-color-border-accent: #6062df;
+  --uf-color-border-error: #b42d49;
+  --uf-color-border-warning: #f7dda0;
+  --uf-color-border-success: #bce7cc;
+
+  --uf-color-button-primary: #4f51e0;
+  --uf-color-button-primary-hover: #383bb1;
+  --uf-color-button-secondary: #e7e8ff;
+  --uf-color-button-secondary-hover: #d2d4ff;
+  --uf-color-button-tertiary: transparent;
+  --uf-color-button-disabled: #f0f1f5;
+  --uf-color-button-error: #fdecef;
+
+  --uf-space-0: 0;
+  --uf-space-1: 4px;
+  --uf-space-2: 8px;
+  --uf-space-3: 12px;
+  --uf-space-4: 16px;
+  --uf-space-5: 20px;
+  --uf-space-6: 24px;
+  --uf-space-8: 32px;
+
+  --uf-radius-none: 0;
+  --uf-radius-xs: 2px;
+  --uf-radius-sm: 4px;
+  --uf-radius-control: 8px;
+  --uf-radius-card: 12px;
+  --uf-radius-xl: 16px;
+  --uf-radius-2xl: 24px;
+  --uf-radius-full: 999px;
+
+  --uf-font-display-size: 32px;
+  --uf-font-display-line: 40px;
+  --uf-font-h1-size: 28px;
+  --uf-font-h1-line: 36px;
+  --uf-font-h2-size: 22px;
+  --uf-font-h2-line: 30px;
+  --uf-font-h3-size: 18px;
+  --uf-font-h3-line: 26px;
+  --uf-font-h4-size: 16px;
+  --uf-font-h4-line: 24px;
+  --uf-font-body-l-size: 18px;
+  --uf-font-body-l-line: 26px;
+  --uf-font-body-m-size: 16px;
+  --uf-font-body-m-line: 24px;
+  --uf-font-body-s-size: 14px;
+  --uf-font-body-s-line: 20px;
+  --uf-font-caption-size: 12px;
+  --uf-font-caption-line: 16px;
+  --uf-font-mini-size: 11px;
+  --uf-font-mini-line: 14px;
+
+  --uf-shadow-up-md: 0 -2px 4px #0000291a;
+  --uf-shadow-down-md: 0 2px 4px #0000291a;
+
+  --uf-button-height-s: 36px;
+  --uf-button-height-m: 44px;
+  --uf-button-height-l: 48px;
+  --uf-button-padding-x: 16px;
+  --uf-button-radius: 8px;
+  --uf-button-gap: 8px;
+  --uf-control-height: 44px;
+  --uf-field-height: 56px;
+}
+
+[data-uf-theme="dark"] {
+  --uf-color-text-primary: #f0f1f5;
+  --uf-color-text-secondary: #b7bac7;
+  --uf-color-text-tertiary: #a7acbb;
+  --uf-color-text-inverse: #171925;
+  --uf-color-text-disabled: #858a9a;
+  --uf-color-icon-primary: #f0f1f5;
+  --uf-color-icon-secondary: #a7acbb;
+  --uf-color-icon-tertiary: #858a9a;
+  --uf-color-icon-inverse: #171925;
+  --uf-color-icon-disabled: #666b7c;
+  --uf-color-surface-primary: #202230;
+  --uf-color-surface-secondary: #2b2d3b;
+  --uf-color-surface-inverse: #f0f1f5;
+  --uf-color-background-primary: #171925;
+  --uf-color-background-secondary: #2b2d3b;
+  --uf-color-background-inverse: #f0f1f5;
+  --uf-color-background-disabled: #303241;
+  --uf-color-border-primary: #444756;
+  --uf-color-border-secondary: #393b49;
+  --uf-color-border-tertiary: #303241;
+  --uf-color-border-control: #858a9a;
+  --uf-color-button-secondary: #38394d;
+  --uf-color-button-secondary-hover: #44465d;
+  --uf-color-button-disabled: #303241;
+  --uf-color-navigation-selected: #38394d;
+}

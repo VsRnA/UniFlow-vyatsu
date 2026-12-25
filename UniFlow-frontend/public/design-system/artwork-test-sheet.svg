@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="41" height="56" viewBox="0 0 41 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="quiz-sheet">
+<path id="Vector" d="M0 0H36L41 5V51L5 56L0 51V0Z" fill="#323A86"/>
+<path id="Vector_2" d="M0 0H36V46L0 51V0Z" fill="#BACBFF"/>
+<path id="Vector_3" d="M36 0L41 5V51L36 46V0Z" fill="#5961D9"/>
+<path id="Vector_4" d="M6 6H29V9H6V6Z" fill="#5961D9"/>
+<g id="checkboxes">
+<path id="Vector_5" d="M7 16H15V24H7V16Z" stroke-width="2.5" stroke-linejoin="round" stroke="#323A86"/>
+<path id="Vector_6" d="M7 31H15V39H7V31Z" stroke-width="2.5" stroke-linejoin="round" stroke="#323A86"/>
+</g>
+<path id="Vector_7" d="M21 19H28M21 34H25" stroke-width="3" stroke-linecap="square" stroke="#5961D9"/>
+</g>
+</svg>

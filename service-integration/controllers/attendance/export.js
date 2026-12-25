@@ -1,8 +1,7 @@
 import nats from '#infrastructure/nats.js';
 import signIntegrationAssertion from '#infrastructure/signIntegrationAssertion.js';
-import backendInternalRequest from '#lib/backendInternalRequest.js';
 import { invalidRequest, unavailable } from '#lib/errors.js';
-import { rExports } from '#repositories';
+import formatAttendanceExport from './srv/formatExport.js';
 
 const CLIENT_ID = 'vyatsu';
 
@@ -40,60 +39,26 @@ export default async ({ query, context }) => {
   let identities = [];
   if (userIds.length) {
     try {
-      const identityResponse = await backendInternalRequest({
-        path: '/api/internal/integration/v1/attendance/identities',
-        scope: 'backend:attendance:identity:lookup',
-        requestId,
-        body: { sourceId: CLIENT_ID, userIds },
+      const identityResponse = await nats.request('backend.attendance.identities.v1.resolve', {
+        payload: { sourceId: CLIENT_ID, userIds },
+        context: { requestId },
       });
       identities = identityResponse.items || [];
     } catch {
       throw unavailable();
     }
   }
-  const identitiesByUserId = new Map(identities.map(({ userId, externalPersonId }) => [
-    userId,
-    externalPersonId,
-  ]));
-  const items = [];
-  let unmappedCount = 0;
-  for (const attendance of pageResult.items) {
-    const externalPersonId = identitiesByUserId.get(attendance.userId);
-    if (!externalPersonId) {
-      unmappedCount += 1;
-      continue;
-    }
-    items.push({
-      externalPersonId,
-      groupCode: attendance.groupCode,
-      date: attendance.date,
-      subject: attendance.subject,
-      startsAt: attendance.startsAt,
-      endsAt: attendance.endsAt,
-      room: attendance.room,
-      state: attendance.state,
-      changedAt: attendance.changedAt,
-    });
-  }
-
-  await rExports.create({
+  return formatAttendanceExport({
     clientId: CLIENT_ID,
     requestId,
     groupCode: query.groupCode,
     fromDate: query.from,
     toDate: query.to,
     page,
-    pageSize: limit,
-    matchedCount: items.length,
-    unmappedCount,
-  });
-  return {
-    items,
-    total: pageResult.total,
-    page,
     limit,
-    unmappedCount,
-  };
+    pageResult,
+    identities,
+  });
 };
 
 function parsePositiveInteger(value, defaultValue, field) {

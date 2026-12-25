@@ -2,6 +2,9 @@ import nats from '#infrastructure/nats.js';
 import sequelize from './config/sequelize.js';
 import config from './config/config.js';
 import app from './config/express.js';
+import natsOperations from './src/operations/integration.js';
+import { loadOpenapiRoutes } from './src/lib/openapi.js';
+import { subscribeNatsRoutes } from './src/infrastructure/natsSubscribe.js';
 
 let shuttingDown = false;
 
@@ -30,6 +33,12 @@ try {
 
   if (nats) {
     await nats.initConnection();
+    const routes = await loadOpenapiRoutes('src/docs/nats/openapi.yml');
+    subscribeNatsRoutes({
+      natsGateway: nats,
+      routes: routes.map((route) => ({ ...route, path: route.path.replace(/^\//, '') })),
+      operations: natsOperations,
+    });
   }
   if (nats) console.log('Connection to the NATS server - successfully.');
 

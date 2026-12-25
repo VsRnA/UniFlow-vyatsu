@@ -2,7 +2,6 @@ import { createHmac } from 'node:crypto';
 import nats from '#infrastructure/nats.js';
 import signIntegrationAssertion from '#infrastructure/signIntegrationAssertion.js';
 import createClaimCodeVerifier from '#lib/claimCodeVerifier.js';
-import backendInternalRequest from '#lib/backendInternalRequest.js';
 import config from '#config';
 import { rImports } from '#repositories';
 import { conflict, invalidRequest, unavailable } from '#lib/errors.js';
@@ -194,32 +193,22 @@ async function synchronizeClaims({ records, items, sourceVersion, requestId }) {
     });
   if (!claims.length) return;
 
-  const backendPayload = { sourceId: CLIENT_ID, sourceVersion, claims };
-  const internalPath = '/api/internal/integration/v1/people/claims';
-  await backendInternalRequest({
-    path: internalPath,
-    scope: 'backend:people:claims:import',
-    requestId,
-    body: backendPayload,
+  await nats.request('backend.people.claims.v1.import', {
+    payload: { sourceId: CLIENT_ID, sourceVersion, claims },
+    context: { requestId },
   });
 }
 
 async function synchronizeBackendGroups({ records, sourceVersion, requestId, identityEligibility }) {
-  const body = {
-    sourceId: CLIENT_ID,
-    sourceVersion,
-    groups: records.map(({ externalId, code, name, status }) => ({
-      externalId,
-      code,
-      name,
-      status,
-    })),
-  };
-  await backendInternalRequest({
-    path: '/api/internal/integration/v1/groups/import',
-    scope: 'backend:groups:import',
-    requestId,
-    body,
+  const groups = records.map(({ externalId, code, name, status }) => ({
+    externalId,
+    code,
+    name,
+    status,
+  }));
+  await nats.request('backend.groups.v1.import', {
+    payload: { sourceId: CLIENT_ID, sourceVersion, groups },
+    context: { requestId },
   });
   if (identityEligibility.length) {
     await synchronizeIdentityEligibility({ identityEligibility, requestId });
@@ -227,11 +216,9 @@ async function synchronizeBackendGroups({ records, sourceVersion, requestId, ide
 }
 
 async function synchronizeIdentityEligibility({ identityEligibility, requestId }) {
-  await backendInternalRequest({
-    path: '/api/internal/integration/v1/people/eligibility',
-    scope: 'backend:people:eligibility:sync',
-    requestId,
-    body: { sourceId: CLIENT_ID, identityEligibility },
+  await nats.request('backend.people.eligibility.v1.update', {
+    payload: { sourceId: CLIENT_ID, identityEligibility },
+    context: { requestId },
   });
 }
 
@@ -244,36 +231,27 @@ async function synchronizeBackendMemberships({ records, items, sourceVersion, re
       hasActiveMembership: importedItems.get(membership.externalId)?.identityEligible === true,
     }]);
   const identityEligibility = [...new Map(eligibilityEntries).values()];
-  const body = {
-    sourceId: CLIENT_ID,
-    sourceVersion,
-    identityEligibility,
-    memberships: records.map((membership) => ({
-      externalId: membership.externalId,
-      personExternalId: membership.personExternalId,
-      groupExternalId: membership.groupExternalId,
-      role: membership.role,
-      status: membership.status,
-      validFrom: membership.validFrom,
-      validTo: membership.validTo,
-    })),
-  };
-  await backendInternalRequest({
-    path: '/api/internal/integration/v1/memberships/import',
-    scope: 'backend:memberships:import',
-    requestId,
-    body,
+  const memberships = records.map((membership) => ({
+    externalId: membership.externalId,
+    personExternalId: membership.personExternalId,
+    groupExternalId: membership.groupExternalId,
+    role: membership.role,
+    status: membership.status,
+    validFrom: membership.validFrom,
+    validTo: membership.validTo,
+  }));
+  await nats.request('backend.memberships.v1.import', {
+    payload: { sourceId: CLIENT_ID, sourceVersion, identityEligibility, memberships },
+    context: { requestId },
   });
 }
 
 async function resolveTeachers(ids, requestId) {
   const externalIds = [...new Set(ids.filter(Boolean))];
   if (!externalIds.length) return new Map();
-  const result = await backendInternalRequest({
-    path: '/api/internal/integration/v1/teachers/resolve',
-    scope: 'backend:teachers:resolve',
-    requestId,
-    body: { externalIds },
+  const result = await nats.request('backend.teachers.v1.resolve', {
+    payload: { externalIds },
+    context: { requestId },
   });
   const users = new Map(result.items.map((entry) => [entry.externalPersonId, entry.userId]));
   if (externalIds.some((id) => !users.has(id))) {

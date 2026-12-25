@@ -19,6 +19,7 @@ const CUSTOM_FORMATS = {
 const DEFAULT_HEADERS = {
   'content-type': 'application/json',
 };
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 export async function loadOpenapiRoutes(schemaFile) {
   const openapi = await $RefParser.dereference(schemaFile);
@@ -49,7 +50,7 @@ function normalizePath(path) {
 export function validateRequest(request, openapiRoute) {
   const contentType = request.headers?.['content-type'] || '';
 
-  if (contentType.includes('multipart/form-data')) {
+  if (contentType.includes('multipart/form-data') || contentType.includes(XLSX_MIME)) {
     return request;
   }
 

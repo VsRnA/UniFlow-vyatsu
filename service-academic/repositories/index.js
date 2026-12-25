@@ -11,3 +11,4 @@ export * as rAttendanceRecords from './attendanceRecords/index.js';
 export * as rAttendanceChanges from './attendanceChanges/index.js';
 export * as rCourseAnnouncements from './courseAnnouncements/index.js';
 export * as rScheduleRoomOverrides from './scheduleRoomOverrides/index.js';
+export * as rScheduleParser from './scheduleParser/index.js';

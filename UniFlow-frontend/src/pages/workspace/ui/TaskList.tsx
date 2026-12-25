@@ -123,12 +123,10 @@ function ActiveTest({ deadline, resume }: { deadline: number; resume: () => void
 }
 export function TaskList({
   deadline,
-  onStart,
   onAssignment,
   onOpen,
 }: {
   deadline: number | null;
-  onStart: () => void;
   onAssignment: () => void;
   onOpen: (title: string) => void;
 }) {
@@ -160,12 +158,7 @@ export function TaskList({
               task={task}
               onClick={() => {
                 if (task === tasks[0]) onAssignment();
-                else if (task.status === 'Доступен') {
-                  onStart();
-                  setFilters(empty);
-                  setTab('Тесты');
-                  window.scrollTo(0, 0);
-                } else onOpen(task.title);
+                else onOpen(task.title);
               }}
             />
           ))}

@@ -1,3 +1,5 @@
+import { StudentTest } from './StudentTest';
+import { initialTest, TestScreen } from '../model/test';
 import { useEffect, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, ChevronRight,
@@ -10,6 +12,7 @@ import './student-home.css';
 import { MobileMore, MobileAttendance, CurrentLesson, ProfileButton } from './StudentMore';
 import { TaskList, AssistantPaused } from './TaskList';
 import { StudentAssignment, initialAssignment, type AssignmentState } from './StudentAssignment';
+import './student-test.css';
 import { StudyCourse, StudyCourseList } from './StudyCourse';
 
 const navigation: NavigationLink[] = [
@@ -47,7 +50,7 @@ function SmallArtwork({ name }: { name: ArtworkName }) {
 }
 
 export default function StudentHome() {
-  const [destination, setDestination] = useState<HomeDestination>('home');
+  const [destination, setDestination] = useState<HomeDestination>(() => initialTest() === null ? 'home' : 'tasks');
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [studyTab, setStudyTab] = useState<StudyTab>('materials');
   const [detail, setDetail] = useState('');
@@ -69,13 +72,19 @@ export default function StudentHome() {
   const more = mobile && !assignment && (destination === 'profile' || destination === 'attendance');
   const tasks = destination === 'tasks';
   const [testDeadline, setTestDeadline] = useState<number | null>(null);
+  const [test, setTest] = useState(initialTest);
   const testing = testDeadline !== null;
   useEffect(() => {
-    if (!testDeadline) return;
+    if (!testDeadline || test !== null) return;
     const timer = window.setTimeout(() => setTestDeadline(null), testDeadline - Date.now());
     return () => window.clearTimeout(timer);
-  }, [testDeadline]);
+  }, [testDeadline, test]);
   const open = (title: string) => {
+    if (title === 'Нормализация БД') {
+      setDestination('tasks');
+      setTest(testDeadline ? TestScreen.Resume : TestScreen.Conditions);
+      return;
+    }
     if (title === demoAssignments[0].title) {
       setAssignment('ordinary');
       window.scrollTo(0, 0);
@@ -98,6 +107,7 @@ export default function StudentHome() {
     return navigationIcon(id, id === activeDestination, icon, desktop);
   };
   const selectDestination = (id: string) => {
+    setTest(null);
     setQrActive(false);
     setAssignment(null);
     setDestination(id as HomeDestination);
@@ -157,6 +167,8 @@ export default function StudentHome() {
               ? <MobileMore onOpen={open} onNavigate={selectDestination} />
               : <MobileAttendance onOpen={open} />}
           </div>
+        ) : test !== null ? (
+          <StudentTest initial={test} deadline={testDeadline} setDeadline={setTestDeadline} close={() => setTest(null)} />
         ) : assignment ? (
           <StudentAssignment initial={assignment} onBack={() => setAssignment(null)} onOpen={open} />
         ) : <>
@@ -233,7 +245,7 @@ export default function StudentHome() {
               </aside>
             </div>
           </div>
-        ) : tasks ? <TaskList deadline={testDeadline} onStart={() => setTestDeadline(Date.now() + (18 * 60 + 42) * 1000)} onAssignment={() => setAssignment('ordinary')} onOpen={open} /> : <DemoDestination
+        ) : tasks ? <TaskList deadline={testDeadline} onAssignment={() => setAssignment('ordinary')} onOpen={open} /> : <DemoDestination
           destination={destination}
           selectedCourse={destination === 'courses' ? studyCourses.find((course) => course.id === selectedCourseId) ?? null : null}
           studyTab={studyTab}

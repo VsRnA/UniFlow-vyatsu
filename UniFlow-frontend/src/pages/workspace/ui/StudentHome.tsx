@@ -14,6 +14,8 @@ import { TaskList, AssistantPaused } from './TaskList';
 import { StudentAssignment, initialAssignment, type AssignmentState } from './StudentAssignment';
 import './student-test.css';
 import { StudyCourse, StudyCourseList } from './StudyCourse';
+import { StudentAttendance } from './StudentAttendance';
+import StudentGrades from './StudentGrades';
 
 const navigation: NavigationLink[] = [
   { id: 'home', label: 'Главная', icon: <Home size={20} /> },
@@ -80,6 +82,12 @@ export default function StudentHome() {
     return () => window.clearTimeout(timer);
   }, [testDeadline, test]);
   const open = (title: string) => {
+    if (title === 'Оценки и экзамены' || title.startsWith('Экзамен ·') || title.startsWith('Оценка ·')) {
+      setDetail('');
+      setDestination('grades');
+      window.scrollTo(0, 0);
+      return;
+    }
     if (title === 'Нормализация БД') {
       setDestination('tasks');
       setTest(testDeadline ? TestScreen.Resume : TestScreen.Conditions);
@@ -123,6 +131,10 @@ export default function StudentHome() {
   const mobileSelectedId = ['home', 'schedule', 'courses', 'tasks'].includes(activeDestination)
     ? activeDestination
     : 'profile';
+
+  if (destination === 'grades') {
+    return <StudentGrades onNavigate={selectDestination} />;
+  }
 
   const mobileHeader = <>
                   <div className="student-home__profile-mobile">
@@ -176,6 +188,7 @@ export default function StudentHome() {
           {destination === 'courses' && !selectedCourseId && <span className="student-study__topbar-title">Учёба</span>}
           {tasks && <span className="student-study__topbar-title">Задания</span>}
           {destination === 'home' && <h1 className="student-home__desktop-title">Главная</h1>}
+          {destination === 'attendance' && <h1 className="student-home__desktop-title">Посещаемость</h1>}
           <button className="student-home__mobile-brand" onClick={() => selectDestination('home')} aria-label="На главную">UniFlow</button>
           <div className="student-home__top-actions">
             <button className="student-home__search" onClick={() => open('Поиск по UniFlow')}><img src={tasks ? '/design-system/tasks/search.svg' : '/design-system/figma-mobile/search-normal.svg'} alt="" /><span>Поиск по UniFlow</span></button>
@@ -245,7 +258,7 @@ export default function StudentHome() {
               </aside>
             </div>
           </div>
-        ) : tasks ? <TaskList deadline={testDeadline} onAssignment={() => setAssignment('ordinary')} onOpen={open} /> : <DemoDestination
+        ) : tasks ? <TaskList deadline={testDeadline} onAssignment={() => setAssignment('ordinary')} onOpen={open} /> : destination === 'attendance' ? <StudentAttendance group={demoStudent.group} onMark={startQrCheckIn} /> : <DemoDestination
           destination={destination}
           selectedCourse={destination === 'courses' ? studyCourses.find((course) => course.id === selectedCourseId) ?? null : null}
           studyTab={studyTab}

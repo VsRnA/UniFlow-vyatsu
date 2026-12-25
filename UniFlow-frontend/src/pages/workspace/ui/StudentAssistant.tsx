@@ -1,3 +1,6 @@
+import { AssistantAttachments, type Attachment } from './AssistantAttachments';
+import Markdown from 'react-markdown';
+import { useStudySummary, type SummaryReply } from './useStudySummary';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useBotSession } from '../../../features/bot-auth';
 import { ApiError, chatWithAssistant, type AssistantChatResponse } from '../../../shared/api';
@@ -59,9 +62,10 @@ function Welcome({ onChoose }: { onChoose: (topic: Topic) => void }) {
 }
 
 type Turn = {
+  attachments?: Attachment[];
   question: string;
   sentAt: string;
-  reply: 'waiting' | 'error' | AssistantChatResponse;
+  reply: 'waiting' | 'error' | 'summary' | SummaryReply | AssistantChatResponse;
 };
 
 type Props = {
@@ -76,10 +80,14 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
   const [draft, setDraft] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
   const latest = turns.at(-1);
-  const waiting = latest?.reply === 'waiting';
+  const study = useStudySummary(sessionToken, invalidateSession);
+  const picker = useRef<HTMLInputElement>(null);
+  const waiting = latest?.reply === 'waiting' || latest?.reply === 'summary';
   const chat = useRef<HTMLDivElement>(null);
   const followReply = useRef(true);
-  const ready = !!draft.trim() && !waiting;
+  const [files, setFiles] = useState<File[]>([]);
+  const attached = files.length > 0;
+  const ready = (attached || !!draft.trim()) && !waiting;
 
   useEffect(() => {
     const panel = dialog.current!;
@@ -133,6 +141,19 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
     };
   }, [latest, sessionToken, invalidateSession]);
 
+  function summarize() {
+    if (waiting || !files.length) return;
+    const turn: Turn = {
+      question: 'Создай конспект',
+      attachments: files.map(({ name, size }) => ({ name, size })),
+      sentAt: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
+      reply: 'summary',
+    };
+    setTurns((history) => [...history, turn]);
+    setFiles([]);
+    void study.start(files, (reply) => updateReply(turn, reply));
+  }
+
   function submit(message: string) {
     const query = message.trim();
     if (!query || waiting) return;
@@ -169,17 +190,28 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
           followReply.current = currentTarget.scrollHeight - currentTarget.scrollTop - currentTarget.clientHeight < 32;
         }}
       >
-        {!latest && <Welcome onChoose={(item) => submit(item.question)} />}
+        {!latest && !attached && <Welcome onChoose={(item) => submit(item.question)} />}
         {turns.map((turn, index) => (
           <div className="ai-turn" key={index}>
-            <div className="ai-question">
+            <div className={turn.attachments ? 'ai-question ai-with-files' : 'ai-question'}>
+              {turn.attachments && <AssistantAttachments files={turn.attachments} />}
               {turn.question}
               <time>
                 {turn.sentAt}
                 <Icon name="read" />
               </time>
             </div>
-            {turn.reply === 'waiting' ? (
+            {turn.reply === 'summary' ? (
+              <section className="ai-answer">
+                <p>{study.active?.message}</p>
+                {study.active?.warning && <p>{study.active.warning}</p>}
+                {study.active?.id && (
+                  <button disabled={study.active.cancelling} onClick={study.cancel}>
+                    {study.active.cancelling ? 'Отменяю…' : 'Отменить создание конспекта'}
+                  </button>
+                )}
+              </section>
+            ) : turn.reply === 'waiting' ? (
               <section className="ai-wait">
                 <Mascot size="s" />
                 <div>
@@ -201,6 +233,13 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
                       <button onClick={() => updateReply(turn, 'waiting')}>Повторить</button>
                     )}
                   </>
+                ) : 'message' in turn.reply ? (
+                  <div className="ai-summary">
+                    {turn.reply.message && <p>{turn.reply.message}</p>}
+                    <Markdown skipHtml components={{ img: () => null, a: ({ children }) => <>{children}</> }}>
+                      {turn.reply.markdown || ''}
+                    </Markdown>
+                  </div>
                 ) : (
                   <>
                     {turn.reply.answer && <p>{turn.reply.answer}</p>}
@@ -232,20 +271,60 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
         ))}
       </div>
       <footer>
+        <input
+          hidden
+          multiple
+          type="file"
+          ref={picker}
+          aria-label="Материалы для конспекта"
+          onChange={({ currentTarget }) => {
+            const selected = Array.from(currentTarget.files || []);
+            setFiles((previous) => {
+              const unique = new Map([...previous, ...selected].map((file) => [
+                JSON.stringify([file.name, file.size, file.lastModified]), file,
+              ]));
+              return Array.from(unique.values());
+            });
+            currentTarget.value = '';
+          }}
+        />
+        {attached && (
+          <AssistantAttachments
+            files={files}
+            onRemove={(index) => setFiles((previous) => previous.filter((_, i) => i !== index))}
+          />
+        )}
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            submit(draft);
+            if (attached) summarize();
+            else submit(draft);
           }}
         >
-          <input
-            aria-label="Вопрос"
+          <button
+            type="button"
+            className="ai-attach"
             disabled={waiting}
-            placeholder={waiting ? 'Ожидание ответа…' : 'Напишите вопрос'}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-          />
-          <button disabled={!ready} aria-label="Отправить">
+            aria-label="Прикрепить файлы для конспекта"
+            title="Прикрепить файлы для конспекта"
+            onClick={() => picker.current?.click()}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="m20 11-8.5 8.5a6 6 0 0 1-8.48-8.48l9-9a4 4 0 0 1 5.66 5.66l-9 9a2 2 0 0 1-2.83-2.83L14 5.7" />
+            </svg>
+          </button>
+          {attached ? (
+            <span className="ai-file-action">Создать конспект · {files.length}</span>
+          ) : (
+            <input
+              aria-label="Вопрос"
+              disabled={waiting}
+              placeholder={waiting ? 'Ожидание ответа…' : 'Напишите вопрос'}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+            />
+          )}
+          <button disabled={!ready} aria-label={attached ? 'Создать конспект' : 'Отправить'}>
             <Icon name={ready ? 'send' : 'send-disabled'} />
           </button>
         </form>

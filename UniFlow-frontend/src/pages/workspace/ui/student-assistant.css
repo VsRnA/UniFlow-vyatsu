@@ -391,3 +391,95 @@ body:has(.student-ai[open]) {
 .ai-turn + .ai-turn {
   margin-top: 24px;
 }
+
+.ai-question,
+.ai-summary {
+  overflow-wrap: anywhere;
+}
+.ai-summary {
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.5;
+}
+.ai-summary pre {
+  overflow-x: auto;
+}
+.student-ai .ai-summary strong {
+  display: inline;
+}
+.ai-summary > * + * {
+  margin-top: 12px;
+}
+
+.student-ai form .ai-attach {
+  flex: none;
+  width: 40px;
+  color: var(--uf-color-text-accent);
+  background: transparent;
+}
+.student-ai form .ai-attach:hover {
+  background: var(--uf-color-navigation-selected);
+}
+.ai-file-action {
+  flex: 1;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+}
+.ai-files {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  text-align: left;
+  list-style: none;
+}
+.student-ai footer .ai-files {
+  max-height: min(28dvh, 192px);
+  overflow-y: auto;
+}
+.ai-files li {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: var(--uf-color-surface-secondary);
+  color: var(--uf-color-text-primary);
+}
+.ai-files li > div {
+  min-width: 0;
+  flex: 1;
+}
+.ai-files li > div > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 14px/20px 'Inter Variable';
+}
+.student-ai .ai-files small {
+  margin: 0;
+}
+.ai-file-preview {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--uf-color-navigation-selected);
+  color: var(--uf-color-text-accent);
+  font: 600 11px/16px 'Inter Variable';
+}
+.student-ai .ai-files button {
+  width: 40px;
+  height: 40px;
+}
+.student-ai .ai-with-files {
+  width: min(320px, 94%);
+  box-sizing: border-box;
+  padding: 8px 8px 24px;
+}

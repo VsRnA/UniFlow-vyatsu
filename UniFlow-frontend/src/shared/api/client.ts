@@ -22,6 +22,7 @@ type ApiEnvelope<T> = {
 
 type ApiRequestOptions = {
   token?: string;
+  idempotencyKey?: string;
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   signal?: AbortSignal;
@@ -29,6 +30,7 @@ type ApiRequestOptions = {
 
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   const headers = new Headers();
+  if (options.idempotencyKey) headers.set("Idempotency-Key", options.idempotencyKey);
   if (options.body !== undefined && !(options.body instanceof FormData)) headers.set('content-type', 'application/json');
   if (options.token) headers.set('authorization', `JWT ${options.token}`);
 

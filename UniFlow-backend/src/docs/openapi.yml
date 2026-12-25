@@ -9,6 +9,16 @@ servers:
 security:
   - JWTToken: []
 paths:
+  /api/study/v1/capabilities:
+    $ref: './rest/paths/study.yml#/getStudyCapabilities'
+  /api/study/v1/materials:
+    $ref: './rest/paths/study.yml#/uploadStudyMaterial'
+  /api/study/v1/summaries:
+    $ref: './rest/paths/study.yml#/createStudySummary'
+  /api/study/v1/summaries/{jobId}:
+    $ref: './rest/paths/study.yml#/getStudySummary'
+  /api/study/v1/summaries/{jobId}/cancel:
+    $ref: './rest/paths/study.yml#/cancelStudySummary'
   /api/users/v1:
     $ref: './rest/paths/user.yml#/v1'
   /api/users/v1/session:

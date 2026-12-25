@@ -140,6 +140,25 @@ function buildMiddlewares(route, openapiRoute, auth) {
     middlewares.push(verifyIntegrationClientToken);
   }
 
+  if (route.noStore) {
+    middlewares.push((_req, res, next) => {
+      res.setHeader('Cache-Control', 'no-store');
+      next();
+    });
+  }
+
+  if (route.streamUpload) {
+    middlewares.push((req, res, next) => {
+      if (!req.is('multipart/form-data') || !req.headers['content-length']) {
+        return res.status(400).json({ error: { code: 'ERR_VALIDATION', message: 'Ожидается multipart-файл с известным размером' } });
+      }
+      if (Number(req.headers['content-length']) > 501_000_000) {
+        return res.status(413).json({ error: { code: 'ERR_VALIDATION', message: 'Слишком большой файл' } });
+      }
+      return next();
+    });
+  }
+
   if (route.upload) {
     middlewares.push(handleFileUpload);
   }
@@ -306,6 +325,8 @@ function buildRequest(req, route) {
       user: req.user,
     },
   };
+
+  if (route.streamUpload) request.stream = req;
 
   if (req.file && route.upload) {
     request.file = {

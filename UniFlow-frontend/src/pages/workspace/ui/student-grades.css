@@ -62,6 +62,40 @@
 .grades-credit-tag, .grades-score-tag { flex: 0 0 auto; padding: 4px 8px; border-radius: 20px; color: #176e46; background: #eff9f3; font-size: 11px; line-height: 16px; }
 .grades-arrow { color: #4f51e0; font-size: 20px; line-height: 24px; }
 .grades-score-tag { min-width: 24px; padding: 3px 7px; text-align: center; }
+.grades-result-card { width: 100%; color: inherit; text-align: left; cursor: pointer; transition: background .16s ease, transform .16s ease; }
+.grades-result-card:hover { background: #e7e8ff; transform: translateY(-2px); }
+.grades-subject { cursor: pointer; }
+.grades-subject:hover { background: #f7f7ff; }
+.grades-profile { padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.grades-desktop-header button, .grades-mobile-header button, .grades-semester, .grades-filter-button, .grades-tabs button { cursor: pointer; }
+.grades-filter-button { min-width: 0; }
+select.grades-filter-button { appearance: none; }
+.grades-empty { margin: 18px 0; color: #777b89; font-size: 13px; }
+.grades-popover-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 20px; background: rgb(19 22 40 / 42%); }
+.grades-popover { width: min(440px, 100%); padding: 20px; border-radius: 20px; background: #fff; box-shadow: 0 20px 60px rgb(22 26 48 / 24%); }
+.grades-popover > header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.grades-popover h2 { margin: 0; font-size: 18px; line-height: 26px; }
+.grades-popover > header button { width: 32px; height: 32px; border-radius: 50%; color: #4a4e60; background: #f0f1f5; font-size: 24px; line-height: 24px; cursor: pointer; }
+.grades-popover > button:not(.grades-detail-action) { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: space-between; padding: 0 12px; border-radius: 10px; text-align: left; cursor: pointer; }
+.grades-popover > button.is-selected { color: #4f51e0; background: #f0f1ff; }
+.grades-filter-sheet > label { display: grid; gap: 8px; margin: 16px 0; color: #636777; font-size: 12px; }
+.grades-filter-sheet select { height: 44px; padding: 0 12px; border: 0; border-radius: 10px; color: #171925; background: #f0f1f5; font: 500 14px/20px Inter, sans-serif; }
+.grades-filter-actions { display: flex; gap: 10px; margin-top: 20px; }
+.grades-filter-actions button { min-height: 44px; flex: 1; border-radius: 10px; cursor: pointer; }
+.grades-filter-actions button:first-child { color: #4f51e0; background: #f0f1ff; }
+.grades-filter-actions button:last-child, .grades-detail-action { color: white; background: #4f51e0; }
+.grades-detail-score { display: flex; align-items: center; gap: 12px; margin: 18px 0; }
+.grades-detail-score .uf-artwork-asset { width: 48px; height: 48px; }
+.grades-detail-score strong { color: #4f51e0; font-size: 28px; }
+.grades-detail p { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.grades-detail > small { color: #636777; }
+.grades-detail-action { width: 100%; min-height: 44px; margin-top: 22px; border-radius: 10px; cursor: pointer; }
+.grades-assistant-dialog > p { color: #636777; font-size: 13px; line-height: 20px; }
+.grades-assistant-reply { padding: 10px 12px; border-radius: 10px; color: #35385e !important; background: #f0f1ff; }
+.grades-assistant-dialog form { display: flex; gap: 8px; margin-top: 18px; }
+.grades-assistant-dialog input { min-width: 0; height: 44px; flex: 1; padding: 0 12px; border: 0; border-radius: 10px; background: #f0f1f5; font: 400 13px/20px Inter, sans-serif; }
+.grades-assistant-dialog form button { padding: 0 14px; border-radius: 10px; color: white; background: #4f51e0; cursor: pointer; }
+.grades-assistant-dialog form button:disabled { opacity: .5; cursor: default; }
 @media (max-width: 820px) {
   .student-grades { min-height: 100dvh; }
   .grades-layout { display: block; min-height: 0; }
@@ -90,6 +124,7 @@
   .grades-recent { height: 234px; overflow: hidden; }
   .grades-result-list { display: flex; width: max-content; gap: 12px; }
   .grades-result-card { width: 206px; height: 164px; padding: 16px; }
+  .grades-result-card:hover { transform: none; }
   .grades-disciplines { min-height: 471px; }
   .grades-disciplines h2 { margin-bottom: 4px; }
   .grades-subject { height: 69px; gap: 12px; }

@@ -133,7 +133,15 @@ export default function StudentHome() {
     : 'profile';
 
   if (destination === 'grades') {
-    return <StudentGrades onNavigate={selectDestination} />;
+    return <StudentGrades
+      onNavigate={selectDestination}
+      onOpenSubject={(subject) => {
+        const course = studyCourses.find((item) => item.name === subject);
+        if (course) setSelectedCourseId(course.id);
+        setDestination('courses');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }}
+    />;
   }
 
   const mobileHeader = <>

@@ -1,4 +1,4 @@
-export type HomeDestination = 'home' | 'schedule' | 'courses' | 'tasks' | 'profile' | 'attendance';
+export type HomeDestination = 'home' | 'schedule' | 'courses' | 'tasks' | 'profile' | 'attendance' | 'grades';
 
 export const demoStudent = {
   name: 'Анна',
@@ -14,7 +14,7 @@ export const demoAssignments = [
 
 export const demoLessons = [
   { time: '12:00', end: '13:30', title: 'Английский язык', description: 'Практика · Соколова Е. А.', place: 'Корпус 1 · ауд. 312', changed: false },
-  { time: '13:50', end: '15:20', title: 'Алгоритмы', description: 'Лекция · Кузнецов И. П.', place: 'Корпус 2 · ауд. 215', changed: true },
+  { time: '13:50', end: '15:20', title: 'Алгоритмы', description: 'Лекция · Кузнецов Д. С.', place: 'Корпус 2 · ауд. 215', changed: true },
 ];
 
 export const demoCourses = [

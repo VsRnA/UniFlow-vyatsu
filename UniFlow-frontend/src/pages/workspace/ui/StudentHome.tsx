@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import {
-  ArrowLeft, ArrowRight, Bell, BookOpen, CalendarDays, Check, ChevronRight,
-  CheckCircle2, Clock3, Home, Menu, Search, Sparkles, TriangleAlert,
-  UserRound, X,
+  ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, ChevronRight,
+  CheckCircle2, Home, Menu, TriangleAlert, UserRound, X,
 } from 'lucide-react';
-import { AnnouncementRow, Artwork, BottomNavigation, CourseCard, CourseHeader, CourseTabs, Mascot, MaterialRow, NavigationAccount, NavigationSidebar, type ArtworkName, type NavigationLink } from '../../../shared/ui';
+import { AnnouncementRow, Artwork, BottomNavigation, CourseCard, CourseHeader, CourseTabs, Mascot, MaterialRow, NavigationSidebar, type ArtworkName, type NavigationLink } from '../../../shared/ui';
 import { demoAssignments, demoCourses, demoLessons, demoStudent, type HomeDestination } from '../model/home';
 import { studyAnnouncements, studyAssignments, studyCourses, studyMaterials, type StudyTab } from '../model/study';
 import './student-home.css';
@@ -16,13 +15,21 @@ const navigation: NavigationLink[] = [
   { id: 'tasks', label: 'Задания', icon: <Check size={20} /> },
   { id: 'profile', label: 'Профиль', icon: <UserRound size={20} /> },
 ];
+const desktopNavigation: NavigationLink[] = [
+  { id: 'home', label: 'Главная', icon: <img src="/design-system/figma-mobile/home-2.svg" alt="" /> },
+  { id: 'schedule', label: 'Расписание', icon: <img src="/design-system/figma-mobile/calendar.svg" alt="" /> },
+  { id: 'courses', label: 'Курсы', icon: <img src="/design-system/figma-mobile/book.svg" alt="" /> },
+  { id: 'tasks', label: 'Задания', icon: <img src="/design-system/figma-mobile/note.svg" alt="" /> },
+  { id: 'attendance', label: 'Посещаемость', icon: <img src="/design-system/figma-mobile/clock.svg" alt="" /> },
+  { id: 'grades', label: 'Оценки и экзамены', icon: <img src="/design-system/figma-mobile/award.svg" alt="" /> },
+];
 const scheduleMobileNavigation = navigation.map((item) => ({
   ...item,
   label: item.id === 'courses' ? 'Учёба' : item.id === 'profile' ? 'Ещё' : item.label,
 }));
 
 const destinationTitles: Record<HomeDestination, string> = {
-  home: 'Главная', schedule: 'Расписание', courses: 'Курсы', tasks: 'Задания', profile: 'Профиль', attendance: 'Посещаемость',
+  home: 'Главная', schedule: 'Расписание', courses: 'Курсы', tasks: 'Задания', profile: 'Профиль', attendance: 'Посещаемость', grades: 'Оценки и экзамены',
 };
 
 function SmallArtwork({ name }: { name: ArtworkName }) {
@@ -61,20 +68,27 @@ export default function StudentHome() {
         role="Student"
         brand="UniFlow"
         selectedId={destination}
-        groups={[{ title: 'Учёба', items: navigation.slice(0, 4) }]}
-        account={<NavigationAccount name={demoStudent.name} role="Student" icon={<span className="student-home__avatar">А</span>} onClick={() => selectDestination('profile')} />}
-        onSelect={selectDestination}
+        groups={[
+          { title: 'Учёба', items: desktopNavigation },
+          { title: 'Университет', items: [
+            { id: 'requests', label: 'Обращения', icon: <img src="/design-system/figma-mobile/message-question.svg" alt="" /> },
+            { id: 'help', label: 'Помощь и FAQ', icon: <img src="/design-system/figma-mobile/info-circle.svg" alt="" /> },
+          ] },
+        ]}
+        account={<button className="student-home__sidebar-settings" type="button" onClick={() => open('Настройки')}><img src="/design-system/figma-mobile/setting-2.svg" alt="" /><span>Настройки</span></button>}
+        onSelect={(id) => id === 'requests' ? open('Обращения') : id === 'help' ? open('Помощь и FAQ') : selectDestination(id)}
         className="student-home__sidebar"
       />
       <main className="student-home__main">
         <header className={`student-home__topbar${selectedCourseId && destination === 'courses' ? ' is-course-detail' : ''}${destination === 'courses' && !selectedCourseId ? ' is-course-list' : ''}`}>
           {destination === 'courses' && !selectedCourseId && <span className="student-study__topbar-title">Учёба</span>}
+          {destination === 'home' && <h1 className="student-home__desktop-title">Главная</h1>}
           <button className="student-home__mobile-brand" onClick={() => selectDestination('home')} aria-label="На главную">UniFlow</button>
           <div className="student-home__top-actions">
-            <button className="student-home__search" onClick={() => open('Поиск по UniFlow')}><Search size={18} /><span>Поиск по UniFlow</span></button>
-            <button className="student-home__assistant-shortcut" onClick={() => open('ИИ-помощник')}><Sparkles size={17} /> ИИ-помощник</button>
-            <button className="student-home__icon-button" aria-label="Уведомления" onClick={() => open('Уведомления')}><Bell size={20} />{!noticeRead && <i />}</button>
-            <button className="student-home__profile-shortcut" onClick={() => selectDestination('profile')}><span className="student-home__avatar">А</span><span><b>{demoStudent.name}</b><small>Студент · {demoStudent.group}</small></span></button>
+            <button className="student-home__search" onClick={() => open('Поиск по UniFlow')}><img src="/design-system/figma-mobile/search-normal.svg" alt="" /><span>Поиск по UniFlow</span></button>
+            <button className="student-home__assistant-shortcut" onClick={() => open('ИИ-помощник')}><Mascot size="s" /> ИИ-помощник</button>
+            <button className="student-home__icon-button" aria-label="Уведомления" onClick={() => open('Уведомления')}><img src="/design-system/figma-mobile/notification-outline.svg" alt="" />{!noticeRead && <i />}</button>
+            <button className="student-home__profile-shortcut" onClick={() => selectDestination('profile')}><img className="student-home__header-avatar" src="/design-system/profile-avatar-reference.png" alt="" /><span><b>{demoStudent.name}</b><small>Студент · {demoStudent.group}</small></span></button>
           </div>
           <button className="student-home__menu" aria-label="Открыть профиль" onClick={() => selectDestination('profile')}><Menu size={21} /></button>
         </header>
@@ -108,7 +122,7 @@ export default function StudentHome() {
                   <div className="student-home__section-heading"><h2>Далее сегодня</h2><button onClick={() => selectDestination('schedule')}>Расписание <ArrowRight size={16} /></button></div>
                   <div className="student-home__lesson-list">
                     {demoLessons.map((lesson) => <button className="student-home__lesson-row" key={lesson.title} onClick={() => open(lesson.title)}>
-                      <span className="student-home__lesson-time"><b>{lesson.time}</b><small>{lesson.end}</small></span><i className={lesson.changed ? 'is-warning' : ''} /><span className="student-home__lesson-copy"><b>{lesson.title}</b><small>{lesson.description}</small><small className={lesson.changed ? 'is-warning-text' : ''}>{lesson.place}{lesson.changed ? ' · Аудитория изменена' : ''}</small></span><ChevronRight size={18} />
+                      <span className="student-home__lesson-time"><b>{lesson.time}</b><small>{lesson.end}</small></span><i className={lesson.changed ? 'is-warning' : ''} /><span className="student-home__lesson-copy"><b>{lesson.title}</b><small>{lesson.description}</small><small className={lesson.changed ? 'is-warning-text' : ''}>{lesson.place}{lesson.changed ? ' · Аудитория изменена' : ''}</small></span><SmallArtwork name={lesson.title === 'Алгоритмы' ? 'algorithms' : 'english'} /><ChevronRight size={18} />
                     </button>)}
                   </div>
                 </section>
@@ -141,7 +155,7 @@ export default function StudentHome() {
                   <div className="student-home__section-heading"><h2>Новое в курсах</h2><button onClick={() => selectDestination('courses')}>Все курсы <ArrowRight size={16} /></button></div>
                   <button className="student-home__course-update-row" onClick={() => open('Английский язык')}><SmallArtwork name="english" /><span><b>Английский язык</b><small>Новый материал · Unit 5</small></span><ArrowRight size={19} /></button>
                 </section>
-                <button className="student-home__ai-promo" onClick={() => open('ИИ-помощник')}><span><b>Нужна помощь с учёбой?</b><small>Обсуди тему или подготовься к экзамену вместе с ИИ-помощником.</small><span className="student-home__promo-action">Спросить помощника <ArrowRight size={15} /></span></span><Mascot size="l" /></button>
+                <button className="student-home__ai-promo" onClick={() => open('ИИ-помощник')}><span><b>ИИ-помощник</b><small>Что нужно сдать сегодня?</small><span className="student-home__promo-action">Спросить</span></span><Mascot size="l" /></button>
               </aside>
             </div>
           </div>
@@ -231,6 +245,7 @@ function DemoDestination({ destination, selectedCourse, studyTab, onStudyTabChan
       : <StudyCourseList onSelectCourse={onSelectCourse} />)}
     {destination === 'tasks' && <div className="student-home__destination-card">{demoAssignments.map((assignment) => <button key={assignment.title} onClick={() => onOpen(assignment.title)}><SmallArtwork name={assignment.artwork} /><span><strong>{assignment.title}</strong><small>{assignment.course} · {assignment.due} в {assignment.time}</small></span><ChevronRight size={18} /></button>)}</div>}
     {destination === 'profile' && <div className="student-home__profile-card"><span className="student-home__avatar">А</span><span><b>{demoStudent.name} Иванова</b><small>Студент · группа {demoStudent.group}</small></span><button onClick={() => onOpen('Настройки профиля')}>Настроить профиль <ArrowRight size={15} /></button></div>}
+    {destination === 'grades' && <div className="student-home__grade-grid"><button className="student-home__grade-card student-home__exam-card" onClick={() => onOpen('Экзамен · Базы данных')}><div><span>Экзамен</span><SmallArtwork name="exam" /></div><strong>26 дек.</strong><b>Базы данных</b><small>10:00 · корпус 1, ауд. 304</small></button><button className="student-home__grade-card" onClick={() => onOpen('Оценка · Лабораторная № 3')}><div><span>Оценка</span><SmallArtwork name="laboratory" /></div><strong>8/10</strong><b>Лабораторная № 3</b><small>Базы данных · 21 дек.</small></button></div>}
     {destination === 'attendance' && <div className="student-home__attendance-card"><CheckCircle2 size={26} /><span><b>Отметка по паре «Базы данных»</b><small>23 декабря · 10:10–11:40 · на проверке преподавателем</small></span><button onClick={onSchedule}>К расписанию <ArrowRight size={15} /></button></div>}
   </section>;
 }

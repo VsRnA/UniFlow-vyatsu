@@ -509,3 +509,10 @@ select.uf-field__input { appearance: none; cursor: pointer; }
 .uf-test-confirmation { display: grid; gap: 6px; padding: 12px; border-radius: var(--uf-radius-control); background: var(--uf-color-background-primary); font-family: var(--uf-font-family); }
 .uf-test-confirmation strong { font-size: 14px; font-weight: 600; line-height: 20px; }
 .uf-test-confirmation div { color: var(--uf-color-text-secondary); font-size: 14px; line-height: 20px; }
+
+.uf-artwork-laboratory__canvas { position: absolute; inset: 15.52% 8.33%; }
+.uf-artwork-laboratory__flask, .uf-artwork-laboratory__terminal { position: absolute; display: block; }
+.uf-artwork-laboratory__flask { inset: 15.52% 43.82% 17.65% 8.33%; }
+.uf-artwork-laboratory__flask img { position: absolute; top: 0; left: 0; transform: scale(.830, .685); transform-origin: top left; }
+.uf-artwork-laboratory__terminal { inset: 43.32% 8.33% 15.52% 36.47%; }
+.uf-artwork-laboratory__terminal img { position: absolute; top: 0; left: 0; transform: scale(.835, .690); transform-origin: top left; }

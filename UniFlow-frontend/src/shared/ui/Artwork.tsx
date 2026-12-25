@@ -25,7 +25,18 @@ const artworkLayers: Record<ArtworkName, string[]> = {
 };
 
 export function Artwork({ name, label, className = '' }: { name: ArtworkName; label?: string; className?: string }) {
-  return <span className={['uf-artwork-asset', `uf-artwork-asset--${name}`, className].filter(Boolean).join(' ')} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+  const classes = ['uf-artwork-asset', `uf-artwork-asset--${name}`, className].filter(Boolean).join(' ');
+
+  if (name === 'laboratory') {
+    return <span className={`${classes} uf-artwork-laboratory`} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+      <span className="uf-artwork-laboratory__canvas">
+        <span className="uf-artwork-laboratory__flask"><img src="/design-system/artwork-lab-flask.svg" alt="" /></span>
+        <span className="uf-artwork-laboratory__terminal"><img src="/design-system/artwork-lab-terminal.svg" alt="" /></span>
+      </span>
+    </span>;
+  }
+
+  return <span className={classes} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
     {artworkLayers[name].map((asset) => <img key={asset} src={`/design-system/${asset}`} alt="" />)}
   </span>;
 }

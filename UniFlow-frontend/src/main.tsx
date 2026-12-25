@@ -29,7 +29,7 @@ function initializeTelegramWebApp() {
   type TelegramHostApp = {
     ready?: () => void;
     expand?: () => void;
-    requestFullscreen?: () => void;
+    requestFullscreen?: () => void | Promise<void>;
     platform?: string;
   };
   const telegram = (window as Window & { Telegram?: { WebApp?: TelegramHostApp } }).Telegram?.WebApp;
@@ -42,11 +42,19 @@ function initializeTelegramWebApp() {
     : window.matchMedia('(pointer: fine)').matches;
   if (isDesktop && telegram.requestFullscreen) {
     telegram.expand?.();
-    telegram.requestFullscreen?.();
+    void Promise.resolve(telegram.requestFullscreen()).catch(() => undefined);
   }
 }
 
+// Render the app before loading or calling host APIs. Telegram's bridge can be
+// unavailable in a desktop client, and a rejected fullscreen request must not
+// prevent React from mounting.
+createRoot(document.getElementById('root')!).render(<App />);
+
 void loadBridge().then(() => {
-  initializeTelegramWebApp();
-  createRoot(document.getElementById('root')!).render(<App />);
+  try {
+    initializeTelegramWebApp();
+  } catch {
+    // WebApp chrome is optional; the application remains usable without it.
+  }
 });

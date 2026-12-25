@@ -29,6 +29,20 @@ v1.listGroupSchedules:
               type: object
               required: [schedules, nextPage, skippedGroups]
               properties:
+                ambiguousGroups:
+                  type: array
+                  items: { type: string }
+                ambiguousSchedules:
+                  type: array
+                  items:
+                    type: object
+                    required: [groupCode, sourceUrls]
+                    properties:
+                      groupCode: { type: string }
+                      sourceUrls:
+                        type: array
+                        minItems: 2
+                        items: { type: string, format: uri }
                 schedules:
                   type: array
                   items:

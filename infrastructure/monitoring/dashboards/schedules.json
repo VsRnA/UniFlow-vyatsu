@@ -1,0 +1,412 @@
+{
+  "title": "UniFlow · Расписание ВятГУ",
+  "uid": "uniflow-schedules",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Последний запуск",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "schedules"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "schedule_import_finished_seconds > 0",
+          "legendFormat": "Время завершения",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeFromNow"
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Принято групп",
+      "type": "stat",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "schedules"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "schedule_import_saved",
+          "legendFormat": "Принято",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Ошибки импорта",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "schedules"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "schedule_import_failed",
+          "legendFormat": "Ошибки",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Спорные PDF",
+      "type": "stat",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "schedules"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "schedule_import_ambiguous",
+          "legendFormat": "Группы",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Итог последнего импорта по группам",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "schedules"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "schedule_import_found",
+          "legendFormat": "Найдено",
+          "instant": false
+        },
+        {
+          "refId": "B",
+          "expr": "schedule_import_saved",
+          "legendFormat": "Принято",
+          "instant": false
+        },
+        {
+          "refId": "C",
+          "expr": "schedule_import_protected",
+          "legendFormat": "Защищено",
+          "instant": false
+        },
+        {
+          "refId": "D",
+          "expr": "schedule_import_failed",
+          "legendFormat": "Ошибки",
+          "instant": false
+        },
+        {
+          "refId": "E",
+          "expr": "schedule_import_retried",
+          "legendFormat": "Повторно",
+          "instant": false
+        },
+        {
+          "refId": "F",
+          "expr": "schedule_import_no_pdf",
+          "legendFormat": "Без PDF",
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "title": "Обработка PDF за 5 минут",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "schedules"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(parser_success_total[5m]))",
+          "legendFormat": "Успешно",
+          "instant": false
+        },
+        {
+          "refId": "B",
+          "expr": "sum(increase(parser_failures_total[5m]))",
+          "legendFormat": "Ошибки",
+          "instant": false
+        },
+        {
+          "refId": "C",
+          "expr": "sum(increase(parser_partial_total[5m]))",
+          "legendFormat": "Неполные",
+          "instant": false
+        },
+        {
+          "refId": "D",
+          "expr": "sum(increase(parser_empty_total[5m]))",
+          "legendFormat": "Пустые",
+          "instant": false
+        },
+        {
+          "refId": "E",
+          "expr": "sum(increase(parser_timeouts_total[5m]))",
+          "legendFormat": "Тайм-ауты",
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "title": "Кеш и загрузка за 5 минут",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "schedules"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(parser_cache_hits_total[5m]))",
+          "legendFormat": "Память",
+          "instant": false
+        },
+        {
+          "refId": "B",
+          "expr": "sum(increase(parser_disk_cache_hits_total[5m]))",
+          "legendFormat": "Диск",
+          "instant": false
+        },
+        {
+          "refId": "C",
+          "expr": "sum(increase(parser_disk_cache_errors_total[5m]))",
+          "legendFormat": "Ошибки кеша",
+          "instant": false
+        },
+        {
+          "refId": "D",
+          "expr": "sum(increase(parser_retries_total[5m]))",
+          "legendFormat": "Повторы загрузки",
+          "instant": false
+        },
+        {
+          "refId": "E",
+          "expr": "sum(increase(parser_warnings_total[5m]))",
+          "legendFormat": "Предупреждения",
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "title": "Состояние сервисов и импорта",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "schedules"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=~\"schedule-.*\"}",
+          "legendFormat": "Доступен {{job}}",
+          "instant": false
+        },
+        {
+          "refId": "B",
+          "expr": "schedule_import_active",
+          "legendFormat": "Выполняется",
+          "instant": false
+        },
+        {
+          "refId": "C",
+          "expr": "schedule_import_completed",
+          "legendFormat": "Последний проход завершён",
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

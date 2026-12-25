@@ -11,10 +11,19 @@ export default {
     handler: async ({ payload }) => {
       const results = await Promise.all(payload.schedules.map(async (schedule) => {
         try {
-          return await scheduleSource.parseGroupSchedule(schedule);
+          const result = await scheduleSource.parseGroupSchedule(schedule);
+          if (result.status === 'SUCCESS') return result;
+          // Older consumers check error before replacing the published range.
+          return {
+            groupCode: schedule.groupCode,
+            status: result.status,
+            error: result.warnings.find(({ code }) => code !== 'CHECK_FIELDS')?.code ?? 'No lessons recognized',
+          };
         } catch (error) {
           return {
             groupCode: schedule.groupCode,
+            status: error.name === 'TimeoutError' ? 'TIMEOUT' : 'FAILED',
+            retryable: error.name === 'TimeoutError' || error.retryable === true,
             error: error.message || 'Schedule parsing failed',
           };
         }

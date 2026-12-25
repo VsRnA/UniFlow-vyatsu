@@ -3,6 +3,11 @@ additionalProperties: false
 required:
   - NATS_TOKEN
 properties:
+  VYATSU_PDF_OVERRIDES:
+    type: string
+    default: '{}'
+  SCHEDULE_CACHE_DIR:
+    type: string
   NATS_HOST:
     type: string
     default: 127.0.0.1

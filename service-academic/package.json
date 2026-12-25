@@ -8,6 +8,7 @@
   "author": "Roman Vasenin",
   "scripts": {
     "start": "node index.js",
+    "test": "node --test",
     "db:migrate": "node infrastructure/db/sequelize/migrator.js up infrastructure/db/sequelize/migrations",
     "db:migrate:undo": "node infrastructure/db/sequelize/migrator.js down infrastructure/db/sequelize/migrations",
     "db:migrate:undo:all": "node infrastructure/db/sequelize/migrator.js reset infrastructure/db/sequelize/migrations",

@@ -7,6 +7,7 @@ export default (schedules) => schedules.map((schedule) => {
     startsAt: record.startsAt,
     endsAt: record.endsAt,
     subject: record.subject,
+    lessonType: record.lessonType ?? null,
     teacher: record.teacher,
     teacherUserId: record.teacherUserId,
     room: record.room,

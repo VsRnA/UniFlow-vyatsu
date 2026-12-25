@@ -10,7 +10,7 @@ PublishedSchedule:
     sourceUrl:
       type: string
       format: uri
-      maxLength: 512
+      maxLength: 255
     from:
       type: string
       format: date
@@ -21,8 +21,24 @@ PublishedSchedule:
 ParsedSchedule:
   type: object
   additionalProperties: false
-  required: [groupCode, sourceUrl, from, to, lessons]
+  required: [groupCode, sourceUrl, from, to, lessons, status, statistics, warnings]
   properties:
+    status: { type: string, enum: [SUCCESS] }
+    statistics:
+      type: object
+      required: [pages, timeSlots, parsedLessons]
+      properties:
+        pages: { type: integer, minimum: 1 }
+        timeSlots: { type: integer, minimum: 1 }
+        parsedLessons: { type: integer, minimum: 1 }
+    warnings:
+      type: array
+      items:
+        type: object
+        required: [code, page]
+        properties:
+          code: { type: string }
+          page: { type: integer, minimum: 1 }
     groupCode:
       type: string
     sourceUrl:
@@ -36,14 +52,17 @@ ParsedSchedule:
       format: date
     lessons:
       type: array
+      minItems: 1
       items:
         $ref: '#/Lesson'
 
 FailedSchedule:
   type: object
   additionalProperties: false
-  required: [groupCode, error]
+  required: [groupCode, error, status]
   properties:
+    status: { type: string, enum: [FAILED, TIMEOUT, EMPTY, PARTIAL] }
+    retryable: { type: boolean }
     groupCode:
       type: string
     error:
@@ -67,10 +86,17 @@ Lesson:
       type: string
       minLength: 1
       maxLength: 255
+    lessonType:
+      type: string
+      nullable: true
+      maxLength: 64
+    subgroup:
+      type: string
+      nullable: true
+      maxLength: 64
     teacher:
       type: string
       nullable: true
-      maxLength: 255
     room:
       type: string
       nullable: true

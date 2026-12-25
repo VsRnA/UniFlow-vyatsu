@@ -8,6 +8,10 @@ required:
   - POSTGRES_PASSWORD
   - POSTGRES_DB
 properties:
+  SCHEDULE_METRICS_PORT:
+    type: integer
+    minimum: 1
+    maximum: 65535
   NATS_HOST:
     type: string
     default: 127.0.0.1

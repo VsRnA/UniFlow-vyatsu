@@ -3,6 +3,7 @@ import nats from '#infrastructure/nats.js';
 import { subscribeNats } from '#infrastructure/natsSubscribe.js';
 import { closeDatabase, connectDatabase } from '#infrastructure/sequelize.js';
 import { runCronTasks, stopCronTasks } from '#infrastructure/cron.js';
+import { startScheduleMetrics } from '#infrastructure/scheduleMetrics.js';
 
 try {
   console.info('Validating config...');
@@ -16,6 +17,7 @@ try {
     console.info('Starting cron tasks...');
     await runCronTasks();
   }
+  const metrics = startScheduleMetrics(config.SCHEDULE_METRICS_PORT);
   console.info(`Academic service connected to NATS at ${config.NATS_HOST}:${config.NATS_PORT}`);
   console.info('Ready!');
 
@@ -23,6 +25,7 @@ try {
   async function shutdown(signal) {
     if (shuttingDown) return;
     shuttingDown = true;
+    metrics?.close();
     console.info(`Academic service shutting down (${signal})`);
     stopCronTasks();
     await Promise.all([

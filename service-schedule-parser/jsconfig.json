@@ -1,6 +1,5 @@
 {
   "compilerOptions": {
-    "baseUrl": "./",
     "paths": {
       "#adapters/*": ["./adapters/*"],
       "#infrastructure/*": ["./infrastructure/*"],

@@ -99,7 +99,11 @@ services:
       NATS_PORT: 4222
       NATS_TOKEN: ${NATS_TOKEN:?Set NATS_TOKEN}
       NATS_QUEUE_NAME: service_schedule_parser
+      VYATSU_PDF_OVERRIDES: ${VYATSU_PDF_OVERRIDES:-}
+      SCHEDULE_CACHE_DIR: /var/cache/schedule-parser
       VYATSU_SCHEDULE_INDEX_URL: ${VYATSU_SCHEDULE_INDEX_URL:-https://old.vyatsu.ru/studentu-1/spravochnaya-informatsiya/raspisanie-zanyatiy-dlya-studentov.html}
+    volumes:
+      - schedule_parser_cache:/var/cache/schedule-parser
     depends_on:
       nats:
         condition: service_healthy
@@ -226,6 +230,7 @@ services:
     restart: unless-stopped
 
 volumes:
+  schedule_parser_cache:
   db_data:
   postgres_data:
   openapi_static:

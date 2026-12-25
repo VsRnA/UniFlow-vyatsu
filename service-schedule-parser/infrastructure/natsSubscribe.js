@@ -23,6 +23,10 @@ async function handleMessage(message, route, operation) {
     const request = decodeRequest(message);
     validateRequest(request, route);
     const data = await operation.handler({ payload: request.payload || {} });
+    if (!route.validateResponse(data)) {
+      console.error('Invalid NATS response', route.subject, route.validateResponse.errors);
+      throw new Error('NATS response validation failed');
+    }
     if (message.reply) message.respond(encodeResponse({ data }));
   } catch (error) {
     console.error(`NATS operation failed for ${route.subject}:`, error);

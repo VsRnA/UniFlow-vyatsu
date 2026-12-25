@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: schedule-parser
+    static_configs:
+      - targets: ["service-schedule-parser:9090"]
+  - job_name: schedule-import
+    static_configs:
+      - targets: ["service-academic:9090"]

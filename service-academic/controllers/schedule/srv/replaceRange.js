@@ -5,6 +5,7 @@ import { rSchedules, rAttendanceSessions } from '#repositories';
 import { ValidationError } from '#errors';
 import assertValidDateRange from '../lib/assertValidDateRange.js';
 import serializeSchedules from '#services/serializeSchedules.js';
+import compareSchedule from '#services/compareSchedule.js';
 
 export default async ({ groupCode, from, to, lessons, fromParser = false }) => {
   assertValidDateRange(from, to);
@@ -29,13 +30,17 @@ export default async ({ groupCode, from, to, lessons, fromParser = false }) => {
     const existing = await rSchedules.list(range, {
       sequelizeOptions: { transaction, lock: transaction.LOCK.UPDATE },
     });
-    if (fromParser && existing.some((entry) => entry.sourceId === 'vyatsu')) {
-      return existing;
-    }
-    if (fromParser && existing.length && lessons.length * 2 <= existing.length) {
-      console.warn('Schedule count dropped by at least 50%', {
-        groupCode, from, to, previous: existing.length, incoming: lessons.length,
-      });
+    if (fromParser) {
+      if (existing.some((entry) => entry.sourceId === 'vyatsu')) {
+        return null;
+      }
+      const comparison = compareSchedule(existing, lessons);
+      if (comparison === 'unchanged') return existing;
+      if (comparison === 'suspicious') {
+        throw new ValidationError(
+          `Подозрительное изменение расписания (${existing.length} → ${lessons.length}). Автозамена отменена`,
+        );
+      }
     }
 
     // Удаление занятия каскадно удаляет журнал. Сохраняем занятия с открытой или закрытой сессией.
@@ -57,5 +62,5 @@ export default async ({ groupCode, from, to, lessons, fromParser = false }) => {
     return [...retained, ...created];
   });
 
-  return serializeSchedules(schedules);
+  return schedules === null ? null : serializeSchedules(schedules);
 };

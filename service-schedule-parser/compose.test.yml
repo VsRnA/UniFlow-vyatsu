@@ -1,0 +1,8 @@
+services:
+  parser-http:
+    build: .
+    command: ["node", "http-test.js"]
+    ports:
+      - "127.0.0.1:3080:3080"
+    environment:
+      VYATSU_SCHEDULE_INDEX_URL: https://old.vyatsu.ru/studentu-1/spravochnaya-informatsiya/raspisanie-zanyatiy-dlya-studentov.html

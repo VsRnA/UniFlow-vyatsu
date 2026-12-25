@@ -1,0 +1,30 @@
+# Optional overlay for docker-compose.yml. Service metrics stay on the Compose network.
+services:
+  service-academic:
+    environment:
+      SCHEDULE_METRICS_PORT: "9090"
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    volumes:
+      - ../infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - schedule_metrics:/prometheus
+
+  grafana:
+    image: grafana/grafana:12.1.1
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/schedules.json
+    ports:
+      - "127.0.0.1:3030:3000"
+    volumes:
+      - ../infrastructure/monitoring/provisioning:/etc/grafana/provisioning:ro
+      - ../infrastructure/monitoring/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+
+volumes:
+  schedule_metrics:

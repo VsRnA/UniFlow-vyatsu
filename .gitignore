@@ -1,6 +1,7 @@
 **/.env
 **/node_modules/
 **/coverage/
+**/.schedule-cache/
 **/logs/
 *.log
 .DS_Store

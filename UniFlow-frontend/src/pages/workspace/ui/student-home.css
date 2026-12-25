@@ -453,3 +453,47 @@
   .student-schedule__days { gap: 2px; }
   .student-schedule__days button { min-height: 54px; }
 }
+
+/* Desktop messengers may host the mini app in a narrow, portrait webview. */
+@media (min-width: 601px) and (max-width: 820px) and (pointer: fine) {
+  .student-home__sidebar { display: flex !important; }
+  .student-home__main { margin-left: 256px; }
+  .student-home__topbar { position: sticky; height: 64px; justify-content: flex-end; padding: 0 16px; }
+  .student-home__mobile-brand, .student-home__menu { display: none !important; }
+  .student-home__top-actions { gap: 4px; }
+  .student-home__top-actions > :not(.student-home__icon-button) { display: none !important; }
+  .student-home__top-actions > .student-home__search { display: inline-flex !important; }
+  .student-home__search { width: 42px; justify-content: center !important; padding: 0 !important; }
+  .student-home__search span { display: none; }
+  .student-home__topbar .student-home__icon-button { width: 42px; }
+  .student-study__topbar-title { display: inline; }
+  .student-home__content { padding: 20px 20px 32px; }
+  .student-home__grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .student-home__day-column, .student-home__study-column { display: contents; }
+  .student-home__hero { order: 1; }
+  .student-home__schedule-alert { order: 2; }
+  .student-home__assignments-section { order: 3; }
+  .student-home__schedule-section { order: 4; }
+  .student-home__grades-section { order: 5; }
+  .student-home__course-update { order: 6; }
+  .student-home__ai-promo { order: 7; }
+  .student-home__news-section { order: 8; }
+  .student-home__bottom-nav { display: none !important; }
+  .student-home__destination { padding: 24px 20px 32px; }
+  .student-home__destination:has(.student-schedule) { padding: 20px 0 32px; }
+  .student-study { padding-bottom: 32px; }
+  .student-study__list-page { padding: 24px 20px 0; }
+  .student-study__list-header { align-items: center; }
+  .student-study__list-header h1 { font-size: 26px; line-height: 34px; }
+  .student-study__semester select { max-width: 150px; font-size: 13px; }
+  .student-study__course-grid { grid-template-columns: 1fr; gap: 12px; }
+  .student-study__course-grid .uf-study-course { min-height: 96px; padding: 14px; border-radius: 20px; }
+  .student-study__course-status { right: 38px; bottom: 10px; left: 14px; }
+  .student-study__course-status > svg { top: -34px; right: -24px; }
+  .student-study__detail-page { margin: 0; }
+  .student-study__nested-header { padding: 0 20px; }
+  .student-study__course-toolbar { margin: 20px 20px 16px; }
+  .student-study__detail-content { grid-template-columns: minmax(0, 1fr); padding: 0 20px 24px; }
+  .student-study__other { order: 2; }
+  .student-home:has(.student-qr__backdrop) .student-home__topbar { display: none !important; }
+}

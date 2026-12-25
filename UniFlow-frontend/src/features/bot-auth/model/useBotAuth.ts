@@ -33,11 +33,6 @@ export function useBotAuth() {
   const [claimBusy, setClaimBusy] = useState(false);
 
   useEffect(() => {
-    if (launch?.provider === 'telegram') {
-      window.Telegram?.WebApp?.ready?.();
-      window.Telegram?.WebApp?.expand?.();
-      window.Telegram?.WebApp?.requestFullscreen?.();
-    }
     if (!launch) return undefined;
     let active = true;
     authenticateBotIdentity({ provider: launch.provider, launchData: launch.launchData })

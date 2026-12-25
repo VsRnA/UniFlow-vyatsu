@@ -25,6 +25,29 @@ async function loadBridge() {
   });
 }
 
+function initializeTelegramWebApp() {
+  type TelegramHostApp = {
+    ready?: () => void;
+    expand?: () => void;
+    requestFullscreen?: () => void;
+    platform?: string;
+    isFullscreen?: boolean;
+    isVersionAtLeast?: (version: string) => boolean;
+  };
+  const telegram = (window as Window & { Telegram?: { WebApp?: TelegramHostApp } }).Telegram?.WebApp;
+  if (!telegram) return;
+
+  telegram.ready?.();
+  const desktopPlatforms = new Set(['tdesktop', 'macos', 'web', 'weba', 'webk']);
+  const isDesktop = desktopPlatforms.has(telegram.platform ?? '') || window.matchMedia('(pointer: fine)').matches;
+  const supportsFullscreen = telegram.isVersionAtLeast?.('8.0') ?? Boolean(telegram.requestFullscreen);
+  if (isDesktop && supportsFullscreen && !telegram.isFullscreen) {
+    telegram.expand?.();
+    telegram.requestFullscreen?.();
+  }
+}
+
 void loadBridge().then(() => {
+  initializeTelegramWebApp();
   createRoot(document.getElementById('root')!).render(<App />);
 });

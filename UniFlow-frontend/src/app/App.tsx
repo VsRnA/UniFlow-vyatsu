@@ -1,5 +1,5 @@
-import SupportInbox from '../pages/workspace/ui/SupportInbox';
+import SupportDesktop from '../pages/workspace/ui/SupportDesktop';
 
 export default function App() {
-  return <SupportInbox />;
+  return <SupportDesktop />;
 }

@@ -1,0 +1,164 @@
+@import 'inter-ui/inter.css';
+
+.support-desktop {
+  display: flex;
+  width: 100%;
+  min-width: 1200px;
+  height: 100svh;
+  min-height: 700px;
+  overflow: hidden;
+  color: #171925;
+  background: #f6f7fa;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: geometricPrecision;
+}
+
+.support-desktop__sidebar.uf-navigation-sidebar {
+  z-index: 1;
+  width: 256px;
+  min-height: 0;
+  height: 100%;
+  flex: 0 0 256px;
+  gap: 16px;
+  padding: 16px 12px;
+}
+.support-desktop__sidebar .uf-navigation-sidebar__brand { margin: 4px 12px 0; }
+.support-desktop__sidebar .uf-navigation-sidebar__caption { margin: -2px 12px 0; }
+.support-desktop__sidebar nav { width: 100%; }
+.support-desktop__sidebar .uf-navigation-sidebar__group + .uf-navigation-sidebar__group { margin-top: 12px; }
+.support-desktop__sidebar .uf-navigation-sidebar__group-title { margin: 0 12px 4px; }
+.support-desktop__sidebar .uf-navigation-item { height: 44px; }
+.support-desktop__sidebar .uf-navigation-sidebar__account { width: 100%; padding-top: 16px; }
+.support-desktop__sidebar .uf-nav-account { padding: 8px 12px; }
+.support-desktop__sidebar .uf-nav-account__icon img { display: block; width: 20px; height: 20px; }
+.support-desktop__more { width: 20px; height: 20px; }
+
+.support-desktop__main { display: flex; min-width: 0; height: 100%; flex: 1; flex-direction: column; }
+.support-desktop__header.uf-navigation-header {
+  z-index: 1;
+  min-height: 72px;
+  height: 72px;
+  flex: 0 0 72px;
+  gap: 12px;
+  padding: 0 32px 0 24px;
+  border-bottom-color: #e3e5ec;
+}
+.support-desktop__header .uf-navigation-header__title { font-size: 22px; line-height: 30px; letter-spacing: -.5px; }
+.support-desktop__header .uf-navigation-header__actions { gap: 12px; }
+.support-desktop__header .uf-navigation-header__search { width: 383px; }
+.support-desktop__search {
+  display: flex;
+  width: 383px;
+  height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: #636777;
+  background: #f0f1f5;
+  font-size: 14px;
+  line-height: 20px;
+}
+.support-desktop__search img { width: 20px; height: 20px; }
+.support-desktop__assistant {
+  display: flex;
+  width: 154px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: #f0f1f5;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.support-desktop__owl { position: relative; display: block; width: 24px; height: 24px; overflow: hidden; }
+.support-desktop__owl img { position: absolute; display: block; max-width: none; }
+.support-desktop__owl img:nth-child(1) { inset: 83.18% 32.71% 8.23%; }
+.support-desktop__owl img:nth-child(2) { inset: 9.09% 8.11% 10%; }
+.support-desktop__owl img:nth-child(3) { inset: 59.55% 31.57% 13.18%; }
+.support-desktop__owl img:nth-child(4) { inset: 57.27% 18.98% 17.73%; }
+.support-desktop__owl img:nth-child(5) { inset: 20.99% 14.31% 37.27%; }
+.support-desktop__owl img:nth-child(6) { inset: 29.55% 24.09% 45.91%; }
+.support-desktop__owl img:nth-child(7) { inset: 49.55% 45.91% 41.36%; }
+.support-desktop__header-end { display: flex; align-items: center; gap: 16px; }
+.support-desktop__notification { display: grid; width: 44px; height: 44px; place-items: center; padding: 0; }
+.support-desktop__notification img { width: 24px; height: 24px; }
+.support-desktop__profile { display: flex; width: 140px; min-width: 140px; align-items: center; gap: 12px; }
+.support-desktop__profile > img { display: block; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.support-desktop__profile > span { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
+.support-desktop__profile strong { font-size: 14px; font-weight: 600; line-height: 20px; }
+.support-desktop__profile small { color: #636777; font-size: 12px; line-height: 16px; }
+
+.support-desktop__content { min-height: 0; flex: 1; overflow: auto; padding: 24px 32px; }
+.support-desktop__content--faq { padding-top: 24px; }
+.support-desktop__columns { display: grid; width: 1120px; grid-template-columns: 754px 350px; align-items: start; gap: 16px; }
+.support-desktop__left-column { display: flex; flex-direction: column; gap: 16px; }
+.support-desktop__card { min-width: 0; padding: 16px; border-radius: 24px; background: #fff; }
+.support-desktop__tickets-card { width: 754px; }
+.support-desktop__active-card { height: 277px; }
+.support-desktop__closed-card { height: 259px; }
+.support-desktop__active-heading { display: flex; height: 52px; align-items: flex-start; gap: 8px; }
+.support-desktop__card-title { display: flex; height: 26px; align-items: flex-start; gap: 8px; }
+.support-desktop__card-title h2 { min-width: 0; margin: 0; font-size: 18px; font-weight: 600; line-height: 26px; letter-spacing: -.15px; }
+.support-desktop__card-title > span { color: #636777; font-size: 14px; font-weight: 500; line-height: 20px; }
+.support-desktop__active-heading .support-desktop__card-title { height: 44px; flex: 0 0 522px; align-items: center; }
+.support-desktop__active-heading .support-desktop__card-title h2 { flex: 1; }
+.support-desktop__primary, .support-desktop__secondary {
+  display: flex;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.support-desktop__primary { width: 192px; flex: 0 0 192px; color: #fff; background: #4f51e0; }
+.support-desktop__secondary { width: 100%; color: #171925; background: #e7e8ff; }
+.support-desktop__ticket, .support-desktop__knowledge-row {
+  display: flex;
+  width: 100%;
+  height: 96px;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  text-align: left;
+}
+.support-desktop__row-icon { display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; border-radius: 12px; background: #f0f1f5; }
+.support-desktop__row-icon img { display: block; width: 20px; height: 20px; }
+.support-desktop__row-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: 4px; }
+.support-desktop__row-copy strong { width: 100%; overflow: hidden; color: #171925; font-size: 16px; font-weight: 600; line-height: 24px; text-overflow: ellipsis; white-space: nowrap; }
+.support-desktop__row-copy small { width: 100%; color: #636777; font-size: 12px; line-height: 16px; }
+.support-desktop__arrow { flex: 0 0 auto; color: #4f51e0; font-size: 18px; font-weight: 600; line-height: 26px; }
+.support-desktop__divider { height: 1px; background: #d3d6e0; }
+.support-desktop__status { display: inline-flex; height: 24px; align-items: center; padding: 4px 6px; border-radius: 999px; font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap; }
+.support-desktop__status--warning { color: #88530d; background: #fff9eb; }
+.support-desktop__status--brand { color: #4f51e0; background: #f1f2ff; }
+.support-desktop__status--success { color: #176e46; background: #eff9f3; }
+.support-desktop__help-card { width: 350px; height: 138px; }
+.support-desktop__help-card > p, .support-desktop__support-card > p { margin: 8px 0; color: #636777; font-size: 14px; line-height: 20px; }
+.support-desktop__help-card .support-desktop__secondary { height: 44px; margin-top: 0; }
+
+.support-desktop__faq-search { width: 1120px; height: 76px; padding: 16px; }
+.support-desktop__faq-input { display: flex; width: 100%; height: 44px; align-items: center; gap: 8px; padding: 0 12px; border-radius: 12px; color: #636777; background: #f0f1f5; font-size: 14px; line-height: 20px; }
+.support-desktop__faq-input img { width: 20px; height: 20px; }
+.support-desktop__faq-columns { margin-top: 16px; }
+.support-desktop__knowledge-card { height: 333px; }
+.support-desktop__knowledge-card .support-desktop__card-title { margin-bottom: 0; }
+.support-desktop__knowledge-row { height: 68px; }
+.support-desktop__knowledge-row .support-desktop__row-copy { gap: 4px; padding-top: 1px; }
+.support-desktop__popular-card { height: 264px; }
+.support-desktop__popular-card .support-desktop__card-title { margin-bottom: 0; }
+.support-desktop__support-card { width: 350px; height: 158px; }
+.support-desktop__support-card > p { margin: 8px 0; }
+.support-desktop__support-card .support-desktop__secondary { height: 44px; margin-top: 0; }
+
+@media (max-width: 1100px) {
+  .support-desktop { min-width: 1000px; }
+  .support-desktop__columns { width: 100%; grid-template-columns: minmax(0, 1fr) 300px; }
+  .support-desktop__tickets-card { width: 100%; }
+}

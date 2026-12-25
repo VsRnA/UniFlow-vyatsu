@@ -95,7 +95,8 @@ async function callTelegramApi(token, method, payload, signal) {
     });
   } catch (error) {
     if (signal?.aborted) throw error;
-    throw new Error(`Telegram API ${method} request failed`);
+    const reason = error.cause?.code ?? error.code ?? error.message;
+    throw new Error(`Telegram API ${method} request failed: ${reason}`);
   }
 
   const result = await response.json().catch(() => null);

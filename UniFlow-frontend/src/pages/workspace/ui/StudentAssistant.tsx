@@ -74,6 +74,19 @@ type Props = {
   onClose: () => void;
 };
 
+function SummaryDownload({ markdown }: { markdown: string }) {
+  function download() {
+    const file = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = 'Конспект.md';
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
+  return <button type="button" onClick={download}>Скачать конспект (.md)</button>;
+}
+
 export function StudentAssistant({ home, mobile, onClose }: Props) {
   const { sessionToken, invalidateSession } = useBotSession();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -239,6 +252,7 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
                     <Markdown skipHtml components={{ img: () => null, a: ({ children }) => <>{children}</> }}>
                       {turn.reply.markdown || ''}
                     </Markdown>
+                    {turn.reply.markdown && <SummaryDownload markdown={turn.reply.markdown} />}
                   </div>
                 ) : (
                   <>

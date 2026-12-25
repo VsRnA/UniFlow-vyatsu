@@ -15,6 +15,9 @@ export function useStudySummary(token: string, invalidate: (message: string) => 
     if (error instanceof ApiError && error.status === 401) {
       invalidate('Сессия истекла. Откройте UniFlow через бота ещё раз.');
     }
+    if (error instanceof ApiError && error.status === 413) {
+      return 'Сервер отклонил загрузку из-за размера файла (HTTP 413). Попробуйте уменьшить файл.';
+    }
     if (error instanceof TypeError) return 'Не удалось связаться с сервисом конспектов.';
     return error instanceof Error ? error.message : 'Не удалось создать конспект.';
   }

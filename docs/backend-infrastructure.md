@@ -128,3 +128,24 @@ Production overlay также выключает внешний порт Integra
 - `/internal/health` и `/internal/metrics` не проксируются API Nginx; production overlay также не публикует напрямую порт Core.
 - NATS, СУБД и S3 требуют настройки секретов через окружение. Значения секретов в документации не приводятся.
 - Состав контейнеров описывает локальный Compose файл. Фактические адреса, секреты, S3 lifecycle политика и production Nginx конфигурация управляются отдельно и этим документом не проверяются.
+
+### HTTP 413 при загрузке материалов
+
+В production файл `NGINX_PROD_CONF` заменяет `infrastructure/nginx/backend.conf`. Проверьте активные конфиги через `sudo nginx -T` на внешнем прокси Timeweb и `nginx -T` внутри api-proxy. В error.log ищите `client intended to send too large body` для POST /api/study/v1/materials.
+
+На каждом уровне в HTTPS server скопируйте действующий location для /api/ со всеми его заголовками, проверками доступа и proxy_pass. Для копии задайте точное совпадение `location = /api/study/v1/materials` и следующие параметры (замените имеющиеся значения). Если proxy_pass содержит путь, сохраните маршрутизацию полного URI загрузки.
+
+```nginx
+client_max_body_size 501m;
+proxy_http_version 1.1;
+proxy_request_buffering off;
+proxy_send_timeout 300s;
+proxy_read_timeout 300s;
+```
+
+Проверьте `nginx -t` и выполните `nginx -s reload` на изменённых узлах. Проверьте публичный маршрут без токена. Ожидается 401 вместо 413, затем проверьте реальное фото в помощнике.
+
+```sh
+head -c 3000000 /dev/zero | curl -sS -o /dev/null -w '%{http_code}\n' \
+  -F 'file=@-;filename=test.jpg;type=image/jpeg' https://app-hs.dcmail.ru/api/study/v1/materials
+```

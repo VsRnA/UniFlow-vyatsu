@@ -128,6 +128,9 @@
   --uf-color-surface-warning: #45351f;
   --uf-color-surface-error: #482734;
   --uf-color-brand-subtle: #303254;
+  --uf-color-brand: #6269f5;
+  --uf-color-brand-hover: #747aff;
+  --uf-color-brand-active: #5359df;
   --uf-color-button-error: var(--uf-color-surface-error);
   --uf-color-text-primary: #f0f1f5;
   --uf-color-text-secondary: #b7bac7;

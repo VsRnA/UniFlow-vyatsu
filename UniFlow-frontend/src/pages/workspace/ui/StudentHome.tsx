@@ -84,12 +84,22 @@ export default function StudentHome() {
             <div className="student-home__grid">
               <section className="student-home__day-column">
                 <section className="student-home__hero">
+                  <div className="student-home__profile-mobile">
+                    <button className="student-home__profile-mobile-account" onClick={() => selectDestination('profile')}>
+                      <img src="/design-system/profile-avatar-reference.png" alt="" />
+                      <span><b>Анна</b><small>ИТ-21 · 23 декабря</small></span>
+                    </button>
+                    <button className="student-home__mobile-assistant" aria-label="ИИ-помощник" onClick={() => open('ИИ-помощник')}><Mascot size="s" /></button>
+                    <button className="student-home__mobile-notifications" aria-label="Уведомления" onClick={() => open('Уведомления')}><img src="/design-system/figma-mobile/notification.svg" alt="" /></button>
+                  </div>
+                  <button className="student-home__mobile-search" onClick={() => open('Поиск по UniFlow')}><img src="/design-system/figma-mobile/search-normal.svg" alt="" /><span>Поиск по UniFlow</span></button>
                   <div className="student-home__greeting"><h1>Привет, {demoStudent.name}!</h1><p>{demoStudent.day} · {demoStudent.group}</p></div>
                   <article className="student-home__current-lesson">
                     <div className="student-home__lesson-state"><span>Идёт сейчас</span><b>13 мин до конца</b></div>
                     <div className="student-home__current-main"><div><h2>Базы данных</h2><p>Смирнова О. В. · Лекция</p></div><SmallArtwork name="database" />
-                      <div className="student-home__time-place"><span><Clock3 size={17} /> 10:30–11:45</span><span><CalendarDays size={17} /> Корпус 1 · ауд. 304</span></div>
+                      <div className="student-home__time-place"><span><small>Время</small><b>10:10–11:40</b></span><span><small>Место</small><b>Корпус 1 · ауд. 304</b></span></div>
                     </div>
+                    <div className="student-home__attendance-row"><span><b>QR-перекличка</b><small>Открыта до 11:40</small></span><button onClick={startQrCheckIn}>Отметиться</button></div>
                     <button className="student-home__lesson-link" onClick={() => selectDestination('schedule')}>Открыть расписание <ArrowRight size={16} /></button>
                   </article>
                 </section>
@@ -154,6 +164,17 @@ export default function StudentHome() {
         />}
       </main>
       <BottomNavigation items={destination === 'schedule' ? scheduleMobileNavigation : navigation} selectedId={destination} onSelect={selectDestination} className="student-home__bottom-nav" />
+      {destination === 'home' && <nav className="student-home__figma-bottom-nav" aria-label="Основная навигация">
+        {[
+          { id: 'home', label: 'Главная', icon: 'home-2.svg' },
+          { id: 'schedule', label: 'Расписание', icon: 'calendar.svg' },
+          { id: 'courses', label: 'Учёба', icon: 'book.svg' },
+          { id: 'tasks', label: 'Задания', icon: 'note.svg' },
+          { id: 'profile', label: 'Ещё', icon: 'more-square.svg' },
+        ].map((item) => <button key={item.id} className={item.id === destination ? 'is-selected' : ''} onClick={() => selectDestination(item.id)}>
+          <img src={`/design-system/figma-mobile/${item.icon}`} alt="" /><span>{item.label}</span>
+        </button>)}
+      </nav>}
 
       {qrActive && <QrExperience
         state={qrState}

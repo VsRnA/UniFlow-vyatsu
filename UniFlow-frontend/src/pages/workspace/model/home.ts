@@ -9,7 +9,7 @@ export const demoStudent = {
 export const demoAssignments = [
   { title: 'Лабораторная № 4', course: 'Базы данных', due: 'Сегодня', time: '23:59', artwork: 'laboratory' as const },
   { title: 'Эссе по английскому', course: 'Английский язык', due: '25 дек.', time: '18:00', artwork: 'essay' as const },
-  { title: 'Практическая работа № 6', course: 'Алгоритмы', due: '28 дек.', time: '23:59', artwork: 'algorithms' as const },
+  { title: 'Практическая № 6', course: 'Алгоритмы', due: '26 дек.', time: '23:59', artwork: 'practice' as const },
 ];
 
 export const demoLessons = [

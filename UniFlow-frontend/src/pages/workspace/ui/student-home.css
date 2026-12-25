@@ -509,6 +509,7 @@
   .student-home__due b { font-size: 14px; line-height: 20px; }
   .student-home__schedule-section { order: 4; height: 235px; padding: 16px; border-radius: 24px; }
   .student-home__figma-bottom-nav { position: fixed; z-index: 20; bottom: 8px; left: 0; display: flex; width: min(100vw, 402px); height: 64px; border-top: 1px solid #e3e5ec; background: #fff; }
+  .student-home__figma-bottom-nav::after { position: absolute; top: 100%; left: 0; width: 100%; height: 8px; background: #fff; content: ''; pointer-events: none; }
   .student-home__figma-bottom-nav button { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 0; color: #636777; }
   .student-home__figma-bottom-nav img { width: 24px; height: 24px; }
   .student-home__figma-bottom-nav span { font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap; }

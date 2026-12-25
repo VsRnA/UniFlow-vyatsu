@@ -61,6 +61,9 @@ export default function StudentHome() {
     setQrState('scan');
     setQrActive(true);
   };
+  const mobileSelectedId = ['home', 'schedule', 'courses', 'tasks'].includes(destination)
+    ? destination
+    : 'profile';
 
   return (
     <div className="student-home">
@@ -178,17 +181,17 @@ export default function StudentHome() {
         />}
       </main>
       <BottomNavigation items={destination === 'schedule' ? scheduleMobileNavigation : navigation} selectedId={destination} onSelect={selectDestination} className="student-home__bottom-nav" />
-      {destination === 'home' && <nav className="student-home__figma-bottom-nav" aria-label="Основная навигация">
+      <nav className="student-home__figma-bottom-nav" aria-label="Основная навигация">
         {[
           { id: 'home', label: 'Главная', icon: 'home-2.svg' },
           { id: 'schedule', label: 'Расписание', icon: 'calendar.svg' },
           { id: 'courses', label: 'Учёба', icon: 'book.svg' },
           { id: 'tasks', label: 'Задания', icon: 'note.svg' },
           { id: 'profile', label: 'Ещё', icon: 'more-square.svg' },
-        ].map((item) => <button key={item.id} className={item.id === destination ? 'is-selected' : ''} onClick={() => selectDestination(item.id)}>
+        ].map((item) => <button key={item.id} className={item.id === mobileSelectedId ? 'is-selected' : ''} onClick={() => selectDestination(item.id)}>
           <img src={`/design-system/figma-mobile/${item.icon}`} alt="" /><span>{item.label}</span>
         </button>)}
-      </nav>}
+      </nav>
 
       {qrActive && <QrExperience
         state={qrState}

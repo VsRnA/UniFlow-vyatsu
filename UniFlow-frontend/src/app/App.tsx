@@ -1,5 +1,5 @@
-import StudentHome from '../pages/workspace/ui/StudentHome';
+import SupportInbox from '../pages/workspace/ui/SupportInbox';
 
 export default function App() {
-  return <StudentHome />;
+  return <SupportInbox />;
 }

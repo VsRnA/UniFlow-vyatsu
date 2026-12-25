@@ -20,7 +20,8 @@ export function subscribeNatsRoutes(options) {
 
   return routes.map((route) => {
     const operation = operations[route.operationId];
-    if (!operation?.handler) {
+    const handler = typeof operation === 'function' ? operation : operation?.handler;
+    if (typeof handler !== 'function') {
       throw new Error(`NATS operation not found: ${route.operationId}`);
     }
 
@@ -49,7 +50,7 @@ export function subscribeNatsRoutes(options) {
         const operationMiddlewares = [
           ...middlewares,
           ...routeMiddlewares,
-          ...(operation.middlewares || []),
+          ...(operation?.middlewares || []),
         ];
         for (const middleware of operationMiddlewares) {
           request = await middleware(request, route, operation, {
@@ -59,7 +60,7 @@ export function subscribeNatsRoutes(options) {
         }
         const result = await requestContextStorage.run(
           request.context || {},
-          () => operation.handler(request),
+          () => handler(request),
         );
         await replyOnce({
           data: result,

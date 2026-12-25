@@ -3,10 +3,11 @@ import { connect, JSONCodec } from 'nats';
 const codec = JSONCodec();
 
 export class NatsGateway {
-  constructor({ host, port, token, name, contextHook }) {
+  constructor({ host, port, user, pass, name, contextHook }) {
     this.host = host;
     this.port = port;
-    this.token = token;
+    this.user = user;
+    this.pass = pass;
     this.name = name;
     this.contextHook = contextHook;
     this.connection = undefined;
@@ -17,7 +18,8 @@ export class NatsGateway {
 
     this.connection = await connect({
       servers: `${this.host}:${this.port}`,
-      token: this.token,
+      user: this.user,
+      pass: this.pass,
       name: this.name,
       maxReconnectAttempts: -1,
       reconnectTimeWait: 1000,

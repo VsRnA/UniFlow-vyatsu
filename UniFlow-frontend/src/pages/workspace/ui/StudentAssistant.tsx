@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { chatWithAssistant, type AssistantChatResponse, type AssistantResult } from '../../../shared/api';
+import { useBotSession } from '../../../features/bot-auth';
+import { ApiError, chatWithAssistant, type AssistantChatResponse, type AssistantResult } from '../../../shared/api';
 import { Mascot } from '../../../shared/ui/ContentKit';
 import './student-assistant.css';
 
@@ -64,6 +65,7 @@ type Props = {
 };
 
 export function StudentAssistant({ home, mobile, onClose }: Props) {
+  const { sessionToken, invalidateSession } = useBotSession();
   const dialog = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState('');
   const [question, setQuestion] = useState('');
@@ -91,13 +93,18 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
 
     async function search() {
       try {
-        const response = await chatWithAssistant(question, controller.signal);
+        const response = await chatWithAssistant(sessionToken, question, controller.signal);
         if (controller.signal.aborted) return;
         setAnswer(response);
         setResults(response.results);
         setStatus('answer');
-      } catch {
-        if (!controller.signal.aborted) setStatus('error');
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        if (error instanceof ApiError && error.status === 401 && error.code === 'ERR_UNAUTHORIZED') {
+          invalidateSession('Сессия истекла. Откройте UniFlow через бота ещё раз.');
+          return;
+        }
+        setStatus('error');
       } finally {
         window.clearTimeout(timeout);
       }
@@ -108,7 +115,7 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
       window.clearTimeout(timeout);
       controller.abort();
     };
-  }, [waiting, question]);
+  }, [waiting, question, sessionToken, invalidateSession]);
 
   function submit(message: string) {
     const query = message.trim();

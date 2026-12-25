@@ -1,5 +1,24 @@
+import { BotAuthGate, BotSessionContext, useBotAuth } from '../features/bot-auth';
 import StudentHome from '../pages/workspace/ui/StudentHome';
 
 export default function App() {
-  return <StudentHome />;
+  const { launch, sessionToken, status, error, claimBusy, submitClaim, invalidateSession } = useBotAuth();
+
+  if (status !== 'ready' || !sessionToken) {
+    return (
+      <BotAuthGate
+        launch={launch}
+        status={status}
+        error={error}
+        busy={claimBusy}
+        onClaim={submitClaim}
+      />
+    );
+  }
+
+  return (
+    <BotSessionContext.Provider value={{ sessionToken, invalidateSession }}>
+      <StudentHome />
+    </BotSessionContext.Provider>
+  );
 }

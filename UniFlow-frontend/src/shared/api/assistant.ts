@@ -28,8 +28,7 @@ function isSearchResult(item: unknown): item is AssistantResult {
   }
 }
 
-export async function chatWithAssistant(query: string, signal: AbortSignal): Promise<AssistantChatResponse> {
-  const token = sessionStorage.getItem('uniflow.sessionToken') || undefined;
+export async function chatWithAssistant(token: string, query: string, signal: AbortSignal): Promise<AssistantChatResponse> {
   const payload = await apiRequest<Partial<AssistantChatResponse>>('/assistant/v1/chat', {
     token,
     method: 'POST',

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react';
 import type { ScheduleItem } from '../../../entities/schedule';
 import { dayLabel, shiftDay, weekOf } from '../model/calendar';
-import { academic, useData, type Api, type Session } from '../model/learning';
+import { academic, useAttendance, useData, type Api, type Session } from '../model/learning';
 
 export function useSchedule(api: Api, groupCode: string, day: string) {
   const path = academic + '/schedule?' + new URLSearchParams({ groupCode, ...weekOf(day) });
@@ -11,6 +11,15 @@ export function useSchedule(api: Api, groupCode: string, day: string) {
     const items = await api.get<ScheduleItem[]>(path);
     return items.sort((a, b) => a.date.localeCompare(b.date) || a.startsAt.localeCompare(b.startsAt));
   });
+}
+
+export function useUpcomingExam(api: Api, groupCode: string, day: string, time: string) {
+  const path = academic + '/schedule?' + new URLSearchParams({
+    groupCode, from: day, to: shiftDay(day, 29), kind: 'exam',
+  });
+  const exams = useData(api, groupCode ? path : '', signal => api.get<ScheduleItem[]>(path, signal));
+  return exams?.filter(item => item.date > day || item.endsAt > time)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.startsAt.localeCompare(b.startsAt))[0];
 }
 
 function LessonArt({ subject }: { subject: string }) {
@@ -24,7 +33,8 @@ function LessonArt({ subject }: { subject: string }) {
   </span>;
 }
 
-export function Lessons({ items, currentId, attend }: {
+export function Lessons({ items, currentId, attend, session }: {
+  session?: Session;
   items: ScheduleItem[];
   currentId?: number;
   attend?: () => void;
@@ -47,14 +57,25 @@ export function Lessons({ items, currentId, attend }: {
           <LessonArt subject={item.subject} />
           {item.id === currentId && attend && (
             <div className="student-home__attendance-row">
-              <small>Идёт сейчас</small>
-              <button onClick={attend}>Посещаемость</button>
+              <span>
+                <small className="calendar-current">Идёт сейчас</small>
+                {session && <small>{attendanceLabel(session)}</small>}
+              </span>
+              <button onClick={attend}>{session && !session.mark ? 'Отметиться' : 'Посещаемость'}</button>
             </div>
           )}
         </article>
       ))}
     </div>
   );
+}
+
+function attendanceLabel(session: Session) {
+  if (session.mark) return 'Отметка получена';
+  const until = new Date(session.closesAt).toLocaleTimeString('ru-RU', {
+    timeZone: 'Europe/Kirov', hour: '2-digit', minute: '2-digit',
+  });
+  return 'Открыта до ' + until;
 }
 
 function minutes(value: string) {
@@ -108,8 +129,7 @@ export function Today({
           <div className="student-home__attendance-row">
             <span>
               <b>QR-перекличка</b>
-              {session && <small>{session.mark ? 'Отметка получена' : 'Открыта до ' +
-                new Date(session.closesAt).toLocaleTimeString('ru-RU', { timeZone: 'Europe/Kirov', hour: '2-digit', minute: '2-digit' })}</small>}
+              {session && <small>{attendanceLabel(session)}</small>}
             </span>
             <button onClick={attend}>{session && !session.mark ? 'Отметиться' : 'Посещаемость'}</button>
           </div>
@@ -119,7 +139,65 @@ export function Today({
   );
 }
 
-export function Calendar({ api, group, today, time, attend }: {
+const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+const period = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const heading = new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+
+export function fullDayLabel(date: string) {
+  const label = heading.format(new Date(date));
+  return label[0].toUpperCase() + label.slice(1);
+}
+
+function WeekGrid({ dates, day, items, currentId, openDay, attend }: {
+  dates: string[];
+  day: string;
+  items: ScheduleItem[];
+  currentId?: number;
+  openDay: (date: string) => void;
+  attend: () => void;
+}) {
+  const starts = [...new Set(items.map(item => item.startsAt))];
+  return <div className="student-schedule__week-scroll">
+    <div className="student-schedule__week-grid">
+      <div className="student-schedule__week-header">
+        <span />
+        {dates.map((date, index) => (
+          <button key={date} className={date === day ? 'is-selected' : ''} onClick={() => openDay(date)}>
+            <small>{weekdays[index]}</small><b>{Number(date.slice(-2))}</b>
+          </button>
+        ))}
+      </div>
+      {starts.sort().map(start => {
+        const row = items.filter(item => item.startsAt === start);
+        const sameEnd = row.every(item => item.endsAt === row[0].endsAt);
+        return <div className="student-schedule__week-row" key={start}>
+          <div className="student-schedule__slot-time">
+            {start.slice(0, 5)}{sameEnd && <small>{row[0].endsAt.slice(0, 5)}</small>}
+          </div>
+          {dates.map(date => (
+            <div key={date} className={'student-schedule__week-cell' + (date === day ? ' is-today' : '')}>
+              {row.filter(item => item.date === date).map(item => {
+                const active = item.id === currentId;
+                return <button key={item.id} className={'student-schedule__event' + (active ? ' is-current' : '')}
+                  onClick={active ? attend : () => openDay(date)}>
+                  <span className="student-schedule__event-kind">{active ? 'Идёт сейчас' : item.lessonType}</span>
+                  <span className="student-schedule__event-title">{item.subject}</span>
+                  <span className="student-schedule__event-place">{[item.room, item.subgroup].filter(Boolean).join(' · ')}</span>
+                  <span className="student-schedule__event-teacher">{item.teacher}</span>
+                  {!sameEnd && <small>до {item.endsAt.slice(0, 5)}</small>}
+                </button>;
+              })}
+            </div>
+          ))}
+        </div>;
+      })}
+      {!items.length && <p>На этой неделе занятий нет</p>}
+    </div>
+  </div>;
+}
+
+export function Calendar({ api, group, today, time, attend, exams }: {
+  exams: () => void;
   api: Api;
   group: string;
   today: string;
@@ -127,70 +205,69 @@ export function Calendar({ api, group, today, time, attend }: {
   attend: () => void;
 }) {
   const [selected, select] = useState('');
-  const [week, toggle] = useState(false);
+  const [week, toggle] = useState(() => window.innerWidth > 820);
   const day = selected || today;
-  const [exams, showExams] = useState(false);
-  const items = useSchedule(api, exams ? '' : group, day);
+  const items = useSchedule(api, group, day);
   const current = items?.find(item => item.date === today && item.startsAt <= time && time < item.endsAt);
-  const to = shiftDay(day, 29);
-  const path = academic + '/schedule?' + new URLSearchParams({ groupCode: group, from: day, to, kind: 'exam' });
-  const list = useData(api, exams ? path : '', (signal) => api.get<ScheduleItem[]>(path, signal));
-  const step = exams ? 30 : 7;
-  const dates = Array.from({ length: 7 }, (_, i) => shiftDay(weekOf(day).from, i));
-  const days = week ? dates : [day];
-  const period = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const showAttendance = week ? window.innerWidth <= 820 : day === today;
+  const history = useAttendance(api, current && showAttendance ? group : '', time);
+  const session = history?.find(item => item.scheduleId === current?.id && item.state === 'open' && Date.parse(item.closesAt) > Date.now());
+  const { from, to } = weekOf(day);
+  const dates = Array.from({ length: 7 }, (_, i) => shiftDay(from, i));
+  function openDay(date: string) {
+    select(date);
+    toggle(false);
+  }
   return (
     <div className="live-stack live-calendar">
-      <section className="student-home__section live-stack">
+      <section className="student-home__section calendar-controls">
         <div className="live-actions">
           <h2>Расписание</h2>
           <div className="student-schedule__view-switch">
-            {['День', 'Неделя', 'Экзамены'].map((label, index) => {
-              const selected = index === (exams ? 2 : week ? 1 : 0);
-              return <button key={label} aria-pressed={selected} className={selected ? 'is-selected' : ''}
-                onClick={() => { showExams(index === 2); toggle(index === 1); }}>{label}</button>;
-            })}
+            <button aria-pressed={!week} className={!week ? 'is-selected' : ''} onClick={() => toggle(false)}>День</button>
+            <button aria-pressed={week} className={week ? 'is-selected' : ''} onClick={() => toggle(true)}>Неделя</button>
           </div>
         </div>
         <div className="calendar-period">
-          <button aria-label="Назад" onClick={() => select(shiftDay(day, -step))}><ChevronLeft size={16} /></button>
-          <button aria-label="Вперёд" onClick={() => select(shiftDay(day, step))}><ChevronRight size={16} /></button>
-          <b>{period.formatRange(new Date(exams ? day : dates[0]), new Date(exams ? to : dates[6]))}</b>
+          <button aria-label="Предыдущая неделя" onClick={() => select(shiftDay(day, -7))}><ChevronLeft size={16} /></button>
+          <button aria-label="Следующая неделя" onClick={() => select(shiftDay(day, 7))}><ChevronRight size={16} /></button>
+          <b>{period.formatRange(new Date(from), new Date(to))}</b>
+          <label className="calendar-picker">
+            <img src="/design-system/figma-mobile/calendar.svg" alt="" />
+            <input type="date" aria-label="Выбрать дату" value={day} onChange={event => {
+              if (event.target.value) openDay(event.target.value);
+            }} />
+          </label>
           <button onClick={() => select('')}>Сегодня</button>
         </div>
-        {!exams && <div className="calendar-days">
+        <div className={'calendar-days' + (week ? ' is-week' : '')}>
           {dates.map((date, index) => (
-            <button key={date} aria-pressed={day === date} aria-label={dayLabel(date)}
-              onClick={() => { select(date); toggle(false); }}>
-              {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'][index]}
+            <button key={date} aria-pressed={day === date} aria-label={dayLabel(date)} onClick={() => openDay(date)}>
+              {weekdays[index]}
               <b>{Number(date.slice(-2))}</b>
-              {items?.some((item) => item.date === date) && <i />}
+              {items?.some(item => item.date === date) && <i />}
             </button>
           ))}
-        </div>}
+        </div>
       </section>
-      {exams ? (
-        <>
-          <h2>Экзамены · {dayLabel(day)} — {dayLabel(to)}</h2>
-          {!list && !api.error && <p>Загрузка экзаменов…</p>}
-          {list?.length === 0 && <p>На этот период экзамены не опубликованы</p>}
-          {list?.map((exam) => (
-            <section className="student-home__section" key={exam.id}>
-              <h3>{dayLabel(exam.date)}</h3>
-              <Lessons items={[exam]} />
-            </section>
-          ))}
-        </>
-      ) : !items ? (
-        <p>Загрузка расписания…</p>
-      ) : (
-        days.map((date) => (
-          <section className="student-home__section" key={date}>
-            <h2>{dayLabel(date)}</h2>
-            <Lessons items={items.filter((item) => item.date === date)} currentId={current?.id} attend={attend} />
-          </section>
-        ))
-      )}
+      {!items ? <p>Загрузка расписания…</p> : <>
+        {week && <WeekGrid dates={dates} day={day} items={items} currentId={current?.id} openDay={openDay} attend={attend} />}
+        <div className={week ? 'live-stack calendar-week-list' : 'live-stack'}>
+          {(week ? dates : [day]).map(date => {
+            const lessons = items.filter(item => item.date === date);
+            const count = lessons.length;
+            const form = new Intl.PluralRules('ru').select(count);
+            return <section className="student-home__section" key={date}>
+              <div className="live-actions">
+                <h2>{fullDayLabel(date)}</h2>
+                <small>{count} {form === 'one' ? 'пара' : form === 'few' ? 'пары' : 'пар'}</small>
+              </div>
+              <Lessons session={session} items={lessons} currentId={current?.id} attend={attend} />
+            </section>;
+          })}
+        </div>
+      </>}
+      <button className="calendar-exams" onClick={exams}>Экзамены →</button>
     </div>
   );
 }

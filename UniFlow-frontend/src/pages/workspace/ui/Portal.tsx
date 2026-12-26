@@ -6,7 +6,7 @@ import './portal.css';
 export type Notification = { id: number; body: string; createdAt: string; readAt: string | null };
 type Result = { id: number; userId: number; subject: string; mark: number; term: string };
 type Attempt = { userId: number; deadline: string; score: number | null };
-type Quiz = {
+export type Quiz = {
   id: number;
   title: string;
   minutes: number;
@@ -346,7 +346,7 @@ function QuizEditor({ api, base }: Pick<Props, 'api' | 'base'>) {
   );
 }
 
-export function Quizzes(props: Props) {
+export function Quizzes(props: Props & { firstQuizId?: number }) {
   const { api, base } = props;
   const [activeTests, setActiveTests] = useState<Record<number, boolean>>({});
   const path = base + 'quizzes';
@@ -359,7 +359,7 @@ export function Quizzes(props: Props) {
     <section className="portal live-stack">
       {props.teacher && <QuizEditor api={api} base={base} />}
       {items.length ? (
-        items.map((quiz) => <QuizCard key={quiz.id} quiz={quiz} {...props} onTestActiveChange={(active) => setActiveTests((current) => current[quiz.id] === active ? current : ({ ...current, [quiz.id]: active }))} />)
+        [...items].sort((a, b) => Number(b.id === props.firstQuizId) - Number(a.id === props.firstQuizId)).map((quiz) => <QuizCard key={quiz.id} quiz={quiz} {...props} onTestActiveChange={(active) => setActiveTests((current) => current[quiz.id] === active ? current : ({ ...current, [quiz.id]: active }))} />)
       ) : (
         <p>Тестов пока нет</p>
       )}

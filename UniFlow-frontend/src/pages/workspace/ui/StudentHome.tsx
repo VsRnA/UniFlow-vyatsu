@@ -1,3 +1,4 @@
+import { StudentTasks, TaskRows } from './StudentTasks';
 import { Channels, RecordBook, Notifications, Quizzes, Threads, type Notification } from './Portal';
 import { useState, useEffect } from 'react';
 import { Home, CalendarDays, BookOpen, Check, UserRound, Search, Bell } from 'lucide-react';
@@ -17,10 +18,10 @@ import {
 } from '../model/learning';
 import { universityTime, dayLabel } from '../model/calendar';
 import type { HomeDestination } from '../model/home';
-import { Today, Calendar, useSchedule } from './LiveSchedule';
+import { Today, Calendar, Lessons, useSchedule } from './LiveSchedule';
 import { StudentAssistant } from './StudentAssistant';
 import { Attendance } from './Attendance';
-import { AssignmentPanel, CoursePanel, CourseSearch, Tasks, Notices } from './Learning';
+import { AssignmentPanel, CoursePanel, CourseSearch, Notices } from './Learning';
 import StudentRecords from './StudentRecords';
 import StudentAccountScreens from './StudentAccountScreens';
 import TeacherScreens from './TeacherScreens';
@@ -64,7 +65,7 @@ const scheduleMobileNavigation = navigation.map((item) => ({
 
 const moreNavigation = scheduleMobileNavigation.map((item) => ({
   ...item,
-  icon: <img alt="" width="24" height="24" src={`/design-system/account/tab-${item.id === 'more' ? 'profile' : item.id}.svg`} />,
+  icon: <img alt="" width="24" height="24" src={item.id === 'more' ? '/design-system/figma-mobile/more-square.svg' : `/design-system/account/tab-${item.id}.svg`} />,
 }));
 
 function Feedback({ api }: { api: Api }) {
@@ -221,6 +222,27 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
       </>
     );
 
+  const dashboard = !taskId && !teacher && membership && ['home', 'schedule', 'tasks'].includes(page);
+  const mobileHeader = mobile && dashboard && (
+    <>
+      <div className="student-home__profile-mobile">
+        <button className="student-home__profile-mobile-account" onClick={() => navigate('profile')}>
+          <UserRound size={44} />
+          <span><b>{user.firstName}</b><small>{group} · {dayLabel(day).split(', ').pop()}</small></span>
+        </button>
+        <button className="student-home__mobile-assistant" aria-label="ИИ-помощник" onClick={() => showAssistant(true)}>
+          <Mascot size="s" />
+        </button>
+        <button className="student-home__mobile-notifications" aria-label="Уведомления" onClick={() => navigate('notices')}>
+          <Bell size={22} />{!!unread && <i />}
+        </button>
+      </div>
+      <button className="student-home__mobile-search" onClick={() => navigate('search')}>
+        <Search size={20} /> Поиск по UniFlow
+      </button>
+    </>
+  );
+
   function content() {
     if (page === 'channels') return <Channels api={api} />;
     if (page === 'grades' || page === 'exams')
@@ -301,7 +323,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
       ) : (
         <p>Загрузка задания…</p>
       );
-    if (page === 'schedule') return <Calendar api={api} group={group} today={day} />;
+    if (page === 'schedule') return <Calendar api={api} group={group} today={day} time={time} attend={() => navigate('attendance')} />;
     if (page === 'attendance')
       return (
         <Attendance
@@ -315,9 +337,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
       );
     if (page === 'tasks')
       return (
-        <section className="surface">
-          <Tasks items={tasks} open={open} />
-        </section>
+        <StudentTasks items={tasks} open={open} tests={() => navigate('quizzes')} />
       );
     if (page === 'courses') {
       if (course)
@@ -330,6 +350,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
       if (!courses) return <p>Загрузка курсов…</p>;
       return <CourseSearch api={api} courses={courses} tasks={tasks} selectCourse={selectCourse} open={open} />;
     }
+    const later = today?.filter((item) => item.endsAt > time).slice(1);
     const upcoming = tasks
       ?.filter(
         (t) =>
@@ -343,12 +364,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
       <div className="student-home__grid">
         <section className="student-home__day-column">
           <section className="student-home__hero">
-            <div className="live-mobile-account">
-              <button onClick={() => navigate('profile')}>
-                <UserRound size={20} /> {name}
-              </button>
-              {chat}
-            </div>
+            {mobileHeader}
             <div className="student-home__greeting">
               <h1>Привет, {user.firstName}!</h1>
               <p>
@@ -356,9 +372,15 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
               </p>
             </div>
             <Today session={active} items={today} time={time} attend={() => navigate('attendance')} />
-            <button onClick={() => navigate('schedule')}>Открыть расписание →</button>
           </section>
-          <section className="student-home__section">
+          <section className="student-home__section student-home__schedule-section">
+            <div className="student-home__section-heading">
+              <h2>Далее сегодня</h2>
+              <button onClick={() => navigate('schedule')}>Расписание</button>
+            </div>
+            {later && (later.length ? <Lessons items={later} /> : <p>Других занятий сегодня нет</p>)}
+          </section>
+          <section className="student-home__section student-home__news-section">
             <div className="student-home__section-heading">
               <h2>Объявления</h2>
               <button onClick={() => navigate('notices')}>Уведомления{unread ? ' · ' + unread : ''}</button>
@@ -367,23 +389,23 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
           </section>
         </section>
         <aside className="student-home__study-column">
-          <section className="student-home__section">
+          <section className="student-home__section student-home__assignments-section">
             <div className="student-home__section-heading">
               <h2>Ближайшие задания</h2>
-              <button onClick={() => navigate('tasks')}>Все задания →</button>
+              <button onClick={() => navigate('tasks')}>Все задания</button>
             </div>
-            <Tasks items={upcoming} open={open} />
+            <TaskRows compact items={upcoming} open={open} />
           </section>
           {!teacher && !!graded?.length && (
-            <section className="student-home__section">
+            <section className="student-home__section student-home__grades-section">
               <div className="student-home__section-heading">
                 <h2>Оценки за работы</h2>
                 <button onClick={() => navigate('grades')}>Все →</button>
               </div>
-              <Tasks items={graded.slice(0, 2)} open={open} />
+              <TaskRows items={graded.slice(0, 2)} open={open} />
             </section>
           )}
-          <section className="student-home__section live-actions">
+          <section className="student-home__section live-actions student-home__ai-promo">
             {chat}
             {portalLinks.slice(0, 3).map((link) => (
               <button key={link.id} onClick={() => navigate(link.id)}>
@@ -495,15 +517,16 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
       <main className="student-home__main">
         <header className="student-home__topbar">
           <h1 className="student-home__desktop-title">{title}</h1>
-          <button className="student-home__icon-action" onClick={() => navigate('search')} aria-label="Поиск"><Search size={18} /></button>
+          <button className="student-home__search" onClick={() => navigate('search')} aria-label="Поиск"><Search size={18} /><span>Поиск по UniFlow</span></button>
           <button className="student-home__icon-action" onClick={() => navigate('notices')} aria-label="Уведомления"><Bell size={18} />{unread ? <span>{unread}</span> : null}</button>
           {chat}
           <button onClick={() => navigate('profile')}>
             {name} · {group}
           </button>
         </header>
-        <div className="student-home__content live-stack">
-          {(page !== 'home' || taskId) && <h1 className="live-mobile-title">{title}</h1>}
+        <div className={`student-home__content live-stack${dashboard ? ' student-dashboard' : ''}`}>
+          {mobileHeader && page !== 'home' && <section className="student-home__hero">{mobileHeader}</section>}
+          {!dashboard && (page !== 'home' || taskId) && <h1 className="live-mobile-title">{title}</h1>}
           {portalLinks.some((link) => link.id === page) && (
             <div className="live-actions">
               <button onClick={() => navigate('profile')}>← Профиль</button>
@@ -526,10 +549,11 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
         {scheduleMobileNavigation.map((item) => (
           <button
             key={item.id}
+            aria-current={page === item.id ? 'page' : undefined}
             className={page === item.id ? 'is-selected' : ''}
             onClick={() => navigate(item.id)}
           >
-            {item.icon}
+            <img alt="" src={item.id === 'more' ? '/design-system/figma-mobile/more-square.svg' : `/design-system/account/tab-${item.id}.svg`} />
             <span>{item.label}</span>
           </button>
         ))}

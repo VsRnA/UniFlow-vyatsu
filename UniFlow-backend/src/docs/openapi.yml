@@ -9,6 +9,30 @@ servers:
 security:
   - JWTToken: []
 paths:
+  /api/portal/v1/channels:
+    $ref: './rest/paths/portal.yml#/channels'
+  /api/portal/v1/groups/{groupId}/results:
+    $ref: './rest/paths/portal.yml#/results'
+  /api/portal/v1/groups/{groupId}/notices:
+    $ref: './rest/paths/portal.yml#/notices'
+  /api/portal/v1/groups/{groupId}/notices/read:
+    $ref: './rest/paths/portal.yml#/notices~1read'
+  /api/portal/v1/groups/{groupId}/quizzes:
+    $ref: './rest/paths/portal.yml#/quizzes'
+  /api/portal/v1/groups/{groupId}/quizzes/start:
+    $ref: './rest/paths/portal.yml#/quizzes~1start'
+  /api/portal/v1/groups/{groupId}/quizzes/answer:
+    $ref: './rest/paths/portal.yml#/quizzes~1answer'
+  /api/portal/v1/groups/{groupId}/quizzes/finish:
+    $ref: './rest/paths/portal.yml#/quizzes~1finish'
+  /api/portal/v1/groups/{groupId}/threads:
+    $ref: './rest/paths/portal.yml#/threads'
+  /api/portal/v1/groups/{groupId}/support:
+    $ref: './rest/paths/portal.yml#/support'
+  /api/portal/v1/groups/{groupId}/appeals:
+    $ref: './rest/paths/portal.yml#/appeals'
+  /api/portal/v1/groups/{groupId}/replies:
+    $ref: './rest/paths/portal.yml#/replies'
   /api/study/v1/capabilities:
     $ref: './rest/paths/study.yml#/getStudyCapabilities'
   /api/study/v1/materials:

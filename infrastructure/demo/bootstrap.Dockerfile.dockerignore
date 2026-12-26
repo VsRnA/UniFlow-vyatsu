@@ -1,0 +1,9 @@
+*
+!UniFlow-backend/
+!service-university/
+!service-integration/schemas/
+!service-academic/services/scheduleEntryKey.js
+!infrastructure/demo/*.mjs
+**/node_modules
+**/.env*
+!UniFlow-frontend/public/favt-lab-3.txt

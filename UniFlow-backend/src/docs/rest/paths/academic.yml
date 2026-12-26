@@ -58,6 +58,10 @@ schedule:
           type: string
           minLength: 1
           maxLength: 64
+      - name: kind
+        in: query
+        description: Вернуть только экзамены
+        schema: { type: string, enum: [exam] }
       - name: from
         in: query
         required: true

@@ -1,6 +1,10 @@
 # Production overlay. Supply an externally managed Nginx TLS config and cert directory.
 # The config must listen on 80/443, redirect HTTP to HTTPS, and proxy /api/ only to app:3001.
 services:
+  test-data:
+    profiles: [disabled]
+    environment:
+      SEED_TEST_DATA: "false"
   nats:
     ports: !reset []
 

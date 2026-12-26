@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Artwork } from '../../../shared/ui';
+import { CalendarDays } from 'lucide-react';
 import type { ScheduleItem } from '../../../entities/schedule';
 import { dayLabel, shiftDay, weekOf } from '../model/calendar';
 import { academic, dateTime, useData, type Api, type Session } from '../model/learning';
@@ -25,7 +25,7 @@ export function Lessons({ items }: { items: ScheduleItem[] }) {
           <i />
           <span className="student-home__lesson-copy">
             <b>{item.subject}</b>
-            <small>{[item.teacher, item.subgroup].filter(Boolean).join(' · ')}</small>
+            <small>{[item.lessonType, item.teacher, item.subgroup].filter(Boolean).join(' · ')}</small>
             <small>{item.room}</small>
           </span>
         </article>
@@ -61,15 +61,7 @@ export function Today({
             <p>{lesson.teacher}</p>
           </div>
           <span className="student-home__artwork">
-            <Artwork
-              name={
-                lesson.subject.includes('Алгоритм')
-                  ? 'algorithms'
-                  : lesson.subject.includes('Англий')
-                    ? 'english'
-                    : 'database'
-              }
-            />
+            <CalendarDays size={48} aria-hidden />
           </span>
           <div className="student-home__time-place">
             <span>
@@ -104,17 +96,37 @@ export function Calendar({ api, group, today }: { api: Api; group: string; today
   const [selected, select] = useState('');
   const [week, toggle] = useState(false);
   const day = selected || today;
-  const items = useSchedule(api, group, day);
+  const [exams, showExams] = useState(false);
+  const items = useSchedule(api, exams ? '' : group, day);
+  const to = shiftDay(day, 29);
+  const path = academic + '/schedule?' + new URLSearchParams({ groupCode: group, from: day, to, kind: 'exam' });
+  const list = useData(api, exams ? path : '', (signal) => api.get<ScheduleItem[]>(path, signal));
+  const step = exams ? 30 : week ? 7 : 1;
   const days = week ? Array.from({ length: 7 }, (_, i) => shiftDay(weekOf(day).from, i)) : [day];
   return (
     <section className="surface">
       <div className="tab-bar">
-        <button onClick={() => select(shiftDay(day, week ? -7 : -1))}>Назад</button>
+        <button onClick={() => select(shiftDay(day, -step))}>Назад</button>
         <button onClick={() => select('')}>Сегодня</button>
-        <button onClick={() => select(shiftDay(day, week ? 7 : 1))}>Вперёд</button>
-        <button onClick={() => toggle(!week)}>{week ? 'На день' : 'На неделю'}</button>
+        <button onClick={() => select(shiftDay(day, step))}>Вперёд</button>
+        {!exams && <button onClick={() => toggle(!week)}>{week ? 'На день' : 'На неделю'}</button>}
+        <button aria-pressed={exams} onClick={() => showExams(!exams)}>
+          {exams ? 'Все занятия' : 'Экзамены'}
+        </button>
       </div>
-      {!items ? (
+      {exams ? (
+        <>
+          <h2>Экзамены · {dayLabel(day)} — {dayLabel(to)}</h2>
+          {!list && !api.error && <p>Загрузка экзаменов…</p>}
+          {list?.length === 0 && <p>На этот период экзамены не опубликованы</p>}
+          {list?.map((exam) => (
+            <section key={exam.id}>
+              <h3>{dayLabel(exam.date)}</h3>
+              <Lessons items={[exam]} />
+            </section>
+          ))}
+        </>
+      ) : !items ? (
         <p>Загрузка расписания…</p>
       ) : (
         days.map((date) => (

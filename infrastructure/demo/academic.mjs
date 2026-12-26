@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import scheduleEntryKey from './services/scheduleEntryKey.js';
 
-const { date, file, ids = {}, preflight, refresh, fixed } = JSON.parse(readFileSync(0, 'utf8'));
+const { date, file, ids = {}, preflight, refresh, fixed, groups, disciplines, upgrade } = JSON.parse(readFileSync(0, 'utf8'));
 const { teacher, anna } = ids;
 const { POSTGRES_USER: user, POSTGRES_PASSWORD: password, POSTGRES_DB: database } = process.env;
 const db = new pg.Client({ host: 'postgres', user, password, database });
@@ -25,9 +25,12 @@ async function ensure(table, key, fields) {
   );
   return result.rows[0].id;
 }
-const names = ['Базы данных', 'Английский язык', 'Алгоритмы'];
-const titles = ['Лабораторная № 4', 'Эссе по английскому', 'Практическая № 6'];
-const group_code = 'ИТ-21';
+const portal = {};
+const names = disciplines ?? ['Базы данных', 'Английский язык', 'Алгоритмы'];
+const titles = groups ? [
+  'Лабораторная № 4', 'Адресация IPv4 и подсети', 'Сравнение алгоритмов сортировки',
+] : ['Лабораторная № 4', 'Эссе по английскому', 'Практическая № 6'];
+const group_code = groups?.[0] ?? 'ИТ-21';
 const at = (offset, hour = 23, minute = 59) =>
   new Date(Date.parse(date + 'T00:00:00+03:00') + ((offset * 24 + hour) * 60 + minute) * 60000);
 try {
@@ -39,8 +42,10 @@ try {
   if (preflight) {
     await db.query('ROLLBACK');
   } else {
-    await seed();
+    if (!upgrade) await seed();
+    if (groups) await seedTeachers();
     await db.query('COMMIT');
+    console.log(JSON.stringify(portal));
   }
 } finally {
   await db.end();
@@ -75,12 +80,12 @@ async function seed() {
         material_type: 'lecture',
         source_url: [
           'https://www.postgresql.org/docs/',
-          'https://learnenglish.britishcouncil.org/',
+          groups ? 'https://www.rfc-editor.org/rfc/rfc1918' : 'https://learnenglish.britishcouncil.org/',
           'https://algs4.cs.princeton.edu/',
         ][i],
       },
     );
-    if (i === 0)
+    if (i === 0 && !groups)
       await ensure(
         'course_materials',
         { course_id, title: 'Пример отчёта' },
@@ -94,7 +99,11 @@ async function seed() {
         },
       );
     const task = {
-      instructions: 'Подготовьте отчёт и приложите файл.',
+      instructions: groups ? [
+        'Составьте запросы с JOIN для ведомости успеваемости. Приложите SQL и результаты.',
+        'Разделите сеть 192.168.10.0/24 на четыре подсети. Укажите маску и диапазон адресов каждой.',
+        'Сравните сортировку вставками и слиянием на массивах из 100, 1000 и 10 000 элементов.',
+      ][i] : 'Подготовьте отчёт и приложите файл.',
       assignment_type: i === 0 ? 'lab' : 'other',
       created_by_user_id: teacher,
       state: 'published',
@@ -110,12 +119,17 @@ async function seed() {
         at(i * 2),
         assignment_id,
       ]);
-    await ensure('assignment_variants', { assignment_id, label: 'Вариант 1' }, { capacity: 5 });
+    const variant_id = await ensure('assignment_variants', { assignment_id, label: 'Вариант 1' }, { capacity: 5 });
     if (i === 0) {
+      if (groups) {
+        await ensure('variant_selections', { assignment_id, user_id: anna }, {
+          variant_id, assigned_by_user_id: anna,
+        });
+      }
       const old = await ensure(
         'assignments',
         { course_id, title: 'Лабораторная № 3' },
-        { ...task, due_at: at(-1) },
+        { ...task, instructions: 'Выберите группы с числом студентов более 20 с помощью GROUP BY и HAVING.', due_at: at(-1) },
       );
       await ensure(
         'submissions',
@@ -126,10 +140,14 @@ async function seed() {
           submitted_at: at(-2, 12),
         },
       );
-      await ensure(
-        'grade_records',
-        { assignment_id: old, user_id: anna },
-        { result_type: 'score', score: 8, comment: 'Хорошая работа', graded_by_user_id: teacher },
+      portal.courseId = Number(course_id);
+      portal.assignmentId = Number(old);
+      portal.gradeId = Number(
+        await ensure(
+          'grade_records',
+          { assignment_id: old, user_id: anna },
+          { result_type: 'score', score: 8, comment: 'Хорошая работа', graded_by_user_id: teacher },
+        ),
       );
     }
     const clock = (n) => (n === 24 ? '23:59:59' : String(n).padStart(2, '0') + ':00:00');
@@ -143,6 +161,10 @@ async function seed() {
       room: ['304', '312', '201'][i],
       teacher_user_id: teacher,
     };
+    if (groups) {
+      lesson.starts_at = ['08:20', '10:10', '12:00'][i];
+      lesson.ends_at = ['09:50', '11:40', '13:30'][i];
+    }
     const source_id = 'demo-' + i;
     if (refresh) {
       // Keep past sessions attached to their original lesson.
@@ -151,7 +173,10 @@ async function seed() {
         [source_id, date],
       );
     }
-    await ensure('schedules', { source_id }, lesson);
+    const lessonId = await ensure('schedules', { source_id }, lesson);
+    await db.query('UPDATE schedules SET lesson_type=$1 WHERE id=$2 AND lesson_type IS NULL', [
+      ['Лекция', 'Практика', 'Экзамен'][i], lessonId,
+    ]);
     if (i === 2) {
       const {
         rows: [row],
@@ -207,4 +232,48 @@ async function seed() {
     { session_id, user_id: anna },
     { state: 'present', changed_by_user_id: teacher },
   );
+  if (!groups) return;
+  const timetable = await db.query(
+    'SELECT source_id AS "externalId", date::text, subject, starts_at AS "startsAt", ends_at AS "endsAt", room, teacher FROM schedules WHERE group_code=$1 AND date=$2 ORDER BY starts_at',
+    [group_code, date],
+  );
+  portal.lessons = timetable.rows;
+  await ensure('attendance_changes', { session_id, user_id: anna }, {
+    state: 'present', changed_by_user_id: teacher, reason: 'Отметка преподавателя',
+  });
+  for (let day = 1; day <= 14; day++) {
+    const next = at(day, 12);
+    if ([0, 6].includes(next.getUTCDay())) continue;
+    const i = day % names.length;
+    await ensure('schedules', { source_id: 'favt-day-' + day }, {
+      group_code, date: next.toISOString().slice(0, 10), starts_at: '10:10', ends_at: '11:40',
+      subject: names[i], teacher: 'Смирнова О. В.', teacher_user_id: teacher,
+      room: ['304', '312', '201'][i], lesson_type: 'Практика',
+    });
+  }
+  for (const [index, group] of groups.slice(1).entries()) {
+    await ensure('schedules', { source_id: 'favt-group-' + index }, {
+      group_code: group, date, starts_at: '13:30', ends_at: '15:00',
+      subject: ['Технологии программирования', 'Защита информации', 'Сети связи', 'Криптография'][index],
+      room: '2-' + (310 + index), lesson_type: 'Лекция',
+    });
+  }
+}
+
+async function seedTeachers() {
+  const teachers = [
+    [ids.sergey, 'Морозов С. А.', 'Технологии программирования'],
+    [ids.elena, 'Лебедева Е. Н.', 'Защита информации'],
+  ];
+  for (const [index, [teacherId, name, subject]] of teachers.entries()) {
+    const group = groups[index + 1];
+    await db.query(
+      `UPDATE schedules SET teacher_user_id=$1, teacher=$2, updated_at=now()
+       WHERE source_id=$3 AND group_code=$4 AND teacher_user_id IS NULL`,
+      [teacherId, name, 'favt-group-' + index, group],
+    );
+    await ensure('course_offerings', { external_id: 'favt-course-' + index }, {
+      group_code: group, name: subject, teacher_user_id: teacherId,
+    });
+  }
 }

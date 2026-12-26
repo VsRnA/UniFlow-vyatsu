@@ -72,6 +72,7 @@ load('service-academic', 'academic.mjs', { date, refresh, preflight: true });
 load('service-university', 'university.mjs', { people });
 const { ids, codes } = JSON.parse(load('app', 'accounts.mjs', { people, reissue: env.DEMO_REISSUE }));
 const file = JSON.parse(load('app', 'file.mjs', {}));
-load('service-academic', 'academic.mjs', { date, ids, file, refresh, fixed });
+const portal = JSON.parse(load('service-academic', 'academic.mjs', { date, ids, file, refresh, fixed }));
+load('app', 'portal.mjs', { date, ids, ...portal });
 load('service-university', 'university.mjs', { ids });
 console.log('Коды для первичной привязки на 24 часа', codes);

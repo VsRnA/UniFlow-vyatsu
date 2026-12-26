@@ -18,6 +18,11 @@
 .student-home__top-actions { display: flex; align-items: center; gap: 12px; }
 .student-home__topbar button { display: inline-flex; height: 44px; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border-radius: 12px; background: transparent; }
 .student-home__topbar button:hover { background: var(--uf-color-surface-secondary); }
+.student-home__topbar .student-home__icon-action { position: relative; width: 40px; padding: 0; }
+.student-home__icon-action > span { position: absolute; top: 2px; right: 0; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #e64956; color: #fff; font-size: 10px; line-height: 16px; }
+.student-home__teacher-actions { position: fixed; z-index: 5; top: 14px; right: 24px; display: flex; align-items: center; gap: 8px; }
+.student-home__teacher-actions > button:not(.live-chat) { display: grid; width: 40px; height: 40px; place-items: center; border: 0; border-radius: 12px; background: var(--uf-color-surface-secondary); color: inherit; }
+@media (max-width: 700px) { .student-home__teacher-actions { top: auto; right: 14px; bottom: 82px; } }
 .student-home__search { width: 220px; justify-content: flex-start !important; color: var(--home-muted) !important; background: var(--uf-color-surface-secondary) !important; font-size: 14px !important; }
 .student-home__assistant-shortcut { background: var(--uf-color-surface-secondary) !important; font-size: 14px !important; }
 .student-home__assistant-shortcut svg { color: var(--uf-color-text-accent); }
@@ -618,7 +623,7 @@
 .live-workspace .student-home__time-place small { display:block; }
 .live-workspace .student-home__section h2 { margin:0; font-size:18px; }
 .live-actions, .live-course, .live-mobile-account button { display:flex; align-items:center; gap:12px; }
-.live-actions { justify-content:space-between; }
+.live-actions { justify-content:space-between; flex-wrap:wrap; }
 .live-course { padding:20px; font-weight:600; }
 .live-course svg { color:var(--home-purple); }
 .live-workspace .assignment-copy strong { font-size:15px; }
@@ -631,3 +636,13 @@
   .live-workspace .student-home__time-place { height:auto; }
   .live-workspace .tab-bar { flex-wrap:wrap; }
 }
+
+.attendance-camera video {
+  display: block;
+  width: min(100%, 420px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: #151721;
+  border-radius: 20px;
+}
+.attendance-camera p { display: flex; align-items: center; gap: 8px; }

@@ -13,7 +13,7 @@ type BotAuthGateProps = {
 };
 
 const channels = { max: 'MAX', vk: 'VK', telegram: 'Telegram' };
-const invalidCode = 'Код неверный или истёк. Проверьте код, полученный от ВятГУ.';
+const invalidCode = 'Код неверный или истёк. Проверьте код, полученный от вуза.';
 
 export default function BotAuthGate({ launch, status, error, busy, onClaim, onContinue }: BotAuthGateProps) {
   const [email, setEmail] = useState('');
@@ -28,7 +28,7 @@ export default function BotAuthGate({ launch, status, error, busy, onClaim, onCo
   function follow(key: string) {
     const url = import.meta.env['VITE_' + key + '_URL'];
     if (url) window.location.assign(url);
-    else setHint('Ссылка не настроена. Обратитесь в поддержку ВятГУ.');
+    else setHint('Ссылка не настроена. Обратитесь в поддержку.');
   }
 
   function content() {
@@ -49,7 +49,7 @@ export default function BotAuthGate({ launch, status, error, busy, onClaim, onCo
           <div>
             <h1>{missingGroup ? 'Группа ещё не найдена' : 'Не удалось войти'}</h1>
             {missingGroup
-              ? 'ВятГУ ещё не передал данные вашей учебной группы. Попробуйте позже или обратитесь в поддержку.'
+              ? 'Вуз ещё не передал данные вашей учебной группы. Попробуйте позже или обратитесь в поддержку.'
               : error}
           </div>
           <div className="bot-actions">
@@ -71,13 +71,13 @@ export default function BotAuthGate({ launch, status, error, busy, onClaim, onCo
               </button>
             ))}
           </div>
-          <p>Для первого входа понадобятся вузовская почта и код от ВятГУ.</p>
+          <p>Для первого входа понадобятся вузовская почта и код от вуза.</p>
         </>
       );
     return (
       <>
         <div>
-          <h1>Привязка аккаунта ВятГУ</h1>Введите вузовскую почту и одноразовый код, выданный ВятГУ.
+          <h1>Привязка аккаунта</h1>Введите вузовскую почту и код, выданный вузом.
         </div>
         <div className="bot-channel">
           {channels[launch.provider]}
@@ -102,11 +102,11 @@ export default function BotAuthGate({ launch, status, error, busy, onClaim, onCo
                 setEmail(event.target.value);
                 setSubmitted(false);
               }}
-              placeholder="name@vyatsu.ru"
+              placeholder="Вузовская почта"
             />
           </label>
           <label>
-            Одноразовый код
+            Код от вуза
             <input
               required
               maxLength={128}
@@ -128,7 +128,7 @@ export default function BotAuthGate({ launch, status, error, busy, onClaim, onCo
             <button
               type="button"
               onClick={() =>
-                setHint('Одноразовый код выдаёт ВятГУ. Если код не получен, обратитесь в поддержку ВятГУ.')
+                setHint('Код выдаёт вуз. Пока он действует, по нему можно подключить и Telegram, и MAX к одному профилю. Никому не передавайте код.')
               }
             >
               Где получить код?
@@ -141,13 +141,13 @@ export default function BotAuthGate({ launch, status, error, busy, onClaim, onCo
   return (
     <main className="bot-entry">
       <header>
-        <strong>UniFlow</strong>Студенческий кабинет ВятГУ
+        <strong>UniFlow</strong>Студенческий кабинет
       </header>
       <section>
         {content()}
         {hint && <p role="status">{hint}</p>}
       </section>
-      {!launch && status === 'claim' && <footer>Проблемы со входом? Обратитесь в поддержку ВятГУ.</footer>}
+      {!launch && status === 'claim' && <footer>Проблемы со входом? Обратитесь в поддержку.</footer>}
     </main>
   );
 }

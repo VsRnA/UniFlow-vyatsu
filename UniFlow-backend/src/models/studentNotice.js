@@ -1,0 +1,31 @@
+export default (sequelize, T) => sequelize.define(
+  'StudentNotice',
+  {
+    id: {
+      type: T.INTEGER.UNSIGNED,
+      allowNull: false,
+      autoIncrement: true,
+      primaryKey: true,
+    },
+    groupId: {
+      type: T.INTEGER.UNSIGNED,
+      allowNull: false,
+    },
+    userId: {
+      type: T.INTEGER.UNSIGNED,
+      allowNull: false,
+    },
+    body: {
+      type: T.TEXT,
+      allowNull: false,
+    },
+    readAt: {
+      type: T.DATE,
+      allowNull: true,
+    },
+  },
+  {
+    tableName: 'student_notices',
+    underscored: true,
+  },
+);

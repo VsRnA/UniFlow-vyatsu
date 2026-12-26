@@ -18,19 +18,23 @@ export default async ({ payload }) => {
       transaction,
       lock: transaction.LOCK.UPDATE,
     });
-    if (!claim || claim.status !== 'active' || !claim.hasActiveMembership) return { error: 'unavailable' };
-    if (claim.usedAt) return { error: 'used' };
-    if (!claim.expiresAt || claim.expiresAt.getTime() <= Date.now()) return { error: 'expired' };
-    if (claim.failedAttempts >= MAX_FAILED_ATTEMPTS) return { error: 'locked' };
-
-    const expected = Buffer.from(claim.verifier || '', 'hex');
-    const matches = expected.length === verifier.length && timingSafeEqual(expected, verifier);
-    if (!matches) {
-      await claim.increment('failedAttempts', { by: 1, transaction });
-      return { error: 'invalid' };
+    if (!claim || claim.status !== 'active' || !claim.hasActiveMembership) {
+      return {
+        error: 'unavailable',
+      };
+    }
+    if (!claim.expiresAt || claim.expiresAt.getTime() <= Date.now()) {
+      return {
+        error: 'expired',
+      };
+    }
+    if (claim.failedAttempts >= MAX_FAILED_ATTEMPTS) {
+      return {
+        error: 'locked',
+      };
     }
 
-    const existingPersonIdentity = await db.ExternalIdentity.findOne({
+    const identities = await db.ExternalIdentity.findAll({
       where: {
         universitySourceId: payload.sourceId,
         universityPersonExternalId: claim.externalPersonId,
@@ -38,6 +42,35 @@ export default async ({ payload }) => {
       transaction,
       lock: transaction.LOCK.UPDATE,
     });
+    const [existingPersonIdentity] = identities;
+    if (identities.some((identity) => identity.userId !== existingPersonIdentity.userId)) {
+      return {
+        error: 'channel_linked',
+      };
+    }
+    const providers = new Set(identities.map((identity) => identity.provider));
+    if (claim.usedAt) {
+      const secondMessenger = (payload.provider === 'telegram' && providers.has('max'))
+        || (payload.provider === 'max' && providers.has('telegram'));
+      if (!secondMessenger || providers.has(payload.provider)) {
+        return {
+          error: 'used',
+        };
+      }
+    }
+
+    const expected = Buffer.from(claim.verifier || '', 'hex');
+    const matches = expected.length === verifier.length && timingSafeEqual(expected, verifier);
+    if (!matches) {
+      await claim.increment('failedAttempts', {
+        by: 1,
+        transaction,
+      });
+      return {
+        error: 'invalid',
+      };
+    }
+
     const existingChannelIdentity = await db.ExternalIdentity.findOne({
       where: {
         provider: payload.provider,
@@ -52,21 +85,47 @@ export default async ({ payload }) => {
         && existingChannelIdentity.userId === existingPersonIdentity.userId
         && existingChannelIdentity.universitySourceId === payload.sourceId
         && existingChannelIdentity.universityPersonExternalId === claim.externalPersonId;
-      if (!alreadyLinkedToPerson) return { error: 'channel_linked' };
-      await claim.update({ usedAt: new Date() }, { transaction });
-      return { userId: existingPersonIdentity.userId };
+      if (!alreadyLinkedToPerson) {
+        return {
+          error: 'channel_linked',
+        };
+      }
+      await claim.update({
+        usedAt: new Date(),
+      }, {
+        transaction,
+      });
+      return {
+        userId: existingPersonIdentity.userId,
+      };
+    }
+
+    if (['telegram', 'max'].includes(payload.provider) && providers.has(payload.provider)) {
+      return {
+        error: 'channel_linked',
+      };
     }
 
     let userId = existingPersonIdentity?.userId;
     if (!userId) {
       const existingUser = await db.User.findOne({
-        where: { email: claim.email },
+        where: {
+          email: claim.email,
+        },
         transaction,
         lock: transaction.LOCK.UPDATE,
       });
-      if (existingUser) return { error: 'email_exists' };
+      if (existingUser) {
+        return {
+          error: 'email_exists',
+        };
+      }
 
-      const userRole = await rUserRoles.get('user', { sequelizeOptions: { transaction } });
+      const userRole = await rUserRoles.get('user', {
+        sequelizeOptions: {
+          transaction,
+        },
+      });
       const user = await db.User.create({
         email: claim.email,
         firstName: claim.firstName,
@@ -74,11 +133,17 @@ export default async ({ payload }) => {
         middleName: claim.middleName,
         passwordHash: null,
         roleId: userRole.id,
-      }, { transaction });
+      }, {
+        transaction,
+      });
       await rUserRoleAssignments.create({
         userId: user.id,
         roleIds: [userRole.id],
-      }, { sequelizeOptions: { transaction } });
+      }, {
+        sequelizeOptions: {
+          transaction,
+        },
+      });
       userId = user.id;
     }
     await db.ExternalIdentity.create({
@@ -89,14 +154,28 @@ export default async ({ payload }) => {
       universitySourceId: payload.sourceId,
       universityPersonExternalId: claim.externalPersonId,
       linkedAt: new Date(),
-    }, { transaction });
+    }, {
+      transaction,
+    });
     await rUniversityEnrollments.linkForPerson({
       sourceId: payload.sourceId,
       externalPersonId: claim.externalPersonId,
       userId,
-    }, { sequelizeOptions: { transaction } });
-    await claim.update({ usedAt: new Date() }, { transaction });
-    return { userId };
+    }, {
+      sequelizeOptions: {
+        transaction,
+      },
+    });
+    if (!claim.usedAt) {
+      await claim.update({
+        usedAt: new Date(),
+      }, {
+        transaction,
+      });
+    }
+    return {
+      userId,
+    };
   });
 
   if (outcome.error === 'unavailable' || outcome.error === 'invalid'
@@ -110,7 +189,9 @@ export default async ({ payload }) => {
     throw new ConflictError('Для этой почты уже существует аккаунт UniFlow');
   }
   if (!outcome.userId) throw new ForbiddenError('Не удалось привязать аккаунт');
-  const token = jwt.sign({ userId: outcome.userId }, config.jwtSecret, {
+  const token = jwt.sign({
+    userId: outcome.userId,
+  }, config.jwtSecret, {
     expiresIn: config.jwtExpiresIn,
   });
   return {

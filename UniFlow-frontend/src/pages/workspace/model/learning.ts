@@ -61,7 +61,7 @@ export function useLearningApi(token: string, expire: (message: string) => void)
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  const get = <T>(path: string) => apiRequest<T>(path, { token });
+  const get = <T>(path: string, signal?: AbortSignal) => apiRequest<T>(path, { token, signal });
   function fail(e: unknown) {
     if (e instanceof ApiError && e.status === 401) expire('Сессия истекла. Откройте приложение через бота.');
     else setError(e instanceof Error ? e.message : 'Ошибка запроса');
@@ -110,21 +110,21 @@ export function useLearningApi(token: string, expire: (message: string) => void)
   };
 }
 export type Api = ReturnType<typeof useLearningApi>;
-export function useData<T>(api: Api, key: string, load: () => Promise<T>) {
+export function useData<T>(api: Api, key: string, load: (signal: AbortSignal) => Promise<T>) {
   const [result, setResult] = useState<{ key: string; value: T; revision: number }>();
   useEffect(() => {
     setResult(undefined);
     if (!key) return;
-    let active = true;
-    load()
+    const controller = new AbortController();
+    load(controller.signal)
       .then((value) => {
-        if (active) setResult({ key, value, revision: api.revision });
+        if (!controller.signal.aborted) setResult({ key, value, revision: api.revision });
       })
       .catch((e) => {
-        if (active) api.fail(e);
+        if (!controller.signal.aborted) api.fail(e);
       });
     return () => {
-      active = false;
+      controller.abort();
     };
   }, [key, api.revision, api.token]);
   return result?.key === key && result.revision === api.revision ? result.value : undefined;
@@ -134,22 +134,31 @@ export function useCourses(api: Api, group: string) {
   return useData(api, key, () => api.get<Course[]>(key));
 }
 export function useTasks(api: Api, courses: Course[] | undefined) {
-  const result = useData(api, courses ? JSON.stringify(courses.map((c) => c.id)) : '', async () => {
-    const lists = await Promise.allSettled(
-      courses!.map((c) => api.get<Assignment[]>(coursesPath + '/' + c.id + '/assignments')),
-    );
-    const failed = lists.filter((result) => result.status === 'rejected');
-    const unauthorized = failed.find(
-      (result) => result.reason instanceof ApiError && result.reason.status === 401,
-    );
-    if (unauthorized) throw unauthorized.reason;
-    const items = lists.flatMap((result, index) =>
-      result.status === 'fulfilled'
-        ? result.value.map((item) => ({ ...item, courseName: courses![index].name }))
-        : [],
-    );
-    return { items: items.sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt)), missing: failed.length };
-  });
+  const result = useData(
+    api,
+    courses ? JSON.stringify(courses.map((c) => [c.id, c.name])) : '',
+    async (signal) => {
+      const items: Assignment[] = [];
+      let missing = 0;
+      const queue = (courses || []).values();
+      async function worker() {
+        for (const course of queue) {
+          signal.throwIfAborted();
+          const path = coursesPath + '/' + course.id + '/assignments';
+          try {
+            const rows = await api.get<Assignment[]>(path, signal);
+            for (const row of rows) items.push({ ...row, courseName: course.name });
+          } catch (error) {
+            if (signal.aborted || (error instanceof ApiError && error.status === 401)) throw error;
+            missing++;
+          }
+        }
+      }
+      await Promise.all(Array.from({ length: 4 }, worker));
+      items.sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt) || a.id - b.id);
+      return { items, missing };
+    },
+  );
   useEffect(() => {
     if (result?.missing)
       api.fail(new Error('Список заданий неполный. Не загружено курсов: ' + result.missing));
@@ -159,6 +168,8 @@ export function useTasks(api: Api, courses: Course[] | undefined) {
 
 export type Session = {
   sessionId: number;
+  markedCount?: number;
+  presentCount?: number;
   scheduleId: number;
   state: string;
   closesAt: string;
@@ -168,7 +179,7 @@ export type Session = {
   subject: string;
 };
 
-export function useAttendance(api: Api, groupCode: string) {
+export function useAttendance(api: Api, groupCode: string, refreshKey = '') {
   const path = academic + '/attendance/history?' + new URLSearchParams({ groupCode, includeOpen: 'true' });
-  return useData(api, groupCode ? path : '', () => api.get<Session[]>(path));
+  return useData(api, groupCode ? path + refreshKey : '', (signal) => api.get<Session[]>(path, signal));
 }

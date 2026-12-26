@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { apiRequest } from '../../../shared/api';
 import type { ScheduleItem } from '../../../entities/schedule';
 import { academic, useData, useAttendance, dateTime, type Api, type Member } from '../model/learning';
+import { AttendanceScanner, ticketPattern } from './AttendanceScanner';
 import { Editor } from './Learning';
 type Ticket = { sessionId: number; token: string; closesAt: string };
 const labels: Record<string, string> = {
@@ -44,6 +45,7 @@ export function Attendance({
   members: Member[];
   userId: number;
 }) {
+  const [scanning, scan] = useState(false);
   const history = useAttendance(api, group);
   const [ticket, setTicket] = useState<Ticket>();
   const [selected, select] = useState<number>();
@@ -63,7 +65,10 @@ export function Attendance({
   async function claim(data: FormData) {
     const file = data.get('photo') as File;
     const code = file.size ? await readCode(file) : String(data.get('code')).trim();
-    const match = /^([1-9]\d*):([A-Za-z0-9_-]{43})$/.exec(code);
+    await claimCode(code);
+  }
+  async function claimCode(code: string) {
+    const match = ticketPattern.exec(code);
     if (!match) throw Error('Укажите код занятия из UniFlow');
     await apiRequest(sessions + match[1] + '/claim', {
       method: 'POST',
@@ -113,7 +118,14 @@ export function Attendance({
             )}
           </>
         ) : (
-          <Editor
+          <>
+          <button type="button" className="primary" disabled={api.busy} onClick={() => scan(!scanning)}>
+            {scanning ? 'Закрыть сканер' : 'Сканировать QR-код'}
+          </button>
+          {scanning ? <AttendanceScanner onTicket={code => {
+            scan(false);
+            void api.run(() => claimCode(code), 'Отметка зарегистрирована');
+          }} /> : <Editor
             title="Отметиться"
             api={api}
             submit={(data) => api.run(() => claim(data), 'Отметка зарегистрирована')}
@@ -126,7 +138,8 @@ export function Attendance({
               Или вставьте код занятия
               <input name="code" autoComplete="off" />
             </label>
-          </Editor>
+          </Editor>}
+          </>
         )}
       </section>
       <div className="section-title">
@@ -182,6 +195,13 @@ export function Attendance({
         </section>
       )}
       <section className="surface history-list">
+        {!teacher && !!history?.[0]?.markedCount && history[0].presentCount !== undefined && (
+          <p>
+            Посещаемость по подтверждённым отметкам за всё время ·{' '}
+            {Math.round((100 * history[0].presentCount) / history[0].markedCount)}% ({history[0].presentCount}{' '}
+            из {history[0].markedCount})
+          </p>
+        )}
         {!history ? (
           <p>Загрузка…</p>
         ) : !history.length ? (

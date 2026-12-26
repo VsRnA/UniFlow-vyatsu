@@ -1,1 +1,18 @@
-export type HomeDestination = 'home' | 'schedule' | 'courses' | 'tasks' | 'profile' | 'attendance' | 'grades';
+export type HomeDestination =
+  | 'home'
+  | 'schedule'
+  | 'courses'
+  | 'tasks'
+  | 'more'
+  | 'channels'
+  | 'profile'
+  | 'attendance'
+  | 'grades'
+  | 'results'
+  | 'quizzes'
+  | 'threads'
+  | 'notices'
+  | 'settings'
+  | 'search'
+  | 'exams'
+  | 'faq';

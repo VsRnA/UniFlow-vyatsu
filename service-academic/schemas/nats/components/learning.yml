@@ -295,6 +295,8 @@ AttendanceHistoryItem:
   type: object
   required: [sessionId, scheduleId, subject, date, startsAt, state, closesAt, mark]
   properties:
+    presentCount: { type: integer, minimum: 0, description: Все подтверждённые присутствия до ограничения истории }
+    markedCount: { type: integer, minimum: 0, description: Все отметки present и absent до ограничения истории }
     sessionId: { type: integer }
     scheduleId: { type: integer }
     subject: { type: string }

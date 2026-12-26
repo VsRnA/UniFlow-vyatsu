@@ -1,4 +1,8 @@
 services:
+  test-data:
+    profiles: [disabled]
+    environment:
+      SEED_TEST_DATA: "false"
   nats:
     ports: !reset []
   frontend:

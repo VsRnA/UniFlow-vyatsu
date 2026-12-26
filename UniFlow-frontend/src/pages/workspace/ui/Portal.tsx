@@ -1,0 +1,522 @@
+import { useEffect, useState } from 'react';
+import { useData, dateTime, type Api, type Course, type Member } from '../model/learning';
+import { apiRequest } from '../../../shared/api';
+import './portal.css';
+
+export type Notification = { id: number; body: string; createdAt: string; readAt: string | null };
+type Result = { id: number; userId: number; subject: string; mark: number; term: string };
+type Attempt = { userId: number; deadline: string; score: number | null };
+type Quiz = {
+  id: number;
+  title: string;
+  minutes: number;
+  total: number;
+  serverTime: string;
+  savedAnswers?: (number | null)[];
+  questions: { prompt: string; choices: string[] }[];
+  attempts: Attempt[];
+};
+export type Thread = {
+  id: number;
+  title: string;
+  userId: number;
+  gradeId: number | null;
+  status: 'open' | 'closed' | 'accepted' | 'rejected';
+  messages: { authorId: number; body: string; createdAt: string }[];
+};
+type Props = {
+  api: Api;
+  base: string;
+  teacher: boolean;
+  userId: number;
+  members?: Member[];
+  courses?: Course[];
+  onTestActiveChange?: (active: boolean) => void;
+};
+const states = { open: 'Открыто', closed: 'Закрыто', accepted: 'Удовлетворена', rejected: 'Отклонена' };
+const person = (members: Member[] | undefined, id: number) => {
+  const m = members?.find((m) => m.userId === id);
+  return m ? m.lastName + ' ' + m.firstName : '№' + id;
+};
+
+export function Notifications({ api, base, items }: { api: Api; base: string; items?: Notification[] }) {
+  const [unreadOnly, filterUnread] = useState(false);
+  if (!items) return api.error ? null : <p>Загрузка…</p>;
+  if (!items.length) return <p>Уведомлений пока нет</p>;
+  const unread = items.filter((item) => !item.readAt);
+  async function readAll() {
+    await api.run(async () => {
+      try {
+        for (const { id } of unread) {
+          await apiRequest(base + 'notices/read', { token: api.token, method: 'POST', body: { id } });
+        }
+      } catch (error) {
+        // Earlier requests may already have changed readAt.
+        api.retry();
+        throw error;
+      }
+    }, 'Все уведомления прочитаны');
+  }
+  return (
+    <>
+      <div className="tab-bar">
+        <button className={!unreadOnly ? 'chosen' : ''} onClick={() => filterUnread(false)}>Все</button>
+        <button className={unreadOnly ? 'chosen' : ''} onClick={() => filterUnread(true)}>Непрочитанные · {unread.length}</button>
+      </div>
+      {unreadOnly && !unread.length && <p>Все уведомления прочитаны</p>}
+      {!!unread.length && <button disabled={api.busy} onClick={readAll}>Прочитать все</button>}
+      {(unreadOnly ? unread : items).map((n) => (
+        <article className="surface live-stack" key={n.id}>
+          <small>
+            {dateTime(n.createdAt)} · {n.readAt ? 'Прочитано' : 'Новое'}
+          </small>
+          <p>{n.body}</p>
+          {!n.readAt && (
+            <button disabled={api.busy} onClick={() => api.save(base + 'notices/read', { id: n.id })}>
+              Отметить прочитанным
+            </button>
+          )}
+        </article>
+      ))}
+    </>
+  );
+}
+
+export function RecordBook({ api, base, teacher, members, courses, userId }: Props) {
+  const path = base + 'results';
+  const rows = useData(api, path, () => api.get<Result[]>(path));
+  const terms = [...new Set(rows?.map((r) => r.term))].sort().reverse();
+  const own = courses?.filter((c) => c.teacherUserId === userId);
+  return (
+    <section className="portal live-stack">
+      {teacher && !!own?.length && members && (
+        <form
+          className="surface"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget);
+            void api.save(path, {
+              userId: Number(f.get('userId')),
+              courseId: Number(f.get('courseId')),
+              term: f.get('term'),
+              mark: Number(f.get('mark')),
+            });
+          }}
+        >
+          <h2>Итог за семестр</h2>
+          <label>
+            Студент
+            <select required name="userId">
+              {members
+                .filter((m) => m.role !== 'teacher')
+                .map((m) => (
+                  <option key={m.userId} value={m.userId}>
+                    {person(members, m.userId)}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <label>
+            Курс
+            <select name="courseId">
+              {own.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Год начала учебного года и семестр
+            <input name="term" placeholder="2026-1" required pattern="20[0-9]{2}-[12]" />
+          </label>
+          <label>
+            Оценка
+            <input name="mark" type="number" min="2" max="5" required />
+          </label>
+          <button disabled={api.busy}>Опубликовать итог</button>
+        </form>
+      )}
+      {!rows && !api.error && <p>Загрузка…</p>}
+      {rows?.length === 0 && <p>Итоговых оценок пока нет</p>}
+      {terms.map((term) => {
+        const results = rows!.filter((r) => r.term === term);
+        const year = Number(term.slice(0, 4));
+        return (
+          <article className="surface live-stack" key={term}>
+            <h2>
+              {year}/{year + 1} · {term.endsWith('1') ? 'Сентябрь — январь' : 'Февраль — август'}
+            </h2>
+            {!teacher && (
+              <strong>
+                Средний балл · {(results.reduce((sum, r) => sum + r.mark, 0) / results.length).toFixed(2)}
+              </strong>
+            )}
+            {results.map((r) => (
+              <p key={r.id}>
+                {teacher && person(members, r.userId) + ' · '}
+                {r.subject} · <strong>{r.mark}</strong>
+              </p>
+            ))}
+          </article>
+        );
+      })}
+    </section>
+  );
+}
+
+function QuizCard({ quiz, api, base, teacher, members, onTestActiveChange }: Props & { quiz: Quiz }) {
+  const attempt = quiz.attempts[0];
+  const [started, setStarted] = useState(() => performance.now());
+  const [elapsed, tick] = useState(0);
+  const [confirmStart, setConfirmStart] = useState(false);
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<number, number>>(() => {
+    const saved: Record<number, number> = {};
+    quiz.savedAnswers?.forEach((value, index) => {
+      if (value !== null) saved[index] = value;
+    });
+    return saved;
+  });
+  const [failedChoice, setFailedChoice] = useState<number>();
+  const complete = quiz.questions.every((_, index) => answers[index] !== undefined);
+  async function choose(choiceIndex: number) {
+    setFailedChoice(undefined);
+    const saved = await api.run(() => apiRequest(base + 'quizzes/answer', {
+      token: api.token,
+      method: 'POST',
+      body: { quizId: quiz.id, questionIndex, choiceIndex },
+    }), '', false);
+    if (saved) setAnswers((current) => ({ ...current, [questionIndex]: choiceIndex }));
+    else setFailedChoice(choiceIndex);
+  }
+  const [showQuestionMap, setShowQuestionMap] = useState(false);
+  const [confirmFinish, setConfirmFinish] = useState(false);
+  const now = Date.parse(quiz.serverTime) + elapsed;
+  const remaining = attempt ? Math.ceil((Date.parse(attempt.deadline) - now) / 1000) : 0;
+  const active = !teacher && attempt?.score === null && remaining > 0 && quiz.questions.length > 0;
+  useEffect(() => {
+    setStarted(performance.now());
+    tick(0);
+  }, [quiz.serverTime]);
+  useEffect(() => {
+    if (!active) return;
+    const timer = setInterval(() => tick(performance.now() - started), 1000);
+    return () => clearInterval(timer);
+  }, [active, started]);
+  useEffect(() => {
+    onTestActiveChange?.(active);
+  }, [active, onTestActiveChange]);
+  return (
+    <article className="surface live-stack quiz-card">
+      <header className="quiz-card__heading">
+        <img className="quiz-card__art" src="/design-system/artwork-exam.svg" alt="" />
+        <div><h2>{quiz.title}</h2><p>Проверка знаний · тест</p></div>
+      </header>
+      <div className="quiz-card__facts">
+        <div><span>Вопросов</span><strong>{quiz.total}</strong></div>
+        <div><span>Время на попытку</span><strong>{quiz.minutes} минут</strong></div>
+        <div><span>Попытки</span><strong>{attempt ? '1 из 1' : '0 из 1'}</strong></div>
+      </div>
+      {teacher ? (
+        quiz.attempts.length ? (
+          quiz.attempts.map((a) => (
+            <p key={a.userId}>
+              {person(members, a.userId)} ·{' '}
+              {a.score === null
+                ? Date.parse(a.deadline) > now
+                  ? 'В процессе'
+                  : 'Время истекло'
+                : a.score + ' из ' + quiz.total}
+            </p>
+          ))
+        ) : (
+          <p className="quiz-card__note">Попыток пока нет</p>
+        )
+      ) : !attempt ? (
+        <>
+          <section className="quiz-card__before">
+            <h3>Перед началом</h3>
+            <p>Таймер идёт даже при выходе. Каждый выбор сохраняется автоматически. К пропущенным вопросам можно вернуться до отправки.</p>
+            <small>Во время теста ИИ-помощник недоступен.</small>
+          </section>
+          <button className="quiz-primary" disabled={api.busy} onClick={() => setConfirmStart(true)}>Начать тест</button>
+          {confirmStart && <div className="quiz-modal-backdrop" role="presentation"><section className="quiz-modal" role="dialog" aria-modal="true" aria-labelledby={`quiz-start-${quiz.id}`}>
+            <h3 id={`quiz-start-${quiz.id}`}>Начать тест?</h3><p>После начала запустится таймер на {quiz.minutes} минут. Попытка одна, завершить её нужно до окончания времени.</p>
+            <button className="quiz-primary" disabled={api.busy} onClick={() => { setConfirmStart(false); void api.save(base + 'quizzes/start', { quizId: quiz.id }, 'POST', 'Попытка начата'); }}>Начать попытку</button>
+            <button className="quiz-secondary" onClick={() => setConfirmStart(false)}>Отмена</button>
+          </section></div>}
+        </>
+      ) : attempt.score !== null ? (
+        <div className="quiz-result"><span>Результат попытки</span><strong>{attempt.score} из {quiz.total}</strong></div>
+      ) : !active ? (
+        <div className="quiz-expired" role="status"><strong>Время истекло</strong><p>Время для отправки ответов закончилось.</p><button className="quiz-secondary" onClick={api.retry}>Обновить</button></div>
+      ) : (
+        <section className="quiz-run">
+          <header className="quiz-run__bar"><strong>Вопрос {questionIndex + 1} из {quiz.questions.length}</strong><button className="quiz-secondary" onClick={() => setShowQuestionMap(!showQuestionMap)}>Все вопросы</button><span className={remaining < 60 ? 'is-urgent' : ''}>{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</span></header>
+          {showQuestionMap && <nav className="quiz-map" aria-label="Все вопросы">{quiz.questions.map((_, index) => <button key={index} className={`${index === questionIndex ? 'is-current' : ''} ${answers[index] !== undefined ? 'is-answered' : ''}`} disabled={api.busy} onClick={() => { setFailedChoice(undefined); setQuestionIndex(index); setShowQuestionMap(false); }}>Вопрос {index + 1}{answers[index] !== undefined ? ' · Отвечен' : ''}</button>)}</nav>}
+          <form onSubmit={(event) => { event.preventDefault(); setFailedChoice(undefined); if (questionIndex < quiz.questions.length - 1) setQuestionIndex((value) => value + 1); else setConfirmFinish(true); }}>
+            <fieldset className="quiz-question"><legend><span>ВОПРОС {questionIndex + 1}</span>{quiz.questions[questionIndex].prompt}</legend>
+              {quiz.questions[questionIndex].choices.map((choice, choiceIndex) => <label className={`quiz-choice ${answers[questionIndex] === choiceIndex ? 'is-selected' : ''}`} key={choiceIndex}><input type="radio" name={`question-${questionIndex}`} value={choiceIndex} checked={answers[questionIndex] === choiceIndex} disabled={api.busy} onChange={() => void choose(choiceIndex)} /><span className="quiz-choice__marker" />{choice}</label>)}
+            </fieldset>
+            <div className="quiz-autosave" role="status">
+              {api.busy ? 'Сохранение…' : failedChoice !== undefined
+                ? <>Ответ не сохранён. <button type="button" onClick={() => void choose(failedChoice)}>Повторить</button></>
+                : answers[questionIndex] !== undefined ? 'Ответ сохранён' : 'Выберите один вариант'}
+            </div>
+            <div className="quiz-run__actions">{questionIndex > 0 && <button className="quiz-secondary" type="button" disabled={api.busy} onClick={() => { setFailedChoice(undefined); setQuestionIndex((value) => value - 1); }}>Назад</button>}<button className="quiz-primary" disabled={api.busy} type="submit">{questionIndex < quiz.questions.length - 1 ? answers[questionIndex] === undefined ? 'Пропустить' : 'Далее' : 'Завершить тест'}</button></div>
+          </form>
+          {confirmFinish && <div className="quiz-modal-backdrop" role="presentation"><section className="quiz-modal" role="dialog" aria-modal="true" aria-labelledby={`quiz-finish-${quiz.id}`}><h3 id={`quiz-finish-${quiz.id}`}>Завершить тест?</h3><p>{Object.keys(answers).length} из {quiz.questions.length} вопросов отвечено. {complete ? 'После отправки изменить ответы нельзя.' : 'Ответьте на оставшиеся вопросы через «Все вопросы».'}</p><button className="quiz-primary" disabled={api.busy || !complete} onClick={() => { setConfirmFinish(false); void api.save(base + 'quizzes/finish', { quizId: quiz.id, answers: quiz.questions.map((_, index) => answers[index]) }, 'POST', 'Тест завершён'); }}>Отправить ответы</button><button className="quiz-secondary" onClick={() => setConfirmFinish(false)}>Вернуться к тесту</button></section></div>}
+        </section>
+      )}
+    </article>
+  );
+}
+
+function QuizEditor({ api, base }: Pick<Props, 'api' | 'base'>) {
+  const [count, setCount] = useState(1);
+  return (
+    <details className="surface">
+      <summary>Создать тест для группы</summary>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const form = e.currentTarget;
+          const fields = new FormData(form);
+          const questions = Array.from({ length: count }, (_, i) => ({
+            prompt: fields.get('prompt' + i),
+            choices: String(fields.get('choices' + i))
+              .split(/\r?\n/)
+              .map((s) => s.trim())
+              .filter(Boolean),
+            correct: Number(fields.get('correct' + i)) - 1,
+          }));
+          if (
+            await api.save(base + 'quizzes', {
+              title: fields.get('title'),
+              minutes: Number(fields.get('minutes')),
+              questions,
+            })
+          ) {
+            form.reset();
+            setCount(1);
+          }
+        }}
+      >
+        <label>
+          Название
+          <input name="title" required maxLength={180} />
+        </label>
+        <label>
+          Время в минутах
+          <input name="minutes" type="number" defaultValue="10" min={1} max={180} required />
+        </label>
+        {Array.from({ length: count }, (_, i) => (
+          <fieldset key={i}>
+            <legend>Вопрос {i + 1}</legend>
+            <label>
+              Формулировка
+              <input name={'prompt' + i} required maxLength={500} />
+            </label>
+            <label>
+              От 2 до 8 вариантов, каждый с новой строки
+              <textarea name={'choices' + i} required />
+            </label>
+            <label>
+              Номер правильного ответа
+              <input name={'correct' + i} type="number" min={1} max={8} required />
+            </label>
+          </fieldset>
+        ))}
+        <div className="live-actions">
+          {count < 50 && (
+            <button type="button" onClick={() => setCount(count + 1)}>
+              Добавить вопрос
+            </button>
+          )}
+          {count > 1 && (
+            <button type="button" onClick={() => setCount(count - 1)}>
+              Удалить последний
+            </button>
+          )}
+        </div>
+        <button disabled={api.busy}>Опубликовать тест</button>
+      </form>
+    </details>
+  );
+}
+
+export function Quizzes(props: Props) {
+  const { api, base } = props;
+  const [activeTests, setActiveTests] = useState<Record<number, boolean>>({});
+  const path = base + 'quizzes';
+  const items = useData(api, path, () => api.get<Quiz[]>(path));
+  useEffect(() => {
+    props.onTestActiveChange?.(Object.values(activeTests).some(Boolean));
+  }, [activeTests, props.onTestActiveChange]);
+  if (!items) return api.error ? null : <p>Загрузка…</p>;
+  return (
+    <section className="portal live-stack">
+      {props.teacher && <QuizEditor api={api} base={base} />}
+      {items.length ? (
+        items.map((quiz) => <QuizCard key={quiz.id} quiz={quiz} {...props} onTestActiveChange={(active) => setActiveTests((current) => current[quiz.id] === active ? current : ({ ...current, [quiz.id]: active }))} />)
+      ) : (
+        <p>Тестов пока нет</p>
+      )}
+    </section>
+  );
+}
+
+export function Appeal({
+  api,
+  base,
+  assignmentId,
+  gradeId,
+  thread,
+}: {
+  thread?: Thread;
+  api: Api;
+  base: string;
+  assignmentId: number;
+  gradeId: number;
+}) {
+  if (thread)
+    return (
+      <p>
+        Апелляция №{thread.id} · {states[thread.status]} · Подробнее в обращениях
+      </p>
+    );
+  return (
+    <details className="portal">
+      <summary>Подать апелляцию</summary>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void api.save(
+            base + 'appeals',
+            { assignmentId, gradeId, body: new FormData(e.currentTarget).get('body') },
+            'POST',
+            'Апелляция зарегистрирована. Ответ появится в разделе «Обращения».',
+          );
+        }}
+      >
+        <label>
+          Основание
+          <textarea name="body" required maxLength={4000} />
+        </label>
+        <button disabled={api.busy}>Отправить преподавателю</button>
+      </form>
+    </details>
+  );
+}
+
+export function Threads({ api, base, teacher, userId, members }: Props) {
+  const path = base + 'threads';
+  const items = useData(api, path, () => api.get<Thread[]>(path));
+  return (
+    <section className="portal live-stack">
+      {!teacher && (
+        <details className="surface">
+          <summary>Написать преподавателям группы</summary>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const form = e.currentTarget;
+              if (await api.save(base + 'support', Object.fromEntries(new FormData(form)))) form.reset();
+            }}
+          >
+            <label>
+              Тема
+              <input name="title" maxLength={180} required />
+            </label>
+            <label>
+              Сообщение
+              <textarea name="body" maxLength={4000} required />
+            </label>
+            <button disabled={api.busy}>Создать обращение</button>
+          </form>
+        </details>
+      )}
+      {!items && !api.error && <p>Загрузка…</p>}
+      {items?.length === 0 && <p>Обращений пока нет</p>}
+      {items?.map((t) => (
+        <article className="surface live-stack" key={t.id}>
+          <small>
+            {t.gradeId ? 'Апелляция по оценке №' + t.gradeId : 'Поддержка'} · {states[t.status]}
+          </small>
+          <h2>
+            №{t.id} · {t.title}
+          </h2>
+          {t.messages.map((m, i) => (
+            <div key={i}>
+              <small>
+                {m.authorId === userId ? 'Вы' : teacher ? person(members, m.authorId) : 'Преподаватель'} ·{' '}
+                {dateTime(m.createdAt)}
+              </small>
+              <p>{m.body}</p>
+            </div>
+          ))}
+          {t.status === 'open' && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const f = new FormData(e.currentTarget);
+                void api.save(base + 'replies', {
+                  threadId: t.id,
+                  body: f.get('body'),
+                  decision: f.get('decision') || undefined,
+                });
+              }}
+            >
+              <label>
+                Ответ
+                <textarea name="body" maxLength={4000} required />
+              </label>
+              {teacher && (
+                <select aria-label="Решение" name="decision">
+                  <option value="">Продолжить переписку</option>
+                  {t.gradeId ? (
+                    <>
+                      <option value="accepted">Удовлетворить апелляцию</option>
+                      <option value="rejected">Отклонить апелляцию</option>
+                    </>
+                  ) : (
+                    <option value="closed">Закрыть обращение</option>
+                  )}
+                </select>
+              )}
+              <button disabled={api.busy}>Отправить</button>
+            </form>
+          )}
+        </article>
+      ))}
+    </section>
+  );
+}
+
+const channelNames = { telegram: 'Telegram', max: 'MAX', vk: 'VK' };
+type Channel = { provider: keyof typeof channelNames; enabled: boolean };
+
+export function Channels({ api }: { api: Api }) {
+  const path = '/portal/v1/channels';
+  const channels = useData(api, path, (signal) => api.get<Channel[]>(path, signal));
+  return (
+    <section className="live-stack">
+      <h3>Каналы уведомлений</h3>
+      {!channels && !api.error && <p>Загрузка каналов…</p>}
+      {channels?.length === 0 && <p>Нет подключённых мессенджеров</p>}
+      {!!channels?.length && <small>Выбор действует для всех групп. Рассылка пока недоступна.</small>}
+      {channels?.map(({ provider, enabled }) => (
+        <label key={provider}>
+          <input
+            type="checkbox"
+            disabled={api.busy}
+            checked={enabled}
+            onChange={() => api.save(path, { provider, enabled: !enabled }, 'PUT', 'Настройки сохранены')}
+          />
+          {' '}{channelNames[provider]}
+        </label>
+      ))}
+    </section>
+  );
+}

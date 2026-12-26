@@ -12,3 +12,15 @@
 **/.agents/
 **/AGENTS*.md
 
+
+# Keep the frontend audit in version control while leaving local Codex data private.
+!/codex/
+/codex/*
+!/codex/figma-audit.md
+!/codex/figma-transitions.tsv
+!/codex/figma-handoff.md
+!/codex/figma-branches.json
+!/codex/audit-auth.md
+!/codex/audit-student.md
+!/codex/audit-teacher.md
+!/codex/audit-results.md

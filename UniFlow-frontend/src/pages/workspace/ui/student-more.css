@@ -33,3 +33,11 @@
   letter-spacing: normal;
   font-synthesis: none;
 }
+.student-more header .more-identity { min-width: 0; }
+.student-more .more-identity > span:last-child, .student-more .more-identity small {
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.student-more .uf-avatar { flex: none; background: var(--uf-color-brand-subtle); color: var(--uf-color-text-accent); }

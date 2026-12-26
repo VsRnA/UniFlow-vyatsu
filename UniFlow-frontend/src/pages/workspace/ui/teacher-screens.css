@@ -28,3 +28,119 @@
 .lesson-grid button{background:white;padding:8px;font-size:13px}
 .lesson-grid input{width:100%;box-sizing:border-box;padding:8px;border:1px solid #d5d9ee;border-radius:8px}
 @media(max-width:760px){.lesson-grid{grid-template-columns:1fr}.teacher-calendar-controls>b{font-size:11px}.teacher-calendar .teacher-calendar-days button{min-width:0;padding:6px 0}.journal-tabs button{font-size:13px;padding:9px}.teacher-content{padding-bottom:124px}}
+
+.teacher-workspace {
+  --teacher-ink: var(--uf-color-text-primary);
+  --teacher-muted: var(--uf-color-text-secondary);
+  --teacher-blue: var(--uf-color-brand, #4f51e0);
+  --teacher-surface: var(--uf-color-surface-primary);
+  --teacher-field: var(--uf-color-surface-secondary);
+  background: var(--uf-color-background-primary);
+  font-family: 'Inter Variable', sans-serif;
+  overflow-wrap: anywhere;
+}
+.teacher-main, .teacher-content, .teacher-home-grid > * { min-width: 0; }
+.teacher-main { flex: 1; }
+.teacher-content { max-width: 1184px; padding: 24px 32px 80px; }
+.teacher-card, .teacher-calendar { padding: 16px; border: 0; border-radius: 24px; box-shadow: none; background: var(--teacher-surface); }
+.teacher-card h2 { margin: 0; font: 600 18px/26px 'Inter Variable', sans-serif; }
+.teacher-topline { color: var(--teacher-ink); padding: 0 32px 0 24px; background: var(--teacher-surface); gap: 12px; }
+.teacher-topline strong { margin-right: auto; font-size: 20px; font-weight: 600; }
+.teacher-topline button { display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0; font-size: 14px; }
+.teacher-topline .teacher-search, .teacher-topline .teacher-chat { padding: 0 12px; background: var(--teacher-field); border-radius: 12px; }
+.teacher-topline .teacher-search { color: var(--teacher-muted); width: min(260px, 23vw); justify-content: flex-start; }
+.teacher-topline .teacher-search img { width: 20px; }
+.teacher-identity > span:first-child { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: var(--teacher-blue); background: var(--uf-color-brand-subtle); }
+.teacher-identity > span:last-child { display: grid; text-align: left; gap: 2px; }
+.teacher-identity small { font-size: 12px; color: var(--teacher-muted); }
+.teacher-tabs { background: var(--teacher-surface); }
+.teacher-tabs .teacher-more, .teacher-popover { display: none; }
+.teacher-support { border-top: 1px solid var(--teacher-line); }
+.teacher-welcome { padding: 20px; border-radius: 24px; color: white; background: linear-gradient(112deg,#6062df,#4747da); }
+.teacher-welcome h1 { margin: 0; font-size: 32px; }
+.teacher-welcome article { margin-top: 12px; padding: 16px; border-radius: 16px; color: var(--teacher-ink); background: var(--teacher-surface); }
+.teacher-welcome article small { color: var(--uf-color-text-success); background: var(--uf-color-surface-success); border-radius: 12px; padding: 4px 8px; }
+.teacher-welcome h2 { margin: 12px 0 4px; font-size: 22px; }
+.teacher-welcome article > span { font-size: 14px; color: var(--teacher-muted); }
+.teacher-welcome article > div { background: var(--teacher-field); margin: 12px 0; padding: 12px; border-radius: 12px; font-size: 14px; }
+.teacher-welcome footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--teacher-line); font-size: 14px; padding-top: 8px; }
+.teacher-welcome button, .review-open { color: white; background: var(--teacher-blue); border-radius: 8px; min-height: 44px; padding: 0 12px; display: grid; place-items: center; font-size: 14px; }
+.review-controls { display: grid; gap: 12px; margin-bottom: 16px; }
+.review-tabs, .review-fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.review-tabs { background: var(--teacher-field); padding: 4px; gap: 0; border-radius: 12px; }
+.review-tabs button { font: 500 14px/20px 'Inter Variable', sans-serif; background: transparent; color: var(--teacher-muted); padding: 4px; min-height: 36px; border-radius: 8px; }
+.review-tabs button[aria-pressed=true] { color: var(--teacher-blue); background: var(--teacher-surface); }
+.review-controls select, .review-controls input, .review-fields > * { min-width: 0; width: 100%; padding: 0 16px; text-align: left; border: none; border-radius: 12px; background: var(--teacher-field); color: var(--teacher-ink); height: 44px; font: 500 16px 'Inter Variable', sans-serif; }
+.review-controls input { height: 56px; }
+.review-list .work-row { display: grid; grid-template-columns: 40px minmax(0,1fr) auto minmax(0,1fr) 148px; gap: 12px; padding: 12px 0 0; color: var(--teacher-ink); background: transparent; }
+.review-list .work-row:first-of-type { border: none; }
+.review-list .work-row time { font-size: 14px; }
+.review-list .work-row b, .review-list .work-row small { white-space: normal; }
+.review-list .work-row b { font-weight: 500; }
+.review-list .work-row .student-home__artwork { width: 40px; height: 40px; border-radius: 12px; background: var(--teacher-field); }
+.review-list .student-home__artwork .uf-artwork-asset { transform: scale(.4167); }
+.review-list .uf-artwork-asset--practice img { inset: 0; margin: auto; }
+@media (min-width:901px) and (max-width:1120px) {
+  .teacher-topline .teacher-chat span:not(.uf-mascot), .teacher-identity span:last-child { display: none; }
+  .teacher-workspace .teacher-home-grid { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width:900px) {
+  .teacher-topline { display: grid; grid-template-columns: minmax(0,1fr) 44px 44px; gap: 12px 8px; height: auto; padding: 16px; background: linear-gradient(112deg,#6062df,#4747da); border: none; border-radius: 0 0 24px 24px; color: white; }
+  .teacher-topline strong, .teacher-topline .teacher-chat > span:last-child, .teacher-support, .teacher-tabs > button:nth-child(5), .teacher-tabs > button:nth-child(6) { display:none; }
+  .teacher-topline .teacher-identity { grid-area: 1 / 1; justify-self: start; font-size: 16px; }
+  .teacher-identity small { color: #e6e7ff; }
+  .teacher-identity > span:first-child { width:44px; height:44px; }
+  .teacher-topline .teacher-chat { padding: 0; background: transparent; }
+  .teacher-topline [aria-label="Уведомления"] img { filter: brightness(0) invert(1); }
+  .teacher-topline .teacher-search { grid-area: 2 / 1 / 3 / -1; width: 100%; }
+  .teacher-tabs { height: calc(64px + env(safe-area-inset-bottom)); padding: 0 0 env(safe-area-inset-bottom); }
+  .teacher-tabs .teacher-more { display: flex; }
+  .teacher-tabs button { flex: 1; padding: 6px 1px; min-width: 0; justify-content: center; font-size: 12px; }
+  .teacher-tabs button span { font-size: 12px; }
+  .teacher-tabs button svg, .teacher-more img { width: 24px; height: 24px; }
+  .teacher-tabs button.is-active { background: transparent; }
+  .teacher-popover { display: grid; position: fixed; z-index: 4; bottom: calc(68px + env(safe-area-inset-bottom)); right: 8px; background: var(--teacher-surface); border: 1px solid var(--teacher-line); box-shadow: 0 4px 20px #0002; border-radius: 16px; padding: 8px; }
+  .teacher-popover button { text-align: left; padding: 12px; }
+  .teacher-content { padding: 16px 0 48px; }
+  .teacher-content .teacher-home-grid { display: grid; gap: 16px; grid-template-columns: minmax(0,1fr); }
+  .teacher-content .teacher-home-grid > * { display: contents; }
+  .teacher-topline:has(+ .teacher-content .teacher-welcome) { border-radius:0; }
+  .teacher-welcome { order: -2; padding: 0 16px 16px; margin-top: -16px; border-radius: 0 0 24px 24px; }
+  .teacher-welcome > div { display: none; }
+  .teacher-welcome article { margin-top: 0; }
+  .teacher-review-queue { order: -1; }
+  .review-fields { grid-template-columns: repeat(2,minmax(0,1fr)); gap:12px 8px; }
+  .review-fields select:last-child, .review-list .work-row > span:nth-child(4), .review-open { grid-column: 1 / -1; }
+  .review-list .work-row { grid-template-columns: 40px minmax(0,1fr) 90px; gap: 16px 12px; padding-top: 24px; }
+  .review-list .work-row time { text-align: right; }
+  .review-list .work-row > span:nth-child(4) b { font-size:18px; font-weight:600; }
+}
+.review-list .work-row .review-open { color: white; text-align: center; font-size: 14px; }
+.teacher-date, .teacher-short { display: none; }
+.teacher-calendar-switch { display: flex; padding: 4px; background: var(--teacher-field); border-radius: 12px; }
+.teacher-calendar-switch button { min-width: 62px; height: 28px; border-radius: 8px; font-size: 14px; color: var(--teacher-muted); }
+.teacher-calendar-switch button[aria-pressed=true] { color: var(--teacher-blue); background: var(--teacher-surface); }
+.teacher-calendar-controls > button.teacher-today-button { width: auto; padding: 0 10px; white-space: nowrap; background: var(--uf-color-brand-subtle); }
+.teacher-calendar .teacher-calendar-controls > b { white-space: normal; font-size: 14px; }
+.teacher-calendar .teacher-calendar-controls > div { width: auto; margin-bottom: 0; }
+.teacher-calendar .teacher-calendar-controls h2 { font-size: 20px; font-weight: 600; margin: 0; }
+.teacher-tabs::before { color: var(--teacher-blue); font-weight: 600; }
+.teacher-workspace .teacher-quick > div button { background: var(--uf-color-brand-subtle); border: none; font-size: 14px; color: var(--teacher-ink); min-height: 44px; }
+@media (max-width: 900px) {
+  .teacher-date, .teacher-short { display: inline; }
+  .teacher-tabs button:has(.teacher-short) span:first-of-type { display: none; }
+  .teacher-calendar-controls { display: grid; grid-template-columns: 36px 36px minmax(0,1fr) 82px; gap: 12px 8px; }
+  .teacher-calendar-controls > div { grid-column: 1 / 4; grid-row: 1; }
+  .teacher-calendar-switch { grid-area: 1 / 3 / 2 / 5; justify-self: end; }
+  .teacher-calendar-controls > b { grid-area: 2 / 3; }
+  .teacher-calendar-controls > [aria-label="Следующая неделя"] { grid-area: 2 / 2; }
+  .teacher-calendar .teacher-calendar-switch button { width: auto; height: 28px; padding: 0 8px; font-size: 14px; }
+  .teacher-calendar .teacher-calendar-days { gap: 4px; border: 0; }
+  .teacher-calendar-days button { border: 0; border-radius: 12px; background: var(--teacher-field); height: 66px; }
+  .teacher-calendar-days button.is-selected, .teacher-calendar-days button.is-selected b { background: var(--teacher-blue); color: white; }
+}
+.review-tabs:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.teacher-journal .teacher-review-filter label { height: 44px; background: var(--teacher-field); border: none; }
+.teacher-journal .teacher-review-filter input { height: 44px; background: transparent; color: var(--teacher-ink); font-size: 15px; }
+.teacher-journal .teacher-review-filter select { background: var(--teacher-field); color: var(--teacher-ink); min-width: 0; border: 0; }
+.teacher-journal > p { font-size: 14px; color: var(--teacher-muted); }

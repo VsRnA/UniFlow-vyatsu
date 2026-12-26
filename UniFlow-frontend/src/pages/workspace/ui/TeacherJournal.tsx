@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { assignmentPath, dateTime, useData, type Api, type Assignment, type Grade, type Member, type Submission } from '../model/learning';
 import { latestWorks, type Column, type Work } from '../model/reviews';
+import { Artwork } from '../../../shared/ui';
 import { states } from './Learning';
 
 export function useColumns(api: Api, tasks: Assignment[] | undefined, grades: boolean) {
@@ -24,12 +25,20 @@ export function useColumns(api: Api, tasks: Assignment[] | undefined, grades: bo
 
 type Open = (task: Assignment, userId: number) => void;
 
-export function WorkList({ works, open }: { works: Work[]; open: Open }) {
+export function WorkList({ works, open, groupCode }: { works: Work[]; open: Open; groupCode?: string }) {
   return <>{works.map(({ submission, task, name }) => (
     <button className="teacher-row teacher-row-button work-row" key={submission.id}
       onClick={() => open(task, submission.userId)}>
+      {groupCode ? <>
+        <span className="student-home__artwork"><Artwork name={/лаборатор/i.test(task.title) ? 'laboratory' : 'practice'} /></span>
+        <span><b>{name}</b><small>{task.courseName} · {groupCode}</small></span>
+        <time>{dateTime(submission.submittedAt)}</time>
+        <span><b>{task.title}</b><small>{states[submission.state]} · Попытка {submission.attemptNumber}</small></span>
+        <span className="review-open">{submission.state === 'submitted' ? 'Проверить' : 'Открыть'}</span>
+      </> : <>
       <span><b>{name}</b><small>{task.courseName} · {task.title}</small></span>
       <span><b>{states[submission.state]}</b><small>{dateTime(submission.submittedAt)}</small></span>
+      </>}
     </button>
   ))}</>;
 }

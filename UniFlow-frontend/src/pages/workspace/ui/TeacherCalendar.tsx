@@ -7,33 +7,37 @@ type Props = {
   api: Api;
   days: { key: string; label: string; date: number }[];
   lessons: ScheduleItem[];
+  loading: boolean;
   today: string;
   shift: (delta: number) => void;
   attend: () => void;
 };
 
-export function TeacherCalendar({ api, days, lessons, today, shift, attend }: Props) {
-  const [day, select] = useState(today);
+export function TeacherCalendar({ api, days, lessons, today, shift, attend, loading }: Props) {
+  const [weekday, select] = useState(() => days.findIndex(d => d.key === today));
+  const period = new Intl.DateTimeFormat('ru-RU', { month: 'long', day: 'numeric', timeZone: 'UTC' });
   const [daily, setDaily] = useState(() => window.innerWidth < 760);
   const [editing, edit] = useState<number>();
-  const selected = days.some(d => d.key === day) ? day : days[0].key;
+  const selected = days[weekday]?.key ?? days[0].key;
   const visible = daily ? days.filter(d => d.key === selected) : days;
   return <section className="teacher-calendar">
     <header className="teacher-calendar-controls">
       <div><h2>Расписание</h2></div>
+      <section className="teacher-calendar-switch">
       <button aria-pressed={daily} onClick={() => setDaily(true)}>День</button>
       <button aria-pressed={!daily} onClick={() => setDaily(false)}>Неделя</button>
+      </section>
       <button aria-label="Предыдущая неделя" onClick={() => shift(-1)}><ArrowLeft size={17} /></button>
-      <b>{days[0].key} — {days[6].key}</b>
+      <b>{period.formatRange(new Date(days[0].key), new Date(days[6].key))}</b>
       <button aria-label="Следующая неделя" onClick={() => shift(1)}><ArrowRight size={17} /></button>
-      <button onClick={() => { shift(0); select(today); }}>Сегодня</button>
+      <button className="teacher-today-button" onClick={() => { shift(0); select((new Date(today).getUTCDay() + 6) % 7); }}>Сегодня</button>
     </header>
-    <div className="teacher-calendar-days">{days.map(d =>
+    <div className="teacher-calendar-days">{days.map((d, index) =>
       <button key={d.key} className={selected === d.key ? 'is-selected' : ''}
-        onClick={() => { select(d.key); setDaily(true); }}>
+        onClick={() => { select(index); setDaily(true); }}>
         <span>{d.label}</span><b>{d.date}</b>
       </button>)}</div>
-    <div className={daily ? 'lesson-grid daily' : 'lesson-grid'}>
+    {loading ? <p>Загрузка расписания…</p> : <div className={daily ? 'lesson-grid daily' : 'lesson-grid'}>
       {visible.map(d => {
         const items = lessons.filter(item => item.date === d.key);
         return <section key={d.key}>
@@ -56,6 +60,6 @@ export function TeacherCalendar({ api, days, lessons, today, shift, attend }: Pr
           </article>)}
         </section>;
       })}
-    </div>
+    </div>}
   </section>;
 }

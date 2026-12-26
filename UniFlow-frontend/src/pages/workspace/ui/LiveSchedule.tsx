@@ -22,10 +22,11 @@ export function useUpcomingExam(api: Api, groupCode: string, day: string, time: 
     .sort((a, b) => a.date.localeCompare(b.date) || a.startsAt.localeCompare(b.startsAt))[0];
 }
 
-function LessonArt({ subject }: { subject: string }) {
+export function LessonArt({ subject }: { subject: string }) {
   const name = /баз[аы] данных/i.test(subject) ? 'database'
     : /английск/i.test(subject) ? 'english'
     : /алгоритм/i.test(subject) ? 'algorithms'
+    : /физик/i.test(subject) ? 'physics'
     : /математик/i.test(subject) ? 'math'
     : /программирован/i.test(subject) ? 'programming' : undefined;
   return <span className="student-home__artwork">
@@ -71,7 +72,9 @@ export function Lessons({ items, currentId, attend, session }: {
 }
 
 function attendanceLabel(session: Session) {
-  if (session.mark) return 'Отметка получена';
+  if (session.mark === 'claimed') return 'На проверке';
+  if (session.mark === 'present') return 'Присутствие подтверждено';
+  if (session.mark === 'absent') return 'Отсутствие';
   const until = new Date(session.closesAt).toLocaleTimeString('ru-RU', {
     timeZone: 'Europe/Kirov', hour: '2-digit', minute: '2-digit',
   });

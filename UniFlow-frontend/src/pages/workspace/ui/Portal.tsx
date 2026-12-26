@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { shiftDay, universityTime } from '../model/calendar';
+import './inbox.css';
+import { useEffect, useRef, useState } from 'react';
 import { useData, dateTime, type Api, type Course, type Member } from '../model/learning';
 import { apiRequest } from '../../../shared/api';
 import './portal.css';
@@ -39,11 +41,46 @@ const person = (members: Member[] | undefined, id: number) => {
   return m ? m.lastName + ' ' + m.firstName : '№' + id;
 };
 
-export function Notifications({ api, base, items }: { api: Api; base: string; items?: Notification[] }) {
+type InboxProps = {
+  api: Api;
+  base: string;
+  items?: Notification[];
+  close?: () => void;
+  settings?: () => void;
+};
+
+export function InboxDialog({ mobile, close, ...props }: InboxProps & { mobile: boolean; close: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current!;
+    if (mobile) dialog.show();
+    else dialog.showModal();
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') close();
+    };
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('keydown', escape);
+      dialog.close();
+    };
+  }, [mobile]);
+  return <dialog className="uf-inbox-dialog" ref={ref} aria-label="Уведомления"
+    onClick={event => { if (event.target === event.currentTarget) close(); }}>
+    <Notifications {...props} close={close} />
+  </dialog>;
+}
+
+export function Notifications({ api, base, items, close, settings }: InboxProps) {
   const [unreadOnly, filterUnread] = useState(false);
-  if (!items) return api.error ? null : <p>Загрузка…</p>;
-  if (!items.length) return <p>Уведомлений пока нет</p>;
-  const unread = items.filter((item) => !item.readAt);
+  const unread = items?.filter(item => !item.readAt) ?? [];
+  const today = universityTime(new Date()).day;
+  const yesterday = shiftDay(today, -1);
+  const groups = new Map<string, Notification[]>();
+  for (const item of unreadOnly ? unread : items ?? []) {
+    const { day } = universityTime(new Date(item.createdAt));
+    if (!groups.has(day)) groups.set(day, []);
+    groups.get(day)!.push(item);
+  }
   async function readAll() {
     await api.run(async () => {
       try {
@@ -58,27 +95,54 @@ export function Notifications({ api, base, items }: { api: Api; base: string; it
     }, 'Все уведомления прочитаны');
   }
   return (
-    <>
-      <div className="tab-bar">
-        <button className={!unreadOnly ? 'chosen' : ''} onClick={() => filterUnread(false)}>Все</button>
-        <button className={unreadOnly ? 'chosen' : ''} onClick={() => filterUnread(true)}>Непрочитанные · {unread.length}</button>
-      </div>
-      {unreadOnly && !unread.length && <p>Все уведомления прочитаны</p>}
-      {!!unread.length && <button disabled={api.busy} onClick={readAll}>Прочитать все</button>}
-      {(unreadOnly ? unread : items).map((n) => (
-        <article className="surface live-stack" key={n.id}>
-          <small>
-            {dateTime(n.createdAt)} · {n.readAt ? 'Прочитано' : 'Новое'}
-          </small>
-          <p>{n.body}</p>
-          {!n.readAt && (
-            <button disabled={api.busy} onClick={() => api.save(base + 'notices/read', { id: n.id })}>
-              Отметить прочитанным
+    <section className="uf-inbox">
+      <header>
+        <h2>Уведомления</h2>
+        {close && <button aria-label="Закрыть уведомления" onClick={close}>
+          <img alt="" src="/design-system/inbox/close.svg" />
+        </button>}
+      </header>
+      <section className="uf-inbox-tools">
+        <div className="student-schedule__view-switch">
+          {['Все', 'Непрочитанные'].map((label, index) => (
+            <button key={label} aria-pressed={unreadOnly === !!index}
+              className={unreadOnly === !!index ? 'is-selected' : ''} onClick={() => filterUnread(!!index)}>
+              {label}
             </button>
-          )}
-        </article>
+          ))}
+        </div>
+        <div>
+          <span>{items ? (unread.length ? 'Новых: ' + unread.length : 'Нет непрочитанных') : 'Загрузка…'}</span>
+          {!!unread.length && <button disabled={api.busy} onClick={readAll}>Прочитать все</button>}
+          {settings && <button onClick={settings}>Настройки</button>}
+        </div>
+      </section>
+      {api.error && <p role="alert">{api.error} <button onClick={api.retry}>Повторить</button></p>}
+      {items && !groups.size && <section className="uf-inbox-empty">
+        <img alt="" src="/design-system/inbox/empty.svg" />
+        <h2>{unreadOnly ? 'Все прочитано' : 'Уведомлений пока нет'}</h2>
+        {unreadOnly && <>
+          <p>Новых уведомлений пока нет. Все предыдущие уведомления доступны во вкладке «Все».</p>
+          <button onClick={() => filterUnread(false)}>Все уведомления</button>
+        </>}
+      </section>}
+      {[...groups].sort(([a], [b]) => b.localeCompare(a)).map(([day, rows]) => (
+        <section key={day} className="uf-inbox-day">
+          <h2>{day === today ? 'Сегодня' : day === yesterday ? 'Вчера' : new Date(day).toLocaleDateString('ru-RU')}</h2>
+          {rows.map(item => (
+            <article key={item.id}>
+              <img src="/design-system/inbox/note.svg" alt="" />
+              <div>
+                <strong>{item.body}</strong>
+                <small>{universityTime(new Date(item.createdAt)).time.slice(0, 5)}</small>
+                {!item.readAt && <button disabled={api.busy} aria-label={'Отметить прочитанным: ' + item.body}
+                  onClick={() => api.save(base + 'notices/read', { id: item.id })}>Отметить прочитанным</button>}
+              </div>
+            </article>
+          ))}
+        </section>
       ))}
-    </>
+    </section>
   );
 }
 

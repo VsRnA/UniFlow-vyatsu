@@ -26,6 +26,7 @@ export default function App() {
     return (
       <BotAuthGate
         launch={launch}
+        sessionToken={sessionToken}
         status={status}
         error={error}
         busy={claimBusy}

@@ -1,0 +1,1077 @@
+{
+  "definitions": [
+    [
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000225:84919",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ],
+        "condition": {
+          "value": {
+            "expressionArguments": [
+              {
+                "value": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:40000228:88706"
+                },
+                "type": "VARIABLE_ALIAS",
+                "resolvedType": "STRING"
+              },
+              {
+                "value": "На проверке",
+                "type": "STRING",
+                "resolvedType": "STRING"
+              }
+            ],
+            "expressionFunction": "EQUALS"
+          },
+          "type": "EXPRESSION",
+          "resolvedType": "BOOLEAN"
+        }
+      },
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000226:86725",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000230:90700",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ],
+        "condition": {
+          "value": {
+            "expressionArguments": [
+              {
+                "value": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:40000230:94394"
+                },
+                "type": "VARIABLE_ALIAS",
+                "resolvedType": "BOOLEAN"
+              },
+              {
+                "value": true,
+                "type": "BOOLEAN",
+                "resolvedType": "BOOLEAN"
+              }
+            ],
+            "expressionFunction": "EQUALS"
+          },
+          "type": "EXPRESSION",
+          "resolvedType": "BOOLEAN"
+        }
+      },
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000230:89801",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000225:85212",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ],
+        "condition": {
+          "value": {
+            "expressionArguments": [
+              {
+                "value": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:40000228:88706"
+                },
+                "type": "VARIABLE_ALIAS",
+                "resolvedType": "STRING"
+              },
+              {
+                "value": "На проверке",
+                "type": "STRING",
+                "resolvedType": "STRING"
+              }
+            ],
+            "expressionFunction": "EQUALS"
+          },
+          "type": "EXPRESSION",
+          "resolvedType": "BOOLEAN"
+        }
+      },
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000226:86966",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000230:90869",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ],
+        "condition": {
+          "value": {
+            "expressionArguments": [
+              {
+                "value": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:40000230:94394"
+                },
+                "type": "VARIABLE_ALIAS",
+                "resolvedType": "BOOLEAN"
+              },
+              {
+                "value": true,
+                "type": "BOOLEAN",
+                "resolvedType": "BOOLEAN"
+              }
+            ],
+            "expressionFunction": "EQUALS"
+          },
+          "type": "EXPRESSION",
+          "resolvedType": "BOOLEAN"
+        }
+      },
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000230:89970",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000217:88741",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ],
+        "condition": {
+          "value": {
+            "expressionArguments": [
+              {
+                "value": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:40000236:134032"
+                },
+                "type": "VARIABLE_ALIAS",
+                "resolvedType": "STRING"
+              },
+              {
+                "value": "Баллы",
+                "type": "STRING",
+                "resolvedType": "STRING"
+              }
+            ],
+            "expressionFunction": "EQUALS"
+          },
+          "type": "EXPRESSION",
+          "resolvedType": "BOOLEAN"
+        }
+      },
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000236:96083",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000217:89147",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ],
+        "condition": {
+          "value": {
+            "expressionArguments": [
+              {
+                "value": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:40000236:134032"
+                },
+                "type": "VARIABLE_ALIAS",
+                "resolvedType": "STRING"
+              },
+              {
+                "value": "Баллы",
+                "type": "STRING",
+                "resolvedType": "STRING"
+              }
+            ],
+            "expressionFunction": "EQUALS"
+          },
+          "type": "EXPRESSION",
+          "resolvedType": "BOOLEAN"
+        }
+      },
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000236:96205",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000228:86860",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ],
+        "condition": {
+          "value": {
+            "expressionArguments": [
+              {
+                "value": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:40000228:88706"
+                },
+                "type": "VARIABLE_ALIAS",
+                "resolvedType": "STRING"
+              },
+              {
+                "value": "На доработке",
+                "type": "STRING",
+                "resolvedType": "STRING"
+              }
+            ],
+            "expressionFunction": "EQUALS"
+          },
+          "type": "EXPRESSION",
+          "resolvedType": "BOOLEAN"
+        }
+      },
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000228:86948",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000228:86904",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ],
+        "condition": {
+          "value": {
+            "expressionArguments": [
+              {
+                "value": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:40000228:88706"
+                },
+                "type": "VARIABLE_ALIAS",
+                "resolvedType": "STRING"
+              },
+              {
+                "value": "Проверено",
+                "type": "STRING",
+                "resolvedType": "STRING"
+              }
+            ],
+            "expressionFunction": "EQUALS"
+          },
+          "type": "EXPRESSION",
+          "resolvedType": "BOOLEAN"
+        }
+      },
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000228:86984",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000228:86882",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ],
+        "condition": {
+          "value": {
+            "expressionArguments": [
+              {
+                "value": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:40000228:88706"
+                },
+                "type": "VARIABLE_ALIAS",
+                "resolvedType": "STRING"
+              },
+              {
+                "value": "На доработке",
+                "type": "STRING",
+                "resolvedType": "STRING"
+              }
+            ],
+            "expressionFunction": "EQUALS"
+          },
+          "type": "EXPRESSION",
+          "resolvedType": "BOOLEAN"
+        }
+      },
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000228:86966",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000228:86926",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ],
+        "condition": {
+          "value": {
+            "expressionArguments": [
+              {
+                "value": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:40000228:88706"
+                },
+                "type": "VARIABLE_ALIAS",
+                "resolvedType": "STRING"
+              },
+              {
+                "value": "Проверено",
+                "type": "STRING",
+                "resolvedType": "STRING"
+              }
+            ],
+            "expressionFunction": "EQUALS"
+          },
+          "type": "EXPRESSION",
+          "resolvedType": "BOOLEAN"
+        }
+      },
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000228:87002",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000229:89901",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ],
+        "condition": {
+          "value": {
+            "expressionArguments": [
+              {
+                "value": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:40000228:88706"
+                },
+                "type": "VARIABLE_ALIAS",
+                "resolvedType": "STRING"
+              },
+              {
+                "value": "Проверено",
+                "type": "STRING",
+                "resolvedType": "STRING"
+              }
+            ],
+            "expressionFunction": "EQUALS"
+          },
+          "type": "EXPRESSION",
+          "resolvedType": "BOOLEAN"
+        }
+      },
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000225:87592",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000229:90067",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ],
+        "condition": {
+          "value": {
+            "expressionArguments": [
+              {
+                "value": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:40000228:88706"
+                },
+                "type": "VARIABLE_ALIAS",
+                "resolvedType": "STRING"
+              },
+              {
+                "value": "Проверено",
+                "type": "STRING",
+                "resolvedType": "STRING"
+              }
+            ],
+            "expressionFunction": "EQUALS"
+          },
+          "type": "EXPRESSION",
+          "resolvedType": "BOOLEAN"
+        }
+      },
+      {
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "40000225:87821",
+            "navigation": "NAVIGATE",
+            "transition": null,
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "actions": [
+          {
+            "type": "SET_VARIABLE",
+            "variableId": "VariableID:40000236:142164",
+            "variableValue": {
+              "value": "Все группы · 24 студента",
+              "type": "STRING",
+              "resolvedType": "STRING"
+            }
+          },
+          {
+            "type": "BACK"
+          }
+        ],
+        "condition": {
+          "value": {
+            "expressionArguments": [
+              {
+                "value": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:40000236:142163"
+                },
+                "type": "VARIABLE_ALIAS",
+                "resolvedType": "STRING"
+              },
+              {
+                "value": "Копия",
+                "type": "STRING",
+                "resolvedType": "STRING"
+              }
+            ],
+            "expressionFunction": "EQUALS"
+          },
+          "type": "EXPRESSION",
+          "resolvedType": "BOOLEAN"
+        }
+      },
+      {
+        "actions": [
+          {
+            "type": "SET_VARIABLE",
+            "variableId": "VariableID:40000236:133529",
+            "variableValue": {
+              "value": "Все группы · 24 студента",
+              "type": "STRING",
+              "resolvedType": "STRING"
+            }
+          },
+          {
+            "type": "BACK"
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "actions": [
+          {
+            "type": "SET_VARIABLE",
+            "variableId": "VariableID:40000236:142164",
+            "variableValue": {
+              "value": "ИТ-21 · 24 студента",
+              "type": "STRING",
+              "resolvedType": "STRING"
+            }
+          },
+          {
+            "type": "BACK"
+          }
+        ],
+        "condition": {
+          "value": {
+            "expressionArguments": [
+              {
+                "value": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:40000236:142163"
+                },
+                "type": "VARIABLE_ALIAS",
+                "resolvedType": "STRING"
+              },
+              {
+                "value": "Копия",
+                "type": "STRING",
+                "resolvedType": "STRING"
+              }
+            ],
+            "expressionFunction": "EQUALS"
+          },
+          "type": "EXPRESSION",
+          "resolvedType": "BOOLEAN"
+        }
+      },
+      {
+        "actions": [
+          {
+            "type": "SET_VARIABLE",
+            "variableId": "VariableID:40000236:133529",
+            "variableValue": {
+              "value": "ИТ-21 · 24 студента",
+              "type": "STRING",
+              "resolvedType": "STRING"
+            }
+          },
+          {
+            "type": "BACK"
+          }
+        ]
+      }
+    ]
+  ],
+  "conditionalRowsInTsvOrder": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3,
+    3,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    1,
+    3,
+    2,
+    0,
+    0,
+    1,
+    3,
+    2,
+    0,
+    0,
+    1,
+    3,
+    2,
+    0,
+    0,
+    1,
+    3,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    4,
+    5,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    6,
+    7,
+    8,
+    9,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    7,
+    2,
+    9,
+    2,
+    0,
+    0,
+    0,
+    6,
+    2,
+    8,
+    2,
+    0,
+    0,
+    10,
+    11,
+    2,
+    0,
+    0,
+    10,
+    11,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    12,
+    13,
+    12,
+    13,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    10,
+    0,
+    11,
+    2,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    2,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3,
+    3,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    0,
+    2,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    2,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    2,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    2,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2
+  ]
+}

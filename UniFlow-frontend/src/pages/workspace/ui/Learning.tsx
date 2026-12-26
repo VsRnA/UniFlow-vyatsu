@@ -464,7 +464,7 @@ export function AssignmentPanel({
   );
 }
 
-function MaterialCard({ m }: { m: Material }) {
+export function MaterialCard({ m }: { m: Material }) {
   return (
     <article className="announcement-item">
       <strong>{m.title}</strong>

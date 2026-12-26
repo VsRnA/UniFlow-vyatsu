@@ -1,10 +1,12 @@
 /// <reference types="vite/client" />
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { getCurrentUser, getMyGroups, type CurrentUser, type GroupMembership } from '../../../entities/user';
 import type { BotLaunch } from '../model/types';
 import './bot-auth.css';
 
 type BotAuthGateProps = {
   launch: BotLaunch;
+  sessionToken?: string;
   status: 'checking' | 'claim' | 'ready' | 'error';
   error: string;
   busy: boolean;
@@ -13,17 +15,57 @@ type BotAuthGateProps = {
 };
 
 const channels = { max: 'MAX', vk: 'VK', telegram: 'Telegram' };
-const invalidCode = 'Код неверный или истёк. Проверьте код, полученный от вуза.';
+const invalidCode = 'Код неверный или истёк. Проверьте код, полученный от ВятГУ.';
 
-export default function BotAuthGate({ launch, status, error, busy, onClaim, onContinue }: BotAuthGateProps) {
+type LinkedProfile = {
+  user: CurrentUser;
+  group?: GroupMembership;
+};
+
+function useLinkedProfile(token: string) {
+  const [profile, setProfile] = useState<LinkedProfile>();
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!token) return;
+    let active = true;
+    Promise.all([getCurrentUser(token), getMyGroups(token)])
+      .then(([user, groups]) => {
+        if (!active) return;
+        const group = groups.find(item => item.id === user.selectedGroupId) ?? groups[0];
+        setProfile({ user, group });
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => { active = false; };
+  }, [token, attempt]);
+
+  function refresh() {
+    setFailed(false);
+    setProfile(undefined);
+    setAttempt(value => value + 1);
+  }
+
+  return { profile, failed, refresh };
+}
+
+export default function BotAuthGate({ launch, sessionToken = '', status, error, busy, onClaim, onContinue }: BotAuthGateProps) {
+  const { profile, failed, refresh } = useLinkedProfile(status === 'ready' ? sessionToken : '');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [hint, setHint] = useState('');
   const [submitted, setSubmitted] = useState(false);
-  const missingGroup = /нет активной группы|группа не найдена/i.test(error);
+  const missingGroup = (profile && !profile.group) || /нет активной группы|группа не найдена/i.test(error);
   const invalid = code.trim().length < 8 || /код.*(недействителен|истёк)/i.test(error);
   const claimError = submitted && !busy && (invalid ? invalidCode : error);
-  const retry = () => window.location.reload();
+
+  function retry() {
+    setHint('');
+    if (status === 'ready') refresh();
+    else window.location.reload();
+  }
 
   function follow(key: string) {
     const url = import.meta.env['VITE_' + key + '_URL'];
@@ -33,29 +75,45 @@ export default function BotAuthGate({ launch, status, error, busy, onClaim, onCo
 
   function content() {
     if (status === 'checking') return <h1>Проверяем привязку аккаунта…</h1>;
-    if (status === 'ready')
-      return (
-        <>
-          <div>
-            <h1>Аккаунт привязан</h1>Теперь вам доступны расписание, задания и другие учебные данные.
-          </div>
-          <p>В следующий раз просто откройте UniFlow в подключённом мессенджере.</p>
-          <button onClick={onContinue}>Перейти в UniFlow</button>
-        </>
-      );
     if (missingGroup || status === 'error')
       return (
         <>
           <div>
             <h1>{missingGroup ? 'Группа ещё не найдена' : 'Не удалось войти'}</h1>
             {missingGroup
-              ? 'Вуз ещё не передал данные вашей учебной группы. Попробуйте позже или обратитесь в поддержку.'
+              ? 'ВятГУ ещё не передал данные вашей учебной группы. Попробуйте позже или обратитесь в поддержку.'
               : error}
           </div>
           <div className="bot-actions">
             <button onClick={retry}>Проверить ещё раз</button>
             <button onClick={() => follow('SUPPORT')}>Связаться с поддержкой</button>
           </div>
+        </>
+      );
+    if (status === 'ready')
+      return (
+        <>
+          <div>
+            <h1>Аккаунт привязан</h1>Теперь вам доступны расписание, задания и другие учебные данные.
+          </div>
+          {profile && (
+            <div className="bot-person">
+              <span aria-hidden="true">{profile.user.firstName[0]}{profile.user.lastName[0]}</span>
+              <div>
+                <strong>{profile.user.firstName} {profile.user.lastName}</strong>
+                <p>{profile.group?.code}</p>
+              </div>
+            </div>
+          )}
+          {failed && (
+            <div className="bot-profile-error" role="alert">
+              <p>Не удалось загрузить данные профиля.</p>
+              <button onClick={retry}>Проверить ещё раз</button>
+            </div>
+          )}
+          {!profile && !failed && <p className="bot-person" role="status">Загрузка профиля…</p>}
+          <p>В следующий раз просто откройте UniFlow в подключённом мессенджере.</p>
+          <button onClick={onContinue}>Перейти в UniFlow</button>
         </>
       );
     if (!launch)
@@ -71,13 +129,13 @@ export default function BotAuthGate({ launch, status, error, busy, onClaim, onCo
               </button>
             ))}
           </div>
-          <p>Для первого входа понадобятся вузовская почта и код от вуза.</p>
+          <p>Для первого входа понадобятся вузовская почта и код от ВятГУ.</p>
         </>
       );
     return (
       <>
         <div>
-          <h1>Привязка аккаунта</h1>Введите вузовскую почту и код, выданный вузом.
+          <h1>Привязка аккаунта ВятГУ</h1>Введите вузовскую почту и одноразовый код, выданный ВятГУ.
         </div>
         <div className="bot-channel">
           {channels[launch.provider]}
@@ -88,7 +146,7 @@ export default function BotAuthGate({ launch, status, error, busy, onClaim, onCo
             event.preventDefault();
             setSubmitted(true);
             setHint('');
-            if (code.trim().length >= 8) onClaim(email, code);
+            if (!busy && code.trim().length >= 8) onClaim(email, code);
           }}
         >
           <label>
@@ -97,29 +155,32 @@ export default function BotAuthGate({ launch, status, error, busy, onClaim, onCo
               type="email"
               autoComplete="email"
               required
+              readOnly={busy}
               value={email}
               onChange={(event) => {
                 setEmail(event.target.value);
                 setSubmitted(false);
               }}
-              placeholder="Вузовская почта"
+              placeholder="name@vyatsu.ru"
             />
           </label>
           <label>
-            Код от вуза
+            Одноразовый код
             <input
               required
+              readOnly={busy}
               maxLength={128}
               autoComplete="one-time-code"
               value={code}
               aria-invalid={!!claimError}
+              aria-describedby={claimError ? 'claim-error' : undefined}
               onChange={(event) => {
                 setCode(event.target.value);
                 setSubmitted(false);
               }}
               placeholder="Введите код"
             />
-            {claimError && <p role="alert">{claimError}</p>}
+            {claimError && <p id="claim-error" role="alert">{claimError}</p>}
           </label>
           <div className="bot-actions">
             <button disabled={busy || !email.trim() || !code.trim()}>
@@ -141,13 +202,17 @@ export default function BotAuthGate({ launch, status, error, busy, onClaim, onCo
   return (
     <main className="bot-entry">
       <header>
-        <strong>UniFlow</strong>Студенческий кабинет
+        <strong>UniFlow</strong>Студенческий кабинет ВятГУ
       </header>
       <section>
         {content()}
-        {hint && <p role="status">{hint}</p>}
+        {hint && (status === 'claim' || missingGroup || status === 'error') && <p role="status">{hint}</p>}
       </section>
-      {!launch && status === 'claim' && <footer>Проблемы со входом? Обратитесь в поддержку.</footer>}
+      {!launch && status === 'claim' && (
+        <footer>
+          <button onClick={() => follow('SUPPORT')}>Проблемы со входом? Обратитесь в поддержку ВятГУ.</button>
+        </footer>
+      )}
     </main>
   );
 }

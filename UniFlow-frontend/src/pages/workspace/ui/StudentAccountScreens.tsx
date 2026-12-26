@@ -75,7 +75,7 @@ function SettingsPage({ api, onNavigate, onSignOut }: Props) {
       <button className="account-row" onClick={() => onNavigate('help')}><CircleHelp/><span><b>Помощь и FAQ</b><small>Инструкции по работе с UniFlow</small></span><ChevronRight/></button>
       <button className="account-row" onClick={() => onNavigate('threads')}><CircleHelp/><span><b>Обращения</b><small>Связаться с поддержкой</small></span><ChevronRight/></button>
     </section>
-    <section className="account-card"><h3>Сеанс</h3><p className="account-note">Выход завершит текущий сеанс, но не удалит учебные данные.</p><button className="account-row account-signout" disabled={api.busy} onClick={onSignOut}><LogOut/><span><b>Выйти из аккаунта</b></span><ArrowRight/></button></section>
+    <section className="account-card"><h3>Сеанс</h3><p className="account-note">Выход отключит этот мессенджер на всех устройствах. Учебные данные и другие подключения сохранятся. Для входа понадобятся почта и действующий код.</p><button className="account-row account-signout" disabled={api.busy} onClick={onSignOut}><LogOut/><span><b>Выйти из аккаунта</b></span><ArrowRight/></button></section>
   </div>;
 }
 

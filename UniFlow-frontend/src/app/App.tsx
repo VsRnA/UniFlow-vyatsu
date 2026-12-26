@@ -4,15 +4,22 @@ import { SignedOut } from '../pages/workspace/ui/account/SignedOut';
 import StudentHome from '../pages/workspace/ui/StudentHome';
 
 export default function App() {
-  const { launch, sessionToken, status, error, claimBusy, submitClaim, invalidateSession } = useBotAuth();
+  const { launch, sessionToken, status, error, claimBusy, submitClaim, signOut: disconnect, invalidateSession } = useBotAuth();
 
-  const [signedOut, setSignedOut] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [linked, setLinked] = useState(false);
-  if (signedOut) return <SignedOut />;
+  if (signingOut) return <SignedOut />;
 
-  function signOut() {
-    invalidateSession('');
-    setSignedOut(true);
+  async function signOut() {
+    setSigningOut(true);
+    try {
+      await disconnect();
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : '';
+      window.alert(`Не удалось подтвердить выход. ${message} Откройте приложение заново и повторите попытку.`);
+    } finally {
+      setSigningOut(false);
+    }
   }
 
   if (linked || status !== 'ready' || !sessionToken) {

@@ -1,5 +1,5 @@
 import passportJwt from 'passport-jwt';
-import { rUsers } from '#repos';
+import { rUsers, rExternalIdentities } from '#repos';
 import Gateway from '#infrastructure/gateway.js';
 import { UnauthorizedError } from '#errors';
 import config from './config.js';
@@ -42,13 +42,22 @@ export default (passport) => {
 
   passport.use(new JWTStrategy(opts, async (jwtPayload, done) => {
     try {
-      const user = await prepareUser(jwtPayload.userId);
+      const { identityId, userId } = jwtPayload;
+      if (identityId !== undefined && !await rExternalIdentities.isLinked({
+        identityId,
+        userId,
+      })) {
+        return done(null, false);
+      }
+      const user = await prepareUser(userId);
 
       if (!user) {
         return done(null, false);
       }
 
-      return done(null, user);
+      return done(null, user, {
+        identityId,
+      });
     } catch (error) {
       console.error('JWT Strategy error:', error);
       return done(error, false);
@@ -70,7 +79,7 @@ export default (passport) => {
 
       return passport.authenticate('jwt', {
         session: false,
-      }, (err, user) => {
+      }, (err, user, info) => {
         if (err) {
           console.error('Passport authentication error:', err);
           return sendError(res, err);
@@ -81,6 +90,7 @@ export default (passport) => {
         }
 
         req.user = user;
+        req.identityId = info?.identityId;
         req.context = req.context || {};
         req.context.user = user;
 

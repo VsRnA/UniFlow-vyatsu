@@ -23,7 +23,10 @@ export default async ({ payload }) => {
   });
   if (!person) throw new UnauthorizedError('Доступ к аккаунту UniFlow отключён');
 
-  const token = jwt.sign({ userId: identity.userId }, config.jwtSecret, {
+  const token = jwt.sign({
+    userId: identity.userId,
+    identityId: identity.id,
+  }, config.jwtSecret, {
     expiresIn: config.jwtExpiresIn,
   });
   return {

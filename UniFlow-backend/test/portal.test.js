@@ -24,7 +24,7 @@ function validate(operationId, payload, groupId = '1') {
 }
 
 test('portal contracts reject substituted identities and invalid input', () => {
-  assert.equal(routes.length, 15);
+  assert.equal(routes.length, 16);
   for (const [operationId, payload] of Object.entries({
     portalPublishResult: {
       userId: 3,

@@ -21,7 +21,7 @@ export default (sequelize, Sequelize) => {
     },
     externalUserId: {
       type: Sequelize.STRING(128),
-      allowNull: false,
+      allowNull: true,
       field: 'external_user_id',
     },
     universitySourceId: {

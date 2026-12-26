@@ -1,4 +1,4 @@
-import { listChannels, setChannel } from '#controllers/portal/srv/channels.js';
+import { signOut, listChannels, setChannel } from '#controllers/portal/srv/channels.js';
 import { ValidationError } from '#errors';
 import portal from '#controllers/portal/index.js';
 import * as results from '#controllers/portal/srv/results.js';
@@ -6,6 +6,16 @@ import * as quizzes from '#controllers/portal/srv/quizzes.js';
 import * as threads from '#controllers/portal/srv/threads.js';
 
 export default [
+  {
+    verb: 'delete',
+    path: '/portal/v1/channels/current',
+    authedOnly: true,
+    noStore: true,
+    handler: ({ context }) => signOut({
+      userId: context.user.id,
+      identityId: context.identityId,
+    }),
+  },
   {
     verb: 'get',
     path: '/portal/v1/channels',

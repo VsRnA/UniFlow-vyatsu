@@ -30,3 +30,6 @@ export const authenticateBotIdentity = (payload: BotIdentityInput) => postIdenti
 
 export const claimBotIdentity = (payload: BotIdentityInput & { email: string; claimCode: string }) => postIdentity('claim', payload);
 
+
+export const disconnectMessenger = (token: string, signal: AbortSignal) =>
+  apiRequest<{ signedOut: true }>('/portal/v1/channels/current', { method: 'DELETE', token, signal });

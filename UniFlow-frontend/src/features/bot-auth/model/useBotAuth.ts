@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { authenticateBotIdentity, claimBotIdentity } from '../api/bot-auth';
+import { authenticateBotIdentity, claimBotIdentity, disconnectMessenger } from '../api/bot-auth';
 import type { BotLaunch } from './types';
 
 const SESSION_KEY = 'uniflow.sessionToken';
@@ -34,6 +34,8 @@ export function useBotAuth() {
 
   useEffect(() => {
     if (!launch) return undefined;
+    sessionStorage.removeItem(SESSION_KEY);
+    setSessionToken('');
     let active = true;
     authenticateBotIdentity({ provider: launch.provider, launchData: launch.launchData })
       .then(({ token }) => {
@@ -79,5 +81,19 @@ export function useBotAuth() {
     setStatus('error');
   }, []);
 
-  return { launch, sessionToken, status, error, claimBusy, submitClaim, invalidateSession };
+  const signOut = useCallback(async () => {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 15000);
+    try {
+      await disconnectMessenger(sessionToken, controller.signal);
+      sessionStorage.removeItem(SESSION_KEY);
+      setSessionToken('');
+      setError('');
+      setStatus('claim');
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  }, [sessionToken]);
+
+  return { signOut, launch, sessionToken, status, error, claimBusy, submitClaim, invalidateSession };
 }

@@ -2,10 +2,12 @@ import { readFileSync } from 'node:fs';
 import importBatch from './controllers/catalog/srv/importBatch.js';
 import { sequelize } from './infrastructure/sequelize.js';
 
-const { programs, people, date, disciplines, lessons, upgrade } = JSON.parse(readFileSync(0, 'utf8'));
+const { programs, people, date, disciplines, lessons, upgrade, isolated } = JSON.parse(readFileSync(0, 'utf8'));
 const year = Number(date.slice(0, 4)) - Number(date.slice(5, 7) < '09');
-const periodExternalId = year + '/' + (year + 1);
-const facultyExternalId = 'favt';
+const prefix = isolated ? 'demo-favt-' : '';
+const period = year + '/' + (year + 1);
+const periodExternalId = prefix + period;
+const facultyExternalId = prefix + 'favt';
 const save = (dataset, records) => importBatch({
   sourceId: 'vyatsu', sourceVersion: 'demo-v1', dataset, records,
 });
@@ -15,14 +17,14 @@ try {
       externalId: facultyExternalId, code: 'ФАВТ', name: 'Факультет автоматики и вычислительной техники',
     }]);
     await save('academic-periods', [{
-      externalId: periodExternalId, name: periodExternalId + ' учебный год',
+      externalId: periodExternalId, name: period + ' учебный год',
       startsAt: year + '-09-01', endsAt: (year + 1) + '-08-31',
     }]);
     await save('programs', programs.map(([code, name]) => ({
-      externalId: code, code, name, facultyExternalId,
+      externalId: prefix + code, code, name, facultyExternalId,
     })));
     await save('groups', programs.map(([programExternalId, , code]) => ({
-      externalId: code, code, name: code, facultyExternalId, programExternalId, periodExternalId,
+      externalId: code, code, name: code, facultyExternalId, programExternalId: prefix + programExternalId, periodExternalId,
     })));
   }
   await save('people', people.map(({ firstName, lastName, externalPersonId, email, role }) => ({

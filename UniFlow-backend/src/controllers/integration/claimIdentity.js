@@ -48,11 +48,16 @@ export default async ({ payload }) => {
         error: 'channel_linked',
       };
     }
-    const providers = new Set(identities.map((identity) => identity.provider));
+    const detached = identities.filter((row) => (
+      row.externalUserId === null && row.provider === payload.provider
+    ));
+    const active = identities.filter((row) => row.externalUserId !== null);
+    const providers = new Set(active.map((identity) => identity.provider));
     if (claim.usedAt) {
-      const secondMessenger = (payload.provider === 'telegram' && providers.has('max'))
-        || (payload.provider === 'max' && providers.has('telegram'));
-      if (!secondMessenger || providers.has(payload.provider)) {
+      const previous = new Set(identities.map((row) => row.provider));
+      const secondMessenger = (payload.provider === 'telegram' && previous.has('max'))
+        || (payload.provider === 'max' && previous.has('telegram'));
+      if ((!secondMessenger && !detached.length) || providers.has(payload.provider)) {
         return {
           error: 'used',
         };
@@ -97,6 +102,7 @@ export default async ({ payload }) => {
       });
       return {
         userId: existingPersonIdentity.userId,
+        identityId: existingChannelIdentity.id,
       };
     }
 
@@ -146,7 +152,7 @@ export default async ({ payload }) => {
       });
       userId = user.id;
     }
-    await db.ExternalIdentity.create({
+    const identity = await db.ExternalIdentity.create({
       userId,
       provider: payload.provider,
       applicationId: payload.applicationId,
@@ -157,6 +163,12 @@ export default async ({ payload }) => {
     }, {
       transaction,
     });
+    // A fresh row ID keeps previously issued sessions revoked after relinking.
+    for (const row of detached) {
+      await row.destroy({
+        transaction,
+      });
+    }
     await rUniversityEnrollments.linkForPerson({
       sourceId: payload.sourceId,
       externalPersonId: claim.externalPersonId,
@@ -174,6 +186,7 @@ export default async ({ payload }) => {
       });
     }
     return {
+      identityId: identity.id,
       userId,
     };
   });
@@ -191,6 +204,7 @@ export default async ({ payload }) => {
   if (!outcome.userId) throw new ForbiddenError('Не удалось привязать аккаунт');
   const token = jwt.sign({
     userId: outcome.userId,
+    identityId: outcome.identityId,
   }, config.jwtSecret, {
     expiresIn: config.jwtExpiresIn,
   });

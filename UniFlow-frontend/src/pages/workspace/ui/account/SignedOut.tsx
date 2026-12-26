@@ -5,12 +5,12 @@ export function SignedOut() {
     <div className="student-account">
       <main>
         <header>
-          <h1>Вход в UniFlow</h1>
+          <h1>Выход из UniFlow</h1>
         </header>
         <article className="signedOut">
           <section className="account-stack">
-            <strong>Вы вышли из UniFlow</strong>
-            <p>Чтобы войти снова, откройте UniFlow через подключённый мессенджер MAX, VK или Telegram.</p>
+            <strong>Отключаем мессенджер…</strong>
+            <p>Для следующего входа понадобятся вузовская почта и действующий код.</p>
           </section>
         </article>
       </main>

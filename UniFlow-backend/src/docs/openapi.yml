@@ -9,6 +9,8 @@ servers:
 security:
   - JWTToken: []
 paths:
+  /api/portal/v1/channels/current:
+    $ref: './rest/paths/portal.yml#/currentChannel'
   /api/portal/v1/channels:
     $ref: './rest/paths/portal.yml#/channels'
   /api/portal/v1/groups/{groupId}/results:

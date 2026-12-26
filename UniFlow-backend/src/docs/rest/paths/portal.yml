@@ -1049,3 +1049,24 @@ channels:
         application/json:
           schema: *channel
     responses: *channelResponses
+
+currentChannel:
+  delete:
+    operationId: portalSignOut
+    tags: [Кабинет]
+    summary: Отключить текущий мессенджер и завершить все сеансы этой привязки
+    responses:
+      '200':
+        description: Для следующего входа потребуются почта и действующий код
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: object
+                  required: [signedOut]
+                  properties:
+                    signedOut: { type: boolean, enum: [true] }
+      '401': { description: Нет активной сессии мессенджера или привязка уже удалена }

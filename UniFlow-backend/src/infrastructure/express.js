@@ -323,6 +323,7 @@ function buildRequest(req, route) {
     headers: req.headers,
     context: {
       user: req.user,
+      identityId: req.identityId,
     },
   };
 

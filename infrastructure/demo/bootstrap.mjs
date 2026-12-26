@@ -5,12 +5,22 @@ import { createHash } from 'node:crypto';
 
 const env = process.env;
 const previous = '/state/favt-v1';
-const state = '/state/favt-v2';
+const standard = '/state/favt-v2';
+const extra = '/state/favt-extra-v2';
+const addDemo = process.argv.includes('--add-demo');
+const isolated = existsSync(extra) || existsSync(extra + '.pending')
+  || (addDemo && ![previous, standard, standard + '.pending'].some(path => existsSync(path)));
+const state = isolated ? extra : standard;
 const upgrade = existsSync(previous) && !existsSync(state);
 const check = process.argv.includes('--check');
 const renew = process.argv.includes('--renew');
-if (env.SEED_TEST_DATA !== 'true' || (existsSync(state) && !check && !renew)) {
-  console.log('Загрузка отключена или уже завершена');
+if (env.SEED_TEST_DATA !== 'true') {
+  console.log('Загрузка отключена, SEED_TEST_DATA не равен true');
+  process.exit(addDemo || check || renew ? 1 : 0);
+}
+if (existsSync(state) && !check && !renew) {
+  if (!existsSync('/state/codes.json')) throw Error('Файл кодов отсутствует. Для перевыпуска используйте --renew');
+  console.log('Загрузка уже завершена, коды в /state/codes.json');
   process.exit(0);
 }
 const mysql = createRequire('/app/package.json')('mysql2/promise');
@@ -22,6 +32,9 @@ const programs = [
   ['11.03.02', 'Инфокоммуникационные технологии и системы связи', 'ИТСб-2301-01'],
   ['10.05.02', 'Информационная безопасность телекоммуникационных систем', 'ИБТСс-2301-01'],
 ];
+if (isolated) {
+  for (const program of programs) program[2] += '-ДЕМО';
+}
 const disciplines = ['Базы данных', 'Компьютерные сети', 'Алгоритмы и структуры данных'];
 const people = [
   ['anna', 'Анна', 'Иванова', 'student', 0],
@@ -97,6 +110,50 @@ async function inspectTables() {
   return counts;
 }
 
+async function checkConflicts(groups) {
+  const emails = people.map(person => person.email);
+  const personIds = people.map(person => person.externalPersonId);
+  const db = await mysql.createConnection({
+    host: 'mysql', user: env.MYSQL_USER, password: env.MYSQL_PASSWORD, database: env.MYSQL_DB,
+  });
+  try {
+    const [conflicts] = await db.query(`
+      SELECT 'users' AS name FROM users WHERE email IN (?)
+      UNION SELECT 'study_groups' FROM study_groups WHERE code IN (?)
+      UNION SELECT 'university_group_mappings' FROM university_group_mappings
+        WHERE source_id='vyatsu' AND external_group_id IN (?)
+      UNION SELECT 'university_enrollments' FROM university_enrollments
+        WHERE source_id='vyatsu' AND (external_person_id IN (?) OR external_membership_id IN (?) OR external_group_id IN (?))
+      UNION SELECT 'university_identity_claims' FROM university_identity_claims
+        WHERE source_id='vyatsu' AND (external_person_id IN (?) OR email IN (?))
+      UNION SELECT 'external_identities' FROM external_identities
+        WHERE (university_source_id='vyatsu' AND university_person_external_id IN (?))
+           OR (provider='demo' AND application_id='local' AND external_user_id IN (?))`,
+    [emails, groups, groups, personIds, personIds, groups, personIds, emails, personIds, people.map(p => p.key)]);
+    if (conflicts.length) throw Error('Совпадение с тестовыми данными в ' + conflicts.map(row => row.name).join(', '));
+  } finally {
+    await db.end();
+  }
+  const catalogIds = [
+    ...groups, ...personIds, ...programs.map(([code]) => 'demo-favt-' + code),
+    ...disciplines.flatMap((_, i) => ['favt-' + i, 'demo-' + i]),
+  ];
+  const university = await query('UNIVERSITY', `
+    SELECT 1 FROM university_people WHERE source_id='vyatsu'
+      AND (external_person_id=ANY($1) OR lower(email)=ANY($2))
+    UNION ALL SELECT 1 FROM university_catalog_records WHERE source_id='vyatsu'
+      AND (external_id=ANY($3) OR external_id LIKE 'demo-favt-%' OR (dataset='groups' AND code=ANY($4)))
+    LIMIT 1`, [personIds, emails, catalogIds, groups]);
+  if (university.rowCount) throw Error('Совпадение с тестовыми данными в каталоге университета');
+  const academic = await query('ACADEMIC', `
+    SELECT 1 FROM schedules WHERE group_code=ANY($1) OR source_id IN ('demo-0','demo-1','demo-2','demo-past')
+      OR source_id LIKE 'favt-day-%' OR source_id LIKE 'favt-group-%'
+    UNION ALL SELECT 1 FROM course_offerings WHERE group_code=ANY($1)
+      OR external_id IN ('demo-0','demo-1','demo-2','favt-course-0','favt-course-1')
+    LIMIT 1`, [groups]);
+  if (academic.rowCount) throw Error('Совпадение с тестовыми занятиями или курсами');
+}
+
 if (check) {
   const tables = await inspectTables();
   const empty = Object.keys(tables).filter(name => !tables[name]);
@@ -130,10 +187,12 @@ const pending = state + '.pending';
 if (!existsSync(pending)) {
   const tables = await inspectTables();
   const occupied = Object.keys(tables).filter(name => name !== 'user_roles' && tables[name]);
-  if (occupied.length) {
+  if (occupied.length && !isolated) {
     console.log('Загрузка пропущена, есть данные в таблицах', occupied);
+    console.log('На тестовом стенде для добавления отдельных демогрупп используйте --add-demo');
     process.exit(0);
   }
+  if (isolated) await checkConflicts(groups);
   writeFileSync(pending, new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Kirov' }), { flag: 'wx' });
 }
 const date = readFileSync(pending, 'utf8');
@@ -145,7 +204,7 @@ const file = {
   content_type: 'text/plain', file_size: readFileSync('/fixtures/favt-lab-3.txt').length,
 };
 const portal = JSON.parse(load('academic', { ids, date, groups, file, fixed: true, disciplines }, 'ACADEMIC'));
-load('catalog', { programs, people, date, disciplines, lessons: portal.lessons }, 'UNIVERSITY');
+load('catalog', { programs, people, date, disciplines, isolated, lessons: portal.lessons }, 'UNIVERSITY');
 load('portal', { date, ids, groups, ...portal });
 await query('INTEGRATION', `
   INSERT INTO integration_imports

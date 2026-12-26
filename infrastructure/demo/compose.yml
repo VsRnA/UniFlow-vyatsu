@@ -1,0 +1,71 @@
+services:
+  test-data:
+    profiles: [disabled]
+    environment:
+      SEED_TEST_DATA: "false"
+  nats:
+    ports: !reset []
+  frontend:
+    ports: !override ["127.0.0.1:${FRONTEND_PORT:-8080}:80"]
+  api-proxy:
+    profiles: [docs]
+  rapidoc:
+    profiles: [docs]
+  integration-docs:
+    profiles: [docs]
+  university-integration-docs:
+    profiles: [docs]
+  openapi-builder:
+    profiles: [docs]
+  mysql:
+    environment:
+      MYSQL_DATABASE: uniflow_demo
+  postgres:
+    environment:
+      ACADEMIC_POSTGRES_DB: academic_demo
+      UNIVERSITY_POSTGRES_DB: university_demo
+      INTEGRATION_POSTGRES_DB: integration_demo
+  demo-storage:
+    build: ./infrastructure/demo
+    network_mode: service:app
+    volumes:
+      - demo_files:/data
+  app:
+    env_file:
+      - ./infrastructure/demo/.env
+    ports: !override
+      - "127.0.0.1:${HTTP_PORT:-3001}:3001"
+      - "127.0.0.1:14569:14569"
+    environment:
+      TIMEWEB_ENDPOINT: http://127.0.0.1:14569
+      TIMEWEB_BUCKET_NAME: uniflow-demo
+      TIMEWEB_REGION: us-east-1
+      TIMEWEB_ACCESS_KEY_ID: S3RVER
+      TIMEWEB_SECRET_ACCESS_KEY: S3RVER
+      NODE_ENV: development
+      PORT: 3001
+      MYSQL_HOST: mysql
+      MYSQL_DB: uniflow_demo
+  service-academic:
+    environment:
+      POSTGRES_DB: academic_demo
+      CRON_ENABLE: "false"
+  service-university:
+    environment:
+      POSTGRES_DB: university_demo
+  service-integration:
+    ports: !override ["127.0.0.1:${INTEGRATION_API_PORT:-3002}:3002"]
+    env_file:
+      - ./infrastructure/demo/vk/.env
+    environment:
+      TELEGRAM_BOT_TOKEN: ${DEMO_TELEGRAM_BOT_TOKEN:-}
+      MAX_BOT_TOKEN: ${DEMO_MAX_BOT_TOKEN:-}
+      VK_APPLICATION_ID: "12345678"
+      VK_APP_SECRET: !reset null
+      TIMEWEB_ENDPOINT: http://demo-storage:14569
+      TIMEWEB_BUCKET_NAME: uniflow-demo
+      TIMEWEB_ACCESS_KEY_ID: S3RVER
+      TIMEWEB_SECRET_ACCESS_KEY: S3RVER
+      POSTGRES_DB: integration_demo
+volumes:
+  demo_files:

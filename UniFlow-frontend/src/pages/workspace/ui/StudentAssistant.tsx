@@ -12,7 +12,7 @@ const topics = [
     icon: 'tasks',
     title: 'Ближайшие задания',
     hint: 'Сроки и статусы работ',
-    question: 'Что нужно сдать до 27 декабря?',
+    question: 'Что нужно сдать в ближайшие дни?',
   },
   {
     icon: 'schedule',
@@ -39,7 +39,7 @@ function Welcome({ onChoose }: { onChoose: (topic: Topic) => void }) {
     <>
       <div className="ai-greeting">
         <Mascot size="l" artwork="assistant/owl" />
-        <strong>Привет, Анна!</strong>
+        <strong>Привет!</strong>
         Спроси меня о расписании, заданиях, оценках или подготовке к экзаменам.
       </div>
       <section className="ai-topics">

@@ -834,6 +834,10 @@ attendanceHistory:
     operationId: getAttendanceHistory
     summary: Последние 100 собственных отметок или занятий преподавателя в группе
     parameters:
+      - name: includeOpen
+        in: query
+        description: Включить открытые сейчас сессии группы без отметки студента. Токен выдаётся только преподавателю.
+        schema: { type: boolean, default: false }
       - name: groupCode
         in: query
         required: true

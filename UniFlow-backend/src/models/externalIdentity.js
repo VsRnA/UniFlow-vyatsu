@@ -34,6 +34,12 @@ export default (sequelize, Sequelize) => {
       allowNull: false,
       field: 'university_person_external_id',
     },
+    notificationsEnabled: {
+      type: Sequelize.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+      field: 'notifications_enabled',
+    },
     linkedAt: {
       type: Sequelize.DATE,
       allowNull: false,

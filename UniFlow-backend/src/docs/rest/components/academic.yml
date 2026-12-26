@@ -21,6 +21,7 @@ ScheduleItem:
     endsAt:
       type: string
       format: time
+    lessonType: { type: string, nullable: true, maxLength: 64 }
     subject:
       type: string
     teacher:
@@ -109,6 +110,12 @@ Assignment:
     dueAt: { type: string, format: date-time }
     state: { type: string, enum: [draft, published, closed] }
     allowResubmission: { type: boolean }
+    mySubmissionState:
+      description: Последняя попытка текущего пользователя в списке заданий
+      type: string
+      enum: [pending, submitted, returned, accepted, rejected, expired]
+    myScore: { type: number, description: Последняя оценка текущего пользователя в баллах }
+    myOutcome: { type: string, enum: [passed, failed] }
 
 CreateVariant:
   type: object
@@ -248,6 +255,8 @@ AttendanceHistoryItem:
   type: object
   required: [sessionId, scheduleId, subject, date, startsAt, state, closesAt, mark]
   properties:
+    presentCount: { type: integer, minimum: 0, description: Все подтверждённые присутствия до ограничения истории }
+    markedCount: { type: integer, minimum: 0, description: Все отметки present и absent до ограничения истории }
     sessionId: { type: integer }
     scheduleId: { type: integer }
     subject: { type: string }

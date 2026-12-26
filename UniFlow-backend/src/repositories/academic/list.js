@@ -19,6 +19,7 @@ export default async (query, options) => {
   const payload = hasDateRange
     ? {
       groupCode: query.groupCode,
+      ...(query.kind && { kind: query.kind }),
       from: query.from,
       to: query.to,
     }

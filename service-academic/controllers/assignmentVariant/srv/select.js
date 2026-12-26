@@ -16,7 +16,8 @@ export default async ({ payload, context }) => {
 
     const existing = await rVariantSelections.find({ assignmentId: assignment.id, userId }, options);
     if (existing?.variantId === variant.id) return { variant, existing };
-    const selectedCount = await rVariantSelections.countByVariant(variant.id, options);
+    // The variant row serializes reservations. PostgreSQL rejects FOR UPDATE on COUNT.
+    const selectedCount = await rVariantSelections.countByVariant(variant.id, { sequelizeOptions: { transaction } });
     if (selectedCount >= variant.capacity) throw new ConflictError('Вариант больше недоступен');
 
     if (existing) {

@@ -336,7 +336,7 @@ function parseLessonContent(value) {
 
   if (!subject) subject = normalized;
   if (subject.length > 255) throw new Error('Parsed subject exceeds 255 characters');
-  return { subject, teacher, room };
+  return { subject, teacher, room, lessonType: lessonType?.type ?? null };
 }
 
 async function downloadPdf(sourceUrl) {

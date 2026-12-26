@@ -50,7 +50,7 @@ export function NavigationAccount({ name = 'Мой профиль', role, icon, 
 }
 
 type NavigationSidebarProps = {
-  role: AppRole;
+  caption: string;
   groups: Array<{ title?: string; items: NavigationLink[] }>;
   selectedId: string;
   account?: ReactNode;
@@ -59,11 +59,11 @@ type NavigationSidebarProps = {
   className?: string;
 };
 
-export function NavigationSidebar({ role, groups, selectedId, account, brand = 'UniFlow', onSelect, className = '' }: NavigationSidebarProps) {
+export function NavigationSidebar({ caption, groups, selectedId, account, brand = 'UniFlow', onSelect, className = '' }: NavigationSidebarProps) {
   return (
     <aside className={['uf-navigation-sidebar', className].filter(Boolean).join(' ')}>
       <div className="uf-navigation-sidebar__brand">{brand}</div>
-      <div className="uf-navigation-sidebar__caption">ВятГУ · {role === 'Teacher' ? 'Преподаватель' : 'Студент'}</div>
+      <div className="uf-navigation-sidebar__caption">{caption}</div>
       <nav aria-label="Основная навигация">
         {groups.map((group, groupIndex) => (
           <div className="uf-navigation-sidebar__group" key={group.title ?? groupIndex}>

@@ -45,6 +45,10 @@ export default async ({ groupCode, from, to, lessons, fromParser = false }) => {
       const index = records.findIndex((record) => scheduleEntryKey(record) === key
         && (record.teacherUserId ?? null) === entry.teacherUserId);
       if (index < 0) throw new ValidationError('Нельзя заменить занятие с журналом посещаемости');
+      const { lessonType } = records[index];
+      if (lessonType && entry.lessonType !== lessonType) {
+        await rSchedules.updateType({ entry, lessonType }, options);
+      }
       records.splice(index, 1);
     }
     await rSchedules.deleteRange({ ...range, excludeIds: [...protectedIds] }, options);

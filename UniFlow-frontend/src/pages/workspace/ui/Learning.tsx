@@ -1,5 +1,7 @@
+import { announcementSource, searchCatalog } from '../model/catalog';
+import { Appeal, type Thread } from './Portal';
 import { useState, type ReactNode } from 'react';
-import { FileText, ChevronRight } from 'lucide-react';
+import { BookOpen, FileText, ChevronRight } from 'lucide-react';
 import {
   academic,
   assignmentPath,
@@ -68,8 +70,14 @@ export function Tasks({ items, open }: { items?: Assignment[]; open: (task: Assi
             </span>
             <span className="assignment-copy">
               <strong>{a.title}</strong>
+              {a.courseName && <small>{a.courseName}</small>}
               <small>
-                {a.state === 'draft' ? 'Черновик · ' : ''}До {dateTime(a.dueAt)}
+                {a.mySubmissionState && states[a.mySubmissionState] + ' · '}
+                {a.myScore !== undefined && 'Балл: ' + a.myScore + ' · '}
+                {a.myOutcome && (a.myOutcome === 'passed' ? 'Зачёт · ' : 'Незачёт · ')}
+                {a.state === 'draft' ? 'Черновик · ' : ''}
+                {Date.parse(a.dueAt) <= Date.now() ? 'Срок истёк ' : 'До '}
+                {dateTime(a.dueAt)}
               </small>
             </span>
             <ChevronRight size={18} />
@@ -95,7 +103,11 @@ export function Notices({
   const paths = courses.map((c) => coursesPath + '/' + c.id + '/announcements');
   if (university) paths.unshift('/announcements/v1');
   const items = useData(api, JSON.stringify(paths), async () => {
-    const lists = await Promise.all(paths.map((path) => api.get<Notice[]>(path)));
+    const lists = await Promise.all(paths.map(async (path, index) => {
+      const rows = await api.get<Notice[]>(path);
+      const course = courses[index - (university ? 1 : 0)];
+      return rows.map((row) => ({ ...row, courseId: row.courseId ?? course?.id }));
+    }));
     return lists.flat().sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
   });
   return (
@@ -119,7 +131,7 @@ export function Notices({
         items.map((n) => (
           <article key={(n.courseId ?? 'uni') + '-' + n.id} className="announcement-item">
             <small>
-              {courses.find((c) => c.id === n.courseId)?.name ?? 'ВятГУ'} · {dateTime(n.publishedAt)}
+              {announcementSource(courses, n.courseId)} · {dateTime(n.publishedAt)}
             </small>
             <h3>{n.title}</h3>
             <p>{n.body}</p>
@@ -132,6 +144,7 @@ export function Notices({
   );
 }
 export function CoursePanel({
+  materialsFirst,
   api,
   course,
   owner,
@@ -139,12 +152,13 @@ export function CoursePanel({
   open,
 }: {
   api: Api;
+  materialsFirst?: boolean;
   course: Course;
   owner: boolean;
   tasks?: Assignment[];
   open: (task: Assignment) => void;
 }) {
-  const [tab, select] = useState('Задания');
+  const [tab, select] = useState(materialsFirst ? 'Материалы' : 'Задания');
   const path = coursesPath + '/' + course.id;
   const materials = useData(api, tab === 'Материалы' ? path : '', () =>
     api.get<Material[]>(path + '/materials'),
@@ -171,7 +185,7 @@ export function CoursePanel({
                   instructions: data.get('instructions'),
                   assignmentType: data.get('type'),
                   state: 'published',
-                  dueAt: new Date(String(data.get('due'))).toISOString(),
+                  dueAt: new Date(String(data.get('due')) + '+03:00').toISOString(),
                   allowResubmission: data.has('repeat'),
                 })
               }
@@ -190,7 +204,7 @@ export function CoursePanel({
                 </select>
               </label>
               <label>
-                Срок сдачи
+                Срок сдачи по Кирову
                 <input type="datetime-local" required name="due" />
               </label>
               <label>
@@ -208,19 +222,7 @@ export function CoursePanel({
             <div className="inline-empty">Материалов пока нет</div>
           ) : (
             materials.map((m) => (
-              <article key={m.id} className="announcement-item">
-                <strong>{m.title}</strong>
-                <p>{m.description}</p>
-                {[m.fileUrl, m.sourceUrl].map(
-                  (url, i) =>
-                    url &&
-                    /^https?:\/\//i.test(url) && (
-                      <a key={i} href={url} target="_blank" rel="noreferrer">
-                        {i ? 'Источник' : 'Скачать файл'}
-                      </a>
-                    ),
-                )}
-              </article>
+              <MaterialCard key={m.id} m={m} />
             ))
           )}
           {owner && (
@@ -241,7 +243,7 @@ export function CoursePanel({
   );
 }
 
-const states: Record<string, string> = {
+export const states: Record<string, string> = {
   submitted: 'На проверке',
   accepted: 'Принято',
   rejected: 'Отклонено',
@@ -250,6 +252,8 @@ const states: Record<string, string> = {
   pending: 'Ожидает отправки',
 };
 export function AssignmentPanel({
+  studentId,
+  portalBase,
   api,
   task,
   owner,
@@ -257,6 +261,8 @@ export function AssignmentPanel({
   members,
 }: {
   api: Api;
+  studentId?: number;
+  portalBase?: string;
   task: Assignment;
   owner: boolean;
   student: boolean;
@@ -265,14 +271,18 @@ export function AssignmentPanel({
   const path = assignmentPath(task.id);
   const variants = useData(api, path, () => api.get<Variant[]>(path + '/variants'));
   const suffix = owner ? '' : '/me';
-  const submissions = useData(api, owner || student ? path + suffix : '', () =>
+  const allSubmissions = useData(api, owner || student ? path + suffix : '', () =>
     api.get<Submission[]>(path + '/submissions' + suffix),
   );
-  const grades = useData(api, owner || student ? path + suffix : '', () =>
+  const allGrades = useData(api, owner || student ? path + suffix : '', () =>
     api.get<Grade[]>(path + '/grades' + suffix),
   );
+  const submissions = studentId ? allSubmissions?.filter(s => s.userId === studentId) : allSubmissions;
+  const grades = studentId ? allGrades?.filter(g => g.userId === studentId) : allGrades;
+  const threadsPath = student && portalBase && grades?.length ? portalBase + 'threads' : '';
+  const threads = useData(api, threadsPath, () => api.get<Thread[]>(threadsPath));
   const [link, setLink] = useState<{ id: number; url: string }>();
-  const students = owner ? members.filter((m) => m.role !== 'teacher') : [];
+  const students = owner ? members.filter((m) => m.role !== 'teacher' && (!studentId || m.userId === studentId)) : [];
   return (
     <section className="surface assignment-detail">
       <strong>До {dateTime(task.dueAt)}</strong>
@@ -366,7 +376,9 @@ export function AssignmentPanel({
                         api.run(
                           async () => {
                             const { url } = await api.get<{ url: string }>(filePath + '/file');
-                            if (!/^https?:\/\//i.test(url)) throw Error('Некорректная ссылка');
+                            if (url !== '/favt-lab-3.txt' && !/^https?:\/\//i.test(url)) {
+                              throw Error('Некорректная ссылка');
+                            }
                             setLink({ id: s.id, url });
                           },
                           '',
@@ -410,7 +422,7 @@ export function AssignmentPanel({
             >
               <label>
                 Студент
-                <select required name="userId">
+                <select required name="userId" defaultValue={studentId}>
                   <option value="">Выберите студента</option>
                   {students.map((m) => (
                     <option key={m.userId} value={m.userId}>
@@ -429,15 +441,93 @@ export function AssignmentPanel({
               </label>
             </Editor>
           )}
+          {!grades && !api.error && <p>Загрузка оценок…</p>}
           {grades?.length === 0 && <p>Оценок пока нет</p>}
           {grades?.map((g) => (
-            <p key={g.id}>
+            <div key={g.id}>
               {owner && '№' + g.userId + ' · '}
               {g.score ?? (g.outcome === 'passed' ? 'Зачёт' : 'Незачёт')} {g.comment}
-            </p>
+              {student && portalBase && threads && (
+                <Appeal
+                  thread={threads.find((t) => t.gradeId === g.id)}
+                  api={api}
+                  base={portalBase}
+                  assignmentId={task.id}
+                  gradeId={g.id}
+                />
+              )}
+            </div>
           ))}
         </>
       )}
     </section>
+  );
+}
+
+function MaterialCard({ m }: { m: Material }) {
+  return (
+    <article className="announcement-item">
+      <strong>{m.title}</strong>
+      <p>{m.description}</p>
+      {[m.fileUrl, m.sourceUrl].map(
+        (url, i) =>
+          url &&
+          /^https?:\/\//i.test(url) && (
+            <a key={i} href={url} target="_blank" rel="noreferrer">
+              {i ? 'Источник' : 'Скачать файл'}
+            </a>
+          ),
+      )}
+    </article>
+  );
+}
+
+export function CourseSearch({ api, courses, tasks, selectCourse, open }: {
+  api: Api;
+  courses: Course[];
+  tasks?: Assignment[];
+  selectCourse: (id: number) => void;
+  open: (task: Assignment) => void;
+}) {
+  const [query, setQuery] = useState('');
+  const term = query.trim();
+  const key = term ? JSON.stringify(courses.map((course) => course.id)) : '';
+  const materials = useData(api, key, async (signal) => {
+    const rows: (Material & { course: Course })[] = [];
+    for (const course of courses) {
+      const path = coursesPath + '/' + course.id + '/materials';
+      const items = await api.get<Material[]>(path, signal);
+      for (const item of items) rows.push({ ...item, course });
+    }
+    return rows;
+  });
+  if (!courses.length) return <p>Курсов нет</p>;
+  const { found, assignments, resources } = searchCatalog(term, courses, tasks, materials);
+  return (
+    <>
+      <label className="surface live-stack">
+        Поиск по курсам, заданиям и материалам
+        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
+      </label>
+      {found.map((course) => (
+        <button key={course.id} className="surface live-course" onClick={() => selectCourse(course.id)}>
+          <BookOpen />
+          {course.name} {course.termCode}
+        </button>
+      ))}
+      {term && (
+        <>
+          {!!assignments?.length && <section className="surface"><Tasks items={assignments} open={open} /></section>}
+          {resources?.map((item) => (
+            <section key={item.course.id + '-' + item.id} className="surface">
+              <small>{item.course.name}</small>
+              <MaterialCard m={item} />
+            </section>
+          ))}
+          {!api.error && (!resources || !assignments) && <p>Идёт поиск…</p>}
+          {!api.error && !found.length && assignments?.length === 0 && resources?.length === 0 && <p>Ничего не найдено</p>}
+        </>
+      )}
+    </>
   );
 }

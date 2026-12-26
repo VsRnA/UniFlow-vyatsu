@@ -5,6 +5,7 @@ export default ({ defineModel, DataTypes }) => {
     date: { type: DataTypes.DATEONLY, allowNull: false },
     startsAt: { type: DataTypes.TIME, allowNull: false, field: 'starts_at' },
     endsAt: { type: DataTypes.TIME, allowNull: false, field: 'ends_at' },
+    lessonType: { type: DataTypes.STRING(64), allowNull: true, field: 'lesson_type' },
     subject: { type: DataTypes.STRING(255), allowNull: false },
     teacher: { type: DataTypes.STRING(255), allowNull: true },
     teacherUserId: { type: DataTypes.INTEGER, allowNull: true, field: 'teacher_user_id' },

@@ -277,7 +277,41 @@ services:
       start_period: 5s
     restart: unless-stopped
 
+  test-data:
+    build:
+      context: .
+      dockerfile: infrastructure/demo/bootstrap.Dockerfile
+    env_file: ./.env
+    environment:
+      SEED_TEST_DATA: ${SEED_TEST_DATA:-true}
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DB: ${MYSQL_DB}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      ACADEMIC_POSTGRES_DB: ${ACADEMIC_POSTGRES_DB}
+      ACADEMIC_POSTGRES_USER: ${ACADEMIC_POSTGRES_USER}
+      ACADEMIC_POSTGRES_PASSWORD: ${ACADEMIC_POSTGRES_PASSWORD}
+      UNIVERSITY_POSTGRES_DB: ${UNIVERSITY_POSTGRES_DB}
+      UNIVERSITY_POSTGRES_USER: ${UNIVERSITY_POSTGRES_USER}
+      UNIVERSITY_POSTGRES_PASSWORD: ${UNIVERSITY_POSTGRES_PASSWORD}
+      INTEGRATION_POSTGRES_DB: ${INTEGRATION_POSTGRES_DB}
+      INTEGRATION_POSTGRES_USER: ${INTEGRATION_POSTGRES_USER}
+      INTEGRATION_POSTGRES_PASSWORD: ${INTEGRATION_POSTGRES_PASSWORD}
+    depends_on:
+      app:
+        condition: service_healthy
+      service-academic:
+        condition: service_healthy
+      service-university:
+        condition: service_healthy
+      service-integration:
+        condition: service_healthy
+    volumes:
+      - test_data:/state
+
 volumes:
+  test_data:
   db_data:
   postgres_data:
   openapi_static:

@@ -1,3 +1,4 @@
+import isExam from '../lib/isExam.js';
 import { rSchedules, rScheduleRoomOverrides } from '#repositories';
 import config from '#config';
 import assertValidDateRange from '#services/assertValidDateRange.js';
@@ -19,7 +20,9 @@ export default async (query) => {
     from,
     to,
   });
-  const records = schedules.map((schedule) => schedule.toJSON());
+  const records = schedules
+    .filter((schedule) => query.kind !== 'exam' || isExam(schedule.lessonType))
+    .map((schedule) => schedule.toJSON());
   const overrides = await rScheduleRoomOverrides.listByKeys(records.map(scheduleEntryKey));
   const rooms = new Map(overrides.map((override) => [override.entryKey, override.room]));
   return serializeSchedules(records.map((record) => ({

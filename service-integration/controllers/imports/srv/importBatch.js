@@ -294,7 +294,7 @@ async function replaceAcademicSchedule({ groupCode, scope, records, items, reque
       to: scope.to,
       lessons: records
         .filter(({ status }) => status === 'active')
-        .map(({ externalId, date, subject, startsAt, endsAt, room, teacher, subgroup }) => ({
+        .map(({ externalId, date, subject, startsAt, endsAt, room, teacher, subgroup, lessonType }) => ({
           teacherUserId: teachers.get(teacherIds.get(externalId)) ?? null,
           date,
           subject,
@@ -302,6 +302,7 @@ async function replaceAcademicSchedule({ groupCode, scope, records, items, reque
           endsAt: endsAt.length === 5 ? endsAt + ':00' : endsAt,
           room: room || null,
           teacher: teacher || null,
+          lessonType,
           subgroup: subgroup || null,
           sourceId: CLIENT_ID,
         })),

@@ -5,6 +5,7 @@ export type ScheduleItem = {
   startsAt: string;
   endsAt: string;
   subject: string;
+  lessonType?: string | null;
   teacher: string | null;
   teacherUserId: number | null;
   room: string | null;

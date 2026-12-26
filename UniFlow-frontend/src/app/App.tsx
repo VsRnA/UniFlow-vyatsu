@@ -1,6 +1,6 @@
 import { BotAuthGate, BotSessionContext, useBotAuth } from '../features/bot-auth';
 import { useState } from 'react';
-import { SignedOut } from '../pages/workspace/ui/account/StudentAccount';
+import { SignedOut } from '../pages/workspace/ui/account/SignedOut';
 import StudentHome from '../pages/workspace/ui/StudentHome';
 
 export default function App() {
@@ -32,7 +32,7 @@ export default function App() {
 
   return (
     <BotSessionContext.Provider value={{ sessionToken, invalidateSession }}>
-      <StudentHome onSignOut={signOut} />
+      <StudentHome key={sessionToken} onSignOut={signOut} />
     </BotSessionContext.Provider>
   );
 }

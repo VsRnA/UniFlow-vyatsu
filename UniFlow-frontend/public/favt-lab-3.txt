@@ -1,0 +1,10 @@
+Лабораторная работа № 3. Группировка данных в SQL
+Задача. Найти группы, в которых учатся более 20 студентов.
+
+SELECT group_id, COUNT(*) AS student_count
+FROM students
+GROUP BY group_id
+HAVING COUNT(*) > 20
+ORDER BY student_count DESC;
+
+WHERE отбирает строки до группировки, HAVING проверяет количество студентов в каждой группе.

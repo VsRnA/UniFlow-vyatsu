@@ -1,3 +1,6 @@
+import updateCourseMaterial from '#controllers/academic/updateCourseMaterial.js';
+import removeCourseMaterial from '#controllers/academic/removeCourseMaterial.js';
+import updateCourseAssignment from '#controllers/academic/updateCourseAssignment.js';
 import listSchedule from '#controllers/academic/list.js';
 import listTeacherSchedule from '#controllers/academic/listTeacherSchedule.js';
 import listCourses from '#controllers/academic/listCourses.js';
@@ -80,6 +83,21 @@ export default [{
   verb: 'get',
   path: '/academic/v1/courses/:courseId',
   handler: getCourse,
+  authedOnly: true,
+}, {
+  verb: 'put',
+  path: '/academic/v1/courses/:courseId/materials/:materialId',
+  handler: updateCourseMaterial,
+  authedOnly: true,
+}, {
+  verb: 'delete',
+  path: '/academic/v1/courses/:courseId/materials/:materialId',
+  handler: removeCourseMaterial,
+  authedOnly: true,
+}, {
+  verb: 'put',
+  path: '/academic/v1/courses/:courseId/assignments/:assignmentId',
+  handler: updateCourseAssignment,
   authedOnly: true,
 }, {
   verb: 'get',

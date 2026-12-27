@@ -85,14 +85,14 @@
 .student-account dialog button:focus:not(:focus-visible) { outline: none; }
 .student-account dialog img { transform: rotate(-90deg); }
 .student-account footer { display: flex; gap: 8px; }
-.student-account footer button:last-child { color: white; background: var(--uf-color-brand); }
-.account-sidebar { display: flex; flex-direction: column; width: 256px; padding: 16px 12px; gap: 16px; overflow: auto; background: var(--surface); box-shadow: inset -1px 0 var(--edge); font-weight: 500; }
+.student-account footer button:last-child { color: var(--uf-color-text-inverse); background: var(--uf-color-button-primary); }
+.account-sidebar { display: flex; flex-direction: column; width: 256px; padding: 16px 12px; gap: 16px; overflow: auto; background: var(--surface); border-right: 1px solid var(--edge); font-weight: 500; }
 .account-sidebar > div { height: 50px; padding: 4px 12px 0; }
 .account-sidebar small { margin-top: 4px; }
 .account-sidebar section + section { margin-top: -4px; }
 .account-sidebar section { display: grid; gap: 4px; }
 .account-sidebar section small { padding: 4px 12px; margin: 0; }
-.student-account .account-sidebar button { display: flex; gap: 12px; padding: 0 12px; align-items: center; min-height: 44px; text-align: left; }
+.student-account .account-sidebar button { display: flex; gap: 12px; padding: 0 12px; align-items: center; min-height: 44px; border-radius: 8px; text-align: left; }
 .student-account .account-sidebar .account-settings { margin-top: auto; }
 .account-sidebar strong, .student-account .account-settings[aria-current=true] { color: var(--accent); }
 .student-account .account-sidebar hr { background: var(--edge); flex: none; }

@@ -15,6 +15,11 @@ export default (sequelize, T) => sequelize.define(
       type: T.INTEGER.UNSIGNED,
       allowNull: false,
     },
+    ordinal: {
+      type: T.INTEGER.UNSIGNED,
+      allowNull: false,
+      defaultValue: 1,
+    },
     deadline: {
       type: T.DATE,
       allowNull: false,

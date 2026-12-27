@@ -23,7 +23,7 @@
 .uf-inbox .student-schedule__view-switch button { flex: 1; min-height: 36px; font-size: 14px; }
 .uf-inbox-tools { border-bottom: 1px solid var(--home-border); }
 .uf-inbox-tools > div:last-child { margin-top: 8px; color: var(--home-muted); font-size: 14px; }
-.uf-inbox-tools > div:last-child button { min-height: 44px; color: var(--home-purple); }
+.uf-inbox-tools > div:last-child button { min-height: 44px; color: var(--uf-color-text-accent); }
 .uf-inbox-tools span { margin-right: auto; }
 .uf-inbox .uf-inbox-day { padding-bottom: 4px; }
 .uf-inbox article { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; }
@@ -32,7 +32,7 @@
 .uf-inbox article > div { display: grid; gap: 4px; min-width: 0; }
 .uf-inbox article strong { font-size: 16px; line-height: 24px; font-weight: 600; }
 .uf-inbox article small { font-size: 12px; color: var(--home-muted); }
-.uf-inbox article button { justify-self: start; padding: 4px 8px; color: var(--home-purple); background: var(--uf-color-brand-subtle); border-radius: 12px; font-size: 12px; }
+.uf-inbox article button { justify-self: start; padding: 4px 8px; color: var(--uf-color-text-accent); background: var(--uf-color-brand-subtle); border-radius: 12px; font-size: 12px; }
 .uf-inbox .uf-inbox-empty { display: grid; justify-items: center; text-align: center; gap: 12px; padding: 24px 16px; }
 .uf-inbox-empty p { margin: 0; color: var(--home-muted); font-size: 14px; line-height: 20px; }
 .uf-inbox-empty button { padding: 12px; background: var(--uf-color-brand-subtle); border-radius: 8px; }
@@ -45,4 +45,18 @@
   .uf-inbox > header img { content: url('/design-system/inbox/back.svg'); }
   .uf-inbox > section { border: 0; border-radius: 24px; }
   .uf-inbox-tools > div:last-child { gap: 4px; }
+}
+.uf-inbox article button.uf-inbox-target {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.uf-inbox-target:is(:hover, :focus-visible) strong { text-decoration: underline; }
+@media (min-width: 601px) {
+  .uf-inbox-dialog.uf-inbox-section { top: 68px; right: 40px; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 601px) {
+  .uf-inbox-dialog[open]:not(.uf-inbox-section) { animation: inbox-enter 150ms ease-out; }
+  @keyframes inbox-enter { from { opacity: 0; } to { opacity: 1; } }
 }

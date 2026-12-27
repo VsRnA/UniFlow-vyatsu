@@ -11,7 +11,7 @@
   background: var(--home-ground);
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
-.student-home button { color: inherit; font: inherit; }
+.student-home button:not(:where(.uf-question-number,.uf-test-answer)) { color: inherit; font: inherit; }
 .student-home__sidebar { position: fixed; z-index: 4; inset: 0 auto 0 0; height: 100vh; }
 .student-home__main { min-height: 100vh; margin-left: 256px; }
 .student-home__topbar { position: sticky; z-index: 3; top: 0; display: flex; height: 72px; align-items: center; justify-content: flex-end; padding: 0 32px; border-bottom: 1px solid var(--home-border); background: var(--uf-color-surface-primary); }
@@ -30,9 +30,9 @@
 .student-home__icon-button i { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border: 2px solid white; border-radius: 50%; background: #ed5565; }
 .student-home__profile-shortcut { gap: 10px !important; text-align: left; }
 .student-home__profile-shortcut > span:last-child { display: grid; gap: 1px; }
-.student-home__profile-shortcut b { font-size: 14px; font-weight: 600; }
+.student-home__profile-shortcut b { font-size: 16px; font-weight: 600; }
 .student-home__profile-shortcut small { color: var(--home-muted); font-size: 12px; }
-.student-home__avatar { display: inline-grid; flex: 0 0 36px; width: 36px; height: 36px; place-items: center; border-radius: 50%; color: #fff; background: var(--home-purple); font-size: 15px; font-weight: 600; }
+.student-home__avatar { display: inline-grid; flex: 0 0 36px; width: 36px; height: 36px; place-items: center; border-radius: 50%; color: var(--uf-color-text-inverse); background: var(--uf-color-button-primary); font-size: 15px; font-weight: 600; }
 .student-home__mobile-brand, .student-home__menu { display: none !important; }
 .student-home__content { width: min(100%, 1184px); margin: 0 auto; padding: 24px 32px 32px; }
 .student-home__grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; align-items: start; gap: 16px; }
@@ -49,7 +49,7 @@
 .student-home__current-main p { margin: 3px 0 0; color: var(--home-muted); font-size: 14px; line-height: 20px; }
 .student-home__artwork { position: relative; display: inline-grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; overflow: hidden; }
 .student-home__artwork .uf-artwork-asset { position: absolute; top: 0; left: 0; width: 96px; height: 96px; transform: scale(.5); transform-origin: top left; }
-.student-home__time-place { display: grid; grid-column: 1 / -1; gap: 8px; padding: 12px; border-radius: 12px; color: #373947; background: var(--uf-color-surface-secondary); font-size: 13px; }
+.student-home__time-place { display: grid; grid-column: 1 / -1; gap: 8px; padding: 12px; border-radius: 12px; color: var(--home-ink); background: var(--uf-color-surface-secondary); font-size: 13px; }
 .student-home__time-place span { display: flex; align-items: center; gap: 8px; }
 .student-home__time-place svg { color: var(--uf-color-text-accent); }
 .student-home__lesson-link { display: flex; align-items: center; gap: 6px; justify-self: start; padding: 0; color: var(--uf-color-text-accent) !important; background: transparent; font-size: 13px !important; font-weight: 600 !important; }
@@ -153,10 +153,10 @@
 .student-home__dialog-eyebrow { color: var(--uf-color-text-accent); font-size: 12px; font-weight: 600; }
 .student-home__dialog h2 { margin: 0; padding-right: 22px; font-size: 22px; line-height: 30px; }
 .student-home__dialog p { margin: 0; color: var(--home-muted); font-size: 14px; line-height: 21px; }
-.student-home__dialog-action { justify-self: end; min-height: 40px; padding: 0 16px; border-radius: 10px; color: #fff !important; background: var(--home-purple) !important; font-size: 14px !important; font-weight: 500 !important; }
+.student-home__dialog-action { justify-self: end; min-height: 40px; padding: 0 16px; border-radius: 10px; color: var(--uf-color-text-inverse) !important; background: var(--uf-color-button-primary) !important; font-size: 14px !important; font-weight: 500 !important; }
 .student-home__prompt { display: flex; height: 46px; gap: 8px; padding: 4px; border: 1px solid var(--home-border); border-radius: 12px; }
 .student-home__prompt input { flex: 1; min-width: 0; padding: 0 8px; border: 0; outline: 0; font: inherit; font-size: 14px; }
-.student-home__prompt button { display: grid; width: 38px; place-items: center; border-radius: 9px; color: #fff; background: var(--home-purple); }
+.student-home__prompt button { display: grid; width: 38px; place-items: center; border-radius: 9px; color: var(--uf-color-text-inverse); background: var(--uf-color-button-primary); }
 
 .student-home__topbar.is-course-detail { display: none; }
 .student-home__topbar.is-course-list { justify-content: space-between; }
@@ -211,7 +211,7 @@
 .student-qr__lesson small { color: var(--home-muted); font-size: 14px; line-height: 20px; }
 .student-qr__result-actions { display: grid; gap: 8px; }
 .student-qr__result-actions button { min-height: 44px; padding: 0 16px; border-radius: 8px; font-size: 14px; font-weight: 500; }
-.student-qr__primary { color: #fff !important; background: var(--home-purple) !important; }
+.student-qr__primary { color: var(--uf-color-text-inverse) !important; background: var(--uf-color-button-primary) !important; }
 .student-qr__secondary { color: var(--home-ink) !important; background: var(--uf-color-navigation-selected) !important; }
 
 .student-schedule { display: grid; gap: 16px; }
@@ -258,7 +258,7 @@
 .student-schedule__days button span { color: var(--home-muted); font-size: 12px; line-height: 16px; }
 .student-schedule__days button b { font-size: 18px; font-weight: 600; line-height: 26px; }
 .student-schedule__days button.has-lessons:not(.is-selected)::after { width: 4px; height: 4px; border-radius: 50%; background: var(--home-purple); content: ''; }
-.student-schedule__days button.is-selected { color: #fff; background: var(--home-purple); }
+.student-schedule__days button.is-selected { color: var(--uf-color-text-inverse); background: var(--uf-color-button-primary); }
 .student-schedule__days button.is-selected span { color: #e4e4ff; }
 .student-schedule__day-list { padding-bottom: 8px; }
 .student-schedule__day-list > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 0 12px; }
@@ -280,7 +280,7 @@
 .student-schedule__lesson-open { display: grid; width: 32px; height: 36px; place-items: center; color: #858a9a !important; background: transparent; }
 .student-schedule__qr-actions { display: flex; grid-column: 3 / -1; align-items: center; justify-content: space-between; gap: 8px; }
 .student-schedule__qr-actions > span { padding: 4px 8px; border-radius: 999px; color: var(--uf-color-text-success); background: var(--uf-color-surface-success); font-size: 12px; line-height: 16px; }
-.student-schedule__qr-actions button { display: inline-flex; min-height: 36px; align-items: center; gap: 4px; padding: 0 12px; border-radius: 8px; color: #fff; background: var(--home-purple); font-size: 13px; font-weight: 500; }
+.student-schedule__qr-actions button { display: inline-flex; min-height: 36px; align-items: center; gap: 4px; padding: 0 12px; border-radius: 8px; color: var(--uf-color-text-inverse); background: var(--uf-color-button-primary); font-size: 13px; font-weight: 500; }
 .student-schedule__empty { display: grid; justify-items: center; gap: 8px; padding: 28px 12px; color: var(--home-muted); text-align: center; }
 .student-schedule__empty svg { color: var(--uf-color-text-accent); }
 .student-schedule__empty b { color: var(--home-ink); font-size: 14px; }
@@ -390,11 +390,11 @@
   .student-home__content { width: 100%; margin: 0; padding: 0 0 80px; }
   .student-home__grid { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .student-home__day-column, .student-home__study-column { display: contents; }
-  .student-home__hero { order: 1; display: flex; width: 100%; height: 383px; flex: 0 0 383px; flex-direction: column; gap: 12px; padding: 16px; border-radius: 0 0 24px 24px; }
-  .student-home__profile-mobile { display: flex; height: 44px; flex: 0 0 44px; align-items: center; gap: 4px; color: #fff; }
+  .student-home__hero { order: 1; display: flex; width: 100%; min-height: 383px; flex: none; flex-direction: column; gap: 12px; padding: max(16px, env(safe-area-inset-top)) 16px 16px; border-radius: 0 0 24px 24px; }
+  .student-home__profile-mobile { display: flex; height: 44px; flex: 0 0 44px; align-items: center; gap: 8px; color: #fff; }
   .student-home__profile-mobile-account { display: flex; min-width: 0; flex: 1; align-items: center; gap: 12px; padding: 0; color: #fff; text-align: left; }
   .student-home__profile-mobile-account > img { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%; object-fit: cover; }
-  .student-home__profile-mobile-account > span { display: grid; min-width: 0; gap: 0; }
+  .student-home__profile-mobile-account > span { display: grid; min-width: 0; gap: 2px; }
   .student-home__profile-mobile-account b { font-size: 16px; font-weight: 600; line-height: 24px; }
   .student-home__profile-mobile-account small { color: #e6e7ff; font-size: 12px; line-height: 16px; }
   .student-home__mobile-assistant, .student-home__mobile-notifications { display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; padding: 0; }
@@ -498,7 +498,7 @@
 .student-home__profile-shortcut { padding-right: 4px !important; padding-left: 4px !important; }
 .student-home__search { width: 260px; }
 .student-home__search img { width: 20px; height: 20px; }
-.student-home__assistant-shortcut { width: 154px; padding: 0 8px !important; }
+.student-home__assistant-shortcut { min-width: 154px; padding: 0 8px 0 10px !important; }
 .student-home__assistant-shortcut .uf-mascot--s { width: 28px; height: 28px; }
 .student-home__icon-button > img { width: 24px; height: 24px; }
 .student-home__profile-shortcut { gap: 12px !important; }
@@ -517,7 +517,7 @@
 .student-home__attendance-row button { width: 116px; height: 36px; border-radius: 8px; color: #fff; background: #4f51e0; font-size: 14px; font-weight: 500; }
 .student-home__promo-action { min-height: 34px; justify-self: start; align-items: center; padding: 0 12px; border: 1px solid #4f51e0; border-radius: 8px; }
 .student-home__ai-promo b { font-size: 16px; line-height: 24px; }
-.student-home__ai-promo > .uf-mascot--l { width: 80px; height: 80px; flex-basis: 80px; }
+.student-home__ai-promo > .uf-mascot--l { width: 100px; height: 100px; flex-basis: 100px; }
 .student-home__icon-button i { display: none; }
 }
 
@@ -623,7 +623,7 @@
 .live-actions, .live-course { display:flex; align-items:center; gap:12px; }
 .live-actions { justify-content:space-between; flex-wrap:wrap; }
 .live-course { padding:20px; font-weight:600; }
-.live-course svg { color:var(--home-purple); }
+.live-course svg { color:var(--uf-color-text-accent); }
 .live-workspace .assignment-copy strong { font-size:15px; }
 .live-workspace .assignment-copy > small { font-size:13px; }
 .live-workspace .primary { color:white; }
@@ -704,7 +704,7 @@
 }
 .calendar-days b { color: var(--home-ink); font-size: 16px; font-weight: 600; }
 .calendar-days i { width: 4px; height: 4px; border-radius: 50%; background: var(--home-purple); }
-.calendar-days [aria-pressed=true] { color: white; background: var(--home-purple); }
+.calendar-days [aria-pressed=true] { color: var(--uf-color-text-inverse); background: var(--uf-color-button-primary); }
 .calendar-days [aria-pressed=true] b { color: inherit; }
 .calendar-days [aria-pressed=true] i { background: currentColor; }
 .live-calendar .student-schedule__view-switch button { min-width: 0; padding: 0 8px; }
@@ -749,12 +749,17 @@
   border: 1px solid var(--home-purple);
   border-radius: 8px;
   padding: 6px 12px;
-  color: var(--home-purple);
+  color: var(--uf-color-text-accent);
   font-size: 14px;
 }
 .student-dashboard .student-home__quick-links { order: 9; }
 .live-workspace .student-home__topbar { gap: 8px; }
-.live-workspace .student-home__topbar .live-chat { white-space: nowrap; width: auto; }
+.live-workspace .student-home__topbar .live-chat { white-space: nowrap; width: auto; gap: 6px; }
+@media (min-width: 1200px) {
+  .student-home__profile-shortcut { width: 152px; }
+  .student-home__profile-shortcut > span:last-child { min-width: 0; gap: 2px; }
+  .student-home__profile-shortcut > span:last-child > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
 .live-workspace .student-home__sidebar .uf-navigation-item--selected img {
   filter: brightness(0) saturate(100%) invert(34%) sepia(89%) saturate(2756%) hue-rotate(226deg);
 }
@@ -824,7 +829,7 @@
   border-radius: 50%;
   font-size: 14px;
   font-weight: 600;
-  color: var(--home-purple);
+  color: var(--uf-color-text-accent);
   background: var(--uf-color-brand-subtle);
 }
 .student-dashboard .student-home__profile-mobile-account .dashboard-avatar { width: 44px; height: 44px; flex: none; }
@@ -837,7 +842,7 @@
 .calendar-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .calendar-picker input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 .calendar-picker:focus-within { outline: 2px solid var(--home-purple); }
-.live-calendar .calendar-exams { justify-self: start; color: var(--home-purple); font-size: 14px; padding: 8px 16px; }
+.live-calendar .calendar-exams { justify-self: start; color: var(--uf-color-text-accent); font-size: 14px; padding: 8px 16px; }
 .calendar-current { justify-self: start; padding: 4px 6px; border-radius: 12px; background: var(--uf-color-surface-success); }
 .calendar-period button { flex: none; white-space: nowrap; }
 .student-dashboard .student-home__time-place { align-items: start; }
@@ -864,14 +869,14 @@
 .student-attendance-summary__heading span { color:var(--home-muted); font-size:14px; }
 .student-attendance-bar { display:flex; width:100%; height:8px; overflow:hidden; gap:2px; border-radius:8px; background:var(--home-border); }
 .student-attendance-bar i { min-width:0; }
-.student-attendance-bar .is-present { background:#188553; }
-.student-attendance-bar .is-absent { background:#ae2842; }
-.student-attendance-bar .is-pending { background:#97600c; }
-.student-attendance-bar .is-unmarked { background:#8b92a1; }
+.student-attendance-bar .is-present { background:var(--uf-color-text-success); }
+.student-attendance-bar .is-absent { background:var(--uf-color-text-error); }
+.student-attendance-bar .is-pending { background:var(--uf-color-text-warning); }
+.student-attendance-bar .is-unmarked { background:var(--uf-color-text-secondary); }
 .student-attendance-legend { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 24px; }
 .student-attendance-legend span { display:grid; grid-template-columns:8px minmax(0,1fr) auto; align-items:center; gap:8px; font-size:12px; }
 .student-attendance-legend i { width:8px;height:8px;border-radius:50%; }
-.student-attendance-legend .is-present { background:#188553; }.student-attendance-legend .is-absent { background:#ae2842; }.student-attendance-legend .is-pending { background:#97600c; }.student-attendance-legend .is-unmarked { background:#8b92a1; }
+.student-attendance-legend .is-present { background:var(--uf-color-text-success); }.student-attendance-legend .is-absent { background:var(--uf-color-text-error); }.student-attendance-legend .is-pending { background:var(--uf-color-text-warning); }.student-attendance-legend .is-unmarked { background:var(--uf-color-text-secondary); }
 .student-attendance-legend strong { font-size:14px; font-weight:500; }
 .student-attendance-summary__note { color:var(--home-muted); font-size:11px; }
 .attendance-filter-trigger { min-width:116px; height:44px; border-radius:12px; color:var(--home-ink); background:var(--uf-color-brand-subtle); }
@@ -881,15 +886,15 @@
 .student-attendance-row > span { display:grid; gap:4px; font-size:14px; font-weight:500; }
 .student-attendance-row > span small { color:var(--home-muted); font-size:12px; font-weight:400; }
 .attendance-mark { align-self:center; padding:6px 10px; border-radius:14px; font-size:12px; font-weight:500; white-space:nowrap; }
-.attendance-mark--present { color:#147447; background:#edf8f2; }.attendance-mark--absent { color:#a3253e; background:#fff0f2; }.attendance-mark--claimed { color:#87520d; background:#fff6e6; }.attendance-mark--none { color:#6f7788; background:#f0f1f5; }
+.attendance-mark--present { color:var(--uf-color-text-success); background:var(--uf-color-surface-success); }.attendance-mark--absent { color:var(--uf-color-text-error); background:var(--uf-color-surface-error); }.attendance-mark--claimed { color:var(--uf-color-text-warning); background:var(--uf-color-surface-warning); }.attendance-mark--none { color:#6f7788; background:#f0f1f5; }
 .attendance-sheet-backdrop,.attendance-detail-backdrop { position:fixed; z-index:40; inset:0; display:flex; align-items:flex-end; justify-content:center; background:#10152366; }
 .attendance-sheet,.attendance-detail { display:grid; width:min(100%,520px); gap:10px; padding:24px; border-radius:24px 24px 0 0; background:var(--uf-color-surface-primary); }
 .attendance-sheet__handle { justify-self:center; width:48px; height:4px; border-radius:4px; background:#d5d9e2; }
-.attendance-sheet header { display:flex; align-items:center; justify-content:space-between; padding:10px 0; }.attendance-sheet h2,.attendance-detail h2 { margin:0; }.attendance-sheet header button { color:var(--home-purple); }
+.attendance-sheet header { display:flex; align-items:center; justify-content:space-between; padding:10px 0; }.attendance-sheet h2,.attendance-detail h2 { margin:0; }.attendance-sheet header button { color:var(--uf-color-text-accent); }
 .attendance-sheet label { display:grid; gap:5px; }.attendance-sheet label>span { color:var(--home-muted); font-size:12px; }
 .attendance-sheet select { height:44px; padding:0 12px; border:0; border-radius:12px; color:var(--home-ink); background:var(--uf-color-surface-secondary); }
-.attendance-sheet__apply { height:44px; margin-top:4px; border-radius:8px; color:white !important; background:var(--home-purple); }
-.attendance-detail-backdrop { align-items:center; padding:16px; }.attendance-detail { position:relative; border-radius:20px; }.attendance-detail>button:first-child { position:absolute; top:12px; right:14px; font-size:24px; }.attendance-camera-toggle { justify-self:start; padding:10px 14px; border-radius:8px; background:var(--uf-color-brand-subtle); color:var(--home-purple); }
+.attendance-sheet__apply { height:44px; margin-top:4px; border-radius:8px; color: var(--uf-color-text-inverse) !important; background: var(--uf-color-button-primary); }
+.attendance-detail-backdrop { align-items:center; padding:16px; }.attendance-detail { position:relative; border-radius:20px; }.attendance-detail>button:first-child { position:absolute; top:12px; right:14px; font-size:24px; }.attendance-camera-toggle { justify-self:start; padding:10px 14px; border-radius:8px; background:var(--uf-color-brand-subtle); color:var(--uf-color-text-accent); }
 .student-attendance-page { display:grid; gap:16px; min-width:0; }
 .student-attendance-page > .student-attendance { display:contents; }
 @media (min-width:821px) {
@@ -907,7 +912,7 @@
 .student-landing .student-home__account { display: none; }
 .student-landing .student-home__sidebar .uf-navigation-item--selected img,
 .student-landing .student-home__figma-bottom-nav button img { filter: none; }
-.student-landing .student-home__course-update-row > span:last-child { color: var(--home-purple); }
+.student-landing .student-home__course-update-row > span:last-child { color: var(--uf-color-text-accent); }
 .student-landing .student-home__course-update-row small {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -921,3 +926,8 @@
   border-radius: 12px;
 }
 .student-landing .student-home__course-update-row .uf-artwork-asset { transform: scale(.45833); }
+
+@media (min-width: 901px) {
+  .student-home__topbar:not(:has(.student-home__search-container)),
+  .student-home__topbar:has(+ .student-home__content .student-records__exam-detail) { height: 68px; }
+}

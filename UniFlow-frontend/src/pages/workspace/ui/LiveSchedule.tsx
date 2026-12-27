@@ -84,7 +84,9 @@ export function Today({
   time,
   attend,
   session,
+  historyReady,
 }: {
+  historyReady?: boolean;
   session?: Session;
   items?: ScheduleItem[];
   time: string;
@@ -94,6 +96,16 @@ export function Today({
   const lesson = items.find((item) => item.endsAt > time);
   if (!lesson) return <p>{items.length ? 'Занятия закончились' : 'Сегодня занятий нет'}</p>;
   const active = lesson.startsAt <= time;
+  const open = session?.state === 'open' && Date.parse(session.closesAt) > Date.now();
+  let title = 'QR-перекличка';
+  let note = session && attendanceLabel(session);
+  if (!session && historyReady) {
+    title = 'Перекличка ещё не открыта';
+    note = 'Дождитесь QR-кода преподавателя';
+  } else if (session && !open && !session.mark) {
+    title = 'Перекличка закрыта';
+    note = 'Уточните отметку у преподавателя';
+  }
   const remaining = minutes(active ? lesson.endsAt : lesson.startsAt) - minutes(time);
   return (
     <>
@@ -124,10 +136,10 @@ export function Today({
         {active && (
           <div className="student-home__attendance-row">
             <span>
-              <b>QR-перекличка</b>
-              {session && <small>{attendanceLabel(session)}</small>}
+              <b>{title}</b>
+              {note && <small>{note}</small>}
             </span>
-            <button onClick={attend}>{session && !session.mark ? 'Отметиться' : 'Посещаемость'}</button>
+            <button onClick={attend}>{open && !session?.mark ? 'Отметиться' : 'Посещаемость'}</button>
           </div>
         )}
       </article>

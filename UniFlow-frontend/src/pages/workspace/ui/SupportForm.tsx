@@ -18,6 +18,9 @@ type Props = {
   appeal?: AppealContext;
   initialTitle?: string;
   teacher?: boolean;
+  preview?: boolean;
+  setPreview?: (shown: boolean) => void;
+  authorName?: string;
   onSent: (id: number) => void;
 };
 
@@ -88,6 +91,9 @@ export function SupportForm({
   categories,
   thread,
   teacher,
+  preview,
+  setPreview,
+  authorName,
   appeal,
   initialTitle = '',
   onSent,
@@ -143,12 +149,36 @@ export function SupportForm({
       onSent(id);
     }
   }
+  if (preview && setPreview)
+    return (
+      <div className="sp-grid sp-preview">
+        <section className="sp-card sp-stack">
+          <h2>{title.trim()}</h2>
+          <strong>{category}</strong>
+          <p>{body.trim()}</p>
+          {files.map((file, index) => (
+            <small key={index}>{file.name}</small>
+          ))}
+        </section>
+        <aside className="sp-card sp-stack">
+          <h2>Служба поддержки</h2>
+          <small>{authorName} · Преподаватель</small>
+          <button className="sp-primary" disabled={api.busy} onClick={() => void send()}>
+            {api.busy ? 'Отправляем…' : 'Отправить'}
+          </button>
+          <button className="sp-secondary" disabled={api.busy} onClick={() => setPreview(false)}>
+            Редактировать
+          </button>
+        </aside>
+      </div>
+    );
   return (
     <form
       className={'sp-card ' + (thread ? 'sp-reply' : 'sp-form')}
       onSubmit={(e) => {
         e.preventDefault();
-        void send();
+        if (setPreview) setPreview(true);
+        else void send();
       }}
     >
       {thread ? (
@@ -242,7 +272,7 @@ export function SupportForm({
         <label>
           Состояние обращения
           <select value={action} onChange={(e) => setAction(e.target.value)}>
-            <option value="waiting">Нужен ответ студента</option>
+            <option value="waiting">Нужен ответ автора</option>
             <option value="progress">В работе</option>
             {thread.gradeId ? (
               <>
@@ -267,7 +297,13 @@ export function SupportForm({
           (!thread && (!title.trim() || title.length > 180 || (!category && !appeal)))
         }
       >
-        {api.busy ? 'Отправляем…' : thread ? 'Отправить сообщение' : 'Отправить обращение'}
+        {api.busy
+          ? 'Отправляем…'
+          : thread
+            ? 'Отправить сообщение'
+            : setPreview
+              ? 'Предпросмотр'
+              : 'Отправить обращение'}
       </button>
     </form>
   );

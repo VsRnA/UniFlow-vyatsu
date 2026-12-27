@@ -19,7 +19,7 @@
   --teal: #16756d;
   --teal-soft: #e9f4f2;
   --paper: #fff;
-  --ground: #f4f6f8;
+  --ground: var(--uf-color-background-primary);
   --red: #a63c3c;
   --red-soft: #f9eded;
   --green: #277554;

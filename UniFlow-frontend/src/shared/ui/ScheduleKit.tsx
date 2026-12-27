@@ -44,8 +44,8 @@ export function ScheduleEvent({ title, time, place, teacher, state = 'default', 
       </div>
       <h3 className="uf-schedule-event__title">{title}</h3>
       <div className="uf-schedule-event__meta">
-        {teacher && <span>{teacher}</span>}
         {place && <span>{place}</span>}
+        {teacher && <span>{teacher}</span>}
       </div>
       {onClick && <button className="uf-schedule-event__open" type="button" onClick={onClick} aria-label={`Открыть занятие: ${title}`} />}
     </article>

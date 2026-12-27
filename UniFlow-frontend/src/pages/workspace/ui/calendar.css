@@ -1,19 +1,19 @@
 .live-calendar .calendar-controls { gap:16px }
 .live-calendar .calendar-period button { height:36px; padding:0 10px }
-.live-calendar .calendar-period button:last-child { padding:0 8px; background:#e7e8ff; color:#171925 }
+.live-calendar .calendar-period button:last-child { padding:0 8px; background:var(--uf-color-button-secondary); color:var(--uf-color-text-primary) }
 .live-calendar .student-schedule__view-switch { padding:4px; height:36px }
 .live-calendar .student-schedule__view-switch button { min-height:28px; height:28px; padding:0 8px }
 .live-calendar .calendar-days button { height:66px; padding:8px 0 }
 .live-calendar .calendar-days.is-week [aria-pressed=true],
-.calendar-day-layout .calendar-days [aria-pressed=true] { background:var(--uf-color-brand-subtle); color:var(--home-purple) }
+.calendar-day-layout .calendar-days [aria-pressed=true] { background:var(--uf-color-brand-subtle); color:var(--uf-color-text-accent) }
 .calendar-day-layout .calendar-days img { visibility:hidden }
 .live-calendar .student-home__lesson-row .student-home__attendance-row { grid-column:3/-1; min-height:44px; padding:0 }
 .live-calendar .student-home__attendance-row button { min-height:44px }
 .student-dashboard .live-calendar .student-home__lesson-row { grid-template-columns:54px 3px minmax(0,1fr) 40px; gap:12px }
 .live-calendar .student-home__lesson-copy { display:grid; gap:3px; justify-items:start }
 .live-calendar .student-home__lesson-copy .is-warning-text, .live-calendar .is-changed :is(.student-schedule__event-place,.student-schedule__event-kind) { color:var(--uf-color-text-warning) }
-.live-calendar .is-exam .student-schedule__event-kind { color:var(--home-purple) }
-.live-calendar .student-schedule__week-row:has(.is-current) .student-schedule__slot-time { color:var(--home-purple) }
+.live-calendar .is-exam .student-schedule__event-kind { color:var(--uf-color-text-accent) }
+.live-calendar .student-schedule__week-row:has(.is-current) .student-schedule__slot-time { color:var(--uf-color-text-accent) }
 .live-calendar .calendar-week-list .student-home__lesson-row { padding:16px 0 }
 .live-calendar .calendar-week-list .student-home__lesson-row:first-child { padding-top:0 }
 .live-calendar .calendar-week-list .student-home__lesson-row:last-child { padding-bottom:0 }

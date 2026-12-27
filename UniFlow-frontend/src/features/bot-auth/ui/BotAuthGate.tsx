@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import { useEffect, useState } from 'react';
 import { getCurrentUser, getMyGroups, type CurrentUser, type GroupMembership } from '../../../entities/user';
+import { portalGetAccount } from '../../../shared/api/academic.generated';
 import type { BotLaunch } from '../model/types';
 import './bot-auth.css';
 
@@ -20,6 +21,7 @@ const invalidCode = 'Код неверный или истёк. Проверьт
 type LinkedProfile = {
   user: CurrentUser;
   group?: GroupMembership;
+  studyYear?: number | null;
 };
 
 function useLinkedProfile(token: string) {
@@ -31,10 +33,14 @@ function useLinkedProfile(token: string) {
     if (!token) return;
     let active = true;
     Promise.all([getCurrentUser(token), getMyGroups(token)])
-      .then(([user, groups]) => {
+      .then(async ([user, groups]) => {
         if (!active) return;
         const group = groups.find(item => item.id === user.selectedGroupId) ?? groups[0];
         setProfile({ user, group });
+        if (group?.role === 'student' || group?.role === 'leader') {
+          const { studyYear } = await portalGetAccount({ groupId: group.id }, token);
+          if (active) setProfile({ user, group, studyYear });
+        }
       })
       .catch(() => {
         if (active) setFailed(true);
@@ -60,6 +66,26 @@ export default function BotAuthGate({ launch, sessionToken = '', status, error, 
   const missingGroup = (profile && !profile.group) || /нет активной группы|группа не найдена/i.test(error);
   const invalid = code.trim().length < 8 || /код.*(недействителен|истёк)/i.test(error);
   const claimError = submitted && !busy && (invalid ? invalidCode : error);
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    function revealInput() {
+      const field = document.activeElement;
+      if (!(field instanceof HTMLInputElement) || !field.closest('.bot-entry')) return;
+      const rect = field.getBoundingClientRect();
+      const top = viewport?.offsetTop ?? 0;
+      const height = viewport?.height ?? window.innerHeight;
+      if (rect.bottom > top + height || rect.top < top) {
+        field.scrollIntoView({ block: 'center' });
+      }
+    }
+    viewport?.addEventListener('resize', revealInput);
+    window.addEventListener('resize', revealInput);
+    return () => {
+      viewport?.removeEventListener('resize', revealInput);
+      window.removeEventListener('resize', revealInput);
+    };
+  }, []);
 
   function retry() {
     setHint('');
@@ -101,7 +127,7 @@ export default function BotAuthGate({ launch, sessionToken = '', status, error, 
               <span aria-hidden="true">{profile.user.firstName[0]}{profile.user.lastName[0]}</span>
               <div>
                 <strong>{profile.user.firstName} {profile.user.lastName}</strong>
-                <p>{profile.group?.code}</p>
+                <p>{[profile.group?.code, profile.studyYear && profile.studyYear + ' курс'].filter(Boolean).join(' · ')}</p>
               </div>
             </div>
           )}

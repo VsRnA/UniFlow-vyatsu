@@ -10,6 +10,7 @@ import {
   rStudentThreads,
   rThreadMessages,
   rUserGroupMemberships,
+  rUsers,
 } from '#repos';
 import { assertStudent, assertTeacher, getGroupRole } from '#services/groupAccess.js';
 
@@ -69,6 +70,23 @@ export async function listThreads(actor) {
         threadId: threads.map((t) => t.id),
       })
     : [];
+  const ids = [...new Set(threads.map((thread) => thread.teacherId).filter(Boolean))];
+  const staff = ids.length ? await rUsers.listNames({ ids }) : [];
+  const teachers = new Map(staff.map((person) => [
+    person.id, [person.lastName, person.firstName, person.middleName].filter(Boolean).join(' '),
+  ]));
+  const groupQueue = 'Служба поддержки ВятГУ · преподаватели группы';
+  let ownQueue = groupQueue;
+  if (actor.role === 'teacher' && threads.some((t) => !t.teacherId && t.userId === actor.userId && t.status === 'open')) {
+    const active = await rUserGroupMemberships.list({
+      groupId: actor.groupId,
+      role: 'teacher',
+      status: 'active',
+    });
+    if (!active.some((m) => m.userId !== actor.userId)) {
+      ownQueue = 'В очереди группы · для ответа нужен другой преподаватель';
+    }
+  }
   const conversations = new Map(threads.map((thread) => [thread.id, []]));
   for (const message of messages.reverse()) {
     conversations.get(message.threadId).push({
@@ -82,6 +100,7 @@ export async function listThreads(actor) {
   return threads.map((thread) => {
     const { id, title, status, userId, gradeId, assignmentId, category } = thread;
     const conversation = conversations.get(id);
+    const queue = userId === actor.userId && status === 'open' ? ownQueue : groupQueue;
     return {
       id,
       title,
@@ -90,6 +109,9 @@ export async function listThreads(actor) {
       gradeId,
       assignmentId,
       category,
+      responsible: thread.teacherId
+        ? teachers.get(thread.teacherId) || 'Преподаватель курса'
+        : queue,
       stage: displayStage(thread, conversation),
       messages: conversation,
     };
@@ -108,7 +130,7 @@ async function append(actor, thread, body, options, files) {
     options,
   );
   let recipients;
-  if (actor.role === 'teacher') recipients = [thread.userId];
+  if (actor.userId !== thread.userId) recipients = [thread.userId];
   else if (thread.teacherId) recipients = [thread.teacherId];
   else {
     const teachers = await rUserGroupMemberships.list(
@@ -119,14 +141,18 @@ async function append(actor, thread, body, options, files) {
       },
       options,
     );
-    recipients = teachers.map((m) => m.userId);
+    recipients = teachers.map((m) => m.userId).filter((id) => id !== thread.userId);
   }
-  if (!recipients.length) throw new ConflictError('Нет доступных преподавателей');
+  // A teacher's own request stays in the group queue until a colleague can respond.
+  const ownQueueRequest = actor.role === 'teacher' && userId === thread.userId && !thread.teacherId;
+  if (!recipients.length && !ownQueueRequest) throw new ConflictError('Нет доступных преподавателей');
   for (const recipient of recipients) {
     await notify('support',
       {
         groupId,
         userId: recipient,
+        targetKind: 'thread',
+        targetId: thread.id,
         body: `Обращение №${thread.id} · ${thread.title} · ${thread.status === 'open' ? 'Новое сообщение' : 'Есть решение'}`,
       },
       options,
@@ -173,7 +199,7 @@ async function open(actor, fields, body, files) {
 }
 
 export function contactSupport(actor, { title, body, category, files }) {
-  assertStudent(actor.role);
+  if (actor.role !== 'teacher') assertStudent(actor.role);
   return open(
     actor,
     {
@@ -274,7 +300,11 @@ export async function reply(actor, { threadId, body, decision, stage, files }) {
       options,
     );
     if (!thread || !visible(thread, actor)) throw new NotFoundError();
-    if (decision || stage) assertTeacher(actor.role);
+    const author = thread.userId === actor.userId;
+    if (decision || stage) {
+      assertTeacher(actor.role);
+      if (author) throw new ForbiddenError('Автор не может менять статус своего обращения');
+    }
     if (thread.status !== 'open') throw new ConflictError('Обращение завершено');
     if (decision && stage) throw new ValidationError('Выберите одно действие');
     if (decision && !(thread.gradeId ? ['accepted', 'rejected'] : ['closed']).includes(decision)) {
@@ -282,7 +312,7 @@ export async function reply(actor, { threadId, body, decision, stage, files }) {
     }
     if (stage === 'resolved' && thread.gradeId) throw new ValidationError('Укажите решение по апелляции');
     const status = decision ?? (stage === 'resolved' ? 'closed' : 'open');
-    let nextStage = stage ?? (actor.role === 'teacher' ? 'waiting' : 'progress');
+    let nextStage = stage ?? (author ? 'progress' : 'waiting');
     if (decision) nextStage = decision === 'accepted' ? 'resolved' : 'closed';
     await rStudentThreads.update(
       {

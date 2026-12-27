@@ -55,10 +55,13 @@ export async function publishResult(
         },
         options,
       );
-      await notify('reviews',
+      await notify(
+        'reviews',
         {
           groupId,
           userId,
+          targetKind: 'result',
+          targetId: result.id,
           body: `Итог по дисциплине «${course.name}» — ${mark}`,
         },
         options,
@@ -78,9 +81,15 @@ export async function listNotices({ groupId, userId }) {
     groupId,
     userId,
   });
-  return rows.map(({ id, body, readAt, createdAt }) => ({
+  return rows.map(({ id, body, readAt, createdAt, targetKind, targetId }) => ({
     id,
     body,
+    ...(targetKind && targetId ? {
+      target: {
+        kind: targetKind,
+        id: targetId,
+      },
+    } : {}),
     readAt,
     createdAt,
   }));

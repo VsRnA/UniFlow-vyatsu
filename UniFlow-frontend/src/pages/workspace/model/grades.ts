@@ -68,7 +68,8 @@ export function subjectsForTerm(term: string, courses: Course[], assignments: As
   }
   for (const quiz of quizzes) {
     if (quiz.training) continue;
-    const attempt = quiz.attempts.find(a => a.score !== null && a.gradedAt);
+    const attempt = quiz.attempts.filter(a => a.score !== null && a.gradedAt && academicTerm(universityTime(new Date(a.gradedAt)).day) === term)
+      .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))[0];
     if (!attempt?.gradedAt || attempt.score === null || academicTerm(universityTime(new Date(attempt.gradedAt)).day) !== term) continue;
     subject(quiz.subject || 'Тесты').works.push({
       title: quiz.title, type: 'Тест', date: attempt.gradedAt, score: attempt.score, maximum: quiz.total, quizId: quiz.id,

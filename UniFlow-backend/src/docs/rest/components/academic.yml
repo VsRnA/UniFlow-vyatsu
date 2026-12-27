@@ -73,6 +73,7 @@ CreateMaterial:
   additionalProperties: false
   required: [title, materialType]
   properties:
+    recipientIds: { type: array, nullable: true, minItems: 1, maxItems: 500, uniqueItems: true, items: { type: integer, minimum: 1, maximum: 2147483647 } }
     title: { type: string, minLength: 1, maxLength: 255, pattern: '.*\S.*' }
     materialType: { type: string, enum: [lecture, lab, assessment, other] }
     description: { type: string, maxLength: 20000, nullable: true }
@@ -96,6 +97,7 @@ Material:
   type: object
   required: [id, courseId, title, materialType, publishedAt]
   properties:
+    recipientIds: { type: array, nullable: true, minItems: 1, maxItems: 500, uniqueItems: true, items: { type: integer, minimum: 1, maximum: 2147483647 } }
     id: { type: integer }
     courseId: { type: integer }
     title: { type: string }

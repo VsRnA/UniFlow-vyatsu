@@ -25,8 +25,8 @@
 .study .announcement-feed { padding: 0; border: 0; box-shadow: none; }
 .study .announcement-item { padding: 16px 0; border-bottom: 1px solid var(--home-border); }
 .study .announcement-item p { margin: 6px 0; font-size: 14px; line-height: 20px; }
-.study .announcement-item a { color: var(--home-purple); }
-.study summary { cursor: pointer; color: var(--home-purple); }
+.study .announcement-item a { color: var(--uf-color-text-accent); }
+.study summary { cursor: pointer; color: var(--uf-color-text-accent); }
 @media (min-width: 1160px) {
   .study-columns { grid-template-columns: minmax(0, 1fr) 360px; }
   .study-cards { grid-template-columns: repeat(3,minmax(0,1fr)); }
@@ -48,7 +48,7 @@
 .study .study-summary > .student-home__artwork { width:64px; height:64px }
 .study .study-summary > .student-home__artwork .uf-artwork-asset { transform:scale(.66667) }
 .study .study-tags { display:flex; flex-wrap:wrap; gap:8px; grid-column:1/-1 }
-.study .study-tag,.study .task-status { width:fit-content; padding:4px 6px; border-radius:12px; font-size:12px; line-height:16px; background:var(--uf-color-brand-subtle); color:var(--home-purple) }
+.study .study-tag,.study .task-status { width:fit-content; padding:4px 6px; border-radius:12px; font-size:12px; line-height:16px; background:var(--uf-color-brand-subtle); color:var(--uf-color-text-accent) }
 .study .study-tag.pending,.study .task-status[data-today=true][data-state="К выполнению"] { background:var(--uf-color-surface-warning); color:var(--uf-color-text-warning) }
 .study .task-status { margin-top:10px }
 .study .task-status[data-state="Завершённые"] { background:var(--uf-color-surface-success); color:var(--uf-color-text-success) }
@@ -69,7 +69,7 @@
 .resource-icon img { grid-area:1/1 }
 .resource-icon img + img { margin-top:3px }
 .course-detail p { white-space:pre-wrap }
-.course-detail a { color:var(--home-purple) }
+.course-detail a { color:var(--uf-color-text-accent) }
 .study-list-title select { appearance:none; padding-right:42px; background:var(--uf-color-surface-secondary) url('/design-system/study/down.svg') no-repeat right 16px center; font-weight:500 }
 .study-list-title select:disabled { opacity:.65 }
 @media(min-width:821px) {

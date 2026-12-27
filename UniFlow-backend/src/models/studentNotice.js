@@ -19,6 +19,14 @@ export default (sequelize, T) => sequelize.define(
       type: T.TEXT,
       allowNull: false,
     },
+    targetKind: {
+      type: T.STRING(24),
+      allowNull: true,
+    },
+    targetId: {
+      type: T.INTEGER.UNSIGNED,
+      allowNull: true,
+    },
     readAt: {
       type: T.DATE,
       allowNull: true,

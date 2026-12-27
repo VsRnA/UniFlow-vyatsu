@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ApiError } from '../../../shared/api/client';
 import { Artwork } from '../../../shared/ui/Artwork';
 import {
   portalConfirmGrade, portalListConfirmations, portalListThreads,
@@ -40,9 +41,27 @@ function places(count: number) {
 
 function VariantPicker({ variants, api, assignmentId }: { variants: Variant[]; api: Api; assignmentId: number }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const current = variants.find(item => item.selectedByMe);
+  const [refreshed, setRefreshed] = useState<Variant[]>();
+  const [occupied, setOccupied] = useState<number[]>([]);
+  const options = refreshed ?? variants;
+  const current = options.find(item => item.selectedByMe);
   const [choice, choose] = useState<Variant | undefined>(current);
   const open = () => dialog.current?.showModal();
+  async function confirm() {
+    if (!choice || choice.id === current?.id || occupied.includes(choice.id)) return;
+    await api.run(async () => {
+      try {
+        await selectAssignmentVariant({ assignmentId, body: { variantId: choice.id } }, api.token);
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.status !== 409) throw error;
+        choose(undefined);
+        // Заблокировать конфликтный вариант даже при сбое повторной загрузки.
+        setOccupied(ids => [...ids, choice.id]);
+        setRefreshed(await listAssignmentVariantsForMember({ assignmentId }, api.token));
+        throw error;
+      }
+    });
+  }
   return <>
     {current ? <button className="work-box selected-variant" disabled={api.busy} onClick={open} aria-label={'Изменить вариант. ' + current.label}>
       <strong><VariantName variant={current} /></strong>
@@ -62,8 +81,8 @@ function VariantPicker({ variants, api, assignmentId }: { variants: Variant[]; a
           <button aria-label="Закрыть" onClick={() => dialog.current?.close()}>{icon('close')}</button>
         </div>
         <p>Выберите один из доступных вариантов задания.</p>
-        {variants.map(variant => {
-          const left = Math.max(0, variant.capacity - variant.selectedCount);
+        {options.map(variant => {
+          const left = occupied.includes(variant.id) ? 0 : Math.max(0, variant.capacity - variant.selectedCount);
           const checked = variant.id === choice?.id;
           return <button className="work-option" key={variant.id} aria-pressed={checked}
             disabled={(!left && !variant.selectedByMe) || api.busy} onClick={() => choose(variant)}>
@@ -72,8 +91,7 @@ function VariantPicker({ variants, api, assignmentId }: { variants: Variant[]; a
           </button>;
         })}
         {api.error && <p role="alert">{api.error}</p>}
-        <button className="work-action" disabled={!choice || choice.id === current?.id || api.busy} onClick={() => choice && api.run(() =>
-          selectAssignmentVariant({ assignmentId, body: { variantId: choice.id } }, api.token))}>
+        <button className="work-action" disabled={!choice || choice.id === current?.id || api.busy} onClick={confirm}>
           {choice ? 'Подтвердить ' + choice.label.split(' · ')[0].toLocaleLowerCase('ru') : 'Подтвердить вариант'}
         </button>
       </div>

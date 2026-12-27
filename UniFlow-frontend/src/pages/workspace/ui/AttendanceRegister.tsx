@@ -18,6 +18,19 @@ type RegisterProps = {
 };
 
 export function ExportRegister({ api, group, members, sessions }: RegisterProps) {
+  const [history, setHistory] = useState<{ date: Date; count: number; ready: boolean }[]>([]);
+  const [pending, setPending] = useState(false);
+  async function exportFile() {
+    const date = new Date();
+    const count = sessions.length;
+    setPending(true);
+    try {
+      const ready = await api.run(download, '', false);
+      setHistory(previous => [{ date, count, ready: !!ready }, ...previous]);
+    } finally {
+      setPending(false);
+    }
+  }
   async function download() {
     const { default: write } = await import('write-excel-file');
     const rows = [['Группа', 'Дата', 'Время', 'Дисциплина', 'Студент', 'Отметка', 'Причина исправления']];
@@ -35,8 +48,18 @@ export function ExportRegister({ api, group, members, sessions }: RegisterProps)
       { fileName: 'Посещаемость-' + group.replace(/[^а-яёa-z0-9-]/gi, '_') + '.xlsx',
         columns: [18, 16, 16, 36, 36, 22, 50].map(width => ({ width })) });
   }
-  return <button className="ar-export" disabled={api.busy || !sessions.length || !members.length}
-    onClick={() => api.run(download, '', false)}>Выгрузить XLSX</button>;
+  return <><button className="ar-export" disabled={pending || api.busy || !sessions.length || !members.length}
+    onClick={exportFile}>Выгрузить XLSX</button>
+    <details>
+      <summary>История выгрузок</summary>
+      <small>За время работы с этим журналом. Файлы не хранятся в UniFlow.</small>
+      {pending && <p role="status">Подготовка XLSX…</p>}
+      {!pending && !history.length && <p>Выгрузок пока нет</p>}
+      {history.map(({ date, count, ready }, index) => <p key={index}>
+        {date.toLocaleString('ru-RU')} · {count} занятий · {ready ? 'Файл сформирован' : 'Ошибка выгрузки'}
+      </p>)}
+    </details>
+  </>;
 }
 
 export function AttendanceRegister({ api, group, members, sessions, select, grades }: RegisterProps & {

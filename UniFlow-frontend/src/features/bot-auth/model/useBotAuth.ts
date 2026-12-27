@@ -5,6 +5,23 @@ import type { BotLaunch } from './types';
 
 const SESSION_KEY = 'uniflow.sessionToken';
 
+function readSession() {
+  try {
+    return sessionStorage.getItem(SESSION_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function persistSession(token: string) {
+  try {
+    if (token) sessionStorage.setItem(SESSION_KEY, token);
+    else sessionStorage.removeItem(SESSION_KEY);
+  } catch {
+    // Embedded browsers can disable storage. Keep the token in React state only.
+  }
+}
+
 declare global {
   interface Window {
     WebApp?: { initData?: string };
@@ -28,20 +45,20 @@ function readBotLaunch(): BotLaunch {
 
 export function useBotAuth() {
   const [launch] = useState<BotLaunch>(() => readBotLaunch());
-  const [sessionToken, setSessionToken] = useState(() => sessionStorage.getItem(SESSION_KEY) || '');
+  const [sessionToken, setSessionToken] = useState(readSession);
   const [status, setStatus] = useState<'checking' | 'claim' | 'ready' | 'error'>(launch ? 'checking' : sessionToken ? 'ready' : 'claim');
   const [error, setError] = useState('');
   const [claimBusy, setClaimBusy] = useState(false);
 
   useEffect(() => {
     if (!launch) return undefined;
-    sessionStorage.removeItem(SESSION_KEY);
+    persistSession('');
     setSessionToken('');
     let active = true;
     authenticateBotIdentity({ provider: launch.provider, launchData: launch.launchData })
       .then(({ token }) => {
         if (!active) return;
-        sessionStorage.setItem(SESSION_KEY, token);
+        persistSession(token);
         setSessionToken(token);
         setStatus('ready');
       })
@@ -64,7 +81,7 @@ export function useBotAuth() {
         email: email.trim(),
         claimCode: claimCode.trim(),
       });
-      sessionStorage.setItem(SESSION_KEY, token);
+      persistSession(token);
       setSessionToken(token);
       setStatus('ready');
       return true;
@@ -76,7 +93,7 @@ export function useBotAuth() {
   }, [launch]);
 
   const invalidateSession = useCallback((message: string) => {
-    sessionStorage.removeItem(SESSION_KEY);
+    persistSession('');
     setSessionToken('');
     setError(message);
     setStatus('error');
@@ -88,7 +105,7 @@ export function useBotAuth() {
     try {
       if (launch) await portalSignOut({}, sessionToken, controller.signal);
       else await portalEndSession({}, sessionToken, controller.signal);
-      sessionStorage.removeItem(SESSION_KEY);
+      persistSession('');
       setSessionToken('');
       setError('');
       setStatus('claim');

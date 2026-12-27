@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, Clock3, RefreshCw } from 'lucide-react';
 import {
   getScheduleRange, listCourseAssignmentsForMember, listCoursesForGroup, portalListQuizzes, portalListResults,
-  type Assignment, type ScheduleItem,
+  type Assignment, type ScheduleItem, type FinalResult,
 } from '../../../shared/api/academic.generated';
 import { Artwork } from '../../../shared/ui';
 import { academicTerm, examRange } from '../model/terms';
 import { universityTime } from '../model/calendar';
 import { calendarTerm, resultLabel, semesterName, subjectsForTerm, type Work } from '../model/grades';
 import { GradeFilters, defaultFilters } from './GradeFilters';
+import type { Api } from '../model/learning';
+import { CourseResources } from './CourseResources';
 import { LessonArt } from './LessonArt';
 import './student-records.css';
 import './student-grades.css';
@@ -17,11 +19,12 @@ type Props = {
   sessionToken: string;
   groupId: number;
   groupCode: string;
+  initialResult?: FinalResult;
   initialTab: 'grades' | 'exams';
   mobile: boolean;
   semester?: number | null;
   onBack: () => void;
-  onPrepare: () => void;
+  api: Api;
   onAssignment: (assignment: Assignment) => void;
   onQuiz: (id: number) => void;
 };
@@ -50,14 +53,14 @@ function WorkArt({ type }: { type: string }) {
   </span>;
 }
 
-export default function StudentRecords({ sessionToken, groupId, groupCode, initialTab, onBack, onPrepare, mobile, semester, onAssignment, onQuiz }: Props) {
+export default function StudentRecords({ sessionToken, groupId, groupCode, initialTab, initialResult, onBack, api, mobile, semester, onAssignment, onQuiz }: Props) {
   const [tab, setTab] = useState(initialTab);
   const [book, setBook] = useState<Awaited<ReturnType<typeof loadBook>>>();
   const [exams, setExams] = useState<ScheduleItem[]>([]);
   const { day, time } = universityTime(new Date());
   const currentTerm = academicTerm(day);
-  const [term, setTerm] = useState(currentTerm);
-  const [detail, setDetail] = useState('');
+  const [term, setTerm] = useState(initialResult?.term ?? currentTerm);
+  const [detail, setDetail] = useState(initialResult?.subject ?? '');
   const [detailExam, setDetailExam] = useState<ScheduleItem>();
   const [filters, apply] = useState(defaultFilters);
   const [error, failed] = useState(false);
@@ -68,6 +71,7 @@ export default function StudentRecords({ sessionToken, groupId, groupCode, initi
     const controller = new AbortController();
     const { signal } = controller;
     failed(false);
+    setBook(undefined);
     loadBook(groupId, groupCode, sessionToken, signal).then(data => {
       if (!signal.aborted) setBook(data);
     }).catch(() => { if (!signal.aborted) failed(true); });
@@ -110,6 +114,12 @@ export default function StudentRecords({ sessionToken, groupId, groupCode, initi
   const nextExam = futureExams[0];
   const completedExams = exams.filter(item => !upcoming(item)).sort((a, b) => (b.date + b.startsAt).localeCompare(a.date + a.startsAt));
   const status = examStatus;
+  const resultFor = (exam: ScheduleItem) =>
+    results.find(row => row.term === examTerm && row.subject === exam.subject);
+  const preparationCourses = courses.filter(course => course.name === detailExam?.subject &&
+    (!course.termCode || calendarTerm(course.termCode) === examTerm));
+  const training = quizzes.filter(quiz => quiz.training && quiz.subject === detailExam?.subject);
+  const examTitle = detailExam && !upcoming(detailExam) ? 'Результат' : 'Экзамен';
   const loading = <div className="student-records__loading" role="status" aria-label="Загрузка"><span /><span /><span /></div>;
   const failure = <section className="student-records__empty gb-failure" role="alert">
     <h2>Не удалось загрузить данные</h2><button onClick={() => retry(v => v + 1)}>Повторить</button>
@@ -118,7 +128,7 @@ export default function StudentRecords({ sessionToken, groupId, groupCode, initi
   if (tab === 'exams') return <div className="student-records">
     <header className="student-records__header">
       <button className="student-records__back" onClick={() => detailExam ? setDetailExam(undefined) : onBack()} aria-label="Назад"><ArrowLeft size={18} /></button>
-      <div><h1>{detailExam ? 'Экзамен' : 'Оценки и экзамены'}</h1></div>
+      <div><h1>{detailExam ? examTitle : 'Оценки и экзамены'}</h1></div>
       <button className="student-records__refresh" onClick={() => retry(v => v + 1)} disabled={status === 'loading'} aria-label="Обновить"><RefreshCw size={18} /></button>
     </header>
     {!detailExam && <div className="student-records__controls">
@@ -135,13 +145,40 @@ export default function StudentRecords({ sessionToken, groupId, groupCode, initi
     {status === 'error' && failure}
     {status === 'ready' && tab === 'exams' && (detailExam ? <section className="student-records__exam-detail">
       <div className="student-records__exam-detail-card"><h2>{detailExam.subject}</h2>{detailExam.teacher && <p>{detailExam.teacher}</p>}<p>{groupCode}{detailExam.lessonType ? ` · ${detailExam.lessonType}` : ''}</p></div>
+      {!upcoming(detailExam) ? <div className="student-records__exam-detail-card">
+        <h2>Итоговый результат</h2>
+        {error ? failure : !book ? loading : <>
+          <dl><div><dt>Итог за семестр</dt><dd>{resultFor(detailExam)?.mark ?? 'Ещё не опубликован'}</dd></div></dl>
+          <p>{[detailExam.lessonType, shortDate(detailExam.date), 'Зачётная книжка UniFlow'].filter(Boolean).join(' · ')}</p>
+        </>}
+      </div> : <>
       <div className="student-records__exam-detail-card"><h2>Дата и место</h2><dl><div><dt>Дата</dt><dd>{dayLabel(detailExam.date)}</dd></div><div><dt>Время</dt><dd>{detailExam.startsAt.slice(0, 5)}–{detailExam.endsAt.slice(0, 5)}</dd></div>{detailExam.room && <div><dt>Место</dt><dd>{detailExam.room}</dd></div>}</dl></div>
+      {error ? failure : !book ? loading : <>
+        {preparationCourses.map(course => <CourseResources key={course.id} course={course} api={api} notices={false} title="Материалы для подготовки" />)}
+        {preparationCourses.flatMap(course => course.examQuestions?.length ? [
+          <section key={course.id} className="student-records__exam-detail-card">
+            <h2>Экзаменационные вопросы</h2>
+            <ol>{course.examQuestions.map((question, index) => <li key={index}>{question}</li>)}</ol>
+          </section>,
+        ] : [])}
+        <section className="student-records__exam-detail-card">
+          <h2>Тренировочные тесты</h2>
+          {training.length ? <p>Тренировочная попытка не изменит оценку.</p> : <p>Тренировочные тесты пока не опубликованы.</p>}
+          {training.map(quiz => <div key={quiz.id} className="student-records__training">
+            <strong>{quiz.title}</strong>
+            <p>{quiz.subject} · Вопросов {quiz.total} · {quiz.minutes ? quiz.minutes + ' мин' : 'Без ограничения времени'}</p>
+            <button className="student-records__prepare" onClick={() => onQuiz(quiz.id)}>Пройти тренировочный тест</button>
+          </div>)}
+        </section>
+        {preparationCourses.map(course => <CourseResources key={course.id} course={course} api={api} notices title="От преподавателя" />)}
+      </>}
+      </>}
     </section> : <div className="student-records__exam-layout">
-      {nextExam && <section className="student-records__next-wrap"><button type="button" className="student-records__next-exam" onClick={() => setDetailExam(nextExam)}><div className="student-records__next-label"><CalendarDays size={16} /> Ближайший экзамен</div><h2>{shortDate(nextExam.date)}</h2><strong>{nextExam.subject}</strong><div className="student-records__exam-meta"><span>{nextExam.startsAt.slice(0, 5)}</span><span>·</span><span>{nextExam.room || 'Аудитория уточняется'}</span></div></button><button className="student-records__prepare" onClick={onPrepare}>К подготовке</button></section>}
+      {nextExam && <section className="student-records__next-wrap"><button type="button" className="student-records__next-exam" onClick={() => setDetailExam(nextExam)}><div className="student-records__next-label"><CalendarDays size={16} /> Ближайший экзамен</div><h2>{shortDate(nextExam.date)}</h2><strong>{nextExam.subject}</strong><div className="student-records__exam-meta"><span>{nextExam.startsAt.slice(0, 5)}</span><span>·</span><span>{nextExam.room || 'Аудитория уточняется'}</span></div></button><button className="student-records__prepare" onClick={() => setDetailExam(nextExam)}>К подготовке</button></section>}
       <section className="student-records__section"><div className="student-records__section-heading"><h2>Расписание сессии</h2><span>{futureExams.length}</span></div>
         {futureExams.length ? <div className="student-records__exam-list">{futureExams.map((item) => <button type="button" className="student-records__exam student-records__exam-button" key={item.id} onClick={() => setDetailExam(item)}><div className="student-records__exam-date"><strong>{new Date(`${item.date}T12:00:00`).getDate()}</strong><span>{new Date(`${item.date}T12:00:00`).toLocaleDateString('ru-RU', { month: 'short' })}</span></div><div className="student-records__exam-copy"><span className="student-records__exam-type">{item.lessonType || 'Экзамен'}</span><h3>{item.subject}</h3><p><Clock3 size={14} />{item.startsAt.slice(0, 5)} · {item.room || 'Место уточняется'}</p></div><ArrowRight className="student-records__exam-arrow" size={17} /></button>)}</div> : <div className="student-records__empty"><div className="student-records__empty-icon"><CalendarDays /></div><h2>Экзамены не опубликованы</h2><p>Когда расписание сессии появится, оно будет показано здесь.</p></div>}
       </section>
-      {!!completedExams.length && <section className="student-records__section"><div className="student-records__section-heading"><h2>Прошедшие</h2><span>{completedExams.length}</span></div><div className="student-records__discipline-list">{completedExams.map((item) => <button type="button" className="student-records__discipline student-records__discipline-button" key={item.id} onClick={() => setDetailExam(item)}><span className="student-records__exam-date"><strong>{new Date(`${item.date}T12:00:00`).getDate()}</strong><span>{new Date(`${item.date}T12:00:00`).toLocaleDateString('ru-RU', { month: 'short' })}</span></span><span className="student-records__discipline-name"><strong>{item.subject}</strong><small>{dayLabel(item.date)}</small></span><span className="student-records__completed-badge">Прошёл</span></button>)}</div></section>}
+      {!!completedExams.length && <section className="student-records__section"><div className="student-records__section-heading"><h2>Прошедшие</h2><span>{completedExams.length}</span></div><div className="student-records__discipline-list">{completedExams.map((item) => <button type="button" className="student-records__discipline student-records__discipline-button" key={item.id} onClick={() => setDetailExam(item)}><span className="student-records__exam-date"><strong>{new Date(`${item.date}T12:00:00`).getDate()}</strong><span>{new Date(`${item.date}T12:00:00`).toLocaleDateString('ru-RU', { month: 'short' })}</span></span><span className="student-records__discipline-name"><strong>{item.subject}</strong><small>{dayLabel(item.date)}</small></span><span className="student-records__completed-badge">{error ? 'Ошибка загрузки' : !book ? 'Загрузка…' : resultFor(item)?.mark ?? 'Нет итога'}</span></button>)}</div></section>}
     </div>)}
   </div>;
 

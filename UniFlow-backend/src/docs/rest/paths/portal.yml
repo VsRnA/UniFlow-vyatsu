@@ -181,6 +181,19 @@ notices:
                         minLength: 1
                         maxLength: 4000
                         pattern: \S
+                      target:
+                        type: object
+                        description: Цель нового уведомления. Доступ проверяется при открытии через API целевого объекта.
+                        additionalProperties: false
+                        properties:
+                          kind:
+                            type: string
+                            enum: [thread, quiz, result]
+                          id:
+                            type: integer
+                            minimum: 1
+                            maximum: 2147483647
+                        required: [kind, id]
                       createdAt:
                         type: string
                         format: date-time
@@ -313,15 +326,18 @@ quizzes:
                       opensAt: { type: string, format: date-time, nullable: true }
                       dueAt: { type: string, format: date-time, nullable: true }
                       training: { type: boolean, default: false }
+                      maxAttempts: { type: integer, minimum: 1, maximum: 50, default: 1 }
+                      passScore: { type: integer, minimum: 0, maximum: 50, nullable: true }
+                      allowReview: { type: boolean, default: false }
                       minutes:
                         type: integer
-                        minimum: 1
+                        minimum: 0
                         maximum: 180
                       savedAnswers:
                         type: array
                         description: Выбор текущего студента в активной попытке, null для пропущенных вопросов
                         maxItems: 50
-                        items: { type: integer, nullable: true, minimum: 0, maximum: 7 }
+                        items: { oneOf: [{ type: integer, nullable: true, minimum: 0, maximum: 7 }, { type: array, items: { type: integer, minimum: 0, maximum: 7 }, uniqueItems: true, minItems: 1, maxItems: 8 }, { type: string, minLength: 1, maxLength: 500, pattern: '\S' }] }
                       serverTime: { type: string, format: date-time }
                       total:
                         type: integer
@@ -333,6 +349,21 @@ quizzes:
                           type: object
                           additionalProperties: false
                           properties:
+                            id: { type: integer, minimum: 1 }
+                            review:
+                              type: array
+                              maxItems: 50
+                              items:
+                                type: object
+                                additionalProperties: false
+                                required: [kind, prompt, choices, answer, correct, passed]
+                                properties:
+                                  kind: { type: string, enum: [single, multiple, text, number] }
+                                  prompt: { type: string, maxLength: 500 }
+                                  choices: { type: array, maxItems: 8, items: { type: string, maxLength: 255 } }
+                                  answer: { oneOf: [{ type: integer, nullable: true, minimum: 0, maximum: 7 }, { type: array, items: { type: integer, minimum: 0, maximum: 7 }, uniqueItems: true, minItems: 1, maxItems: 8 }, { type: string, minLength: 1, maxLength: 500, pattern: '\S' }] }
+                                  correct: { oneOf: [{ type: integer, minimum: 0, maximum: 7 }, { type: array, items: { type: integer, minimum: 0, maximum: 7 }, uniqueItems: true, minItems: 1, maxItems: 8 }, { type: string, minLength: 1, maxLength: 500, pattern: '\S' }] }
+                                  passed: { type: boolean }
                             userId:
                               type: integer
                               minimum: 1
@@ -361,6 +392,7 @@ quizzes:
                           type: object
                           additionalProperties: false
                           properties:
+                            kind: { type: string, enum: [single, multiple, text, number] }
                             prompt:
                               type: string
                               minLength: 1
@@ -373,7 +405,7 @@ quizzes:
                                 minLength: 1
                                 maxLength: 255
                                 pattern: \S
-                              minItems: 2
+                              minItems: 0
                               maxItems: 8
                           required:
                             - prompt
@@ -437,9 +469,12 @@ quizzes:
               opensAt: { type: string, format: date-time, nullable: true }
               dueAt: { type: string, format: date-time, nullable: true }
               training: { type: boolean, default: false }
+              maxAttempts: { type: integer, minimum: 1, maximum: 50, default: 1 }
+              passScore: { type: integer, minimum: 0, maximum: 50, nullable: true }
+              allowReview: { type: boolean, default: false }
               minutes:
                 type: integer
-                minimum: 1
+                minimum: 0
                 maximum: 180
               questions:
                 type: array
@@ -447,6 +482,7 @@ quizzes:
                   type: object
                   additionalProperties: false
                   properties:
+                    kind: { type: string, enum: [single, multiple, text, number] }
                     prompt:
                       type: string
                       minLength: 1
@@ -459,12 +495,9 @@ quizzes:
                         minLength: 1
                         maxLength: 255
                         pattern: \S
-                      minItems: 2
+                      minItems: 0
                       maxItems: 8
-                    correct:
-                      type: integer
-                      minimum: 0
-                      maximum: 7
+                    correct: { oneOf: [{ type: integer, minimum: 0, maximum: 7 }, { type: array, items: { type: integer, minimum: 0, maximum: 7 }, uniqueItems: true, minItems: 1, maxItems: 8 }, { type: string, minLength: 1, maxLength: 500, pattern: '\S' }] }
                   required:
                     - prompt
                     - choices
@@ -598,9 +631,14 @@ quizzes/answer:
                 type: integer
                 minimum: 1
                 maximum: 2147483647
+              attemptId: { type: integer, minimum: 1 }
+              answer: { oneOf: [{ type: integer, nullable: true, minimum: 0, maximum: 7 }, { type: array, items: { type: integer, minimum: 0, maximum: 7 }, uniqueItems: true, minItems: 1, maxItems: 8 }, { type: string, minLength: 1, maxLength: 500, pattern: '\S' }] }
               questionIndex: { type: integer, minimum: 0, maximum: 49 }
               choiceIndex: { type: integer, minimum: 0, maximum: 7 }
-            required: [quizId, questionIndex, choiceIndex]
+            required: [quizId, questionIndex]
+            oneOf:
+              - required: [choiceIndex]
+              - required: [answer]
     responses:
       '200':
         description: Успешно
@@ -661,12 +699,10 @@ quizzes/finish:
                 type: integer
                 minimum: 1
                 maximum: 2147483647
+              attemptId: { type: integer, minimum: 1 }
               answers:
                 type: array
-                items:
-                  type: integer
-                  minimum: 0
-                  maximum: 7
+                items: { oneOf: [{ type: integer, minimum: 0, maximum: 7 }, { type: array, items: { type: integer, minimum: 0, maximum: 7 }, uniqueItems: true, minItems: 1, maxItems: 8 }, { type: string, minLength: 1, maxLength: 500, pattern: '\S' }] }
                 minItems: 1
                 maxItems: 50
             required:
@@ -766,6 +802,7 @@ threads:
                           - rejected
                           - closed
                       category: { type: string, nullable: true }
+                      responsible: { type: string, description: Ответственная служба или получатель обращения }
                       stage: { type: string, enum: [new, waiting, progress, resolved, closed] }
                       messages:
                         type: array
@@ -826,6 +863,8 @@ threads:
 support:
   post:
     operationId: portalContactSupport
+    summary: Создать обращение от активного участника группы
+    description: Доступно студенту, старосте и преподавателю. Обрабатывают другие преподаватели группы. При отсутствии получателя возвращается 409.
     tags:
       - Кабинет
     parameters:

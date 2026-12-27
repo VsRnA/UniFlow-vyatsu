@@ -20,7 +20,7 @@
   font: 600 18px/26px 'Inter Variable', sans-serif;
 }
 .tc-list h2 span + span, .tc-list > header input { display: none; }
-.tc-list > header > .tc-count { padding: 0; border: 0; background: transparent; color: #4f51e0; font: 500 14px/20px 'Inter Variable', sans-serif; }
+.tc-list > header > .tc-count { padding: 0; border: 0; background: transparent; color: var(--uf-color-text-accent); font: 500 14px/20px 'Inter Variable', sans-serif; }
 .tc-list > .tc-course {
   display: grid;
   gap: 8px;
@@ -37,10 +37,10 @@
 .tc-row > span:nth-child(2) { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .tc-row b { font-size: 16px; line-height: 24px; font-weight: 600; }
 .tc-row small { font-size: 12px; color: var(--teacher-muted); }
-.tc-row > span:last-child { color: #4f51e0; font-size: 18px; font-weight: 600; line-height: 26px; }
+.tc-row > span:last-child { color: var(--uf-color-text-accent); font-size: 18px; font-weight: 600; line-height: 26px; }
 .tc-tags { flex-wrap: wrap; gap: 8px; }
-.tc-tags span { padding: 4px 6px; border-radius: 999px; font-weight: 500; background: #f1f2ff; color: #4f51e0; }
-.tc-tags span:not(:last-child) { background: #fff9eb; color: #88530d; }
+.tc-tags span { padding: 4px 6px; border-radius: 999px; font-weight: 500; background: var(--uf-color-brand-subtle); color: var(--uf-color-text-accent); }
+.tc-tags span:not(:last-child) { background: var(--uf-color-surface-warning); color: var(--uf-color-text-warning); }
 @media (max-width: 900px) {
   .tc-list h2 span:first-child { display: none; }
   .tc-list h2 span + span { display: inline; }

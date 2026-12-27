@@ -13,6 +13,6 @@
 - Оценки и экзамены: `GradeSubject`, `GradeWorkRow`, `SemesterCard`, `ExamParameter`.
 - Профиль, помощь и настройки: `ProfileIdentity`, `ProfilePhoto`, `SettingsRow`, `SettingsToggleRow`, `SupportCategory`, `AuthCard`, `AuthNotice`.
 - Чат, AI, поиск и уведомления: `ChatListItem`, `MessageBubble`, `StatusIcon`, `AssistantHeader`, `AssistantMessage`, `AssistantComposer`, `SearchField`, `NotificationItem`, `NotificationFilters`.
-- Графика: `Artwork` с ресурсами из Figma и `Mascot` (оригинальная сова из 7 SVG-слоёв, размеры 28/48/88 px). Фото женщины вынесено в профильный ресурс `profile-avatar-reference.png`.
+- Графика: `Artwork` с ресурсами из Figma и `Mascot` (оригинальная сова из 7 SVG-слоёв, размеры 28/48/100 px). Фото женщины вынесено в профильный ресурс `profile-avatar-reference.png`.
 
 Компоненты принимают контентные слоты для иконок, медиа и действий. API и данные экранов остаются у вызывающей стороны. Для тёмного оформления задайте `data-uf-theme="dark"` на корневом контейнере.

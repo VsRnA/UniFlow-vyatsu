@@ -12,6 +12,8 @@ export function TeacherWork({ api, task, student, studentId, groupCode, onBack }
   const submission = submissions?.filter(item => item.userId === studentId).sort((a, b) => b.attemptNumber - a.attemptNumber)[0];
   const grade = grades?.filter(item => item.userId === studentId).sort((a, b) => b.id - a.id)[0];
   const [mode, setMode] = useState<'details' | 'grade' | 'return'>('details');
+  const [passFail, setPassFail] = useState(false);
+  const [outcome, setOutcome] = useState<'passed' | 'failed'>();
   const [score, setScore] = useState('');
   const [comment, setComment] = useState('');
   const [failed, setFailed] = useState('');
@@ -21,10 +23,13 @@ export function TeacherWork({ api, task, student, studentId, groupCode, onBack }
   async function submitGrade(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFailed('');
+    if (passFail && !outcome) return setFailed('Выберите результат зачёта.');
     const saved = await api.run(() => createAssignmentGrade({ assignmentId: task.id, body: {
-      userId: studentId, resultType: 'score', score: Number(score), comment: comment || undefined,
+      userId: studentId,
+      ...(passFail ? { resultType: 'pass_fail' as const, outcome } : { resultType: 'score' as const, score: Number(score) }),
+      comment: comment || undefined,
     } }, api.token), 'Оценка сохранена');
-    if (saved) { setMode('details'); setScore(''); setComment(''); }
+    if (saved) { setMode('details'); setScore(''); setComment(''); setPassFail(false); setOutcome(undefined); }
     else setFailed('Не удалось сохранить оценку. Попробуйте ещё раз.');
   }
   async function setStatus(state: 'returned' | 'accepted' | 'rejected') {
@@ -69,7 +74,19 @@ export function TeacherWork({ api, task, student, studentId, groupCode, onBack }
           {submission.comment && <p>Комментарий студента · {submission.comment}</p>}
           <small>Попытка {submission.attemptNumber}</small></>}
       </section>
-      {mode === 'grade' ? <form className="teacher-card teacher-work-detail__form" onSubmit={submitGrade}><h2>Оценка</h2><label>Баллы<input type="number" min="0" max={task.details?.maximum ?? 9999.99} step="0.01" required value={score} onChange={event => setScore(event.target.value)} /></label><label>Комментарий студенту<textarea maxLength={20000} value={comment} onChange={event => setComment(event.target.value)} /></label>{failed && <p role="alert">{failed}</p>}<button className="teacher-work-detail__primary" disabled={api.busy}>Подтвердить оценку</button><button type="button" className="teacher-work-detail__secondary" onClick={back}>Отмена</button></form>
+      {mode === 'grade' ? <form className="teacher-card teacher-work-detail__form" onSubmit={submitGrade}><h2>Оценка</h2>
+        <label>Тип оценки
+          <select value={passFail ? 'pass_fail' : 'score'} onChange={event => setPassFail(event.target.value === 'pass_fail')}>
+            <option value="score">Баллы</option>
+            <option value="pass_fail">Зачёт или незачёт</option>
+          </select>
+        </label>
+        {passFail ? <fieldset>
+          <legend>Результат</legend>
+          <label><input required name="outcome" type="radio" checked={outcome === 'passed'} onChange={() => setOutcome('passed')} /> Зачёт</label>
+          <label><input required name="outcome" type="radio" checked={outcome === 'failed'} onChange={() => setOutcome('failed')} /> Незачёт</label>
+        </fieldset> : <label>Баллы<input type="number" min="0" max={task.details?.maximum ?? 9999.99} step="0.01" required value={score} onChange={event => setScore(event.target.value)} /></label>}
+        <label>Комментарий студенту<textarea maxLength={20000} value={comment} onChange={event => setComment(event.target.value)} /></label>{failed && <p role="alert">{failed}</p>}<button className="teacher-work-detail__primary" disabled={api.busy}>Подтвердить оценку</button><button type="button" className="teacher-work-detail__secondary" onClick={back}>Отмена</button></form>
       : mode === 'return' ? <section className="teacher-card teacher-work-detail__form"><h2>Вернуть на доработку?</h2><p>Статус сдачи изменится на «На доработке».</p>
         <label>Комментарий студенту<textarea maxLength={2000} value={feedback} onChange={event => setFeedback(event.target.value)} /></label>
         {task.allowResubmission && <label>Срок повторной сдачи по Кирову<input type="datetime-local" value={revisionDate} onChange={event => setRevisionDate(event.target.value)} /></label>}

@@ -27,6 +27,20 @@ export default (sequelize, T) => sequelize.define(
       allowNull: false,
       defaultValue: false,
     },
+    maxAttempts: {
+      type: T.INTEGER.UNSIGNED,
+      allowNull: false,
+      defaultValue: 1,
+    },
+    passScore: {
+      type: T.INTEGER.UNSIGNED,
+      allowNull: true,
+    },
+    allowReview: {
+      type: T.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
     minutes: {
       type: T.INTEGER.UNSIGNED,
       allowNull: false,

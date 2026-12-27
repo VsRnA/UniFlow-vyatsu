@@ -180,6 +180,12 @@ export function Journal({ api, groupId, groupCode, courses, columns, members, co
     </section>
     <section className="teacher-card tj-help"><h2>Обозначения</h2>
       <p>ЛР — лабораторная работа. Для теста учитывается лучшая попытка.</p>
+      <details>
+        <summary>Правила оценивания</summary>
+        <p>Откройте работу студента для проверки. Укажите баллы в пределах максимума задания либо выберите «Зачёт» или «Незачёт».</p>
+        {data.map(({ task }) => <p key={task.id}>{task.title} · {task.details?.maximum != null ? 'до ' + task.details.maximum + ' баллов' : 'максимум не задан'}</p>)}
+        <p>Статус сдачи и оценка изменяются отдельно. Итог за семестр преподаватель публикует вручную.</p>
+      </details>
       <button className="tc-secondary" aria-pressed={debts} onClick={() => filter(!debts)}>{debts ? 'Показать всех' : 'Статусы и задолженности'}</button>
     </section></aside>
     <section className="teacher-card teacher-journal">

@@ -38,7 +38,7 @@ export function Button({
     <button {...props} className={buttonClassName} disabled={isDisabled} aria-busy={loading || undefined}>
       <span className="uf-button__content">
         {loading ? <span className="uf-button__spinner" aria-hidden="true" /> : iconLeft}
-        {children}
+        {loading ? <span className="uf-button__loading-label">{children}</span> : children}
         {!loading && iconRight}
       </span>
     </button>

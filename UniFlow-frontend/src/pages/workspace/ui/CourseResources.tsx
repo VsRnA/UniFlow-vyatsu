@@ -30,9 +30,8 @@ export function ResourceIcon({ item }: { item?: Material }) {
   </> : <img alt="" src={'/design-system/study/' + icon + '.svg'} />}</span>;
 }
 
-export function CourseResources({ course, api, notices }: { course: Course; api: Api; notices: boolean }) {
+export function CourseResources({ course, api, notices, title = notices ? 'Объявления' : 'Материалы курса' }: { course: Course; api: Api; notices: boolean; title?: string }) {
   const [selected, select] = useState<number>();
-  const title = notices ? 'Объявления' : 'Материалы курса';
   const items = useData(api, title + course.id, async signal => {
     const input = { courseId:course.id };
     if (notices) return listCourseAnnouncements(input, api.token, signal);

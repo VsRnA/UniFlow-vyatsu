@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { setScheduleRoomOverride, clearScheduleRoomOverride } from '../../../shared/api/academic.generated';
+import { useData } from '../model/learning';
+import { getAttendanceHistory, setScheduleRoomOverride, clearScheduleRoomOverride } from '../../../shared/api/academic.generated';
 import { RoomChange } from './ScheduleDetails';
 import { StudentDialog } from './StudentDialog';
 import { LessonArt } from './LessonArt';
@@ -18,15 +19,24 @@ type Props = {
   students?: number;
   time: string;
   openGroup: (code: string) => void;
+  materials: (lesson: ScheduleItem) => void;
+  history: (lesson?: ScheduleItem) => void;
   attend: (lesson: ScheduleItem) => void;
 };
 
-export function TeacherCalendar({ initialDay, api, days, lessons, today, groupCode, shift, attend, loading, students, time, openGroup }: Props) {
+export function TeacherCalendar({ initialDay, api, days, lessons, today, groupCode, shift, attend, loading, students, time, openGroup, materials, history }: Props) {
   const [weekday, select] = useState(() => days.findIndex(d => d.key === (initialDay ?? today)));
   const period = new Intl.DateTimeFormat('ru-RU', { month: 'long', day: 'numeric', timeZone: 'UTC' });
   const [daily, setDaily] = useState(() => !!initialDay || window.innerWidth <= 900);
   const [editing, edit] = useState<ScheduleItem>();
   const [change, showChange] = useState<ScheduleItem>();
+  const [detail, showDetail] = useState<number>();
+  const [agenda, showAgenda] = useState(false);
+  const item = lessons.find(row => row.id === detail);
+  const past = item && (item.date < today || (item.date === today && item.endsAt <= time));
+  const historyData = useData(api, past && item.groupCode === groupCode ? groupCode : '',
+    signal => getAttendanceHistory({ groupCode, includeOpen: true }, api.token, signal));
+  const session = historyData?.find(row => row.scheduleId === detail);
   const current = (item: ScheduleItem) => item.date === today && item.startsAt <= time && time < item.endsAt;
   const live = lessons.find(item => current(item) && item.groupCode === groupCode);
   const selected = days[weekday]?.key ?? days[0].key;
@@ -44,6 +54,35 @@ export function TeacherCalendar({ initialDay, api, days, lessons, today, groupCo
     if (daily) return count + ' ' + (form === 'one' ? 'пара' : form === 'few' ? 'пары' : 'пар');
     return `${count} ${form === 'one' ? 'занятие' : form === 'few' ? 'занятия' : 'занятий'}`;
   };
+  if (item && !editing) return <section className="teacher-card lesson-detail">
+    <header><button className="teacher-back" onClick={() => showDetail(undefined)}>← Назад</button>
+      <h2>{past ? 'Прошедшее занятие' : 'Занятие'}</h2></header>
+    <h3>{item.subject}</h3>
+    <p>{[item.lessonType, item.groupCode].filter(Boolean).join(' · ')}</p>
+    <p>{dayName(item.date)} · {item.startsAt.slice(0, 5)}–{item.endsAt.slice(0, 5)}</p>
+    <p>{item.room ? 'Ауд. ' + item.room : 'Аудитория не указана'}</p>
+    {item.groupCode === groupCode && students !== undefined && <p>Студентов в группе · {students}</p>}
+    {current(item) && <><strong>Идёт сейчас</strong>
+      <button className="ar-primary" disabled={api.busy} onClick={() => attend(item)}>Открыть QR</button></>}
+    {past && item.groupCode === groupCode && (!historyData ? !api.error && <p role="status">Загрузка отметок…</p> :
+      session ? <>
+        <strong>{session.state === 'closed' ? 'Перекличка завершена' : 'Перекличка открыта'}</strong>
+        {session.presentCount != null && <p>Присутствовали · {session.presentCount}</p>}
+        <button className="ar-primary" onClick={() => history(item)}>Посмотреть отметки</button>
+      </> : <p>Нет данных о перекличке</p>)}
+    <button className="tc-secondary" onClick={() => materials(item)}>К материалам курса</button>
+    {item.groupCode === groupCode && <button className="tc-secondary" onClick={() => history()}>История занятий</button>}
+    <button className="tc-secondary" onClick={() => { showDetail(undefined); showAgenda(true); }}>Расписание занятий</button>
+    <button className="tc-secondary" onClick={() => edit(item)}>Изменить аудиторию</button>
+  </section>;
+  if (agenda && !editing) return <section className="teacher-card lesson-detail">
+    <header><button className="teacher-back" onClick={() => showAgenda(false)}>← Назад</button><h2>Расписание занятий</h2></header>
+    <h3>{dayName(selected)}</h3>
+    {dayItems.map(row => <button key={row.id} className="tc-entry" onClick={() => showDetail(row.id)}>
+      <span>{row.subject} · {row.groupCode}<small>{[row.startsAt.slice(0,5) + '–' + row.endsAt.slice(0,5), row.lessonType, row.room].filter(Boolean).join(' · ')}</small></span>
+    </button>)}
+    <button className="tc-secondary" onClick={() => showAgenda(false)}>Расписание на день</button>
+  </section>;
   return <section className={daily ? 'teacher-calendar is-daily' : 'teacher-calendar is-weekly'}>
     <header className="teacher-calendar-controls">
       <div><h2>Расписание</h2></div>
@@ -85,8 +124,8 @@ export function TeacherCalendar({ initialDay, api, days, lessons, today, groupCo
           {!items.length && <p>Нет занятий</p>}
           {items.map(item => <article key={item.id} data-changed={item.roomChanged}>
             <div className="teacher-calendar-lesson-time"><b>{item.startsAt.slice(0, 5)}</b><small>{item.endsAt.slice(0, 5)}</small></div>
-            <button className="teacher-calendar-lesson-info" aria-label={`Изменить аудиторию · ${item.subject} · ${item.room ?? ''}`}
-              onClick={() => edit(item)}>
+            <button className="teacher-calendar-lesson-info" aria-label={`Занятие · ${item.subject} · ${item.room ?? ''}`}
+              onClick={() => showDetail(item.id)}>
               <b>{item.subject}</b><small>{item.groupCode}{item.lessonType && ' · ' + item.lessonType}</small>
               <span>{item.room || 'Аудитория не указана'}</span>
             </button>

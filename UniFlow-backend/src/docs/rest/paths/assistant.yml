@@ -21,6 +21,8 @@ chat:
             schema: { type: object, additionalProperties: true }
       '401':
         description: Требуется авторизация UniFlow
+      '403':
+        description: Активная попытка теста
       '429':
         description: Превышен лимит запросов помощника
       '503':

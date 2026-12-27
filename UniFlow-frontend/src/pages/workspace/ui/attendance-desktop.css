@@ -10,8 +10,8 @@
 .att-desktop h2,.att-details h2,.att-counts strong { margin:0; font:600 18px/26px Inter,sans-serif; }
 .att-desktop header,.att-lesson footer { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .att-desktop section > header,.att-desktop section[role=status] > h2 { margin-bottom:8px; }
-.att-desktop header button,.student-dialog.att-details button:last-child { height:44px; padding:0 16px; color:var(--home-purple); font-weight:500; }
-.att-desktop button:focus-visible { outline:2px solid var(--home-purple); outline-offset:2px; }
+.att-desktop header button,.student-dialog.att-details button:last-child { height:44px; padding:0 16px; color:var(--uf-color-text-accent); font-weight:500; }
+.att-desktop button:focus-visible { outline:2px solid var(--uf-color-text-accent); outline-offset:2px; }
 .att-desktop button:hover { filter:brightness(.95); }
 .att-desktop button:disabled { opacity:.5; cursor:default; }
 .att-pair { display:grid; grid-template-columns:minmax(0,1fr) min(36%,400px); gap:16px; }
@@ -33,7 +33,7 @@
   background:var(--uf-color-surface-primary);
   color:var(--home-ink);
 }
-.att-lesson header { color:var(--home-purple); }
+.att-lesson header { color:var(--uf-color-text-accent); }
 .att-info { display:grid; grid-template-columns:minmax(0,1fr) 48px min(39%,244px); align-items:center; gap:16px; color:var(--home-muted); }
 .att-info > img { justify-self:center; }
 .att-info h3 { margin:0 0 4px; font:600 22px/30px Inter,sans-serif; color:var(--home-ink); }
@@ -41,7 +41,7 @@
 .att-place span { display:flex; align-items:center; gap:8px; }
 .att-lesson footer { border-top:1px solid var(--home-border); padding-top:12px; font-weight:500; }
 .att-lesson footer small { color:var(--tone,var(--home-muted)); }
-.att-lesson footer button { padding:0 16px; height:36px; border-radius:8px; color:white; background:var(--home-purple); }
+.att-lesson footer button { padding:0 16px; height:36px; border-radius:8px; color: var(--uf-color-text-inverse); background: var(--uf-color-button-primary); }
 .att-desktop .att-summary { display:grid; gap:12px; }
 .att-pair .att-summary { padding:20px; gap:16px; grid-template-rows:auto 8px 1fr; align-content:start; }
 .att-bar { display:flex; gap:2px; height:8px; border-radius:8px; overflow:hidden; background:var(--uf-color-surface-secondary); }
@@ -51,10 +51,10 @@
 .att-pair .att-counts div { padding:4px 0; }
 .att-pair .att-counts strong { margin-left:auto; }
 .att-counts i { width:8px; height:8px; border-radius:50%; }
-.att-counts i,.att-bar i { background:var(--tone,#858a9a); }
-:is(.att-desktop,.att-details) [data-mark=present] { --tone:#176e46; --tag:#eff9f3; }
-:is(.att-desktop,.att-details) [data-mark=absent] { --tone:#98233c; --tag:#fff5f6; }
-:is(.att-desktop,.att-details) [data-mark=claimed] { --tone:#88530d; --tag:#fff9eb; }
+.att-counts i,.att-bar i { background:var(--tone,var(--uf-color-text-secondary)); }
+:is(.att-desktop,.att-details) [data-mark=present] { --tone:var(--uf-color-text-success); --tag:var(--uf-color-surface-success); }
+:is(.att-desktop,.att-details) [data-mark=absent] { --tone:var(--uf-color-text-error); --tag:var(--uf-color-surface-error); }
+:is(.att-desktop,.att-details) [data-mark=claimed] { --tone:var(--uf-color-text-warning); --tag:var(--uf-color-surface-warning); }
 .att-badge {
   justify-self:start;
   padding:4px 6px;
@@ -93,7 +93,7 @@
 }
 .att-filter div button { background:transparent; font:500 16px/24px Inter,sans-serif; min-height:48px; height:auto; padding:0 0 0 16px; border-radius:0; }
 .att-filter div button:hover,.att-desktop button.att-row:hover { background:var(--uf-color-surface-secondary); }
-.att-filter div button[aria-pressed=true] { color:var(--home-purple); background:var(--uf-color-brand-subtle); }
+.att-filter div button[aria-pressed=true] { color:var(--uf-color-text-accent); background:var(--uf-color-brand-subtle); }
 .att-row {
   display:grid;
   grid-template-columns:110fr 140fr 400fr 236fr 154fr;
@@ -134,4 +134,20 @@
   .att-place { grid-column:1/-1; }
   .att-row { grid-template-columns:70px 96px 1fr 96px; }
   .att-row > :nth-child(4) { display:none; }
+}
+@media (max-width: 600px) {
+  .student-dialog.att-details[open] {
+    width: calc(100% - 32px);
+    max-height: calc(100dvh - 48px);
+    margin: auto;
+  }
+  .student-attendance-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 12px;
+  }
+  .student-attendance-filters p { margin: 0; overflow-wrap: anywhere; }
+  .student-attendance-filters button { padding-inline: 12px; }
 }

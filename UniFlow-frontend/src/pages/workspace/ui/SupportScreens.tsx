@@ -16,7 +16,9 @@ type Props = {
   groupId: number;
   userId: number;
   teacher?: boolean;
+  authorName?: string;
   members?: Member[];
+  initialThreadId?: number;
   initialView?: 'threads' | 'faq';
   onHelp: () => void;
   onBack: () => void;
@@ -115,17 +117,20 @@ export default function SupportScreens({
   groupId,
   userId,
   teacher,
+  authorName,
   members,
+  initialThreadId,
   initialView = 'threads',
   onHelp,
   onBack,
   appeal,
   reportProfile = false,
 }: Props) {
+  const [preview, setPreview] = useState(false);
   const [creating, create] = useState(!!appeal || reportProfile);
   const [profileRequest, setProfileRequest] = useState(reportProfile);
   const [gradeRequest, setGradeRequest] = useState(appeal);
-  const [selected, select] = useState<number>();
+  const [selected, select] = useState<number | undefined>(initialThreadId);
   const [filter, setFilter] = useState('');
   const [section, setSection] = useState('');
   const [article, read] = useState<Article>();
@@ -138,7 +143,9 @@ export default function SupportScreens({
   );
   const thread = threads?.find((t) => t.id === selected);
   const heading = creating
-    ? 'Новое обращение'
+    ? preview
+      ? 'Предпросмотр обращения'
+      : 'Новое обращение'
     : selected
       ? 'Обращение'
       : article
@@ -151,6 +158,7 @@ export default function SupportScreens({
   }, [heading, selected]);
   function back() {
     api.clearFeedback();
+    if (preview) return setPreview(false);
     if (creating && (gradeRequest || profileRequest)) return onBack();
     if (creating) return create(false);
     if (selected) {
@@ -167,6 +175,7 @@ export default function SupportScreens({
     create(true);
   }
   function sent(id: number) {
+    setPreview(false);
     create(false);
     setGradeRequest(undefined);
     setProfileRequest(false);
@@ -195,7 +204,7 @@ export default function SupportScreens({
         <header>
           <h2>{title}</h2>
           <span>{items.length}</span>
-          {active && !teacher && (
+          {active && (
             <button className="sp-primary sp-desktop" onClick={begin}>
               Создать обращение
             </button>
@@ -262,7 +271,7 @@ export default function SupportScreens({
               api={api}
               groupId={groupId}
               categories={[]}
-              teacher={teacher}
+              teacher={teacher && userId !== t.userId}
               thread={t}
               onSent={sent}
             />
@@ -281,7 +290,7 @@ export default function SupportScreens({
           <small>Категория</small>
           <p>{category(t)}</p>
           <small>Ответственный</small>
-          <p>{t.gradeId ? 'Преподаватель курса' : 'Преподаватели группы'}</p>
+          <p>{t.responsible ?? (t.gradeId ? 'Преподаватель курса' : 'Служба поддержки')}</p>
           {t.gradeId && t.status !== 'open' && (
             <p>{t.status === 'accepted' ? 'Апелляция удовлетворена' : 'Апелляция отклонена'}</p>
           )}
@@ -365,20 +374,18 @@ export default function SupportScreens({
               </>
             )}
           </div>
-          {!teacher && (
-            <Help
-              title={section && !article ? 'Нужна помощь?' : 'Не нашли ответ?'}
-              text={
-                article
-                  ? 'Если вопрос остался, создайте обращение. Мы передадим его ответственной службе.'
-                  : section
-                    ? 'Если инструкции не помогли, напишите в поддержку.'
-                    : 'Опишите вопрос и направьте его в службу поддержки.'
-              }
-              label="Создать обращение"
-              action={begin}
-            />
-          )}
+          <Help
+            title={section && !article ? 'Нужна помощь?' : 'Не нашли ответ?'}
+            text={
+              article
+                ? 'Если вопрос остался, создайте обращение. Мы передадим его ответственной службе.'
+                : section
+                  ? 'Если инструкции не помогли, напишите в поддержку.'
+                  : 'Опишите вопрос и направьте его в службу поддержки.'
+            }
+            label="Создать обращение"
+            action={begin}
+          />
         </div>
       </>
     );
@@ -386,8 +393,11 @@ export default function SupportScreens({
   function content() {
     if (creating && directory)
       return (
-        <div className="sp-grid">
+        <div className={preview ? undefined : 'sp-grid'}>
           <SupportForm
+            preview={preview}
+            setPreview={teacher ? setPreview : undefined}
+            authorName={authorName}
             api={api}
             groupId={groupId}
             categories={directory.categories}
@@ -395,25 +405,27 @@ export default function SupportScreens({
             initialTitle={profileRequest ? 'Ошибка в учебных данных' : ''}
             onSent={sent}
           />
-          <Help
-            title="Куда поступит обращение?"
-            text={
-              (gradeRequest ? 'Преподавателю курса.' : 'Преподавателям вашей учебной группы.') +
-              ' Ответ и статус появятся в разделе «Обращения».'
-            }
-            label="Помощь и FAQ"
-            action={
-              initialView === 'faq'
-                ? () => {
-                    api.clearFeedback();
-                    create(false);
-                    read(undefined);
-                    setSection('');
-                    setFilter('');
-                  }
-                : onHelp
-            }
-          />
+          {!preview && (
+            <Help
+              title="Куда поступит обращение?"
+              text={
+                (gradeRequest ? 'Преподавателю курса.' : 'Преподавателям вашей учебной группы.') +
+                ' Ответ и статус появятся в разделе «Обращения».'
+              }
+              label="Помощь и FAQ"
+              action={
+                initialView === 'faq'
+                  ? () => {
+                      api.clearFeedback();
+                      create(false);
+                      read(undefined);
+                      setSection('');
+                      setFilter('');
+                    }
+                  : onHelp
+              }
+            />
+          )}
         </div>
       );
     if (faq && directory) return knowledge(directory);
@@ -423,11 +435,9 @@ export default function SupportScreens({
         <>
           <section className="sp-card sp-control sp-mobile">
             <h1>Обращения</h1>
-            {!teacher && (
-              <button className="sp-primary" onClick={begin}>
-                Создать обращение
-              </button>
-            )}
+            <button className="sp-primary" onClick={begin}>
+              Создать обращение
+            </button>
           </section>
           <div className="sp-grid">
             <div className="sp-column">

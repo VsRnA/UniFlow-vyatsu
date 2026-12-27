@@ -73,7 +73,8 @@ function quizRow(quiz: Quiz, tests: (id: number) => void, elapsed: number): Row 
   let label = attempt ? 'В процессе' : 'Доступен';
   if (attempt?.score != null) {
     group = 'Завершённые';
-    label = 'Пройден · ' + attempt.score + '/' + quiz.total;
+    const best = Math.max(...quiz.attempts.map(row => row.score ?? 0));
+    label = 'Пройден · ' + best + '/' + quiz.total;
   } else if (deadline && Date.parse(deadline) <= now) {
     group = 'Просроченные';
     label = 'Срок истёк';
@@ -86,7 +87,7 @@ function quizRow(quiz: Quiz, tests: (id: number) => void, elapsed: number): Row 
   return {
     key: 'quiz-' + quiz.id, title: quiz.title, subject: quiz.subject, group, label, artwork: 'test',
     date: group === 'Предстоящие' ? quiz.opensAt : deadline,
-    info: 'Тест · ' + quiz.total + ' ' + noun + (quiz.training ? ' · Тренировочный' : ' · ' + quiz.minutes + ' мин · В оценку'),
+    info: 'Тест · ' + quiz.total + ' ' + noun + (quiz.training ? ' · Тренировочный' : (quiz.minutes ? ' · ' + quiz.minutes + ' мин' : ' · Без таймера') + ' · В оценку'),
     activate: () => tests(quiz.id),
   };
 }
@@ -126,15 +127,21 @@ function TaskItem({ row }: { row: Row }) {
 const initial = { subject: '', status: '' };
 const available = 'Доступные';
 
-export function StudentTasks({ items, open, quizzes, tests, failed }: Props & {
+export function useTaskFilters() {
+  const [filters, setFilters] = useState(initial);
+  const [tab, selectTab] = useState('Все');
+  return { filters, setFilters, tab, selectTab };
+}
+
+export function StudentTasks({ items, open, quizzes, tests, failed, selection }: Props & {
+  selection: ReturnType<typeof useTaskFilters>;
   failed: boolean;
   quizzes?: Quiz[];
   tests: (id: number) => void;
 }) {
   const sheet = useRef<HTMLDialogElement>(null);
-  const [filters, setFilters] = useState(initial);
+  const { filters, setFilters, tab, selectTab } = selection;
   const [draft, setDraft] = useState(initial);
-  const [tab, selectTab] = useState('Все');
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
     const start = Date.now();

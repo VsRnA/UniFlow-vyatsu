@@ -83,6 +83,10 @@ paths:
     $ref: './rest/paths/learning.yml#/courses'
   /api/academic/v1/courses/{courseId}:
     $ref: './rest/paths/learning.yml#/course'
+  /api/academic/v1/courses/{courseId}/materials/{materialId}:
+    $ref: './rest/paths/learning.yml#/material'
+  /api/academic/v1/courses/{courseId}/assignments/{assignmentId}:
+    $ref: './rest/paths/learning.yml#/courseAssignment'
   /api/academic/v1/courses/{courseId}/materials:
     $ref: './rest/paths/learning.yml#/materials'
   /api/academic/v1/courses/{courseId}/announcements:

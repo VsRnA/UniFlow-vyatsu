@@ -1074,6 +1074,30 @@
                             "maxLength": 4000,
                             "pattern": "\\S"
                           },
+                          "target": {
+                            "type": "object",
+                            "description": "Цель нового уведомления. Доступ проверяется при открытии через API целевого объекта.",
+                            "additionalProperties": false,
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "thread",
+                                  "quiz",
+                                  "result"
+                                ]
+                              },
+                              "id": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 2147483647
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "id"
+                            ]
+                          },
                           "createdAt": {
                             "type": "string",
                             "format": "date-time"
@@ -1282,9 +1306,25 @@
                             "type": "boolean",
                             "default": false
                           },
-                          "minutes": {
+                          "maxAttempts": {
                             "type": "integer",
                             "minimum": 1,
+                            "maximum": 50,
+                            "default": 1
+                          },
+                          "passScore": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 50,
+                            "nullable": true
+                          },
+                          "allowReview": {
+                            "type": "boolean",
+                            "default": false
+                          },
+                          "minutes": {
+                            "type": "integer",
+                            "minimum": 0,
                             "maximum": 180
                           },
                           "savedAnswers": {
@@ -1292,10 +1332,31 @@
                             "description": "Выбор текущего студента в активной попытке, null для пропущенных вопросов",
                             "maxItems": 50,
                             "items": {
-                              "type": "integer",
-                              "nullable": true,
-                              "minimum": 0,
-                              "maximum": 7
+                              "oneOf": [
+                                {
+                                  "type": "integer",
+                                  "nullable": true,
+                                  "minimum": 0,
+                                  "maximum": 7
+                                },
+                                {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 7
+                                  },
+                                  "uniqueItems": true,
+                                  "minItems": 1,
+                                  "maxItems": 8
+                                },
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 500,
+                                  "pattern": "\\S"
+                                }
+                              ]
                             }
                           },
                           "serverTime": {
@@ -1313,6 +1374,105 @@
                               "type": "object",
                               "additionalProperties": false,
                               "properties": {
+                                "id": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "review": {
+                                  "type": "array",
+                                  "maxItems": 50,
+                                  "items": {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "required": [
+                                      "kind",
+                                      "prompt",
+                                      "choices",
+                                      "answer",
+                                      "correct",
+                                      "passed"
+                                    ],
+                                    "properties": {
+                                      "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                          "single",
+                                          "multiple",
+                                          "text",
+                                          "number"
+                                        ]
+                                      },
+                                      "prompt": {
+                                        "type": "string",
+                                        "maxLength": 500
+                                      },
+                                      "choices": {
+                                        "type": "array",
+                                        "maxItems": 8,
+                                        "items": {
+                                          "type": "string",
+                                          "maxLength": 255
+                                        }
+                                      },
+                                      "answer": {
+                                        "oneOf": [
+                                          {
+                                            "type": "integer",
+                                            "nullable": true,
+                                            "minimum": 0,
+                                            "maximum": 7
+                                          },
+                                          {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "integer",
+                                              "minimum": 0,
+                                              "maximum": 7
+                                            },
+                                            "uniqueItems": true,
+                                            "minItems": 1,
+                                            "maxItems": 8
+                                          },
+                                          {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 500,
+                                            "pattern": "\\S"
+                                          }
+                                        ]
+                                      },
+                                      "correct": {
+                                        "oneOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 7
+                                          },
+                                          {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "integer",
+                                              "minimum": 0,
+                                              "maximum": 7
+                                            },
+                                            "uniqueItems": true,
+                                            "minItems": 1,
+                                            "maxItems": 8
+                                          },
+                                          {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 500,
+                                            "pattern": "\\S"
+                                          }
+                                        ]
+                                      },
+                                      "passed": {
+                                        "type": "boolean"
+                                      }
+                                    }
+                                  }
+                                },
                                 "userId": {
                                   "type": "integer",
                                   "minimum": 1,
@@ -1349,6 +1509,15 @@
                               "type": "object",
                               "additionalProperties": false,
                               "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "single",
+                                    "multiple",
+                                    "text",
+                                    "number"
+                                  ]
+                                },
                                 "prompt": {
                                   "type": "string",
                                   "minLength": 1,
@@ -1363,7 +1532,7 @@
                                     "maxLength": 255,
                                     "pattern": "\\S"
                                   },
-                                  "minItems": 2,
+                                  "minItems": 0,
                                   "maxItems": 8
                                 }
                               },
@@ -1473,9 +1642,25 @@
                     "type": "boolean",
                     "default": false
                   },
-                  "minutes": {
+                  "maxAttempts": {
                     "type": "integer",
                     "minimum": 1,
+                    "maximum": 50,
+                    "default": 1
+                  },
+                  "passScore": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 50,
+                    "nullable": true
+                  },
+                  "allowReview": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "minutes": {
+                    "type": "integer",
+                    "minimum": 0,
                     "maximum": 180
                   },
                   "questions": {
@@ -1484,6 +1669,15 @@
                       "type": "object",
                       "additionalProperties": false,
                       "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "single",
+                            "multiple",
+                            "text",
+                            "number"
+                          ]
+                        },
                         "prompt": {
                           "type": "string",
                           "minLength": 1,
@@ -1498,13 +1692,34 @@
                             "maxLength": 255,
                             "pattern": "\\S"
                           },
-                          "minItems": 2,
+                          "minItems": 0,
                           "maxItems": 8
                         },
                         "correct": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 7
+                          "oneOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 7
+                            },
+                            {
+                              "type": "array",
+                              "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 7
+                              },
+                              "uniqueItems": true,
+                              "minItems": 1,
+                              "maxItems": 8
+                            },
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500,
+                              "pattern": "\\S"
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -1705,6 +1920,37 @@
                     "minimum": 1,
                     "maximum": 2147483647
                   },
+                  "attemptId": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "answer": {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "nullable": true,
+                        "minimum": 0,
+                        "maximum": 7
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 7
+                        },
+                        "uniqueItems": true,
+                        "minItems": 1,
+                        "maxItems": 8
+                      },
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500,
+                        "pattern": "\\S"
+                      }
+                    ]
+                  },
                   "questionIndex": {
                     "type": "integer",
                     "minimum": 0,
@@ -1718,8 +1964,19 @@
                 },
                 "required": [
                   "quizId",
-                  "questionIndex",
-                  "choiceIndex"
+                  "questionIndex"
+                ],
+                "oneOf": [
+                  {
+                    "required": [
+                      "choiceIndex"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "answer"
+                    ]
+                  }
                 ]
               }
             }
@@ -1810,12 +2067,37 @@
                     "minimum": 1,
                     "maximum": 2147483647
                   },
+                  "attemptId": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
                   "answers": {
                     "type": "array",
                     "items": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 7
+                      "oneOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 7
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 7
+                          },
+                          "uniqueItems": true,
+                          "minItems": 1,
+                          "maxItems": 8
+                        },
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500,
+                          "pattern": "\\S"
+                        }
+                      ]
                     },
                     "minItems": 1,
                     "maxItems": 50
@@ -2342,6 +2624,10 @@
                             "type": "string",
                             "nullable": true
                           },
+                          "responsible": {
+                            "type": "string",
+                            "description": "Ответственная служба или получатель обращения"
+                          },
                           "stage": {
                             "type": "string",
                             "enum": [
@@ -2442,6 +2728,8 @@
     "/api/portal/v1/groups/{groupId}/support": {
       "post": {
         "operationId": "portalContactSupport",
+        "summary": "Создать обращение от активного участника группы",
+        "description": "Доступно студенту, старосте и преподавателю. Обрабатывают другие преподаватели группы. При отсутствии получателя возвращается 409.",
         "tags": [
           "Кабинет"
         ],
@@ -5129,6 +5417,9 @@
           "401": {
             "description": "Требуется авторизация UniFlow"
           },
+          "403": {
+            "description": "Активная попытка теста"
+          },
           "429": {
             "description": "Превышен лимит запросов помощника"
           },
@@ -5691,6 +5982,805 @@
         }
       }
     },
+    "/api/academic/v1/courses/{courseId}/materials/{materialId}": {
+      "parameters": [
+        {
+          "name": "courseId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        {
+          "name": "materialId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        }
+      ],
+      "put": {
+        "operationId": "updateCourseMaterial",
+        "summary": "Изменить описание и получателей материала",
+        "description": "Доступно назначенному преподавателю курса с активным членством. recipientIds равен null для всей группы или содержит ID выбранных студентов.",
+        "tags": [
+          "Учёба"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "title",
+                  "description",
+                  "recipientIds"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "pattern": "\\S"
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 20000,
+                    "nullable": true
+                  },
+                  "recipientIds": {
+                    "type": "array",
+                    "nullable": true,
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2147483647
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Изменения сохранены",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "id"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ошибка запроса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется авторизация",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Недостаточно прав",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт состояния",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removeCourseMaterial",
+        "summary": "Снять материал с публикации",
+        "description": "Доступно назначенному преподавателю курса с активным членством.",
+        "tags": [
+          "Учёба"
+        ],
+        "responses": {
+          "200": {
+            "description": "Изменения сохранены",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "id"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ошибка запроса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется авторизация",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Недостаточно прав",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт состояния",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/academic/v1/courses/{courseId}/assignments/{assignmentId}": {
+      "parameters": [
+        {
+          "name": "courseId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        {
+          "name": "assignmentId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        }
+      ],
+      "put": {
+        "operationId": "updateCourseAssignment",
+        "summary": "Изменить задание и срок сдачи",
+        "description": "Доступно назначенному преподавателю курса с активным членством.",
+        "tags": [
+          "Учёба"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "title",
+                  "instructions",
+                  "dueAt",
+                  "allowResubmission"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "pattern": "\\S"
+                  },
+                  "instructions": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20000,
+                    "pattern": "\\S"
+                  },
+                  "dueAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "allowResubmission": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Изменения сохранены",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "id"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ошибка запроса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется авторизация",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Недостаточно прав",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт состояния",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/academic/v1/courses/{courseId}/materials": {
       "parameters": [
         {
@@ -5737,6 +6827,18 @@
                           "publishedAt"
                         ],
                         "properties": {
+                          "recipientIds": {
+                            "type": "array",
+                            "nullable": true,
+                            "minItems": 1,
+                            "maxItems": 500,
+                            "uniqueItems": true,
+                            "items": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2147483647
+                            }
+                          },
                           "id": {
                             "type": "integer"
                           },
@@ -5893,6 +6995,18 @@
                   "materialType"
                 ],
                 "properties": {
+                  "recipientIds": {
+                    "type": "array",
+                    "nullable": true,
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2147483647
+                    }
+                  },
                   "title": {
                     "type": "string",
                     "minLength": 1,
@@ -5959,6 +7073,12 @@
                     "type": "string",
                     "maxLength": 20000
                   },
+                  "recipientIds": {
+                    "type": "string",
+                    "maxLength": 5500,
+                    "pattern": "^[1-9][0-9]{0,9}(,[1-9][0-9]{0,9}){0,499}$",
+                    "description": "Список ID студентов группы через запятую. При отсутствии доступна вся группа."
+                  },
                   "linkedMaterialId": {
                     "type": "string",
                     "pattern": "^[1-9][0-9]{0,9}$",
@@ -6004,6 +7124,18 @@
                         "publishedAt"
                       ],
                       "properties": {
+                        "recipientIds": {
+                          "type": "array",
+                          "nullable": true,
+                          "minItems": 1,
+                          "maxItems": 500,
+                          "uniqueItems": true,
+                          "items": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 2147483647
+                          }
+                        },
                         "id": {
                           "type": "integer"
                         },

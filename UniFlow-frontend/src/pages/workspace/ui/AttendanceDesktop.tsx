@@ -22,7 +22,7 @@ function Badge({ mark }: Pick<Session, 'mark'>) {
   return <span className="att-badge" data-mark={mark ?? 'none'}>{marks[mark ?? 'none']}</span>;
 }
 
-function Details({ item, close, help }: { item: Session; close: () => void; help: () => void }) {
+export function AttendanceDetails({ item, close, help }: { item: Session; close: () => void; help?: () => void }) {
   let source = marks.none;
   if (item.mark === 'claimed') source = 'На проверке';
   else if (item.mark) source = 'Зафиксирована преподавателем';
@@ -38,7 +38,7 @@ function Details({ item, close, help }: { item: Session; close: () => void; help
       <dt>Отметка</dt><dd>{source}</dd>
     </dl>
     <p>Есть ошибка в записи? Уточните отметку у преподавателя или обратитесь за помощью.</p>
-    <button className="att-action" onClick={help}>Обратиться за помощью</button>
+    {help && <button className="att-action" onClick={help}>Обратиться за помощью</button>}
     <button onClick={close}>Закрыть</button>
   </StudentDialog>;
 }
@@ -229,6 +229,6 @@ export function AttendanceDesktop({ api, lessons, time, help, ...props }: Props)
         {filtered.length > limit && <button className="att-action" onClick={() => setLimit(limit + 5)}>Показать ещё</button>}
       </>}
     </section>
-    {selected && <Details item={selected} close={() => select(undefined)} help={help} />}
+    {selected && <AttendanceDetails item={selected} close={() => select(undefined)} help={help} />}
   </div>;
 }

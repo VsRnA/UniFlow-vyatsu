@@ -1,3 +1,5 @@
+import { ChevronDown } from 'lucide-react';
+import type { Course } from '../../../shared/api/academic.generated';
 import { AssistantAttachments, type Attachment } from './AssistantAttachments';
 import Markdown from 'react-markdown';
 import { useStudySummary, type SummaryReply } from './useStudySummary';
@@ -64,6 +66,7 @@ function Welcome({ firstName, onChoose }: { firstName?: string; onChoose: (topic
 type Turn = {
   attachments?: Attachment[];
   question: string;
+  course?: Course;
   sentAt: string;
   reply: 'waiting' | 'error' | 'summary' | SummaryReply | AssistantChatResponse;
 };
@@ -73,7 +76,48 @@ type Props = {
   home?: boolean;
   mobile: boolean;
   onClose: () => void;
+  teacher?: {
+    courses: Course[];
+    selectedId?: number;
+    busy: boolean;
+    open: (action: 'review' | 'materials' | 'journal' | 'schedule', id: number) => void;
+  };
 };
+
+function TeacherAnswer({ question, reply, course, teacher }: {
+  question: string;
+  reply: AssistantChatResponse;
+  course: Course;
+  teacher: NonNullable<Props['teacher']>;
+}) {
+  return <div className="ai-teacher-answer">
+    <section>
+      <h2>ИИ-помощник</h2>
+      <strong>{course.name} · {course.groupCode}</strong>
+      <p className="ai-teacher-question">{question}</p>
+      <strong>Ответ UniFlow</strong>
+      {reply.answer && <p>{reply.answer}</p>}
+      {reply.status === 'no_results' && <p>Подходящие документы не найдены.</p>}
+      {reply.status === 'degraded' && <p>Ответ сформирован без генерации.</p>}
+      <button disabled={teacher.busy} onClick={() => teacher.open('review', course.id)}>Открыть очередь</button>
+      <button className="ai-materials" disabled={teacher.busy} onClick={() => teacher.open('materials', course.id)}>
+        Найти материалы курса <ChevronDown size={16} aria-hidden="true" />
+      </button>
+    </section>
+    <section>
+      <h2>Источники</h2>
+      <p>Доступны только ваши курсы и группы. Помощник не меняет оценки, задания или посещаемость.</p>
+      <button disabled={teacher.busy} onClick={() => teacher.open('journal', course.id)}>Журнал {course.groupCode}</button>
+      <button disabled={teacher.busy} onClick={() => teacher.open('schedule', course.id)}>Расписание</button>
+      {[...reply.sources, ...reply.results].map((item, index) => (
+        <a className="ai-result" key={item.resource_id + '-' + index} href={item.url} target="_blank" rel="noopener noreferrer">
+          <strong>{item.title}</strong>
+          <span>{item.url}</span>
+        </a>
+      ))}
+    </section>
+  </div>;
+}
 
 function SummaryDownload({ markdown, mobile }: { markdown: string; mobile: boolean }) {
   const [notice, setNotice] = useState('');
@@ -121,9 +165,11 @@ function SummaryDownload({ markdown, mobile }: { markdown: string; mobile: boole
   );
 }
 
-export function StudentAssistant({ firstName, home, mobile, onClose }: Props) {
+export function StudentAssistant({ firstName, home, mobile, onClose, teacher }: Props) {
   const { sessionToken, invalidateSession } = useBotSession();
   const dialog = useRef<HTMLDialogElement>(null);
+  const [courseId, setCourseId] = useState(teacher?.selectedId);
+  const course = teacher?.courses.find(item => item.id === courseId) ?? teacher?.courses[0];
   const [draft, setDraft] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
   const latest = turns.at(-1);
@@ -136,10 +182,15 @@ export function StudentAssistant({ firstName, home, mobile, onClose }: Props) {
   const attached = files.length > 0;
   const ready = (attached || !!draft.trim()) && !waiting;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const panel = dialog.current!;
-    panel.showModal();
-    return () => panel.close();
+    const trigger = document.activeElement;
+    if (teacher) panel.show();
+    else panel.showModal();
+    return () => {
+      panel.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
+    };
   }, []);
 
   useLayoutEffect(() => {
@@ -166,7 +217,10 @@ export function StudentAssistant({ firstName, home, mobile, onClose }: Props) {
 
     async function search() {
       try {
-        const response = await chatWithAssistant(sessionToken, turn.question, controller.signal);
+        const question = turn.course
+          ? `Курс «${turn.course.name}», группа ${turn.course.groupCode}. ${turn.question}`
+          : turn.question;
+        const response = await chatWithAssistant(sessionToken, question, controller.signal);
         if (controller.signal.aborted) return;
         updateReply(turn, response);
       } catch (error) {
@@ -207,16 +261,19 @@ export function StudentAssistant({ firstName, home, mobile, onClose }: Props) {
     const query = message.trim();
     if (!query || waiting) return;
     const sentAt = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-    setTurns((history) => [...history, { question: query, sentAt, reply: 'waiting' }]);
+    setTurns((history) => [...history, { question: query, sentAt, course, reply: 'waiting' }]);
     setDraft('');
   }
 
   return (
     <dialog
       ref={dialog}
-      className={`student-ai ${mobile ? 'ai-mobile' : 'ai-desktop'}`}
+      className={`student-ai ${mobile ? 'ai-mobile' : 'ai-desktop'}${teacher ? ' ai-teacher' : ''}`}
       aria-label="ИИ-помощник"
       onCancel={onClose}
+      onKeyDown={event => {
+        if (teacher && event.key === 'Escape') onClose();
+      }}
       onClick={(event) => {
         if (
           event.target === event.currentTarget &&
@@ -226,11 +283,18 @@ export function StudentAssistant({ firstName, home, mobile, onClose }: Props) {
       }}
     >
       <header className={home && !latest && !draft ? 'ai-home-header' : undefined}>
-        {!mobile && <Mascot size="s" />}ИИ-помощник
+        {!mobile && !teacher && <Mascot size="s" />}ИИ-помощник
         <button aria-label="Закрыть" onClick={onClose}>
-          <Icon name={mobile ? 'back' : 'close'} />
+          <Icon name={mobile || teacher ? 'back' : 'close'} />
         </button>
       </header>
+      {teacher && course && !latest && <select className="ai-course" aria-label="Курс помощника" value={course.id}
+        disabled={waiting || teacher.busy} onChange={event => {
+          setCourseId(Number(event.target.value));
+          setTurns([]);
+        }}>
+        {teacher.courses.map(item => <option key={item.id} value={item.id}>{item.name} · {item.groupCode}</option>)}
+      </select>}
       <div
         ref={chat}
         className="ai-chat"
@@ -241,7 +305,9 @@ export function StudentAssistant({ firstName, home, mobile, onClose }: Props) {
       >
         {!latest && !attached && <Welcome firstName={firstName} onChoose={(item) => submit(item.question)} />}
         {turns.map((turn, index) => (
-          <div className="ai-turn" key={index}>
+          teacher && course && turn.course?.id === course.id && typeof turn.reply === 'object' && 'sources' in turn.reply
+            ? <TeacherAnswer key={index} question={turn.question} reply={turn.reply} course={course} teacher={teacher} />
+            : <div className="ai-turn" key={index}>
             <div className={turn.attachments ? 'ai-question ai-with-files' : 'ai-question'}>
               {turn.attachments && <AssistantAttachments files={turn.attachments} />}
               {turn.question}

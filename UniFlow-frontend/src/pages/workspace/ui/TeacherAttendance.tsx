@@ -78,6 +78,7 @@ function RollCallRoster({ api, session, group, members, ticket, onBack, onJourna
   const { sessionId } = session;
   const [records, setRecords] = useState<AttendanceRecord[]>();
   const [editing, edit] = useState<number>();
+  const [saved, showSaved] = useState<{ id: number; state: 'present' | 'absent' }>();
   const [closing, confirmClose] = useState(false);
   const active = session.state === 'open' && Date.parse(session.closesAt) > Date.now();
   useEffect(() => {
@@ -95,7 +96,7 @@ function RollCallRoster({ api, session, group, members, ticket, onBack, onJourna
     }
     void refresh();
     return () => { controller.abort(); window.clearTimeout(timeout); };
-  }, [sessionId, api.token, api.revision, active]);
+  }, [sessionId, api.token, api.revision, active, saved]);
 
   const marks = new Map(records?.map(row => [row.userId, row]));
   const students = members.filter(member => member.role === 'student' || member.role === 'leader')
@@ -107,6 +108,15 @@ function RollCallRoster({ api, session, group, members, ticket, onBack, onJourna
   const pending = students.find(row => row.mark?.state === 'claimed')?.member;
   const target = students.find(row => row.member.userId === editing);
   const correcting = target?.mark && target.mark.state !== 'claimed' ? target : undefined;
+  const confirmed = students.find(row => row.member.userId === saved?.id);
+  if (saved && confirmed) return <section className="teacher-card lesson-detail">
+    <header><h2>Отметка сохранена</h2></header>
+    <h3>{confirmed.member.firstName} {confirmed.member.lastName}</h3>
+    <p>{labels[saved.state]} · Вручную</p>
+    <p>{session.subject} · {group} · {date}</p>
+    <button className="ar-primary" onClick={() => { showSaved(undefined); edit(undefined); api.retry(); }}>К перекличке</button>
+    <button className="tc-secondary" onClick={() => { showSaved(undefined); edit(saved.id); }}>Изменить отметку</button>
+  </section>;
   const closed = session.state === 'closed';
   return <div className="teacher-roster">
     {closing && <CloseRollCall api={api} session={session} group={group} present={count('present')}
@@ -118,7 +128,7 @@ function RollCallRoster({ api, session, group, members, ticket, onBack, onJourna
     <section>
       <header><h2>{session.subject}</h2><button onClick={onJournal}>Журнал</button></header>
       <p>{[group, session.lessonType, date].filter(Boolean).join(' · ')}, {session.startsAt.slice(0, 5)}–{session.endsAt.slice(0, 5)}</p>
-      {active && ticket && <QRCodeSVG className="teacher-qr" size={250} marginSize={0}
+      {active && ticket && <QRCodeSVG className="teacher-qr" size={250} marginSize={4} bgColor="#ffffff" fgColor="#000000"
         value={sessionId + ':' + ticket.token} title="QR-код переклички" />}
       {closed ? <h2>Перекличка завершена</h2> : <p className="teacher-qr-caption">
         {!active ? 'Время отметки истекло' : (ticket ? 'QR открыт до ' : 'Отметка открыта до ') + time(session.closesAt)}
@@ -174,8 +184,14 @@ function RollCallRoster({ api, session, group, members, ticket, onBack, onJourna
             </button>
             {(mark?.state === 'claimed' || editing === member.userId) && <div className="register-actions">
               {(['present', 'absent'] as const).map(state => <button key={state} className="register-action"
-                disabled={api.busy || state === mark?.state} onClick={() => api.run(() =>
-                  correctAttendanceRecord({ sessionId, userId: member.userId, body: { state } }, api.token))}>
+                disabled={api.busy || state === mark?.state} onClick={async () => {
+                  const ok = await api.run(() =>
+                    correctAttendanceRecord({ sessionId, userId: member.userId, body: { state } }, api.token), '', !!mark);
+                  if (ok && !mark) {
+                    setRecords(undefined);
+                    showSaved({ id: member.userId, state });
+                  }
+                }}>
                 {labels[state]}
               </button>)}
             </div>}

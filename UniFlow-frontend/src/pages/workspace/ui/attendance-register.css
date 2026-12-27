@@ -26,8 +26,8 @@
 .ar-filters > * { flex: 1 1 140px; }
 .ar-tabs > * { flex: 1; text-align: center; }
 .teacher-roster button.ar-primary {
-  background: #4f51e0;
-  color: white;
+  background: var(--uf-color-button-primary);
+  color: var(--uf-color-text-inverse);
 }
 .ar-journal button.ar-lesson {
   display: flex;
@@ -37,7 +37,7 @@
   border: 0;
   border-radius: 0;
   padding: 8px 0;
-  color: #4f51e0;
+  color: var(--uf-color-text-accent);
   background: transparent;
   font: 500 16px/24px 'Inter Variable', sans-serif;
 }
@@ -48,7 +48,7 @@
 .teacher-roster .ar-edit textarea { resize: vertical; min-height: 112px; font-weight: 400; }
 .ar-tabs { padding: 4px; background: var(--teacher-field); border-radius: 12px; }
 .ar-tabs > *, .teacher-register .ar-tabs button { padding: 8px; min-height: 36px; border-radius: 8px; }
-.ar-tabs > span { background: white; color: #4f51e0; }
+.ar-tabs > span { background: var(--uf-color-surface-primary); color: var(--uf-color-text-accent); }
 .ar-tabs > button, .teacher-register .ar-tabs button { color: var(--teacher-muted); background: transparent; }
 .ar-filters { gap: 12px; }
 .ar-filters select, .teacher-roster .ar-edit select {
@@ -58,7 +58,7 @@
   font: 500 16px/24px 'Inter Variable', sans-serif;
 }
 .ar-filters span { padding: 10px 16px; font: 500 16px/24px 'Inter Variable', sans-serif; }
-.ar-journal .ar-export, .teacher-roster .ar-export, .ar-edit button[type=button] { background: #e7e8ff; }
+.ar-journal .ar-export, .teacher-roster .ar-export, .ar-edit button[type=button] { background: var(--uf-color-button-secondary); }
 .ar-lesson > span:nth-child(2) { flex: 1; text-align: left; color: var(--teacher-ink); font: 500 14px/20px 'Inter Variable', sans-serif; }
 .ar-lesson .student-home__artwork { width: 44px; height: 44px; flex-basis: 44px; border-radius: 12px; background: var(--teacher-field); }
 .ar-lesson .uf-artwork-asset { transform: scale(.458333); }

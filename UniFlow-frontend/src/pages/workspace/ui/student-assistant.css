@@ -1,4 +1,4 @@
-body:has(.student-ai[open]) {
+body:has(.student-ai[open]:not(.ai-teacher)) {
   overflow: hidden;
 }
 .student-ai {
@@ -62,7 +62,7 @@ body:has(.student-ai[open]) {
 }
 .ai-mobile header {
   justify-content: center;
-  height: 61px;
+  height: 60px;
   border-bottom-width: 1px;
 }
 .ai-mobile header button {
@@ -499,4 +499,79 @@ body:has(.student-ai[open]) {
   width: 100%;
   box-sizing: border-box;
   user-select: text;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .student-ai.ai-desktop[open] { animation: assistant-enter 250ms ease-out; }
+  @keyframes assistant-enter {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+}
+.teacher-main[data-assistant] .teacher-topline { display: none; }
+.teacher-main[data-assistant] .teacher-content { padding: 0; max-width: none; }
+.teacher-content .student-ai.ai-teacher {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100dvh;
+  border: none;
+  animation: none;
+}
+.ai-teacher.ai-desktop header {
+  height: 68px;
+  padding-inline: 16px;
+  border: 0;
+  font-size: 20px;
+}
+.ai-teacher.ai-desktop header button { margin: 0; order: -1; }
+.ai-teacher .ai-course {
+  flex: none;
+  padding: 10px 12px;
+  margin: 12px 16px 0;
+  border-radius: 12px;
+  background: var(--uf-color-surface-primary);
+  color: var(--uf-color-text-primary);
+  border: 1px solid var(--uf-color-border-secondary);
+}
+.ai-teacher .ai-chat { padding: 24px 32px; }
+.ai-teacher-answer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(36%, 400px);
+  align-items: start;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.ai-teacher-answer + .ai-teacher-answer { margin-top: 16px; }
+.ai-teacher-answer section {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 24px;
+  background: var(--uf-color-surface-primary);
+}
+.ai-teacher-answer h2 { font: 600 18px/26px 'Inter Variable'; margin: 0; }
+.ai-teacher-answer strong { font: 600 16px/22px 'Inter Variable'; }
+.ai-teacher-question { padding-bottom: 12px; border-bottom: 1px solid var(--uf-color-border-secondary); }
+.ai-teacher .ai-teacher-answer button {
+  min-height: 44px;
+  height: auto;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--uf-color-button-secondary);
+  color: var(--uf-color-text-primary);
+  font: 500 14px/20px 'Inter Variable';
+}
+.ai-teacher .ai-teacher-answer button.ai-materials {
+  justify-content: space-between;
+  background: var(--uf-color-surface-secondary);
+  border-radius: 12px;
+  font-size: 16px;
+}
+@media (max-width: 900px) {
+  .teacher-content .student-ai.ai-teacher {
+    height: calc(100dvh - 64px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  }
+  .ai-teacher .ai-chat { padding: 0 0 16px; }
+  .ai-teacher-answer { grid-template-columns: minmax(0, 1fr); }
 }

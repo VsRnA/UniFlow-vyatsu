@@ -1,3 +1,3 @@
 import listMaterials from './srv/list.js';
 
-export default ({ payload }) => listMaterials({ courseId: payload.courseId });
+export default ({ payload, context }) => listMaterials({ courseId: payload.courseId, context });

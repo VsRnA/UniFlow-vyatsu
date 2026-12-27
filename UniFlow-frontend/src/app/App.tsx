@@ -6,24 +6,24 @@ import StudentHome from '../pages/workspace/ui/StudentHome';
 export default function App() {
   const { launch, sessionToken, status, error, claimBusy, submitClaim, signOut: disconnect, invalidateSession } = useBotAuth();
 
-  const [signingOut, setSigningOut] = useState(false);
+  const [exit, setExit] = useState<'pending' | 'done'>();
   const [linked, setLinked] = useState(false);
-  if (signingOut) return <SignedOut />;
+  if (exit) return <SignedOut complete={exit === 'done'} />;
 
   const signOutNotice = launch
     ? 'Этот мессенджер отключится от UniFlow на всех устройствах. Для нового входа понадобятся вузовская почта и действующий код.'
     : 'Текущий сеанс завершится. Чтобы войти снова, откройте UniFlow через подключённый мессенджер.';
 
   async function signOut() {
-    setSigningOut(true);
+    setExit('pending');
     try {
       await disconnect();
       setLinked(false);
+      setExit('done');
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : '';
       window.alert(`Не удалось подтвердить выход. ${message} Откройте приложение заново и повторите попытку.`);
-    } finally {
-      setSigningOut(false);
+      setExit(undefined);
     }
   }
 

@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Home, BookOpen, CalendarDays, Check, ChevronRight, ClipboardList, Users } from 'lucide-react';
 import { shiftDay, universityTime, weekOf } from '../model/calendar';
 import { formatDateKey, type ScheduleItem } from '../../../entities/schedule';
 import { Attendance } from './Attendance';
 import { TeacherCourses } from './TeacherCourses';
+import { EditAssignment } from './TeacherEditors';
 import { TeacherCourse } from './TeacherCourse';
 import { AssignmentPanel } from './Learning';
 import { academic, useCourses, useData, useTasks, type Api, type Assignment } from '../model/learning';
@@ -13,8 +14,9 @@ import { Journal, useColumns, WorkList } from './TeacherJournal';
 import { TeacherWork } from './TeacherWork';
 import { filterWorks, latestWorks } from '../model/reviews';
 import { Mascot } from '../../../shared/ui';
+import { StudentAssistant } from './StudentAssistant';
 import { TeacherHome } from './TeacherHome';
-import { getAttendanceHistory, listStudyGroupMembers, portalGetAccount, getTeacherSchedule, openScheduleAttendance, type AttendanceToken } from '../../../shared/api/academic.generated';
+import { listCoursesForGroup, getAttendanceHistory, listStudyGroupMembers, portalGetAccount, getTeacherSchedule, openScheduleAttendance, type AttendanceToken } from '../../../shared/api/academic.generated';
 import './teacher-screens.css';
 import './teacher-learning.css';
 import './teacher-calendar.css';
@@ -31,7 +33,7 @@ export type TeacherScreensProps = {
   initialScreen?: TeacherScreenId;
   firstName: string;
   onAction: (id: string) => void;
-  onAssistant: () => void;
+  mobile: boolean;
   onNavigate?: (screen: TeacherScreenId) => void;
 };
 
@@ -44,8 +46,9 @@ const screens: { id: TeacherScreenId; label: string; icon: typeof CalendarDays }
   { id: 'journal', label: 'Журнал', icon: ClipboardList },
 ];
 
-export default function TeacherScreens({ api, userId, groupCode, membershipId, materialsFirst, initialCourse, initialTask, initialScreen, firstName, onAction, onAssistant, onNavigate }: TeacherScreensProps) {
+export default function TeacherScreens({ api, userId, groupCode, membershipId, materialsFirst, initialCourse, initialTask, initialScreen, firstName, onAction, mobile, onNavigate }: TeacherScreensProps) {
   const [screen, setScreen] = useState<TeacherScreenId>(initialScreen ?? 'home');
+  const [assistant, showAssistant] = useState(false);
   const [calendarDay, setCalendarDay] = useState<string>();
   const [weekOffset, setWeekOffset] = useState(0);
   const [studentId, selectStudent] = useState<number>();
@@ -55,7 +58,7 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
   const [decision, setDecision] = useState('');
   const [filterCourse, setFilterCourse] = useState('');
   const [filterTask, setFilterTask] = useState('');
-  const [more, setMore] = useState(false);
+  const chooser = useRef<HTMLDialogElement>(null);
   const [showMaterials, setShowMaterials] = useState(!!materialsFirst);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -113,6 +116,7 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
     return { key: formatDateKey(date), label: date.toLocaleDateString('ru-RU', { weekday: 'short' }), date: date.getDate() };
   });
   const navigate = (next: TeacherScreenId) => {
+    showAssistant(false);
     setScreen(next);
     if (next === 'schedule') {
       setCalendarDay(undefined);
@@ -126,7 +130,6 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
     showProfile(undefined);
     showAttempts(undefined);
     window.scrollTo(0, 0);
-    setMore(false);
     setShowMaterials(false);
     selectStudent(undefined);
     if (next === 'journal') selectTab('Успеваемость');
@@ -134,6 +137,31 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
     setAssignment(undefined);
     onNavigate?.(next);
   };
+  function openCourseAction(action: 'review' | 'materials' | 'journal' | 'schedule', id: number) {
+    return api.run(async () => {
+      const current = await listCoursesForGroup({ groupCode }, api.token);
+      if (!current.some(course => course.id === id && course.teacherUserId === userId)) {
+        throw new Error('Курс больше недоступен для этой группы.');
+      }
+      if (action === 'journal') {
+        navigate('journal');
+        setJournalCourse(id);
+      } else if (action === 'schedule') {
+        navigate('schedule');
+      } else if (action === 'review') {
+        navigate('review');
+        setFilterCourse(String(id));
+        setFilterTask('');
+        setReviewQuery('');
+        setReviewState('submitted');
+        setDecision('');
+      } else {
+        navigate('courses');
+        setCourseId(id);
+        setShowMaterials(true);
+      }
+    }, '', false);
+  }
   const openAssignment = (item: Assignment) => {
     setAssignment(item.id);
     setCourseId(item.courseId);
@@ -211,6 +239,12 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
         setReviewState('submitted');
       }}
       create={kind => {
+        if (owned.size > 1 && chooser.current) {
+          setCreation(kind);
+          chooser.current.returnValue = '';
+          chooser.current.showModal();
+          return;
+        }
         navigate('courses');
         setCreation(kind);
         setShowMaterials(kind === 'material');
@@ -219,10 +253,24 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
       open={task => { navigate('courses'); openAssignment(task); }} />;
     if (screen === 'schedule') return <TeacherCalendar initialDay={calendarDay} api={api} days={weekDays}
       today={today} groupCode={groupCode} lessons={schedule ?? []} loading={!schedule} shift={delta => setWeekOffset(value => delta ? value + delta : 0)}
+      materials={lesson => {
+        if (lesson.groupCode !== groupCode) return onAction('profile');
+        const matches = courses?.filter(row => row.name === lesson.subject);
+        navigate('courses');
+        if (matches?.length === 1) {
+          setCourseId(matches[0].id);
+          setShowMaterials(true);
+        }
+      }}
+      history={lesson => {
+        navigate('attendance');
+        setAttendanceLesson(lesson?.id);
+        showAttendanceJournal(!lesson);
+      }}
       time={time} attend={openQR} students={members?.filter(m => m.role !== 'teacher').length}
       openGroup={code => code === groupCode ? navigate('courses') : onAction('profile')} />;
     if (screen === 'courses') {
-      if (assignment) return <><button className="teacher-back" onClick={() => setAssignment(undefined)}>← К курсу</button><AssignmentPanel api={api} task={assignment} owner={selectedCourse?.teacherUserId === userId} student={false} members={members || []} /></>;
+      if (assignment) return <><button className="teacher-back" onClick={() => setAssignment(undefined)}>← К курсу</button>{selectedCourse?.teacherUserId === userId && <EditAssignment key={assignment.id} api={api} task={assignment} />}<AssignmentPanel api={api} task={assignment} owner={selectedCourse?.teacherUserId === userId} student={false} members={members || []} /></>;
       if (selectedCourse) return <TeacherCourse key={selectedCourse.id} api={api} groupId={membershipId}
         userId={userId} course={selectedCourse} tasks={tasks} members={members} works={works}
         today={today} creation={creation} materialsFirst={showMaterials} open={openAssignment}
@@ -286,32 +334,38 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
     <span>{accountInfo?.avatar ? <img src={accountInfo.avatar} alt="" /> : firstName.slice(0, 1)}</span>
     <span><b>{firstName}</b><small>Преподаватель<span className="teacher-date"> · {new Date(today).toLocaleDateString('ru-RU', { timeZone: 'UTC', day: 'numeric', month: 'long' })}</span></small></span>
   </button>;
-  const extra = <>
-    <button onClick={() => onAction('threads')}><img src="/design-system/teacher/help.svg" alt="" />Обращения</button>
-    <button onClick={() => onAction('faq')}><img src="/design-system/teacher/info.svg" alt="" />Помощь и FAQ</button>
-    <button onClick={() => onAction('settings')}>Настройки</button>
-    <button onClick={() => onAction('profile')}>Мой профиль</button>
-  </>;
-  return <div className="teacher-workspace" data-learning={screen} data-news={news || undefined}>
-    <nav className="teacher-tabs" aria-label="Разделы преподавателя">
-      <div className="teacher-brand"><b>UniFlow</b>ВятГУ · Преподаватель<span>Учебный процесс</span></div>
-      {screens.map(item => <button key={item.id} className={(attendanceJournal ? 'journal' : screen === 'attendance' ? 'schedule' : screen) === item.id ? 'is-active' : ''} onClick={() => navigate(item.id)}>
-        {item.id !== 'attendance' ? <TeacherIcon id={item.id} active={attendanceJournal ? 'journal' : screen} /> : <item.icon size={18} />}<span>{item.label}</span>
-        {item.id === 'courses' && <span className="teacher-short">Курсы</span>}
-        {item.id === 'review' && <span className="teacher-short">Проверка</span>}
-        {item.id === 'review' && !!queue?.length && <b className="teacher-count">{queue.length}</b>}
-      </button>)}
-      <div className="teacher-support"><span>Поддержка</span>{extra}</div>
-      <button className="teacher-more" aria-expanded={more} onClick={() => setMore(!more)}>
-        <img src={attendanceJournal ? '/design-system/account/tab-profile.svg' : '/design-system/news/tab-more.svg'} alt="" />Ещё
-      </button>
-    </nav>
-    {more && <nav className="teacher-popover">
-      {screens.slice(4).map(item => <button key={item.id} onClick={() => navigate(item.id)}>{item.label}</button>)}
-      {extra}
-    </nav>}
-    <main className="teacher-main">
+  const filteredReview = screen === 'review' && !!(reviewQuery || filterCourse || filterTask);
+  const courseState = screen === 'courses' && (!courses || courses.length === 0 || !!assignment || !!api.error);
+  const nested = news || filteredReview || (screen === 'journal' && !!journalCourse)
+    || courseState;
+  return <div className="teacher-workspace" data-learning={screen} data-news={news || undefined} data-nested={nested || undefined}>
+    <TeacherNavigation screen={screen} attendanceJournal={attendanceJournal} queueSize={queue?.length}
+      onAction={onAction} onSelect={navigate} />
+    <dialog ref={chooser} className="teacher-course-picker" aria-labelledby="course-choice" onClose={() => {
+      if (!chooser.current?.returnValue) setCreation(undefined);
+    }}>
+      <h2 id="course-choice">Выберите курс</h2>
+      <form method="dialog">
+        {courses?.filter(c => owned.has(c.id)).map(c => <button key={c.id} value={c.id} onClick={() => {
+          const kind = creation;
+          navigate('courses');
+          setCourseId(c.id);
+          setCreation(kind);
+          setShowMaterials(kind === 'material');
+        }}>{c.name}</button>)}
+        <button value="">Отмена</button>
+      </form>
+    </dialog>
+    <main className="teacher-main" data-assistant={assistant || undefined}>
       <header className="teacher-topline">
+        {(courseState || filteredReview) && <button className="teacher-section-back" aria-label="Назад" onClick={() => {
+          if (assignment) setAssignment(undefined);
+          else if (filteredReview) {
+            setFilterCourse('');
+            setFilterTask('');
+            setReviewQuery('');
+          } else navigate('home');
+        }}><img alt="" src="/design-system/teacher/back.svg" /></button>}
         {screen === 'journal' && <button className="teacher-return" aria-label="Назад" onClick={tab === 'Успеваемость' ? backFromJournal : () => selectTab('Успеваемость')}><img alt="" src="/design-system/teacher/journal-back.svg" /></button>}
         {screen === 'attendance' && <button className="teacher-return" aria-label={attendanceJournal ? 'К посещаемости' : 'К расписанию'} onClick={() => attendanceJournal ? showAttendanceJournal(false) : navigate('schedule')}>
           <img src={attendanceJournal ? '/design-system/teacher/journal-back.svg' : '/design-system/teacher/back.svg'} alt="" />
@@ -320,7 +374,7 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
         <button className="teacher-search" onClick={() => onAction('search')}>
           <img alt="" src="/design-system/support/OutlineSearchNormal.svg" />Поиск по UniFlow
         </button>
-        <button className="teacher-chat" aria-label="ИИ-помощник" onClick={onAssistant}><Mascot size="s" /><span>ИИ-помощник</span></button>
+        <button className="teacher-chat" aria-label="ИИ-помощник" onClick={() => showAssistant(true)}><Mascot size="s" /><span>ИИ-помощник</span></button>
         <button aria-label="Уведомления" onClick={() => onAction('notices')}>
           <picture><source media="(max-width: 900px)" srcSet="/design-system/tasks/notification.svg" />
             <img alt="" src="/design-system/figma-mobile/notification-outline.svg" /></picture>
@@ -328,14 +382,16 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
         {account}
       </header>
       <div className="teacher-content">
-        {api.error ? <p role="alert">{api.error} <button onClick={api.retry}>Повторить</button></p> : api.message && <p role="status">{api.message}</p>}
-        {content()}
+        {api.error ? <p role="alert">{/failed to fetch|networkerror|load failed/i.test(api.error) ? 'Нет подключения' : api.error} <button onClick={api.retry}>Повторить</button></p> : api.message && <p role="status">{api.message}</p>}
+        {assistant ? <StudentAssistant firstName={firstName} mobile={mobile} onClose={() => showAssistant(false)}
+          teacher={{ courses: courses?.filter(course => owned.has(course.id)) ?? [], selectedId: courseId,
+            busy: api.busy, open: openCourseAction }} /> : content()}
       </div>
     </main>
   </div>;
 }
 
-function TeacherIcon({ id, active }: { id: Exclude<TeacherScreenId, 'attendance'>; active: TeacherScreenId }) {
+function TeacherIcon({ id, active }: { id: Exclude<TeacherScreenId, 'attendance'>; active?: TeacherScreenId }) {
   const attendance = active === 'attendance' || active === 'schedule';
   const desktop = {
     home: active !== 'home' ? 'study/desktop-home' : 'news/home', schedule: attendance ? 'teacher/calendar-active' : 'teacher/calendar',
@@ -350,4 +406,43 @@ function TeacherIcon({ id, active }: { id: Exclude<TeacherScreenId, 'attendance'
     <source media="(max-width: 900px)" srcSet={'/design-system/' + mobile[id] + '.svg'} />
     <img alt="" src={'/design-system/' + desktop[id] + '.svg'} />
   </picture>;
+}
+
+export function TeacherNavigation({ screen, attendanceJournal, queueSize, onAction, onSelect }: {
+  screen?: TeacherScreenId;
+  attendanceJournal?: boolean;
+  queueSize?: number;
+  onAction: (id: string) => void;
+  onSelect: (id: TeacherScreenId) => void;
+}) {
+  const [more, setMore] = useState(false);
+  function navigate(id: TeacherScreenId) {
+    setMore(false);
+    onSelect(id);
+  }
+  const extra = <>
+    <button onClick={() => onAction('threads')}><img src="/design-system/teacher/help.svg" alt="" />Обращения</button>
+    <button onClick={() => onAction('faq')}><img src="/design-system/teacher/info.svg" alt="" />Помощь и FAQ</button>
+    <button onClick={() => onAction('settings')}>Настройки</button>
+    <button onClick={() => onAction('profile')}>Мой профиль</button>
+  </>;
+  return <>
+    <nav className="teacher-tabs" aria-label="Разделы преподавателя">
+      <div className="teacher-brand"><b>UniFlow</b>ВятГУ · Преподаватель<span>Учебный процесс</span></div>
+      {screens.map(item => <button key={item.id} className={(attendanceJournal ? 'journal' : screen === 'attendance' ? 'schedule' : screen) === item.id ? 'is-active' : ''} onClick={() => navigate(item.id)}>
+        {item.id !== 'attendance' ? <TeacherIcon id={item.id} active={attendanceJournal ? 'journal' : screen} /> : <item.icon size={18} />}<span>{item.label}</span>
+        {item.id === 'courses' && <span className="teacher-short">Курсы</span>}
+        {item.id === 'review' && <span className="teacher-short">Проверка</span>}
+        {item.id === 'review' && !!queueSize && <b className="teacher-count">{queueSize}</b>}
+      </button>)}
+      <div className="teacher-support"><span>Поддержка</span>{extra}</div>
+      <button className={'teacher-more' + (!screen ? ' is-active' : '')} aria-expanded={more} onClick={() => setMore(!more)}>
+        <img src={attendanceJournal ? '/design-system/account/tab-profile.svg' : '/design-system/news/tab-more.svg'} alt="" />Ещё
+      </button>
+    </nav>
+    {more && <nav className="teacher-popover">
+      {screens.slice(4).map(item => <button key={item.id} onClick={() => navigate(item.id)}>{item.label}</button>)}
+      {extra}
+    </nav>}
+  </>;
 }

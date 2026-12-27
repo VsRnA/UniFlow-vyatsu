@@ -8,6 +8,7 @@ export default ({ defineModel, defineAssociations, DataTypes }) => {
       allowNull: false,
       field: 'material_type',
     },
+    recipientIds: { type: DataTypes.ARRAY(DataTypes.INTEGER), allowNull: true, field: 'recipient_ids' },
     description: { type: DataTypes.TEXT, allowNull: true },
     linkedMaterialId: { type: DataTypes.INTEGER, allowNull: true, field: 'linked_material_id' },
     sourceUrl: { type: DataTypes.STRING(2048), allowNull: true, field: 'source_url' },

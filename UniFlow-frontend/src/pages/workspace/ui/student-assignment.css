@@ -3,7 +3,7 @@
 .live-workspace .student-home__content:has(.student-assignment) {
   padding:0 0 32px;
   gap:0;
-  color:#171925;
+  color:var(--uf-color-text-primary);
   font:400 14px/20px 'Inter Variable',sans-serif;
   font-optical-sizing:none;
 }
@@ -12,7 +12,7 @@
   align-items:center;
   gap:8px;
   min-height:68px;
-  background:white;
+  background:var(--uf-color-surface-primary);
   padding:0 16px;
   font-size:20px;
   line-height:28px;
@@ -28,11 +28,11 @@
   background:transparent;
 }
 .student-assignment {
-  --ink:#171925;
-  --muted:#636777;
-  --accent:#4f51e0;
-  --soft:#f0f1f5;
-  --line:#d3d6e0;
+  --ink:var(--uf-color-text-primary);
+  --muted:var(--uf-color-text-secondary);
+  --accent:var(--uf-color-text-accent);
+  --soft:var(--uf-color-surface-secondary);
+  --line:var(--uf-color-border-primary);
   min-width:0;
   padding:24px 32px 0;
 }
@@ -40,7 +40,7 @@
 .work-columns { grid-template-columns:minmax(0,1fr) min(400px,42%); align-items:start; }
 .work-stack, .work-columns, .work-card, .work-title { min-width:0; }
 .student-assignment .work-card {
-  background:white;
+  background:var(--uf-color-surface-primary);
   border-radius:24px;
   padding:16px;
   display:flex;
@@ -110,12 +110,12 @@
   background:var(--soft);
   font-weight:500;
 }
-.student-assignment [data-status="На проверке"] { background:#f1f2ff; color:var(--accent); }
-.student-assignment [data-status="Проверено"], .student-assignment .work-success { background:#eef9f3; color:#137346; }
-.student-assignment [data-status="На доработку"] { background:#fff8eb; color:#985000; }
-.student-assignment [data-status="Срок истёк"], .student-assignment [data-status="Отклонено"] { background:#fff5f5; color:#bc1530; }
-.student-assignment [role="alert"] { color:#bc1530; }
-.student-assignment .work-warning { color:#985000; }
+.student-assignment [data-status="На проверке"] { background:var(--uf-color-brand-subtle); color:var(--accent); }
+.student-assignment [data-status="Проверено"], .student-assignment .work-success { background:var(--uf-color-surface-success); color:var(--uf-color-text-success); }
+.student-assignment [data-status="На доработку"] { background:var(--uf-color-surface-warning); color:var(--uf-color-text-warning); }
+.student-assignment [data-status="Срок истёк"], .student-assignment [data-status="Отклонено"] { background:var(--uf-color-surface-error); color:var(--uf-color-text-error); }
+.student-assignment [role="alert"] { color:var(--uf-color-text-error); }
+.student-assignment .work-warning { color:var(--uf-color-text-warning); }
 .student-assignment .work-box, .work-draft {
   padding:12px;
   background:var(--soft);
@@ -124,19 +124,19 @@
 .student-home .student-assignment .selected-variant { padding:12px; background:var(--soft); text-align:left; }
 .work-box { display:grid; gap:4px; }
 .work-box:has(> div) { gap:8px; }
-.student-assignment .work-box.work-success { background:#eef9f3; }
+.student-assignment .work-box.work-success { background:var(--uf-color-surface-success); }
 .work-score { display:flex; align-items:center; gap:8px; font-size:32px; line-height:40px; font-weight:600; }
 .work-score p { font-size:14px; line-height:20px; font-weight:400; }
 .work-files { display:grid; gap:12px; }
 .student-home .student-assignment .work-action {
   min-height:44px;
   padding:8px 16px;
-  background:var(--accent);
+  background:var(--uf-color-button-primary);
   border-radius:8px;
-  color:white;
+  color:var(--uf-color-text-inverse);
   font-weight:500;
 }
-.student-home .student-assignment .work-action.secondary { color:var(--ink); background:#e7e8ff; }
+.student-home .student-assignment .work-action.secondary { color:var(--ink); background:var(--uf-color-button-secondary); }
 .student-home .student-assignment .work-action:disabled { background:var(--soft); color:var(--muted); }
 .student-assignment form, .work-comment { display:grid; gap:inherit; grid-template-columns:minmax(0,1fr); }
 .work-comment, .work-upload, .work-add { font-weight:500; }
@@ -188,7 +188,7 @@
 .work-option span { align-self:flex-start; display:grid; gap:4px; }
 .work-option small:first-child { font-size:14px; line-height:20px; }
 .work-option i { width:22px; height:22px; flex:none; border:1.5px solid #83899c; border-radius:50%; }
-.student-home .student-assignment .work-option[aria-pressed=true] { background:#f1f2ff; }
+.student-home .student-assignment .work-option[aria-pressed=true] { background:var(--uf-color-brand-subtle); }
 .work-option[aria-pressed=true] small:last-child { color:var(--accent); }
 .student-home .student-assignment .work-option:disabled { color:var(--muted); }
 .student-assignment dialog {

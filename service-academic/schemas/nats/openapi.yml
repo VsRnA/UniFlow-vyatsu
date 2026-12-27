@@ -76,3 +76,9 @@ paths:
     $ref: './paths/learning.yml#/attendance.history'
   academic.integration.v1.syncCourses:
     $ref: './paths/learning.yml#/courses.sync'
+  academic.courseMaterials.v1.update:
+    $ref: './paths/learning.yml#/materials.update'
+  academic.courseMaterials.v1.remove:
+    $ref: './paths/learning.yml#/materials.remove'
+  academic.assignments.v1.update:
+    $ref: './paths/learning.yml#/assignments.update'

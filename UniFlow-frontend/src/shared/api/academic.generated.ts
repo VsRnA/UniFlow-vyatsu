@@ -79,6 +79,29 @@ export function portalListResults(input: { groupId: number }, token?: string, si
   return apiRequest<FinalResult[]>(`/portal/v1/groups/${encodeURIComponent(input.groupId)}/results`, { token, signal, method: 'GET' });
 }
 
+export type PortalNotice = {
+  id: number;
+  body: string;
+  target?: {
+  kind: "thread" | "quiz" | "result";
+  id: number;
+};
+  createdAt: string;
+  readAt: string | null;
+};
+
+export function portalListNotices(input: { groupId: number }, token?: string, signal?: AbortSignal) {
+  return apiRequest<PortalNotice[]>(`/portal/v1/groups/${encodeURIComponent(input.groupId)}/notices`, { token, signal, method: 'GET' });
+}
+
+export function portalReadNotice(input: { groupId: number; body: {
+  id: number;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  count: number;
+}>(`/portal/v1/groups/${encodeURIComponent(input.groupId)}/notices/read`, { token, signal, method: 'POST', body: input.body });
+}
+
 export function portalListConfirmations(input: { groupId: number }, token?: string, signal?: AbortSignal) {
   return apiRequest<Array<number>>(`/portal/v1/groups/${encodeURIComponent(input.groupId)}/grade-confirmations`, { token, signal, method: 'GET' });
 }
@@ -126,6 +149,7 @@ export type Thread = {
   assignmentId: number | null;
   status: "open" | "accepted" | "rejected" | "closed";
   category: string | null;
+  responsible?: string;
   stage: "new" | "waiting" | "progress" | "resolved" | "closed";
   messages: Array<{
   id: number;
@@ -191,17 +215,30 @@ export type Quiz = {
   opensAt: string | null;
   dueAt: string | null;
   training: boolean;
+  maxAttempts?: number;
+  passScore?: number | null;
+  allowReview?: boolean;
   minutes: number;
-  savedAnswers?: Array<number | null>;
+  savedAnswers?: Array<number | null | Array<number> | string>;
   serverTime: string;
   total: number;
   attempts: Array<{
+  id?: number;
+  review?: Array<{
+  kind: "single" | "multiple" | "text" | "number";
+  prompt: string;
+  choices: Array<string>;
+  answer: number | null | Array<number> | string;
+  correct: number | Array<number> | string;
+  passed: boolean;
+}>;
   userId: number;
   gradedAt?: string;
   deadline: string;
   score: number | null;
 }>;
   questions: Array<{
+  kind?: "single" | "multiple" | "text" | "number";
   prompt: string;
   choices: Array<string>;
 }>;
@@ -217,11 +254,15 @@ export function portalPublishQuiz(input: { groupId: number; body: {
   opensAt?: string | null;
   dueAt?: string | null;
   training?: boolean;
+  maxAttempts?: number;
+  passScore?: number | null;
+  allowReview?: boolean;
   minutes: number;
   questions: Array<{
+  kind?: "single" | "multiple" | "text" | "number";
   prompt: string;
   choices: Array<string>;
-  correct: number;
+  correct: number | Array<number> | string;
 }>;
 } }, token?: string, signal?: AbortSignal) {
   return apiRequest<{
@@ -235,6 +276,28 @@ export function portalStartQuiz(input: { groupId: number; body: {
   return apiRequest<{
   id: number;
 }>(`/portal/v1/groups/${encodeURIComponent(input.groupId)}/quizzes/start`, { token, signal, method: 'POST', body: input.body });
+}
+
+export function portalSaveAnswer(input: { groupId: number; body: {
+  quizId: number;
+  attemptId?: number;
+  answer?: number | null | Array<number> | string;
+  questionIndex: number;
+  choiceIndex?: number;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  id: number;
+}>(`/portal/v1/groups/${encodeURIComponent(input.groupId)}/quizzes/answer`, { token, signal, method: 'POST', body: input.body });
+}
+
+export function portalFinishQuiz(input: { groupId: number; body: {
+  quizId: number;
+  attemptId?: number;
+  answers: Array<number | Array<number> | string>;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  id: number;
+}>(`/portal/v1/groups/${encodeURIComponent(input.groupId)}/quizzes/finish`, { token, signal, method: 'POST', body: input.body });
 }
 
 export type ScheduleItem = {
@@ -361,6 +424,7 @@ export function createCourseMaterial(input: { courseId: number; body: {
   title: string;
   materialType: "lecture" | "lab" | "assessment" | "other";
   description?: string;
+  recipientIds?: string;
   linkedMaterialId?: string;
   sourceUrl?: string;
   file?: File;
@@ -371,6 +435,7 @@ export function createCourseMaterial(input: { courseId: number; body: {
     for (const item of Array.isArray(value) ? value : [value]) body.append(key, item);
   }
   return apiRequest<{
+  recipientIds?: Array<number> | null;
   id: number;
   courseId: number;
   title: string;
@@ -384,6 +449,33 @@ export function createCourseMaterial(input: { courseId: number; body: {
   fileSize?: number | null;
   publishedAt: string;
 }>(`/academic/v1/courses/${encodeURIComponent(input.courseId)}/materials`, { token, signal, method: 'POST', body });
+}
+
+export function updateCourseAssignment(input: { courseId: number; assignmentId: number; body: {
+  title: string;
+  instructions: string;
+  dueAt: string;
+  allowResubmission: boolean;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  id: number;
+}>(`/academic/v1/courses/${encodeURIComponent(input.courseId)}/assignments/${encodeURIComponent(input.assignmentId)}`, { token, signal, method: 'PUT', body: input.body });
+}
+
+export function removeCourseMaterial(input: { courseId: number; materialId: number }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  id: number;
+}>(`/academic/v1/courses/${encodeURIComponent(input.courseId)}/materials/${encodeURIComponent(input.materialId)}`, { token, signal, method: 'DELETE' });
+}
+
+export function updateCourseMaterial(input: { courseId: number; materialId: number; body: {
+  title: string;
+  description: string | null;
+  recipientIds: Array<number> | null;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  id: number;
+}>(`/academic/v1/courses/${encodeURIComponent(input.courseId)}/materials/${encodeURIComponent(input.materialId)}`, { token, signal, method: 'PUT', body: input.body });
 }
 
 export function createCourseAssignment(input: { courseId: number; body: {
@@ -503,6 +595,7 @@ export function listCoursesForGroup(input: { groupCode: string }, token?: string
 }
 
 export type Material = {
+  recipientIds?: Array<number> | null;
   id: number;
   courseId: number;
   title: string;

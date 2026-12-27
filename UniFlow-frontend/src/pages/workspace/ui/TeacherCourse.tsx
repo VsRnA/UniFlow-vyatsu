@@ -9,6 +9,7 @@ import { termName } from '../model/termName';
 import { ResourceIcon, materialInfo } from './CourseResources';
 import { LessonArt } from './LessonArt';
 import { Editor, MaterialCard, Notices } from './Learning';
+import { audience, MaterialActions, MaterialAudience } from './TeacherEditors';
 import { Quizzes } from './Portal';
 import './teacher-course.css';
 
@@ -68,7 +69,8 @@ export function TeacherCourse({ api, course, groupId, userId, today, members, wo
       {!visible ? loading : !visible.length ? <p>Студенты не найдены</p> :
         <ul>{visible.map(m => <li key={m.userId}>{m.firstName} {m.lastName}</li>)}</ul>}
     </section> : selected ? <section><MaterialCard m={selected} />
-      {linked && <button className="tc-secondary" onClick={() => view(linked.id)}>{linked.title}</button>}</section> : <>
+      {owner && <MaterialActions key={selected.id} api={api} material={selected} students={students} back={() => view(undefined)} />}
+      {linked && <button className="tc-secondary"  onClick={() => view(linked.id)}>{linked.title}</button>}</section> : <>
       <section>
         <div className="tc-heading"><div><h1>{course.name}</h1><p>1 группа{count && ' · ' + count}</p><small>{term}</small></div>
           <LessonArt subject={course.name} /></div>
@@ -76,6 +78,14 @@ export function TeacherCourse({ api, course, groupId, userId, today, members, wo
           onClick={() => { select(name); add(false); }}>{name}</button>)}</nav>
       </section>
       {tab === 'Группы' && <section><h2>Группы курса</h2>
+        {owner && <details>
+          <summary>Управление доступом</summary>
+          {!materials ? loading : !materials.length ? <p>Материалов пока нет</p> : materials.map(item => (
+            <button key={item.id} className="tc-entry" onClick={() => view(item.id)}>
+              <span>{item.title}<small>{item.recipientIds ? 'Получателей · ' + item.recipientIds.length : 'Вся группа'}</small></span>
+            </button>
+          ))}
+        </details>}
         <button className="tc-entry" onClick={() => showRoster(true)}><LessonArt subject={course.name} />
           <span>{groupCode}<small>{count}</small></span><img src="/design-system/study/right.svg" alt="" /></button>
       </section>}
@@ -86,11 +96,12 @@ export function TeacherCourse({ api, course, groupId, userId, today, members, wo
           const file = data.get('file');
           if (!(file instanceof File) || !file.size) throw Error('Выберите непустой файл');
           await createCourseMaterial({ courseId, body: { title: String(data.get('title')).trim(),
-            description: String(data.get('description')).trim() || undefined, materialType: 'lecture', file } }, api.token);
+            description: String(data.get('description')).trim() || undefined, materialType: 'lecture', recipientIds: audience(data)?.join(','), file } }, api.token);
           add(false);
         }, 'Материал опубликован')}>
           <label>Название<input name="title" required maxLength={255} pattern=".*\S.*" /></label>
           <label>Описание<textarea name="description" maxLength={20000} /></label>
+          <MaterialAudience students={students} />
           <label>Файл PDF или DOCX до 10 МБ<input type="file" name="file" required accept=".pdf,.docx" /></label>
         </Editor>}
         {!materials ? loading : !materials.length ? <p>Материалов пока нет</p> : materials.map(m =>

@@ -9,6 +9,8 @@ const operations = {
   portalSignOut: null,
   portalSetChannel: 'NotificationChannel',
   portalListResults: 'FinalResult',
+  portalListNotices: 'PortalNotice',
+  portalReadNotice: null,
   portalListConfirmations: null,
   portalConfirmGrade: null,
   portalGetFaq: 'SupportDirectory',
@@ -20,6 +22,8 @@ const operations = {
   portalListQuizzes: 'Quiz',
   portalPublishQuiz: null,
   portalStartQuiz: null,
+  portalSaveAnswer: null,
+  portalFinishQuiz: null,
   getScheduleRange: 'ScheduleItem',
   listStudyGroupMembers: 'GroupMember',
   getTeacherSchedule: 'ScheduleItem',
@@ -29,6 +33,9 @@ const operations = {
   createAssignmentVariant: null,
   createCourseAnnouncement: null,
   createCourseMaterial: null,
+  updateCourseAssignment: null,
+  removeCourseMaterial: null,
+  updateCourseMaterial: null,
   createCourseAssignment: null,
   clearScheduleRoomOverride: null,
   listAnnouncements: 'Announcement',
@@ -56,6 +63,7 @@ const operations = {
 
 function type(schema) {
   let value = { integer: 'number', number: 'number', string: 'string', boolean: 'boolean' }[schema.type];
+  if (schema.oneOf && !schema.type) value = schema.oneOf.map(type).join(' | ');
   if (schema.format === 'binary') value = 'File';
   if (schema.type === 'array') value = 'Array<' + type(schema.items) + '>';
   if (schema.enum) value = schema.enum.map(item => JSON.stringify(item)).join(' | ');

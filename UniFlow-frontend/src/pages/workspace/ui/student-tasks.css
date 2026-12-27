@@ -33,7 +33,7 @@
   border-radius: 8px;
   font-size: 14px;
   font-weight: 500;
-  background: #e7e9ff;
+  background: var(--uf-color-button-secondary);
   color: var(--home-ink);
 }
 .student-tasks .task-sheet {
@@ -61,7 +61,7 @@
 }
 .student-tasks .task-sheet .live-actions { margin: 8px 0; }
 .student-tasks .task-sheet .live-actions button { background: transparent; color: var(--uf-color-text-accent); }
-.student-tasks .task-sheet button[type="submit"] { background: #5051e5; color: white; margin-top: 8px; }
+.student-tasks .task-sheet button[type="submit"] { background: var(--uf-color-button-primary); color: var(--uf-color-text-inverse); margin-top: 8px; }
 .student-dashboard .student-tasks select {
   appearance: none;
   background: var(--uf-color-surface-secondary) url('/design-system/study/down.svg') no-repeat right 16px center;

@@ -21,28 +21,28 @@
 .teacher-calendar-controls b span:first-letter,.teacher-calendar-day-heading strong:first-letter { text-transform: uppercase; }
 .teacher-calendar-controls > button.teacher-today-button { color: var(--teacher-ink); font-size: 14px; font-weight: 500; }
 .teacher-calendar .teacher-calendar-switch button[aria-pressed] { color: var(--teacher-muted); background: transparent; padding: 0 8px; font: 500 14px 'Inter Variable',sans-serif; }
-.teacher-calendar .teacher-calendar-switch button[aria-pressed=true] { color: var(--teacher-blue); background: white; }
+.teacher-calendar .teacher-calendar-switch button[aria-pressed=true] { color: var(--teacher-blue); background: var(--uf-color-surface-primary); }
 .teacher-calendar .teacher-calendar-days { gap: 4px; border: 0; border-radius: 0; }
 .teacher-calendar .teacher-calendar-days button { height: 66px; background: var(--teacher-field); border: none; border-radius: 12px; }
 .teacher-calendar-days button i { width: 4px; height: 4px; border-radius: 50%; background: var(--teacher-blue); }
-.teacher-calendar .teacher-calendar-days button.is-selected { background: #f0f1ff; color: var(--teacher-blue); }
+.teacher-calendar .teacher-calendar-days button.is-selected { background: var(--uf-color-brand-subtle); color: var(--teacher-blue); }
 .teacher-calendar .teacher-calendar-days button.is-selected b { background: transparent; color: inherit; }
 .teacher-calendar .lesson-grid { grid-template-columns: minmax(0,1fr); gap: 16px; padding: 0; overflow: visible; }
-.teacher-calendar .lesson-grid section,.teacher-calendar aside section,.teacher-calendar .teacher-week-grid { padding: 16px; border-radius: 24px; background: white; }
+.teacher-calendar .lesson-grid section,.teacher-calendar aside section,.teacher-calendar .teacher-week-grid { padding: 16px; border-radius: 24px; background: var(--uf-color-surface-primary); }
 .teacher-calendar .lesson-grid article { grid-template-columns: 54px minmax(0,1fr) 40px; margin: 0; padding: 20px 0; }
 .teacher-calendar .lesson-grid article:last-child { border-bottom: none; padding-bottom: 12px; }
 .teacher-calendar-day-heading strong { text-transform: none; line-height: 26px; }
 .teacher-calendar .lesson-grid .teacher-calendar-lesson-info { display: flex; align-items: start; text-align: left; padding: 2px 0 2px 12px; border-radius: 0; border-left: 3px solid #8789ff; color: inherit; min-height: 66px; }
 .teacher-calendar-lesson-info b,.teacher-calendar-lesson-time b { font-weight: 600; line-height: 22px; }
-.teacher-calendar .lesson-grid [data-changed=true] .teacher-calendar-lesson-info { border-color: #965000; }
-.teacher-calendar [data-changed=true] .teacher-calendar-lesson-info span { color: #965000; }
-.teacher-calendar .lesson-grid .room-tag,.teacher-week-grid__event[data-changed=true],.teacher-calendar aside > button { background: #fff8eb; color: #965000; }
+.teacher-calendar .lesson-grid [data-changed=true] .teacher-calendar-lesson-info { border-color: var(--uf-color-text-warning); }
+.teacher-calendar [data-changed=true] .teacher-calendar-lesson-info span { color: var(--uf-color-text-warning); }
+.teacher-calendar .lesson-grid .room-tag,.teacher-week-grid__event[data-changed=true],.teacher-calendar aside > button { background: var(--uf-color-surface-warning); color: var(--uf-color-text-warning); }
 .teacher-calendar .lesson-grid .room-tag { grid-column: 2 / -1; margin: -12px 0 0 15px; justify-self: start; padding: 4px 6px; border-radius: 16px; font-size: 12px; }
-.teacher-calendar-lesson-actions { grid-column: 2 / -1; padding-left: 15px; justify-content: space-between; align-items: center; color: #007542; }
-.teacher-calendar-lesson-actions span,.teacher-week-grid__event[data-live=true] { background: #eef9f3; }
+.teacher-calendar-lesson-actions { grid-column: 2 / -1; padding-left: 15px; justify-content: space-between; align-items: center; color: var(--uf-color-text-success); }
+.teacher-calendar-lesson-actions span,.teacher-week-grid__event[data-live=true] { background: var(--uf-color-surface-success); }
 .teacher-calendar-lesson-actions span { padding: 4px 6px; border-radius: 12px; }
 .teacher-calendar-lesson-actions small,.teacher-week-grid__time small,.teacher-calendar aside small { display: block; margin-top: 6px; font-size: 12px; }
-.teacher-calendar .teacher-calendar-lesson-actions button,.teacher-calendar-controls > .calendar-qr { width: auto; padding: 0 20px; background: var(--teacher-blue); color: white; font: 500 14px 'Inter Variable',sans-serif; border-radius: 8px; }
+.teacher-calendar .teacher-calendar-lesson-actions button,.teacher-calendar-controls > .calendar-qr { width: auto; padding: 0 20px; background: var(--uf-color-button-primary); color: var(--uf-color-text-inverse); font: 500 14px 'Inter Variable',sans-serif; border-radius: 8px; }
 .teacher-calendar-lesson-actions button { min-height: 44px; }
 .teacher-calendar form { display: grid; gap: 16px; }
 .teacher-calendar form input { width: 100%; padding: 12px; background: var(--teacher-field); border: none; border-radius: 12px; }
@@ -58,15 +58,15 @@
   .teacher-calendar-controls .teacher-today-button { order: 2; }
   .teacher-calendar-switch { order: 3; }
   .teacher-calendar-controls .calendar-qr { order: 4; }
-  .teacher-calendar.is-daily .teacher-calendar-days { grid-area: 3 / 1; padding: 0 20px; background: white; }
+  .teacher-calendar.is-daily .teacher-calendar-days { grid-area: 3 / 1; padding: 0 20px; background: var(--uf-color-surface-primary); }
   .teacher-calendar .lesson-grid.daily { display: contents; }
   .teacher-calendar .lesson-grid.daily section { display: contents; }
-  .teacher-calendar-day-heading { grid-area: 2 / 1; background: white; padding: 20px 20px 12px; border-radius: 24px 24px 0 0; }
-  .teacher-calendar .lesson-grid.daily section > :not(.teacher-calendar-day-heading) { grid-column: 1; padding: 24px 20px; margin: 0; background: white; border: 0; }
+  .teacher-calendar-day-heading { grid-area: 2 / 1; background: var(--uf-color-surface-primary); padding: 20px 20px 12px; border-radius: 24px 24px 0 0; }
+  .teacher-calendar .lesson-grid.daily section > :not(.teacher-calendar-day-heading) { grid-column: 1; padding: 24px 20px; margin: 0; background: var(--uf-color-surface-primary); border: 0; }
   .teacher-calendar .lesson-grid.daily section > :last-child { border-radius: 0 0 24px 24px; }
   .teacher-calendar aside { display: grid; grid-area: 2 / 2 / 5; align-self: start; gap: 16px; }
   .teacher-calendar aside button { display: flex; align-items: center; text-align: left; gap: 12px; width: 100%; padding: 16px; border-radius: 24px; border: none; font-size: 14px; }
-  .teacher-calendar aside section button { background: white; padding: 12px 0; }
+  .teacher-calendar aside section button { background: var(--uf-color-surface-primary); padding: 12px 0; }
   .teacher-calendar aside button img:last-child { margin-left: auto; }
   .teacher-calendar aside h2 { font-size: 18px; }
   .teacher-calendar aside small,.teacher-week-grid__time small { color: var(--teacher-muted); font-weight: 400; }
@@ -75,15 +75,15 @@
 @media (max-width:900px) {
   [data-learning=schedule] .teacher-content,[data-learning=review] .teacher-content,[data-learning=journal] .teacher-content { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .teacher-calendar { grid-template-columns: minmax(0,1fr); }
-  .teacher-calendar .teacher-calendar-controls { padding: 16px; background: white; border-radius: 24px 24px 0 0; gap: 16px 8px; grid-template-columns: 36px 36px minmax(0,1fr) 75px; }
+  .teacher-calendar .teacher-calendar-controls { padding: 16px; background: var(--uf-color-surface-primary); border-radius: 24px 24px 0 0; gap: 16px 8px; grid-template-columns: 36px 36px minmax(0,1fr) 75px; }
   .teacher-calendar .teacher-calendar-controls h2 { font-size: 22px; }
-  .teacher-calendar .teacher-calendar-days { padding: 0 16px 16px; margin-top: -16px; background: white; border-radius: 0 0 24px 24px; }
-  .teacher-calendar.is-daily .teacher-calendar-days button.is-selected { background: var(--teacher-blue); color: white; }
-  .teacher-calendar.is-daily .is-selected i { background: white; }
+  .teacher-calendar .teacher-calendar-days { padding: 0 16px 16px; margin-top: -16px; background: var(--uf-color-surface-primary); border-radius: 0 0 24px 24px; }
+  .teacher-calendar.is-daily .teacher-calendar-days button.is-selected { background: var(--uf-color-button-primary); color: var(--uf-color-text-inverse); }
+  .teacher-calendar.is-daily .is-selected i { background: var(--uf-color-text-inverse); }
   .teacher-calendar .teacher-week-grid,.teacher-calendar-controls .calendar-qr { display: none; }
   .teacher-calendar .teacher-week-list { display: grid; }
   .teacher-calendar.is-weekly .teacher-calendar-days { display: grid; }
-  .teacher-calendar .lesson-grid:not(.daily) article { display: grid; padding: 16px 0; background: white; }
+  .teacher-calendar .lesson-grid:not(.daily) article { display: grid; padding: 16px 0; background: var(--uf-color-surface-primary); }
   .teacher-calendar .lesson-grid:not(.daily) .teacher-calendar-lesson-info { padding-left: 12px; border-left: 3px solid #8789ff; }
 }
 @media (max-width:380px) {

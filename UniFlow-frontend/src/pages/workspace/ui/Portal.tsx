@@ -1,12 +1,10 @@
-import { portalListQuizzes, portalPublishQuiz, portalStartQuiz, type Quiz, type Thread } from '../../../shared/api/academic.generated';
-import { shiftDay, universityTime } from '../model/calendar';
-import './inbox.css';
-import { useEffect, useRef, useState } from 'react';
+import { portalListQuizzes, portalPublishQuiz, type Quiz, type Thread } from '../../../shared/api/academic.generated';
+import { useState } from 'react';
 import { useData, dateTime, type Api, type Course, type Member } from '../model/learning';
 import { apiRequest } from '../../../shared/api';
+import { StudentQuiz } from './StudentQuiz';
 import './portal.css';
 
-export type Notification = { id: number; body: string; createdAt: string; readAt: string | null };
 type Result = { id: number; userId: number; subject: string; mark: number; term: string };
 export type { Thread } from '../../../shared/api/academic.generated';
 type Props = {
@@ -16,118 +14,12 @@ type Props = {
   userId: number;
   members?: Member[];
   courses?: Course[];
-  onTestActiveChange?: (active: boolean) => void;
 };
 const states = { open: 'Открыто', closed: 'Закрыто', accepted: 'Удовлетворена', rejected: 'Отклонена' };
 const person = (members: Member[] | undefined, id: number) => {
   const m = members?.find((m) => m.userId === id);
   return m ? m.lastName + ' ' + m.firstName : '№' + id;
 };
-
-type InboxProps = {
-  api: Api;
-  base: string;
-  items?: Notification[];
-  close?: () => void;
-  settings?: () => void;
-};
-
-export function InboxDialog({ mobile, close, ...props }: InboxProps & { mobile: boolean; close: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current!;
-    if (mobile) dialog.show();
-    else dialog.showModal();
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close();
-    };
-    document.addEventListener('keydown', escape);
-    return () => {
-      document.removeEventListener('keydown', escape);
-      dialog.close();
-    };
-  }, [mobile]);
-  return <dialog className="uf-inbox-dialog" ref={ref} aria-label="Уведомления"
-    onClick={event => { if (event.target === event.currentTarget) close(); }}>
-    <Notifications {...props} close={close} />
-  </dialog>;
-}
-
-export function Notifications({ api, base, items, close, settings }: InboxProps) {
-  const [unreadOnly, filterUnread] = useState(false);
-  const unread = items?.filter(item => !item.readAt) ?? [];
-  const today = universityTime(new Date()).day;
-  const yesterday = shiftDay(today, -1);
-  const groups = new Map<string, Notification[]>();
-  for (const item of unreadOnly ? unread : items ?? []) {
-    const { day } = universityTime(new Date(item.createdAt));
-    if (!groups.has(day)) groups.set(day, []);
-    groups.get(day)!.push(item);
-  }
-  async function readAll() {
-    await api.run(async () => {
-      try {
-        for (const { id } of unread) {
-          await apiRequest(base + 'notices/read', { token: api.token, method: 'POST', body: { id } });
-        }
-      } catch (error) {
-        // Earlier requests may already have changed readAt.
-        api.retry();
-        throw error;
-      }
-    }, 'Все уведомления прочитаны');
-  }
-  return (
-    <section className="uf-inbox">
-      <header>
-        <h2>Уведомления</h2>
-        {close && <button aria-label="Закрыть уведомления" onClick={close}>
-          <img alt="" src="/design-system/inbox/close.svg" />
-        </button>}
-      </header>
-      <section className="uf-inbox-tools">
-        <div className="student-schedule__view-switch">
-          {['Все', 'Непрочитанные'].map((label, index) => (
-            <button key={label} aria-pressed={unreadOnly === !!index}
-              className={unreadOnly === !!index ? 'is-selected' : ''} onClick={() => filterUnread(!!index)}>
-              {label}
-            </button>
-          ))}
-        </div>
-        <div>
-          <span>{items ? (unread.length ? 'Новых: ' + unread.length : 'Нет непрочитанных') : 'Загрузка…'}</span>
-          {!!unread.length && <button disabled={api.busy} onClick={readAll}>Прочитать все</button>}
-          {settings && <button onClick={settings}>Настройки</button>}
-        </div>
-      </section>
-      {api.error && <p role="alert">{api.error} <button onClick={api.retry}>Повторить</button></p>}
-      {items && !groups.size && <section className="uf-inbox-empty">
-        <img alt="" src="/design-system/inbox/empty.svg" />
-        <h2>{unreadOnly ? 'Все прочитано' : 'Уведомлений пока нет'}</h2>
-        {unreadOnly && <>
-          <p>Новых уведомлений пока нет. Все предыдущие уведомления доступны во вкладке «Все».</p>
-          <button onClick={() => filterUnread(false)}>Все уведомления</button>
-        </>}
-      </section>}
-      {[...groups].sort(([a], [b]) => b.localeCompare(a)).map(([day, rows]) => (
-        <section key={day} className="uf-inbox-day">
-          <h2>{day === today ? 'Сегодня' : day === yesterday ? 'Вчера' : new Date(day).toLocaleDateString('ru-RU')}</h2>
-          {rows.map(item => (
-            <article key={item.id}>
-              <img src="/design-system/inbox/note.svg" alt="" />
-              <div>
-                <strong>{item.body}</strong>
-                <small>{universityTime(new Date(item.createdAt)).time.slice(0, 5)}</small>
-                {!item.readAt && <button disabled={api.busy} aria-label={'Отметить прочитанным: ' + item.body}
-                  onClick={() => api.save(base + 'notices/read', { id: item.id })}>Отметить прочитанным</button>}
-              </div>
-            </article>
-          ))}
-        </section>
-      ))}
-    </section>
-  );
-}
 
 export function RecordBook({ api, base, teacher, members, courses, userId }: Props) {
   const path = base + 'results';
@@ -185,6 +77,11 @@ export function RecordBook({ api, base, teacher, members, courses, userId }: Pro
         </form>
       )}
       {!rows && !api.error && <p>Загрузка…</p>}
+      {teacher && <details className="surface">
+        <summary>Условия зачёта</summary>
+        <p>Для отдельной работы выберите «Зачёт» или «Незачёт» при проверке. Итог за семестр выставляется отдельно по шкале от 2 до 5.</p>
+        <p>Автоматического перевода баллов в зачёт нет. Следуйте критериям дисциплины.</p>
+      </details>}
       {rows?.length === 0 && <p>Итоговых оценок пока нет</p>}
       {terms.map((term) => {
         const results = rows!.filter((r) => r.term === term);
@@ -212,125 +109,30 @@ export function RecordBook({ api, base, teacher, members, courses, userId }: Pro
   );
 }
 
-function QuizCard({ quiz, groupId, api, base, teacher, members, onTestActiveChange }: Props & { quiz: Quiz; groupId: number }) {
-  const attempt = quiz.attempts[0];
-  const [started, setStarted] = useState(() => performance.now());
-  const [elapsed, tick] = useState(0);
-  const [confirmStart, setConfirmStart] = useState(false);
-  const [questionIndex, setQuestionIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<number, number>>(() => {
-    const saved: Record<number, number> = {};
-    quiz.savedAnswers?.forEach((value, index) => {
-      if (value !== null) saved[index] = value;
-    });
-    return saved;
-  });
-  const [failedChoice, setFailedChoice] = useState<number>();
-  const complete = quiz.questions.every((_, index) => answers[index] !== undefined);
-  async function choose(choiceIndex: number) {
-    setFailedChoice(undefined);
-    const saved = await api.run(() => apiRequest(base + 'quizzes/answer', {
-      token: api.token,
-      method: 'POST',
-      body: { quizId: quiz.id, questionIndex, choiceIndex },
-    }), '', false);
-    if (saved) setAnswers((current) => ({ ...current, [questionIndex]: choiceIndex }));
-    else setFailedChoice(choiceIndex);
-  }
-  const [showQuestionMap, setShowQuestionMap] = useState(false);
-  const [confirmFinish, setConfirmFinish] = useState(false);
-  const now = Date.parse(quiz.serverTime) + elapsed;
-  const upcoming = quiz.opensAt && Date.parse(quiz.opensAt) > now;
-  const closed = quiz.dueAt && Date.parse(quiz.dueAt) <= now;
-  const remaining = attempt ? Math.ceil((Date.parse(attempt.deadline) - now) / 1000) : 0;
-  const active = !teacher && attempt?.score === null && remaining > 0 && quiz.questions.length > 0;
-  const completed = !teacher && attempt?.score !== null && attempt?.score !== undefined;
-  const expired = !teacher && attempt?.score === null && remaining <= 0;
-  useEffect(() => {
-    setStarted(performance.now());
-    tick(0);
-  }, [quiz.serverTime]);
-  useEffect(() => {
-    if (!active && (teacher || attempt || closed || (!quiz.opensAt && !quiz.dueAt))) return;
-    const timer = setInterval(() => tick(performance.now() - started), 1000);
-    return () => clearInterval(timer);
-  }, [active, started, teacher, attempt, closed, quiz.opensAt, quiz.dueAt]);
-  useEffect(() => {
-    onTestActiveChange?.(active);
-  }, [active, onTestActiveChange]);
-  return (
-    <article className={`surface live-stack quiz-card${active || completed || expired ? ' quiz-card--active' : ''}`}>
-      {!active && !completed && !expired && <><header className="quiz-card__heading">
-        <img className="quiz-card__art" src="/design-system/artwork-exam.svg" alt="" />
-        <div><h2>{quiz.title}</h2><p>Проверка знаний · тест</p></div>
-      </header>
-      <div className="quiz-card__facts">
-        <div><span>Вопросов</span><strong>{quiz.total}</strong></div>
-        <div><span>Время на попытку</span><strong>{quiz.minutes} минут</strong></div>
-        <div><span>Попытки</span><strong>{attempt ? '1 из 1' : '0 из 1'}</strong></div>
-      </div></>}
-      {teacher ? (
-        quiz.attempts.length ? (
-          quiz.attempts.map((a) => (
-            <p key={a.userId}>
-              {person(members, a.userId)} ·{' '}
-              {a.score === null
-                ? Date.parse(a.deadline) > now
-                  ? 'В процессе'
-                  : 'Время истекло'
-                : a.score + ' из ' + quiz.total}
-            </p>
-          ))
-        ) : (
-          <p className="quiz-card__note">Попыток пока нет</p>
-        )
-      ) : !attempt ? (
-        <>
-          <section className="quiz-card__before">
-            <h3>Перед началом</h3>
-            <p>Таймер идёт даже при выходе. Каждый выбор сохраняется автоматически. К пропущенным вопросам можно вернуться до отправки.</p>
-            <small>Во время теста ИИ-помощник недоступен.</small>
-          </section>
-          <button className="quiz-primary" disabled={api.busy || !!upcoming || !!closed} onClick={() => setConfirmStart(true)}>{upcoming ? "Ещё не открыт" : closed ? "Срок истёк" : "Начать тест"}</button>
-          {confirmStart && <div className="quiz-modal-backdrop" role="presentation"><section className="quiz-modal" role="dialog" aria-modal="true" aria-labelledby={`quiz-start-${quiz.id}`}>
-            <h3 id={`quiz-start-${quiz.id}`}>Начать тест?</h3><p>После начала запустится таймер на {quiz.minutes} минут. Попытка одна, завершить её нужно до окончания времени.{quiz.dueAt && ' Срок сдачи: ' + dateTime(quiz.dueAt)}</p>
-            <button className="quiz-primary" disabled={api.busy || !!closed || !!upcoming} onClick={() => { setConfirmStart(false); void api.run(() => portalStartQuiz({ groupId, body: { quizId: quiz.id } }, api.token), 'Попытка начата'); }}>Начать попытку</button>
-            <button className="quiz-secondary" onClick={() => setConfirmStart(false)}>Отмена</button>
-          </section></div>}
-        </>
-      ) : attempt.score !== null ? (
-        <section className="quiz-result"><h2>{quiz.title}</h2><strong>{attempt.score} из {quiz.total} баллов{quiz.total > 0 ? ` · ${Math.round(attempt.score / quiz.total * 100)}%` : ''}</strong><div><span>Верно</span><b>{attempt.score}</b></div><div><span>Ошибок</span><b>{quiz.total - attempt.score}</b></div><div><span>Попытка</span><b>1 из 1</b></div></section>
-      ) : !expired && !active ? (
-        <div className="quiz-expired" role="status"><strong>Вопросы недоступны</strong><p>Не удалось получить вопросы активной попытки.</p><button className="quiz-secondary" onClick={api.retry}>Обновить</button></div>
-      ) : !active ? (
-        <div className="quiz-expired" role="status"><strong>Время вышло</strong><p>Время для отправки ответов закончилось. Сохранённые ответы доступны серверу.</p><button className="quiz-secondary" onClick={api.retry}>Обновить</button></div>
-      ) : (
-        <section className="quiz-run">
-          <header className="quiz-run__bar"><strong>Вопрос {questionIndex + 1} из {quiz.questions.length}</strong><button className="quiz-secondary" onClick={() => setShowQuestionMap(!showQuestionMap)}>Все вопросы</button><span className={remaining < 60 ? 'is-urgent' : ''}>{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</span></header>
-          {showQuestionMap && <nav className="quiz-map" aria-label="Все вопросы">{quiz.questions.map((_, index) => <button key={index} className={`${index === questionIndex ? 'is-current' : ''} ${answers[index] !== undefined ? 'is-answered' : ''}`} disabled={api.busy} onClick={() => { setFailedChoice(undefined); setQuestionIndex(index); setShowQuestionMap(false); }}>Вопрос {index + 1}{answers[index] !== undefined ? ' · Отвечен' : ''}</button>)}</nav>}
-          <form onSubmit={(event) => { event.preventDefault(); setFailedChoice(undefined); if (questionIndex < quiz.questions.length - 1) setQuestionIndex((value) => value + 1); else setConfirmFinish(true); }}>
-            <fieldset className="quiz-question"><legend><span className="quiz-question__hint">Выберите один ответ</span>{quiz.questions[questionIndex].prompt}</legend>
-              {quiz.questions[questionIndex].choices.map((choice, choiceIndex) => <label className={`quiz-choice ${answers[questionIndex] === choiceIndex ? 'is-selected' : ''}`} key={choiceIndex}><input type="radio" name={`question-${questionIndex}`} value={choiceIndex} checked={answers[questionIndex] === choiceIndex} disabled={api.busy} onChange={() => void choose(choiceIndex)} /><span className="quiz-choice__marker" />{choice}</label>)}
-            </fieldset>
-            <div className="quiz-autosave" role="status">
-              {api.busy ? 'Сохранение…' : failedChoice !== undefined
-                ? <>Ответ не сохранён. <button type="button" onClick={() => void choose(failedChoice)}>Повторить</button></>
-                : answers[questionIndex] !== undefined ? 'Все ответы сохранены' : 'Выберите один вариант'}
-            </div>
-            <div className="quiz-run__actions">{questionIndex > 0 && <button className="quiz-secondary" type="button" disabled={api.busy} onClick={() => { setFailedChoice(undefined); setQuestionIndex((value) => value - 1); }}>Назад</button>}<button className="quiz-primary" disabled={api.busy} type="submit">{questionIndex < quiz.questions.length - 1 ? answers[questionIndex] === undefined ? 'Пропустить' : 'Далее' : 'Завершить тест'}</button></div>
-          </form>
-          <aside className="quiz-run__navigator" aria-label="Навигация по вопросам">
-            <h3>Вопросы</h3>
-            <div className="quiz-run__numbers">{quiz.questions.map((_, index) => <button type="button" key={index} aria-label={`Вопрос ${index + 1}${answers[index] !== undefined ? ', отвечен' : ''}`} aria-current={index === questionIndex ? 'step' : undefined} disabled={api.busy} className={`${index === questionIndex ? 'is-current' : ''} ${answers[index] !== undefined ? 'is-answered' : ''}`} onClick={() => { setFailedChoice(undefined); setQuestionIndex(index); setShowQuestionMap(false); }}>{index + 1}</button>)}</div>
-            <p>Выберите номер, чтобы перейти к вопросу</p>
-            <button type="button" className="quiz-secondary" onClick={() => setShowQuestionMap(!showQuestionMap)}>Все вопросы</button>
-            <button type="button" className="quiz-run__finish" onClick={() => setConfirmFinish(true)}>Завершить досрочно</button>
-          </aside>
-          {confirmFinish && <div className="quiz-modal-backdrop" role="presentation"><section className="quiz-modal" role="dialog" aria-modal="true" aria-labelledby={`quiz-finish-${quiz.id}`}><h3 id={`quiz-finish-${quiz.id}`}>Завершить тест?</h3><p>{Object.keys(answers).length} из {quiz.questions.length} вопросов отвечено. {complete ? 'После отправки изменить ответы нельзя.' : 'Ответьте на оставшиеся вопросы через «Все вопросы».'}</p><button className="quiz-primary" disabled={api.busy || !complete} onClick={() => { setConfirmFinish(false); void api.save(base + 'quizzes/finish', { quizId: quiz.id, answers: quiz.questions.map((_, index) => answers[index]) }, 'POST', 'Тест завершён'); }}>Отправить ответы</button><button className="quiz-secondary" onClick={() => setConfirmFinish(false)}>Вернуться к тесту</button></section></div>}
-        </section>
-      )}
-    </article>
-  );
+function QuestionEditor({ index, template }: { index: number; template?: Quiz['questions'][number] }) {
+  const [kind, setKind] = useState(template?.kind ?? 'single');
+  const choice = kind === 'single' || kind === 'multiple';
+  return <fieldset>
+    <legend>Вопрос {index + 1}</legend>
+    <label>Тип вопроса
+      <select name={'kind' + index} value={kind} onChange={event => setKind(event.target.value as typeof kind)}>
+        <option value="single">Один ответ</option>
+        <option value="multiple">Несколько ответов</option>
+        <option value="text">Строка</option>
+        <option value="number">Число</option>
+      </select>
+    </label>
+    <label>Формулировка
+      <input name={'prompt' + index} defaultValue={template?.prompt} required maxLength={500} />
+    </label>
+    {choice && <label>От 2 до 8 вариантов, каждый с новой строки
+      <textarea name={'choices' + index} defaultValue={template?.choices.join('\n')} required />
+    </label>}
+    <label>{kind === 'single' ? 'Номер правильного ответа' : kind === 'multiple' ? 'Номера правильных ответов через запятую' : 'Правильный ответ'}
+      <input key={kind} name={'correct' + index} type={kind === 'single' ? 'number' : 'text'}
+        min={1} max={8} maxLength={500} required />
+    </label>
+  </fieldset>;
 }
 
 function QuizEditor({ api, groupId, subject, training, templates }: { templates: Quiz[]; api: Api; groupId: number; subject?: string; training?: boolean }) {
@@ -355,14 +157,17 @@ function QuizEditor({ api, groupId, subject, training, templates }: { templates:
           e.preventDefault();
           const form = e.currentTarget;
           const fields = new FormData(form);
-          const questions = Array.from({ length: count }, (_, i) => ({
-            prompt: String(fields.get('prompt' + i)),
-            choices: String(fields.get('choices' + i))
-              .split(/\r?\n/)
-              .map((s) => s.trim())
-              .filter(Boolean),
-            correct: Number(fields.get('correct' + i)) - 1,
-          }));
+          const questions = Array.from({ length: count }, (_, i) => {
+            const kind = fields.get('kind' + i) as Quiz['questions'][number]['kind'];
+            const value = String(fields.get('correct' + i)).trim();
+            const correct = kind === 'multiple' ? value.split(',').map(index => Number(index) - 1)
+              : kind === 'single' ? Number(value) - 1 : value;
+            return {
+              kind, correct,
+              prompt: String(fields.get('prompt' + i)),
+              choices: String(fields.get('choices' + i) ?? '').split(/\r?\n/).map(line => line.trim()).filter(Boolean),
+            };
+          });
           if (
             await api.run(() => portalPublishQuiz({ groupId, body: {
               title: String(fields.get('title')),
@@ -371,6 +176,9 @@ function QuizEditor({ api, groupId, subject, training, templates }: { templates:
               dueAt: fields.get('dueAt') ? new Date(fields.get('dueAt') + '+03:00').toISOString() : null,
               training: fields.has('training'),
               minutes: Number(fields.get('minutes')),
+              maxAttempts: Number(fields.get('maxAttempts')),
+              passScore: fields.get('passScore') ? Number(fields.get('passScore')) : null,
+              allowReview: fields.has('allowReview'),
               questions,
             } }, api.token), 'Тест опубликован')
           ) {
@@ -390,26 +198,13 @@ function QuizEditor({ api, groupId, subject, training, templates }: { templates:
         {training === undefined ? <label><input type="checkbox" name="training" /> Тренировочный тест</label>
           : training && <input type="hidden" name="training" value="1" />}
         <label>
-          Время в минутах
-          <input name="minutes" type="number" defaultValue={template?.minutes ?? 10} min={1} max={180} required />
+          Время в минутах (0 — без таймера, укажите срок сдачи)
+          <input name="minutes" type="number" defaultValue={template?.minutes ?? 10} min={0} max={180} required />
         </label>
-        {Array.from({ length: count }, (_, i) => (
-          <fieldset key={i}>
-            <legend>Вопрос {i + 1}</legend>
-            <label>
-              Формулировка
-              <input name={'prompt' + i} defaultValue={template?.questions[i]?.prompt} required maxLength={500} />
-            </label>
-            <label>
-              От 2 до 8 вариантов, каждый с новой строки
-              <textarea name={'choices' + i} defaultValue={template?.questions[i]?.choices.join('\n')} required />
-            </label>
-            <label>
-              Номер правильного ответа
-              <input name={'correct' + i} type="number" min={1} max={8} required />
-            </label>
-          </fieldset>
-        ))}
+        <label>Попыток в оценочном тесте<input name="maxAttempts" type="number" defaultValue={template?.maxAttempts ?? 1} min={1} max={50} required /></label>
+        <label>Проходной балл<input name="passScore" type="number" min={0} max={count} defaultValue={template?.passScore ?? ''} /></label>
+        <label><input name="allowReview" type="checkbox" />Разрешить разбор после последней попытки или срока сдачи, в тренировке — после каждой попытки</label>
+        {Array.from({ length: count }, (_, i) => <QuestionEditor key={i} index={i} template={template?.questions[i]} />)}
         <div className="live-actions">
           {count < 50 && (
             <button type="button" onClick={() => setCount(count + 1)}>
@@ -430,20 +225,39 @@ function QuizEditor({ api, groupId, subject, training, templates }: { templates:
 
 export function Quizzes(props: Props & { groupId: number; firstQuizId?: number; subject?: string; training?: boolean; canPublish?: boolean }) {
   const { api, base } = props;
-  const [activeTests, setActiveTests] = useState<Record<number, boolean>>({});
+  const [assignedId, setAssignedId] = useState<number>();
+  const [startedId, setStartedId] = useState<number>();
   const path = base + 'quizzes';
   const quizzes = useData(api, path, signal => portalListQuizzes({ groupId: props.groupId }, api.token, signal));
-  useEffect(() => {
-    props.onTestActiveChange?.(Object.values(activeTests).some(Boolean));
-  }, [activeTests, props.onTestActiveChange]);
   const items = quizzes?.filter(q => (!props.subject || q.subject?.trim().toLowerCase() === props.subject.trim().toLowerCase())
     && (props.training === undefined || q.training === props.training));
   if (!items) return api.error ? null : <p>Загрузка…</p>;
+  const assigned = props.teacher && items.find(item => item.id === assignedId);
+  if (assigned) return (
+    <section className="portal live-stack">
+      <button className="tc-secondary" onClick={() => setAssignedId(undefined)}>← К тестам</button>
+      <h2>Назначенный тест</h2>
+      <h3>{assigned.title}</h3>
+      <p>{assigned.opensAt ? 'Открытие · ' + dateTime(assigned.opensAt) : 'Открыт сразу'}</p>
+      <p>{assigned.dueAt ? 'Срок сдачи · ' + dateTime(assigned.dueAt) : 'Без срока сдачи'}</p>
+      <p>{assigned.minutes ? assigned.minutes + ' минут' : 'Без таймера'} · {assigned.training ? 'Тренировка' : 'Попыток на студента: ' + (assigned.maxAttempts ?? 1)}</p>
+      <p>Вопросов: {assigned.total}</p>
+      {!assigned.attempts.length && <p>Попыток пока нет</p>}
+      {assigned.attempts.map((row, index) => <p key={row.id ?? index}>
+        {person(props.members, row.userId)} · {row.score === null ? 'В процессе' : row.score + ' из ' + assigned.total}
+      </p>)}
+    </section>
+  );
   return (
     <section className="portal live-stack">
       {props.teacher && props.canPublish !== false && <QuizEditor templates={items.filter(q => q.questions.length)} api={api} groupId={props.groupId} subject={props.subject} training={props.training} />}
       {items.length ? (
-        items.map((quiz) => <div key={quiz.id} hidden={!props.teacher && props.firstQuizId !== undefined && quiz.id !== props.firstQuizId}><QuizCard quiz={quiz} {...props} onTestActiveChange={(active) => setActiveTests((current) => current[quiz.id] === active ? current : ({ ...current, [quiz.id]: active }))} /></div>)
+        props.teacher ? items.map(quiz => (
+          <button key={quiz.id} className="tc-entry" onClick={() => setAssignedId(quiz.id)}>
+            <span>{quiz.title}<small>{quiz.total} вопр. · Попыток: {quiz.attempts.length}</small></span>
+          </button>
+        )) : items.filter(quiz => props.firstQuizId === undefined || props.firstQuizId === quiz.id).map(quiz =>
+          <StudentQuiz key={quiz.id} quiz={quiz} groupId={props.groupId} api={api} started={startedId === quiz.id} onStart={() => setStartedId(quiz.id)} />)
       ) : (
         <p>Тестов пока нет</p>
       )}

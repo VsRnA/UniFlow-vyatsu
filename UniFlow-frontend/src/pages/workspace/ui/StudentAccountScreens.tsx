@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { useBotSession } from '../../../features/bot-auth';
 import { AccountNavigation } from './account/AccountNavigation';
-import { portalGetAccount, portalDisconnectChannel, portalSetChannel, portalSetPreference, type StudentAccount } from '../../../shared/api/academic.generated';
+import { portalListQuizzes, portalGetAccount, portalDisconnectChannel, portalSetChannel, portalSetPreference, type StudentAccount } from '../../../shared/api/academic.generated';
 import { Avatar } from '../../../shared/ui';
 import type { CurrentUser, GroupMembership } from '../../../entities/user';
 import { useTheme, themes } from '../../../shared/theme';
@@ -11,7 +11,7 @@ import './account/account.css';
 import './student-account-screens.css';
 
 export type AccountScreen = 'profile' | 'settings' | 'channels' | 'search';
-type SearchHit = { kind: 'course' | 'assignment' | 'material'; title: string; detail: string; id: number; courseId?: number };
+type SearchHit = { kind: 'course' | 'assignment' | 'material' | 'quiz'; title: string; detail: string; id: number; courseId?: number };
 type Props = {
   screen: AccountScreen;
   mobile?: boolean;
@@ -25,6 +25,7 @@ type Props = {
   onBack?: () => void;
   onSignOut: () => void;
   onOpenAssignment: (assignment: Assignment) => void;
+  onOpenQuiz?: (id: number) => void;
 };
 
 function AccountIcon({ name }: { name: string }) {
@@ -255,8 +256,11 @@ export default function StudentAccountScreens(props: Props) {
   </div>;
 }
 
-function Profile({ user, groups, group, role, onSelectGroup, onNavigate, account, summary }: Props & { account: StudentAccount; summary: string }) {
+function Profile({ api, user, groups, group, role, onSelectGroup, onNavigate, account, summary }: Props & { account: StudentAccount; summary: string }) {
   const membership = groups.find(item => item.code === group);
+  const teacher = membership?.role === 'teacher';
+  const courses = useCourses(api, teacher ? group : '');
+  const teaching = courses?.filter(course => course.teacherUserId === user.id);
   const name = [user.firstName, user.lastName].filter(Boolean).join(' ');
   return <article>
     <div>
@@ -277,9 +281,17 @@ function Profile({ user, groups, group, role, onSelectGroup, onNavigate, account
             {groups.map(item => <option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}
           </select> : <b>{group || 'Не выбрана'}</b>}
         </label>
+        {teacher ? <>
+          <div className="account-field">Кафедра<b>Не указана</b></div>
+          <h2>Учебная нагрузка</h2>
+          <p>Курсов в группе · {teaching?.length ?? '…'}</p>
+          {teaching?.map(course => <button key={course.id} className="account-action" onClick={() => onNavigate('course:' + course.id)}>{course.name}</button>)}
+          <button className="account-action" onClick={() => onNavigate('courses')}>Курсы и группы</button>
+        </> : <>
         <div className="account-field">Курс<b>{account.studyYear ? account.studyYear + ' курс' : 'Не указан'}</b></div>
         <div className="account-field">Семестр<b>{account.semester ? account.semester + ' семестр' : 'Не указан'}</b></div>
         <div className="account-field">Подгруппа<b>{account.subgroup || 'Не указана'}</b></div>
+        </>}
         <p>Данные поступают из ВятГУ. Если обнаружили ошибку, напишите в поддержку.</p>
         <button className="account-action" onClick={() => onNavigate('report-profile')}>Сообщить об ошибке</button>
       </section>
@@ -313,7 +325,7 @@ function Appearance() {
   </article>;
 }
 
-export function SearchPage({ api, user, groups, group: groupCode, onNavigate, onOpenAssignment, compact = false }: Pick<Props, 'api' | 'user' | 'groups' | 'group' | 'onNavigate' | 'onOpenAssignment'> & { compact?: boolean }) {
+export function SearchPage({ api, user, groups, group: groupCode, onNavigate, onOpenAssignment, onOpenQuiz, compact = false }: Pick<Props, 'api' | 'user' | 'groups' | 'group' | 'onNavigate' | 'onOpenAssignment' | 'onOpenQuiz'> & { compact?: boolean }) {
   const [query, setQuery] = useState('');
   const historyKey = 'uniflow:search:' + user.id + ':' + groupCode;
   const [recent, setRecent] = useState<string[]>(() => {
@@ -335,6 +347,10 @@ export function SearchPage({ api, user, groups, group: groupCode, onNavigate, on
   function openHit(hit: SearchHit) {
     const value = query.trim();
     remember([value, ...recent.filter(item => item !== value)].slice(0, 5));
+    if (hit.kind === 'quiz') {
+      onOpenQuiz?.(hit.id);
+      return;
+    }
     if (hit.kind === 'assignment') {
       const task = tasks?.find(item => item.id === hit.id);
       if (task) onOpenAssignment(task);
@@ -360,16 +376,21 @@ export function SearchPage({ api, user, groups, group: groupCode, onNavigate, on
     return all;
   });
   const q = query.trim().toLocaleLowerCase('ru');
+  const quizKey = onOpenQuiz && (group?.role === 'student' || group?.role === 'leader') && q ? 'quizzes/' + group.id : '';
+  const quizzes = useData(api, quizKey, signal => portalListQuizzes({ groupId: group!.id }, api.token, signal));
   const catalog = useMemo(() => searchCatalog(q, courses ?? [], tasks, materials), [q, courses, tasks, materials]);
-  const loading = !!q && !!group && !api.error && (!courses || !tasks || !materials);
+  const loading = !!q && !!group && !api.error && (!courses || !tasks || !materials || (!!quizKey && !quizzes));
   const hits: SearchHit[] = [
     ...(catalog.found ?? []).map((course) => ({ kind: 'course' as const, title: course.name, detail: course.termCode || 'Курс', id: course.id })),
     ...(catalog.assignments ?? []).map((task) => ({ kind: 'assignment' as const, title: task.title, detail: task.courseName || courses?.find((course) => course.id === task.courseId)?.name || 'Задание', id: task.id, courseId: task.courseId })),
+    ...(quizzes ?? []).filter(quiz => [quiz.title, quiz.subject].some(text => text?.toLocaleLowerCase('ru').includes(q)))
+      .map(quiz => ({ kind: 'quiz' as const, title: quiz.title, detail: [quiz.subject, quiz.training ? 'Тренировка' : 'Тест'].filter(Boolean).join(' · '), id: quiz.id })),
     ...(catalog.resources ?? []).map((material) => ({ kind: 'material' as const, title: material.title, detail: material.courseName, id: material.id, courseId: material.courseId })),
   ];
   const sections = [
     { kind: 'course', title: 'Курсы', icon: 'tab-courses' },
     { kind: 'assignment', title: 'Задания', icon: 'tab-tasks' },
+    { kind: 'quiz', title: 'Тесты', icon: 'tab-tasks' },
     { kind: 'material', title: 'Материалы', icon: 'side-tasks' },
   ];
   return <article className={compact ? "account-search account-search--compact" : "account-search"}>
@@ -392,13 +413,13 @@ export function SearchPage({ api, user, groups, group: groupCode, onNavigate, on
       </section>
       <section>
         <h2>Что можно найти</h2>
-        <p>Курсы, задания и учебные материалы, доступные вам в UniFlow.</p>
+        <p>Курсы, задания, тесты и учебные материалы, доступные вам в UniFlow.</p>
         <Row icon="tab-tasks" title="Задания" detail="Все работы и тесты" open={() => onNavigate('tasks')} />
         <Row icon="tab-schedule" title="Расписание" detail="Занятия и аудитории" open={() => onNavigate('schedule')} />
         <Row icon="info" title="Помощь и FAQ" detail="Ответы на вопросы" open={() => onNavigate('help')} />
       </section>
     </>}
-    {loading && <section role="status">Ищем по курсам, заданиям и материалам…</section>}
+    {loading && <section role="status">Ищем по курсам, заданиям, тестам и материалам…</section>}
     {q && !loading && sections.map(section => {
       const rows = hits.filter(hit => hit.kind === section.kind);
       if (!rows.length) return null;

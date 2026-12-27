@@ -24,7 +24,14 @@ function validate(operationId, payload, groupId = '1') {
 }
 
 test('portal contracts reject substituted identities and invalid input', () => {
-  assert.equal(routes.length, 16);
+  assert.deepEqual(routes.map(route => route.operationId).sort(), [
+    'portalAppeal', 'portalConfirmGrade', 'portalContactSupport', 'portalDisconnectChannel',
+    'portalDownloadAttachment', 'portalEndSession', 'portalFinishQuiz', 'portalGetAccount',
+    'portalGetFaq', 'portalListChannels', 'portalListConfirmations', 'portalListNotices',
+    'portalListQuizzes', 'portalListResults', 'portalListThreads', 'portalPublishQuiz',
+    'portalPublishResult', 'portalReadNotice', 'portalReply', 'portalSaveAnswer',
+    'portalSetChannel', 'portalSetPreference', 'portalSignOut', 'portalStartQuiz',
+  ]);
   for (const [operationId, payload] of Object.entries({
     portalPublishResult: {
       userId: 3,
@@ -97,7 +104,7 @@ test('quiz response excludes the key and attendance totals match the NATS contra
   const { paths } = JSON.parse(await readFile('src/docs/dist/openapi.dev.json', 'utf8'));
   const response = (path) => paths[path].get.responses[200].content['application/json'].schema.properties.data.items;
   const quiz = response('/api/portal/v1/groups/{groupId}/quizzes');
-  assert.deepEqual(Object.keys(quiz.properties.questions.items.properties).sort(), ['choices', 'prompt']);
+  assert.deepEqual(Object.keys(quiz.properties.questions.items.properties).sort(), ['choices', 'kind', 'prompt']);
   const history = response('/api/academic/v1/attendance/history');
   const academic = await RefParser.dereference('../service-academic/schemas/nats/openapi.yml');
   const item = academic.paths['academic.attendance.v1.history'].request.responses.OK.content['application/json'].schema.items;

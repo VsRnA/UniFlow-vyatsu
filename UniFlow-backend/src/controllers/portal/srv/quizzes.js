@@ -4,16 +4,54 @@ import { ConflictError, NotFoundError, ValidationError } from '#errors';
 import { rQuizzes, rQuizAttempts, rUserGroupMemberships } from '#repos';
 import { assertStudent, assertTeacher } from '#services/groupAccess.js';
 
-export async function publishQuiz({ groupId, userId, role }, { title, minutes, questions, subject, opensAt, dueAt, training }) {
+function validAnswer(question, answer) {
+  const validIndex = (index) => Number.isInteger(index)
+    && index >= 0 && index < question.choices.length;
+  switch (question.kind ?? 'single') {
+    case 'single': return validIndex(answer);
+    case 'multiple':
+      return Array.isArray(answer) && answer.length > 0
+        && new Set(answer).size === answer.length && answer.every(validIndex);
+    case 'text': return typeof answer === 'string' && answer.trim().length > 0;
+    case 'number':
+      return typeof answer === 'string' && /^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(answer.trim())
+        && Number.isFinite(Number(answer.replace(',', '.')));
+    default: return false;
+  }
+}
+
+function passed(question, answer) {
+  if (!validAnswer(question, answer)) return false;
+  const { correct } = question;
+  if (question.kind === 'multiple') {
+    return correct.length === answer.length && correct.every((value) => answer.includes(value));
+  }
+  if (question.kind === 'text') return answer.trim() === correct.trim();
+  if (question.kind === 'number') return Number(answer.replace(',', '.')) === Number(correct.replace(',', '.'));
+  return answer === correct;
+}
+
+function grade(questions, answers) {
+  return questions.filter((question, index) => passed(question, answers?.[index])).length;
+}
+
+export async function publishQuiz({ groupId, userId, role }, {
+  title, minutes, questions, subject, opensAt, dueAt, training, maxAttempts, allowReview, passScore,
+}) {
   assertTeacher(role);
-  if (dueAt && Date.parse(dueAt) <= (opensAt ? Math.max(Date.now(), Date.parse(opensAt)) : Date.now())) {
+  const earliest = opensAt ? Math.max(Date.now(), Date.parse(opensAt)) : Date.now();
+  if (dueAt && Date.parse(dueAt) <= earliest) {
     throw new ValidationError('Срок сдачи должен быть позже открытия теста и текущего времени');
   }
-  const invalid = ({ correct, choices }) => (
-    correct >= choices.length || new Set(choices).size !== choices.length
-  );
-  if (questions.some(invalid)) {
-    throw new ValidationError('Проверьте варианты и номер правильного ответа');
+  if (!minutes && !dueAt) throw new ValidationError('Без таймера укажите срок сдачи');
+  if (passScore > questions.length) throw new ValidationError('Проходной балл превышает число вопросов');
+  for (const question of questions) {
+    const { choices, correct, kind } = question;
+    const free = kind === 'text' || kind === 'number';
+    if ((free ? choices.length !== 0 : choices.length < 2)
+      || new Set(choices).size !== choices.length || !validAnswer(question, correct)) {
+      throw new ValidationError('Проверьте тип вопроса, варианты и правильный ответ');
+    }
   }
   return db.sequelize.transaction(async (transaction) => {
     const options = {
@@ -29,6 +67,9 @@ export async function publishQuiz({ groupId, userId, role }, { title, minutes, q
       opensAt,
       dueAt,
       training,
+      maxAttempts,
+      allowReview,
+      passScore,
       minutes,
       questions,
     }, options);
@@ -41,10 +82,13 @@ export async function publishQuiz({ groupId, userId, role }, { title, minutes, q
       options,
     );
     if (members.length) {
-      await notify('tasks',
+      await notify(
+        'tasks',
         members.map((member) => ({
           groupId,
           userId: member.userId,
+          targetKind: 'quiz',
+          targetId: quiz.id,
           body: `Новый тест · ${title}`,
         })),
         options,
@@ -69,9 +113,20 @@ export async function listQuizzes({ groupId, userId, role }) {
     })
     : [];
   const serverTime = new Date();
-  return quizzes.map(({ id, title, minutes, questions, subject, opensAt, dueAt, training }) => {
+  return quizzes.map((quiz) => {
+    const {
+      id, title, minutes, questions, subject, opensAt, dueAt, training, allowReview, passScore,
+    } = quiz;
+    const maxAttempts = quiz.maxAttempts ?? 1;
     const rows = attempts.filter((a) => a.quizId === id);
-    const active = !teacher && rows.some((a) => a.score === null && a.deadline > serverTime);
+    const active = !teacher && rows.find((a) => a.score === null && a.deadline > serverTime);
+    const canReview = !teacher && allowReview && !active && (training
+      || rows.length >= maxAttempts || (dueAt && dueAt <= serverTime));
+    const visible = questions.map(({ prompt, choices, kind = 'single' }) => ({
+      prompt,
+      choices,
+      kind,
+    }));
     return {
       id,
       title,
@@ -80,21 +135,37 @@ export async function listQuizzes({ groupId, userId, role }) {
       dueAt,
       training,
       minutes,
+      maxAttempts,
+      allowReview,
+      passScore,
       total: questions.length,
       serverTime,
-      ...(active && rows[0].answers ? {
-        savedAnswers: rows[0].answers,
+      ...(active && active.answers ? {
+        savedAnswers: active.answers,
       } : {}),
-      attempts: rows.map(({ userId: studentId, deadline, score, updatedAt }) => ({
-        userId: studentId,
-        deadline,
-        ...(score !== null && { gradedAt: updatedAt }),
-        score,
-      })),
-      questions: teacher || active ? questions.map(({ prompt, choices }) => ({
-        prompt,
-        choices,
-      })) : [],
+      attempts: rows.map((row) => {
+        const { deadline, answers } = row;
+        // Late submissions never count. Expired attempts use only server-confirmed answers.
+        const expired = row.score === null && deadline <= serverTime;
+        const score = expired ? grade(questions, answers) : row.score;
+        const result = {
+          id: row.id,
+          userId: row.userId,
+          deadline,
+          score,
+        };
+        if (score !== null) result.gradedAt = expired ? deadline : row.updatedAt;
+        if (canReview && score !== null) {
+          result.review = visible.map((question, index) => ({
+            ...question,
+            answer: answers?.[index] ?? null,
+            correct: questions[index].correct,
+            passed: passed(questions[index], answers?.[index]),
+          }));
+        }
+        return result;
+      }),
+      questions: teacher || active ? visible : [],
     };
   });
 }
@@ -117,7 +188,7 @@ export async function startQuiz({ groupId, role, userId }, { quizId }) {
       quizId,
       userId,
     }, options);
-    if (previous) {
+    if (previous && previous.score === null && previous.deadline > Date.now()) {
       return {
         id: previous.id,
       };
@@ -125,11 +196,14 @@ export async function startQuiz({ groupId, role, userId }, { quizId }) {
     const now = Date.now();
     if (quiz.opensAt && quiz.opensAt > now) throw new ConflictError('Тест ещё не открыт');
     if (quiz.dueAt && quiz.dueAt <= now) throw new ConflictError('Срок сдачи теста истёк');
-    const deadline = now + quiz.minutes * 60000;
+    const ordinal = previous ? (previous.ordinal ?? 1) + 1 : 1;
+    if (!quiz.training && ordinal > (quiz.maxAttempts ?? 1)) throw new ConflictError('Попытки закончились');
+    const deadline = quiz.minutes ? now + quiz.minutes * 60000 : quiz.dueAt.getTime();
     const attempt = await rQuizAttempts.create(
       {
         quizId,
         userId,
+        ordinal,
         deadline: new Date(Math.min(deadline, quiz.dueAt?.getTime() ?? deadline)),
       },
       options,
@@ -140,7 +214,8 @@ export async function startQuiz({ groupId, role, userId }, { quizId }) {
   });
 }
 
-async function withActiveAttempt({ groupId, role, userId }, quizId, write) {
+async function withActiveAttempt(actor, { quizId, attemptId }, write, finish = false) {
+  const { groupId, role, userId } = actor;
   assertStudent(role);
   const quiz = await rQuizzes.find({
     id: quizId,
@@ -165,7 +240,15 @@ async function withActiveAttempt({ groupId, role, userId }, quizId, write) {
         },
       },
     );
-    if (!attempt || attempt.score !== null || attempt.deadline <= new Date()) {
+    if (!attempt || (attemptId === undefined ? attempt.ordinal > 1 : attemptId !== attempt.id)) {
+      throw new ConflictError('Попытка недоступна');
+    }
+    if (finish && attempt.score !== null && attemptId === attempt.id) {
+      return {
+        id: attempt.id,
+      };
+    }
+    if (attempt.score !== null || attempt.deadline <= new Date()) {
       throw new ConflictError('Попытка недоступна или время истекло');
     }
     return write({
@@ -176,14 +259,15 @@ async function withActiveAttempt({ groupId, role, userId }, quizId, write) {
   });
 }
 
-export async function saveAnswer(actor, { quizId, questionIndex, choiceIndex }) {
-  return withActiveAttempt(actor, quizId, async ({ quiz, attempt, options }) => {
+export async function saveAnswer(actor, input) {
+  const { questionIndex, choiceIndex, answer = choiceIndex } = input;
+  return withActiveAttempt(actor, input, async ({ quiz, attempt, options }) => {
     const question = quiz.questions[questionIndex];
-    if (!question || choiceIndex >= question.choices.length) {
-      throw new ValidationError('Вопрос или вариант ответа не найден');
+    if (!question || (answer !== null && !validAnswer(question, answer))) {
+      throw new ValidationError('Проверьте вопрос и формат ответа');
     }
     const answers = quiz.questions.map((_, index) => attempt.answers?.[index] ?? null);
-    answers[questionIndex] = choiceIndex;
+    answers[questionIndex] = answer;
     await rQuizAttempts.update({
       where: {
         id: attempt.id,
@@ -198,18 +282,16 @@ export async function saveAnswer(actor, { quizId, questionIndex, choiceIndex }) 
   });
 }
 
-export async function finishQuiz(actor, { quizId, answers }) {
-  return withActiveAttempt(actor, quizId, async ({ quiz, attempt, options }) => {
+export async function finishQuiz(actor, input) {
+  const { answers } = input;
+  return withActiveAttempt(actor, input, async ({ quiz, attempt, options }) => {
     const { groupId, userId } = actor;
     const { questions } = quiz;
-    if (dueAt && Date.parse(dueAt) <= (opensAt ? Math.max(Date.now(), Date.parse(opensAt)) : Date.now())) {
-    throw new ValidationError('Срок сдачи должен быть позже открытия теста и текущего времени');
-  }
-  const invalid = (q, i) => answers[i] >= q.choices.length;
+    const invalid = (question, index) => !validAnswer(question, answers[index]);
     if (answers.length !== questions.length || questions.some(invalid)) {
-      throw new ValidationError('Выберите один ответ на каждый вопрос');
+      throw new ValidationError('Ответьте на каждый вопрос');
     }
-    const score = questions.filter((q, i) => answers[i] === q.correct).length;
+    const score = grade(questions, answers);
     await rQuizAttempts.update({
       where: {
         id: attempt.id,
@@ -219,16 +301,17 @@ export async function finishQuiz(actor, { quizId, answers }) {
         answers,
       },
     }, options);
-    await notify('reviews',
-      {
+    if (!quiz.training) {
+      await notify('reviews', {
         groupId,
         userId,
+        targetKind: 'quiz',
+        targetId: quiz.id,
         body: `Тест «${quiz.title}» — ${score} из ${questions.length}`,
-      },
-      options,
-    );
+      }, options);
+    }
     return {
       id: attempt.id,
     };
-  });
+  }, true);
 }

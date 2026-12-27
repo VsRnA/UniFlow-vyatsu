@@ -26,6 +26,7 @@ test('Сохранение ответа, восстановление и бло�
     deadline: new Date(Date.now() + 60000),
   };
   const transaction = {
+    afterCommit() {},
     LOCK: {
       UPDATE: 'UPDATE',
     },

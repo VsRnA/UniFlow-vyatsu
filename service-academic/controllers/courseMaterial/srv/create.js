@@ -18,6 +18,7 @@ export default async ({ payload, context }) => {
     linkedMaterialId: payload.linkedMaterialId ?? null,
     courseId: course.id,
     title: payload.title,
+    recipientIds: payload.recipientIds ?? null,
     materialType: payload.materialType,
     description: payload.description ?? null,
     sourceUrl: payload.sourceUrl ?? null,

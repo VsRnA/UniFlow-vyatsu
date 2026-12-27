@@ -122,6 +122,12 @@ services:
         condition: service_healthy
       service-schedule-parser:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "infrastructure/healthcheck.js"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
     restart: unless-stopped
 
   service-schedule-parser:
@@ -164,6 +170,12 @@ services:
         condition: service_healthy
       postgres:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "infrastructure/healthcheck.js"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
     restart: unless-stopped
 
   service-integration:

@@ -23,7 +23,7 @@ JOIN (VALUES
   ('Физика','Механика','other',10,12,'Выведите формулу тормозного пути при постоянном ускорении. Постройте график зависимости пути от начальной скорости.'),
   ('Программирование','Структуры данных','other',10,9,'Реализуйте стек и очередь. Приложите код и разберите поведение на пустой коллекции.'),
   ('Программирование','Практическая № 1','other',10,11,'Напишите программу подсчёта частоты слов в тексте. Проверьте обработку регистра и знаков препинания.')
-) w(subject,title,kind,maximum,days) ON c.name=w.subject
+) w(subject,title,kind,maximum,days,instructions) ON c.name=w.subject
 WHERE base.external_id='demo-0' AND base.name='Базы данных' AND base.is_active AND c.is_active
   AND c.external_id IN ('demo-0','demo-1','demo-2','demo-study-english','demo-study-algorithms',
                         'demo-study-math','demo-study-physics','demo-study-programming')

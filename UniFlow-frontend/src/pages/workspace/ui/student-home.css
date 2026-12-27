@@ -852,3 +852,54 @@
   .student-dashboard .student-home__lesson-row .student-home__attendance-row { grid-column: 1 / -1; }
   .student-dashboard .student-home__time-place { grid-template-columns: 94px minmax(0, 1fr); gap: 8px; }
 }
+.attendance-hero { order: -1; height: auto !important; min-height: 0; flex-basis: auto !important; padding: 16px; }
+.attendance-hero .student-home__current-lesson { width: 100%; }
+@media (min-width: 821px) {
+  .attendance-hero { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
+  .attendance-hero .student-home__greeting { display: none; }
+}
+.student-attendance-summary { display: grid; gap: 12px; }
+.student-attendance-summary__heading, .student-attendance-history > header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.student-attendance-summary__heading h2, .student-attendance-history h2 { margin:0; font-size:18px; line-height:26px; font-weight:600; }
+.student-attendance-summary__heading span { color:var(--home-muted); font-size:14px; }
+.student-attendance-bar { display:flex; width:100%; height:8px; overflow:hidden; gap:2px; border-radius:8px; background:var(--home-border); }
+.student-attendance-bar i { min-width:0; }
+.student-attendance-bar .is-present { background:#188553; }
+.student-attendance-bar .is-absent { background:#ae2842; }
+.student-attendance-bar .is-pending { background:#97600c; }
+.student-attendance-bar .is-unmarked { background:#8b92a1; }
+.student-attendance-legend { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 24px; }
+.student-attendance-legend span { display:grid; grid-template-columns:8px minmax(0,1fr) auto; align-items:center; gap:8px; font-size:12px; }
+.student-attendance-legend i { width:8px;height:8px;border-radius:50%; }
+.student-attendance-legend .is-present { background:#188553; }.student-attendance-legend .is-absent { background:#ae2842; }.student-attendance-legend .is-pending { background:#97600c; }.student-attendance-legend .is-unmarked { background:#8b92a1; }
+.student-attendance-legend strong { font-size:14px; font-weight:500; }
+.student-attendance-summary__note { color:var(--home-muted); font-size:11px; }
+.attendance-filter-trigger { min-width:116px; height:44px; border-radius:12px; color:var(--home-ink); background:var(--uf-color-brand-subtle); }
+.student-attendance-history { display:grid; gap:12px; }
+.student-attendance-row { display:grid; width:100%; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:12px 0; border-top:1px solid var(--home-border); text-align:left; }
+.student-attendance-row > small { grid-column:1/-1; color:var(--home-muted); font-size:12px; }
+.student-attendance-row > span { display:grid; gap:4px; font-size:14px; font-weight:500; }
+.student-attendance-row > span small { color:var(--home-muted); font-size:12px; font-weight:400; }
+.attendance-mark { align-self:center; padding:6px 10px; border-radius:14px; font-size:12px; font-weight:500; white-space:nowrap; }
+.attendance-mark--present { color:#147447; background:#edf8f2; }.attendance-mark--absent { color:#a3253e; background:#fff0f2; }.attendance-mark--claimed { color:#87520d; background:#fff6e6; }.attendance-mark--none { color:#6f7788; background:#f0f1f5; }
+.attendance-sheet-backdrop,.attendance-detail-backdrop { position:fixed; z-index:40; inset:0; display:flex; align-items:flex-end; justify-content:center; background:#10152366; }
+.attendance-sheet,.attendance-detail { display:grid; width:min(100%,520px); gap:10px; padding:24px; border-radius:24px 24px 0 0; background:var(--uf-color-surface-primary); }
+.attendance-sheet__handle { justify-self:center; width:48px; height:4px; border-radius:4px; background:#d5d9e2; }
+.attendance-sheet header { display:flex; align-items:center; justify-content:space-between; padding:10px 0; }.attendance-sheet h2,.attendance-detail h2 { margin:0; }.attendance-sheet header button { color:var(--home-purple); }
+.attendance-sheet label { display:grid; gap:5px; }.attendance-sheet label>span { color:var(--home-muted); font-size:12px; }
+.attendance-sheet select { height:44px; padding:0 12px; border:0; border-radius:12px; color:var(--home-ink); background:var(--uf-color-surface-secondary); }
+.attendance-sheet__apply { height:44px; margin-top:4px; border-radius:8px; color:white !important; background:var(--home-purple); }
+.attendance-detail-backdrop { align-items:center; padding:16px; }.attendance-detail { position:relative; border-radius:20px; }.attendance-detail>button:first-child { position:absolute; top:12px; right:14px; font-size:24px; }.attendance-camera-toggle { justify-self:start; padding:10px 14px; border-radius:8px; background:var(--uf-color-brand-subtle); color:var(--home-purple); }
+.student-attendance-page { display:grid; gap:16px; min-width:0; }
+.student-attendance-page > .student-attendance { display:contents; }
+@media (min-width:821px) {
+  .student-attendance-page { grid-template-columns:minmax(0,1.35fr) minmax(260px,.75fr); align-items:start; }
+  .student-attendance-page > .attendance-hero { grid-column:1; grid-row:1; }
+  .student-attendance-page .student-attendance-summary { grid-column:2; grid-row:1; height:100%; align-content:start; }
+  .student-attendance-page .student-attendance-history { grid-column:1/-1; }
+  .student-attendance-legend { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .attendance-sheet-backdrop { align-items:center; }
+  .attendance-sheet { border-radius:24px; }
+}
+@media (max-width:600px) { .student-attendance-summary__heading { margin-bottom:2px; }.student-attendance-legend { gap:8px 14px; }.attendance-filter-trigger { min-width:116px; } }
+.student-home__search-container { position: relative; flex: 0 0 auto; }

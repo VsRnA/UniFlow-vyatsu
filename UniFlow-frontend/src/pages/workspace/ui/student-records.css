@@ -89,3 +89,48 @@
 @media (min-width: 960px) { .student-records { padding: 28px 32px 52px; } .student-records__section { margin-top: 30px; } .student-records__grade-strip { grid-auto-columns: minmax(206px, 1fr); } .student-records__next-exam { max-width: 540px; } }
 @media (max-width: 600px) { .student-records { padding: 18px 16px 30px; } .student-records__header { margin-bottom: 14px; } .student-records__header h1 { font-size: 21px; } .student-records__eyebrow { display: none; } .student-records__tabs { width: 100%; } .student-records__tabs button { flex: 1; padding-inline: 8px; } .student-records__filters { gap: 8px; margin: 14px 0 20px; } .student-records__select-label { min-width: 0; flex: 1; } .student-records__select-label select { font-size: 12px; } .student-records__desktop-filter { display: none; } .student-records__filter-button { display: inline-flex; flex: 0 0 auto; } .student-records__section-heading h2 { font-size: 17px; } .student-records__next-exam { padding: 18px; } .student-records__next-exam h2 { font-size: 21px; } .student-records__exam-meta { gap: 10px 14px; font-size: 13px; } .student-records__overlay { align-items: flex-end; padding: 0; } .student-records__filter-dialog { border-radius: 22px 22px 0 0; padding: 24px 20px max(24px, env(safe-area-inset-bottom)); } }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.student-records__exam-button { width: 100%; border: 0; border-radius: 0; background: white; text-align: left; font: inherit; cursor: pointer; }
+.student-records__exam-button:hover { background: #fafbff; }
+.student-records__exam-detail { display: grid; gap: 16px; max-width: 760px; }
+.student-records__exam-detail-card { padding: 20px; border-radius: 24px; background: white; }
+.student-records__exam-detail-card h2 { margin: 0 0 12px; font-size: 18px; line-height: 26px; }
+.student-records__exam-detail-card p { margin: 4px 0; color: var(--records-muted); font-size: 14px; }
+.student-records__exam-detail-card dl { display: grid; gap: 10px; margin: 0; font-size: 14px; }
+.student-records__exam-detail-card dl > div { display: flex; justify-content: space-between; gap: 16px; }
+.student-records__exam-detail-card dt { color: var(--records-muted); }
+.student-records__exam-detail-card dd { margin: 0; text-align: right; }
+.student-records__discipline-mark { width: auto; min-width: 38px; height: auto; min-height: 38px; padding: 6px 9px; font-size: 14px; }
+/* Списки и фильтры повторяют карточную сетку раздела Figma. */
+.student-records { --records-ink: #171925; --records-muted: #636777; --records-line: #d3d6e0; --records-blue: #4f51e0; }
+.student-records__controls { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 24px; background: #fff; }
+.student-records__controls .student-records__filters { flex: 1; margin: 0; }
+.student-records__tabs { background: #f0f1f5; }
+.student-records__tabs button.is-active { color: #4f51e0; box-shadow: none; }
+.student-records__select-label select { border: 0; background: #f0f1f5; }
+.student-records__section { margin-top: 16px; padding: 16px; border-radius: 24px; background: #fff; }
+.student-records__section-heading { justify-content: space-between; }
+.student-records__section-heading > span { background: transparent; }
+.student-records__discipline-list, .student-records__exam-list { border: 0; border-radius: 0; }
+.student-records__discipline, .student-records__exam { padding-inline: 0; }
+.student-records__grade-card { background: #f0f1f5; border: 0; }
+.student-records__grade-mark { min-width: 0; height: auto; padding: 0; background: transparent; color: #4f51e0; font-size: 24px; }
+.student-records__next-wrap { max-width: none; margin-top: 16px; padding: 16px; border-radius: 24px; background: #fff; }
+.student-records__next-exam { width: 100%; max-width: none; border: 0; text-align: left; font: inherit; cursor: pointer; }
+.student-records__exam-detail { max-width: none; }
+@media (min-width: 960px) {
+  .student-records__controls .student-records__filters { margin-left: auto; }
+  .student-records__section { margin-top: 16px; }
+}
+@media (max-width: 600px) {
+  .student-records__controls { flex-direction: column; align-items: stretch; }
+  .student-records__controls .student-records__filters { margin: 0; }
+  .student-records__section { margin-top: 16px; }
+  .student-records__header h1 { font-size: 22px; line-height: 30px; }
+}
+.student-records__grade-strip { grid-auto-columns: minmax(190px, 24%); }
+@media (min-width: 960px) {
+  .student-records__exam-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr); align-items: start; column-gap: 16px; }
+  .student-records__exam-layout > .student-records__next-wrap { grid-column: 2; grid-row: 1 / span 2; }
+  .student-records__exam-layout > .student-records__section { grid-column: 1; }
+  .student-records__grade-strip { grid-auto-columns: calc((100% - 36px) / 4); }
+}

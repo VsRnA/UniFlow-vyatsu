@@ -103,6 +103,10 @@ export function useLearningApi(token: string, expire: (message: string) => void)
     busy,
     error,
     message,
+    clearFeedback: () => {
+      setError('');
+      setMessage('');
+    },
     retry: () => {
       setError('');
       refresh((n) => n + 1);

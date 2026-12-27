@@ -1,0 +1,55 @@
+import { useState, type FormEvent } from 'react';
+import { academic, assignmentPath, dateTime, useData, type Api, type Assignment, type Grade, type Member, type Submission } from '../model/learning';
+import { states } from './Learning';
+
+export function TeacherWork({ api, task, student, studentId, groupCode, onBack }: {
+  api: Api; task: Assignment; student?: Member; studentId: number; groupCode: string; onBack: () => void;
+}) {
+  const path = assignmentPath(task.id);
+  const submissions = useData(api, path, signal => api.get<Submission[]>(path + '/submissions', signal));
+  const grades = useData(api, path, signal => api.get<Grade[]>(path + '/grades', signal));
+  const submission = submissions?.filter(item => item.userId === studentId).sort((a, b) => b.attemptNumber - a.attemptNumber)[0];
+  const grade = grades?.filter(item => item.userId === studentId).sort((a, b) => b.id - a.id)[0];
+  const [mode, setMode] = useState<'details' | 'grade' | 'return'>('details');
+  const [score, setScore] = useState('');
+  const [comment, setComment] = useState('');
+  const [failed, setFailed] = useState('');
+  const [fileUrl, setFileUrl] = useState('');
+  const studentName = student ? `${student.firstName} ${student.lastName}` : `Студент №${studentId}`;
+  async function submitGrade(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setFailed('');
+    const saved = await api.save(path + '/grades', { userId: studentId, resultType: 'score', score: Number(score), comment: comment || undefined }, 'POST', 'Оценка сохранена');
+    if (saved) { setMode('details'); setScore(''); setComment(''); }
+    else setFailed('Не удалось сохранить оценку. Попробуйте ещё раз.');
+  }
+  async function setStatus(state: 'returned' | 'accepted' | 'rejected') {
+    if (!submission) return;
+    setFailed('');
+    const saved = await api.save(`${academic}/submissions/${submission.id}`, { state }, 'PATCH', 'Статус сдачи изменён');
+    if (saved) setMode('details');
+    else setFailed('Не удалось изменить статус. Попробуйте ещё раз.');
+  }
+  async function loadFile() {
+    if (!submission) return;
+    setFailed('');
+    const ok = await api.run(async () => {
+      const { url } = await api.get<{ url: string }>(`${academic}/submissions/${submission.id}/file`);
+      if (url !== '/favt-lab-3.txt' && !/^https?:\/\//i.test(url)) throw new Error('Некорректная ссылка');
+      setFileUrl(url);
+    }, '', false);
+    if (!ok) setFailed('Не удалось получить ссылку на файл. Попробуйте ещё раз.');
+  }
+  const back = () => { if (mode !== 'details') { setFailed(''); setMode('details'); } else onBack(); };
+  return <div className="teacher-work-detail">
+    <header className="teacher-work-detail__header"><button type="button" className="teacher-back" onClick={back}>← Назад</button><h2>{mode === 'grade' ? 'Оценивание' : mode === 'return' ? 'Возврат на доработку' : 'Работа студента'}</h2></header>
+    {!submissions || !grades ? <section className="teacher-card">{api.error ? 'Не удалось загрузить работу.' : 'Загрузка работы…'}</section> : !submission ? <section className="teacher-card">Сдача не найдена.</section> : <>
+      <section className="teacher-card teacher-work-detail__summary"><div><h2>{studentName}</h2><span className="teacher-work-detail__status">{states[submission.state] || submission.state}</span></div><p>{task.courseName} · {groupCode} · {dateTime(submission.submittedAt)}</p><h3>{task.title}</h3>
+        {mode === 'details' && <><h3>Отправленный файл</h3>{fileUrl ? <a href={fileUrl} target="_blank" rel="noreferrer">{submission.fileName} ↗</a> : <button type="button" className="teacher-work-detail__file" disabled={api.busy} onClick={loadFile}>{submission.fileName} →</button>}<small>Попытка {submission.attemptNumber}</small></>}
+      </section>
+      {mode === 'grade' ? <form className="teacher-card teacher-work-detail__form" onSubmit={submitGrade}><h2>Оценка</h2><label>Баллы<input type="number" min="0" max="9999.99" step="0.01" required value={score} onChange={event => setScore(event.target.value)} /></label><label>Комментарий студенту<textarea maxLength={20000} value={comment} onChange={event => setComment(event.target.value)} /></label>{failed && <p role="alert">{failed}</p>}<button className="teacher-work-detail__primary" disabled={api.busy}>Подтвердить оценку</button><button type="button" className="teacher-work-detail__secondary" onClick={back}>Отмена</button></form>
+      : mode === 'return' ? <section className="teacher-card teacher-work-detail__form"><h2>Вернуть на доработку?</h2><p>Статус сдачи изменится на «На доработке».</p>{failed && <p role="alert">{failed}</p>}<button className="teacher-work-detail__primary" disabled={api.busy} onClick={() => void setStatus('returned')}>Вернуть на доработку</button><button className="teacher-work-detail__secondary" onClick={back}>Отмена</button></section>
+      : <><section className="teacher-card teacher-work-detail__form"><h2>Решение</h2><p>Срок сдачи · {dateTime(task.dueAt)}</p>{grade && <p>Оценка · {grade.score ?? (grade.outcome === 'passed' ? 'Зачёт' : 'Незачёт')}{grade.comment && ` · ${grade.comment}`}</p>}{failed && <p role="alert">{failed}</p>}<button className="teacher-work-detail__primary" disabled={api.busy} onClick={() => setMode('grade')}>Выставить оценку</button>{submission.state !== 'returned' && <button className="teacher-work-detail__secondary" disabled={api.busy} onClick={() => setMode('return')}>Вернуть на доработку</button>}{submission.state !== 'accepted' && <button className="teacher-work-detail__secondary" disabled={api.busy} onClick={() => void setStatus('accepted')}>Принять работу</button>}{submission.state !== 'rejected' && <button className="teacher-work-detail__secondary" disabled={api.busy} onClick={() => void setStatus('rejected')}>Отклонить работу</button>}</section><section className="teacher-card"><h2>Описание задания</h2><p className="teacher-work-detail__instructions">{task.instructions}</p></section></>}
+    </>}
+  </div>;
+}

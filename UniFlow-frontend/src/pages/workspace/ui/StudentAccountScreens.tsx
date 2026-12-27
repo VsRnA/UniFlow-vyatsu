@@ -168,7 +168,7 @@ function SettingsPage({ api, onNavigate, onSignOut, showAppearance }: Props & { 
   </article>;
 }
 
-function SearchPage({ api, user, groups, group: groupCode, onNavigate, onOpenAssignment }: Props) {
+export function SearchPage({ api, user, groups, group: groupCode, onNavigate, onOpenAssignment, compact = false }: Pick<Props, 'api' | 'user' | 'groups' | 'group' | 'onNavigate' | 'onOpenAssignment'> & { compact?: boolean }) {
   const [query, setQuery] = useState('');
   const historyKey = 'uniflow:search:' + user.id + ':' + groupCode;
   const [recent, setRecent] = useState<string[]>(() => {
@@ -227,16 +227,18 @@ function SearchPage({ api, user, groups, group: groupCode, onNavigate, onOpenAss
     { kind: 'assignment', title: 'Задания', icon: 'tab-tasks' },
     { kind: 'material', title: 'Материалы', icon: 'side-tasks' },
   ];
-  return <article className="account-search">
+  return <article className={compact ? "account-search account-search--compact" : "account-search"}>
     <section>
       <label className="account-search-box">
         <img src="/design-system/figma-mobile/search-normal.svg" alt="" />
         <input autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder="Поиск по UniFlow" aria-label="Поиск по UniFlow" />
         {query && <button onClick={() => setQuery('')} aria-label="Очистить поиск">×</button>}
       </label>
-      {q && !loading && hits.length > 0 && <p role="status">Найдено: {hits.length}</p>}
+      {q && !loading && hits.length > 0 && !compact && <p role="status">Найдено: {hits.length}</p>}
     </section>
-    {!q && <>
+    <div className="account-search-results" hidden={compact && !q}>
+    {compact && q && !loading && hits.length > 0 && <p role="status">Найдено: {hits.length}</p>}
+    {!q && !compact && <>
       <section>
         <h2>Недавние запросы</h2>
         {!recent.length && <p>Пока нет запросов</p>}
@@ -267,5 +269,6 @@ function SearchPage({ api, user, groups, group: groupCode, onNavigate, onOpenAss
       <button className="account-action" onClick={() => setQuery('')}>Очистить запрос</button>
     </section>}
     {api.error && <section role="alert">{api.error} <button className="account-action" onClick={api.retry}>Повторить</button></section>}
+    </div>
   </article>;
 }

@@ -75,10 +75,11 @@
 .review-list .work-row { display: grid; grid-template-columns: 40px minmax(0,1fr) auto minmax(0,1fr) 148px; gap: 12px; padding: 12px 0 0; color: var(--teacher-ink); background: transparent; }
 .review-list .work-row:first-of-type { border: none; }
 .review-list .work-row time { font-size: 14px; }
+.review-list .work-row time small { font-size: 12px; color: var(--teacher-muted); }
 .review-list .work-row b, .review-list .work-row small { white-space: normal; }
 .review-list .work-row b { font-weight: 500; }
-.review-list .work-row .student-home__artwork { width: 40px; height: 40px; border-radius: 12px; background: var(--teacher-field); }
-.review-list .student-home__artwork .uf-artwork-asset { transform: scale(.4167); }
+.review-list .work-row .student-home__artwork { position: relative; display: grid; place-items: center; overflow: hidden; width: 40px; height: 40px; border-radius: 12px; background: var(--teacher-field); }
+.review-list .student-home__artwork .uf-artwork-asset { position: absolute; top: 0; left: 0; width: 96px; height: 96px; transform: scale(.4167); transform-origin: top left; }
 .review-list .uf-artwork-asset--practice img { inset: 0; margin: auto; }
 @media (min-width:901px) and (max-width:1120px) {
   .teacher-topline .teacher-chat span:not(.uf-mascot), .teacher-identity span:last-child { display: none; }
@@ -144,3 +145,63 @@
 .teacher-journal .teacher-review-filter input { height: 44px; background: transparent; color: var(--teacher-ink); font-size: 15px; }
 .teacher-journal .teacher-review-filter select { background: var(--teacher-field); color: var(--teacher-ink); min-width: 0; border: 0; }
 .teacher-journal > p { font-size: 14px; color: var(--teacher-muted); }
+/* Карточки занятий преподавателя: время, сведения и действия не смешиваются. */
+.teacher-calendar .lesson-grid article { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: start; gap: 12px; margin-top: 12px; padding: 14px 0; border: 0; border-radius: 0; border-bottom: 1px solid var(--teacher-line); background: transparent; }
+.teacher-calendar-lesson-time, .teacher-calendar-lesson-info { display: flex; flex-direction: column; gap: 4px; }
+.teacher-calendar-lesson-time b { font-size: 16px; }
+.teacher-calendar-lesson-time small, .teacher-calendar-lesson-info small { color: var(--teacher-muted); font-size: 12px; }
+.teacher-calendar-lesson-info { padding-left: 12px; border-left: 3px solid #8789ff; }
+.teacher-calendar-lesson-info b { font-size: 16px; }
+.teacher-calendar-lesson-info span { font-size: 14px; }
+.teacher-calendar-lesson-actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; }
+.teacher-calendar-lesson-actions > button { background: var(--teacher-field); }
+.teacher-calendar-lesson-actions form { display: grid; width: min(100%, 360px); }
+@media (min-width: 761px) {
+  .teacher-calendar .lesson-grid:not(.daily) article { display: flex; padding: 12px; border: 0; border-radius: 12px; background: var(--teacher-field); }
+  .teacher-calendar .lesson-grid:not(.daily) .teacher-calendar-lesson-info { padding-left: 0; border: 0; }
+  .teacher-calendar .lesson-grid:not(.daily) .teacher-calendar-lesson-info b { font-size: 14px; }
+}
+.teacher-week-grid { display: none; }
+@media (min-width: 761px) {
+  .teacher-calendar.is-weekly .teacher-calendar-days, .teacher-calendar .teacher-week-list { display: none; }
+  .teacher-week-grid { display: block; width: 100%; overflow-x: auto; }
+  .teacher-week-grid__header, .teacher-week-grid__row { display: grid; grid-template-columns: 58px repeat(7, minmax(100px, 1fr)); min-width: 758px; }
+  .teacher-week-grid__header { min-height: 60px; align-items: stretch; }
+  .teacher-week-grid__header > span { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; color: var(--teacher-muted); font-size: 12px; text-transform: capitalize; }
+  .teacher-week-grid__header > span b { color: var(--teacher-ink); font-size: 16px; }
+  .teacher-week-grid__header > span.is-today { border-radius: 12px 12px 0 0; background: var(--uf-color-brand-subtle); color: var(--teacher-blue); }
+  .teacher-week-grid__header > span.is-today b { color: var(--teacher-blue); }
+  .teacher-week-grid__row { min-height: 116px; border-top: 1px solid var(--teacher-line); }
+  .teacher-week-grid__time { padding-top: 12px; font-size: 12px; font-weight: 600; }
+  .teacher-week-grid__cell { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 6px 4px; }
+  .teacher-week-grid__cell.is-today { background: var(--uf-color-brand-subtle); }
+  .teacher-week-grid__event { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; min-height: 104px; padding: 8px; border: 0; border-radius: 12px; background: var(--teacher-field); color: var(--teacher-ink); text-align: left; font: inherit; overflow-wrap: anywhere; cursor: pointer; }
+  .teacher-week-grid__event b { font-size: 13px; }
+  .teacher-week-grid__event small, .teacher-week-grid__event span { color: var(--teacher-muted); font-size: 11px; }
+  .teacher-week-grid__empty { padding: 24px; color: var(--teacher-muted); text-align: center; }
+}
+.teacher-calendar-day-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.teacher-calendar-day-heading strong { font-size: 18px; font-weight: 600; text-transform: capitalize; }
+.teacher-calendar-day-heading span { flex: 0 0 auto; color: var(--teacher-muted); font-size: 14px; }
+.teacher-week-list > section + section { margin-top: 16px; }
+
+.teacher-work-detail { display: grid; gap: 16px; }
+.teacher-work-detail__header { display: flex; align-items: center; gap: 16px; }
+.teacher-work-detail__header h2 { margin: 0; font-size: 18px; line-height: 26px; }
+.teacher-work-detail .teacher-card { display: grid; gap: 12px; }
+.teacher-work-detail .teacher-card h2, .teacher-work-detail .teacher-card h3, .teacher-work-detail .teacher-card p { margin: 0; }
+.teacher-work-detail .teacher-card h2 { font-size: 18px; line-height: 26px; }
+.teacher-work-detail .teacher-card h3 { font-size: 16px; line-height: 24px; }
+.teacher-work-detail .teacher-card p, .teacher-work-detail .teacher-card small { color: var(--teacher-muted); font-size: 14px; line-height: 20px; }
+.teacher-work-detail__summary > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.teacher-work-detail__status { padding: 4px 8px; border-radius: 999px; background: #f1f2ff; color: var(--teacher-blue); font-size: 12px; }
+.teacher-work-detail__file { width: 100%; min-height: 44px; padding: 12px; border: 0; border-radius: 12px; background: var(--teacher-field); text-align: left; overflow-wrap: anywhere; }
+.teacher-work-detail__form label { display: grid; gap: 8px; color: var(--teacher-muted); font-size: 14px; }
+.teacher-work-detail__form input, .teacher-work-detail__form textarea { box-sizing: border-box; width: 100%; padding: 12px; border: 0; border-radius: 12px; background: var(--teacher-field); color: var(--teacher-ink); font: inherit; }
+.teacher-work-detail__form input { min-height: 56px; }
+.teacher-work-detail__form textarea { min-height: 112px; resize: vertical; }
+.teacher-work-detail__form button { min-height: 44px; padding: 8px 16px; border: 0; border-radius: 8px; font: 500 14px/20px 'Inter Variable', sans-serif; }
+.teacher-work-detail__primary { color: #fff; background: var(--teacher-blue); }
+.teacher-work-detail__secondary { color: var(--teacher-ink); background: #e7e8ff; }
+.teacher-work-detail__instructions { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (min-width: 900px) { .teacher-work-detail { grid-template-columns: minmax(0, 1fr) minmax(280px, .7fr); align-items: start; } .teacher-work-detail__header { grid-column: 1 / -1; } }

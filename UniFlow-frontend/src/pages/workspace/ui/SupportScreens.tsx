@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, CircleHelp, FilePlus2, LifeBuoy, MessageCircle, Plus, Send } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CircleHelp, LifeBuoy, MessageCircle, Plus, Send } from 'lucide-react';
 import { dateTime, useData, type Api, type Member } from '../model/learning';
 import type { Thread } from './Portal';
 import './support-screens.css';
@@ -23,6 +23,7 @@ type Props = {
 };
 
 type FaqCategory = 'Учёба и посещаемость' | 'Задания и оценки' | 'Аккаунт и доступ' | 'Техническая помощь';
+type FaqLocation = { view: 'index' | 'category' | 'article'; category?: FaqCategory; article?: string };
 type FaqArticle = { title: string; category: FaqCategory; steps: { title: string; body: string }[] };
 const faqArticles: FaqArticle[] = [
   { title: 'Как отметить посещение занятия?', category: 'Учёба и посещаемость', steps: [
@@ -56,19 +57,30 @@ const faqArticles: FaqArticle[] = [
     { title: 'Сообщите об ошибке', body: 'Создайте обращение и укажите название курса, материала и описание ошибки.' },
   ] },
 ];
+const faqIcons: Record<FaqCategory, string> = {
+  'Учёба и посещаемость': 'book',
+  'Задания и оценки': 'award',
+  'Аккаунт и доступ': 'info-circle',
+  'Техническая помощь': 'message-question',
+};
+const faqIcon = (category: FaqCategory, title?: string) => <img src={`/design-system/figma-mobile/${title === 'Как отметить посещение занятия?' ? 'clock' : faqIcons[category]}.svg`} alt="" />;
 const faqCategories: FaqCategory[] = ['Учёба и посещаемость', 'Задания и оценки', 'Аккаунт и доступ', 'Техническая помощь'];
 
 export default function SupportScreens({ api, base, userId, teacher = false, members, onBack, onHelp, initialView = 'threads' }: Props) {
   const [selectedId, setSelectedId] = useState<number>();
   const [creating, setCreating] = useState(false);
-  const [faq, setFaq] = useState<{ view: 'index' | 'category' | 'article'; category?: FaqCategory; article?: string }>();
+  const [faq, setFaq] = useState<FaqLocation | undefined>(() => initialView === 'faq' ? { view: 'index' } : undefined);
   const [faqQuery, setFaqQuery] = useState('');
-  const [formCategory, setFormCategory] = useState('Общий вопрос');
+  const [formCategory, setFormCategory] = useState('');
+  const [formTitle, setFormTitle] = useState('');
+  const [formBody, setFormBody] = useState('');
+  const [returnFaq, setReturnFaq] = useState<FaqLocation>();
+  const [articleReturn, setArticleReturn] = useState<FaqLocation>({ view: 'index' });
   useEffect(() => {
     setFaq(initialView === 'faq' ? { view: 'index' } : undefined);
   }, [initialView]);
   const path = base + 'threads';
-  const threads = useData(api, path, (signal) => api.get<Thread[]>(path, signal));
+  const threads = useData(api, !faq && !creating ? path : '', (signal) => api.get<Thread[]>(path, signal));
   const selected = threads?.find((thread) => thread.id === selectedId);
   const active = threads?.filter((thread) => thread.status === 'open') ?? [];
   const finished = threads?.filter((thread) => thread.status !== 'open') ?? [];
@@ -78,6 +90,21 @@ export default function SupportScreens({ api, base, userId, teacher = false, mem
   const showFaq = () => { setCreating(false); setSelectedId(undefined); setFaq({ view: 'index' }); setFaqQuery(''); };
   const openFaq = () => onHelp ? onHelp() : showFaq();
 
+  function beginCreate(category = '') {
+    api.clearFeedback();
+    setReturnFaq(faq);
+    setFormCategory(category);
+    setFormTitle('');
+    setFormBody('');
+    setFaq(undefined);
+    setCreating(true);
+  }
+
+  function openArticle(article: FaqArticle) {
+    setArticleReturn(faq?.view === 'category' ? faq : { view: 'index' });
+    setFaq({ view: 'article', category: article.category, article: article.title });
+  }
+
   async function createThread(form: HTMLFormElement) {
     const data = new FormData(form);
     const category = String(data.get('category') || 'Общий вопрос');
@@ -86,6 +113,9 @@ export default function SupportScreens({ api, base, userId, teacher = false, mem
     const saved = await api.save(base + 'support', { title: `${category}: ${title}`, body }, 'POST', 'Обращение отправлено');
     if (saved) {
       setCreating(false);
+      setReturnFaq(undefined);
+      setFormTitle('');
+      setFormBody('');
       form.reset();
     }
   }
@@ -99,16 +129,16 @@ export default function SupportScreens({ api, base, userId, teacher = false, mem
   function faqScreen() {
     if (!faq) return null;
     if (faq.view === 'article' && currentArticle) return <main className="support-screen support-faq-screen">
-      <header className="support-subheader"><button className="support-back" onClick={() => setFaq({ view: 'category', category: currentArticle.category })} aria-label="Назад"><ArrowLeft size={18}/></button><div><span className="support-eyebrow">{currentArticle.category}</span><h1>{currentArticle.title}</h1></div></header>
-      <div className="support-faq-layout"><article className="support-card support-faq-article">{currentArticle.steps.map((step) => <section key={step.title}><h2>{step.title}</h2><p>{step.body}</p></section>)}</article><aside className="support-card support-help-card"><span className="support-help-icon"><LifeBuoy size={22}/></span><h2>Не нашли ответ?</h2><p>Если вопрос остался, создайте обращение. Мы передадим его ответственной службе.</p><button className="support-primary" onClick={() => { setFormCategory(currentArticle.category); setFaq(undefined); setCreating(true); }}><Plus size={16}/>Создать обращение</button></aside></div>
+      <header className="support-subheader"><button className="support-back" onClick={() => setFaq(articleReturn)} aria-label="Назад"><ArrowLeft size={18}/></button><div><span className="support-eyebrow">{currentArticle.category}</span><h1>{currentArticle.title}</h1></div></header>
+      <div className="support-faq-layout"><article className="support-card support-faq-article">{currentArticle.steps.map((step) => <section key={step.title}><h2>{step.title}</h2><p>{step.body}</p></section>)}</article><aside className="support-card support-help-card"><span className="support-help-icon"><LifeBuoy size={22}/></span><h2>Не нашли ответ?</h2><p>Если вопрос остался, создайте обращение. Мы передадим его ответственной службе.</p><button className="support-primary" onClick={() => beginCreate(currentArticle.category)}><Plus size={16}/>Создать обращение</button></aside></div>
     </main>;
     if (faq.view === 'category' && faq.category) {
       const entries = faqArticles.filter((article) => article.category === faq.category);
-      return <main className="support-screen support-faq-screen"><header className="support-subheader"><button className="support-back" onClick={() => setFaq({ view: 'index' })} aria-label="К категориям"><ArrowLeft size={18}/></button><div><span className="support-eyebrow">ПОМОЩЬ И FAQ</span><h1>{faq.category}</h1></div></header><div className="support-faq-layout"><section className="support-list-section"><header><h2>Вопросы</h2><span>{entries.length}</span></header><div className="support-list">{entries.map((article) => <button className="support-thread-row" key={article.title} onClick={() => setFaq({ view: 'article', category: article.category, article: article.title })}><span className="support-thread-icon"><CircleHelp size={18}/></span><span className="support-thread-copy"><strong>{article.title}</strong><small>{article.category}</small></span><ArrowRight size={17}/></button>)}</div></section><aside className="support-card support-help-card"><span className="support-help-icon"><LifeBuoy size={22}/></span><h2>Нужна помощь?</h2><p>Если ответ не помог, напишите в службу поддержки.</p><button className="support-primary" onClick={() => { setFormCategory(faq.category!); setFaq(undefined); setCreating(true); }}><Plus size={16}/>Создать обращение</button></aside></div></main>;
+      return <main className="support-screen support-faq-screen"><header className="support-subheader"><button className="support-back" onClick={() => setFaq({ view: 'index' })} aria-label="К категориям"><ArrowLeft size={18}/></button><div><span className="support-eyebrow">ПОМОЩЬ И FAQ</span><h1>{faq.category}</h1></div></header><div className="support-faq-layout"><section className="support-list-section"><header><h2>Вопросы</h2><span>{entries.length}</span></header><div className="support-list">{entries.map((article) => <button className="support-thread-row" key={article.title} onClick={() => openArticle(article)}><span className="support-thread-icon">{faqIcon(article.category, article.title)}</span><span className="support-thread-copy"><strong>{article.title}</strong><small>{article.category}</small></span><ArrowRight size={17}/></button>)}</div></section><aside className="support-card support-help-card"><span className="support-help-icon"><LifeBuoy size={22}/></span><h2>Нужна помощь?</h2><p>Если ответ не помог, напишите в службу поддержки.</p><button className="support-primary" onClick={() => beginCreate(faq.category)}><Plus size={16}/>Создать обращение</button></aside></div></main>;
     }
-    return <main className="support-screen support-faq-screen"><header className="support-page-header">{onBack && <button className="support-back" onClick={onBack} aria-label="Назад"><ArrowLeft size={18}/></button>}<div><span className="support-eyebrow">ПОМОЩЬ И FAQ</span><h1>Найти ответ на вопрос</h1></div></header><label className="support-search"><CircleHelp size={18}/><input aria-label="Поиск по UniFlow" value={faqQuery} onChange={(event) => setFaqQuery(event.target.value)} placeholder="Поиск по UniFlow"/>{faqQuery && <button type="button" onClick={() => setFaqQuery('')} aria-label="Очистить поиск">×</button>}</label>
-      {normalizedQuery ? <section className="support-list-section support-faq-search-results"><header><h2>Результаты поиска</h2><span>{faqResults.length}</span></header>{faqResults.length ? faqResults.map((article) => <button className="support-thread-row" key={article.title} onClick={() => setFaq({ view: 'article', category: article.category, article: article.title })}><span className="support-thread-icon"><CircleHelp size={18}/></span><span className="support-thread-copy"><strong>{article.title}</strong><small>{article.category}</small></span><ArrowRight size={17}/></button>) : <div className="support-empty"><span><CircleHelp size={20}/></span><p>Ничего не найдено</p></div>}</section> : <><section className="support-list-section support-faq-categories"><header><h2>Категории</h2></header><div className="support-list">{faqCategories.map((category) => <button className="support-thread-row" key={category} onClick={() => setFaq({ view: 'category', category })}><span className="support-thread-icon"><CircleHelp size={18}/></span><span className="support-thread-copy"><strong>{category}</strong><small>{faqArticles.filter((article) => article.category === category).length} статьи</small></span><ArrowRight size={17}/></button>)}</div></section><section className="support-list-section support-faq-popular"><header><h2>Популярные вопросы</h2></header><div className="support-list">{faqArticles.filter((article) => ['Как отметить посещение занятия?', 'Что делать, если не согласен с оценкой?', 'Как привязать другой мессенджер?'].includes(article.title)).map((article) => <button className="support-thread-row" key={article.title} onClick={() => setFaq({ view: 'article', category: article.category, article: article.title })}><span className="support-thread-icon"><CircleHelp size={18}/></span><span className="support-thread-copy"><strong>{article.title}</strong><small>{article.category}</small></span><ArrowRight size={17}/></button>)}</div></section></>}
-      <section className="support-card support-faq-cta"><h2>Не нашли ответ?</h2><p>Опишите вопрос и направьте его в службу поддержки.</p><button className="support-primary" onClick={() => { setFormCategory('Общий вопрос'); setFaq(undefined); setCreating(true); }}><Plus size={16}/>Создать обращение</button></section>
+    return <main className="support-screen support-faq-screen support-faq-index"><div className="support-faq-search-card"><header className="support-page-header">{onBack && <button className="support-back" onClick={onBack} aria-label="Назад"><ArrowLeft size={18}/></button>}<div><span className="support-eyebrow">ПОМОЩЬ И FAQ</span><h1>Помощь и FAQ</h1></div></header><label className="support-search"><img src="/design-system/figma-mobile/search-normal.svg" width="20" height="20" alt=""/><input aria-label="Поиск по UniFlow" value={faqQuery} onChange={(event) => setFaqQuery(event.target.value)} placeholder="Найти ответ на вопрос"/>{faqQuery && <button type="button" onClick={() => setFaqQuery('')} aria-label="Очистить поиск">×</button>}</label></div>
+      {normalizedQuery ? <section className="support-list-section support-faq-search-results"><header><h2>Результаты поиска</h2><span>{faqResults.length}</span></header>{faqResults.length ? faqResults.map((article) => <button className="support-thread-row" key={article.title} onClick={() => openArticle(article)}><span className="support-thread-icon">{faqIcon(article.category, article.title)}</span><span className="support-thread-copy"><strong>{article.title}</strong><small>{article.category}</small></span><ArrowRight size={17}/></button>) : <div className="support-empty"><span><CircleHelp size={20}/></span><p>Ничего не найдено</p></div>}</section> : <><section className="support-list-section support-faq-categories"><header><h2>Категории</h2></header><div className="support-list">{faqCategories.map((category) => <button className="support-thread-row" key={category} onClick={() => setFaq({ view: 'category', category })}><span className="support-thread-icon">{faqIcon(category)}</span><span className="support-thread-copy"><strong>{category}</strong><small>{faqArticles.filter((article) => article.category === category).length} {faqArticles.filter((article) => article.category === category).length === 1 ? 'статья' : 'статьи'}</small></span><ArrowRight size={17}/></button>)}</div></section><section className="support-list-section support-faq-popular"><header><h2>Популярные вопросы</h2></header><div className="support-list">{faqArticles.filter((article) => ['Как отметить посещение занятия?', 'Что делать, если не согласен с оценкой?', 'Как привязать другой мессенджер?'].includes(article.title)).map((article) => <button className="support-thread-row" key={article.title} onClick={() => openArticle(article)}><span className="support-thread-icon">{faqIcon(article.category, article.title)}</span><span className="support-thread-copy"><strong>{article.title}</strong><small>{article.category}</small></span><ArrowRight size={17}/></button>)}</div></section></>}
+      <section className="support-card support-faq-cta"><h2>Не нашли ответ?</h2><p>Опишите вопрос и направьте его в службу поддержки.</p><button className="support-primary" onClick={() => beginCreate()}><Plus size={16}/>Создать обращение</button></section>
     </main>;
   }
 
@@ -116,23 +146,23 @@ export default function SupportScreens({ api, base, userId, teacher = false, mem
 
   if (creating) return <main className="support-screen">
     <header className="support-subheader">
-      <button className="support-back" onClick={() => setCreating(false)} aria-label="Назад"><ArrowLeft size={18}/></button>
+      <button className="support-back" onClick={() => { api.clearFeedback(); setCreating(false); setFaq(returnFaq); }} aria-label="Назад"><ArrowLeft size={18}/></button>
       <div><span className="support-eyebrow">ПОДДЕРЖКА</span><h1>Новое обращение</h1></div>
     </header>
     <div className="support-create-layout">
       <form className="support-card support-form" onSubmit={(event) => { event.preventDefault(); void createThread(event.currentTarget); }}>
         <h2>О чём ваше обращение?</h2>
         <label>Категория
-          <select name="category" defaultValue={formCategory}>
-            <option>Общий вопрос</option>{faqCategories.map((category) => <option key={category}>{category}</option>)}
+          <select name="category" value={formCategory} onChange={(event) => setFormCategory(event.target.value)} required>
+            <option value="" disabled>Выберите категорию</option><option>Общий вопрос</option>{faqCategories.map((category) => <option key={category}>{category}</option>)}
           </select>
         </label>
-        <label>Тема<input name="title" maxLength={160} required placeholder="Кратко опишите вопрос" /></label>
-        <label>Описание<textarea name="body" rows={5} maxLength={4000} required placeholder="Опишите ситуацию подробнее" /></label>
-        <p className="support-hint">Обращение поступит преподавателям вашей учебной группы.</p>
+        <label>Тема<input name="title" maxLength={Math.max(1, 180 - formCategory.length - 2)} value={formTitle} onChange={(event) => setFormTitle(event.target.value)} required placeholder="Кратко опишите вопрос" /></label>
+        <label>Описание<textarea name="body" rows={5} maxLength={4000} value={formBody} onChange={(event) => setFormBody(event.target.value)} required placeholder="Опишите ситуацию подробнее" /></label>
+        <p className="support-hint">Обращение поступит преподавателям вашей учебной группы. Вложения пока не поддерживаются.</p>{formTitle.length + formCategory.length + 2 > 180 && <p className="support-error" role="alert">Сократите тему с учётом выбранной категории.</p>}
         {api.error && <p className="support-error" role="alert">{api.error}</p>}
         {api.message && <p className="support-success" role="status">{api.message}</p>}
-        <button className="support-primary" disabled={api.busy}><Send size={16}/>{api.busy ? 'Отправляем…' : 'Отправить обращение'}</button>
+        <button className="support-primary" disabled={api.busy || !formCategory || !formTitle.trim() || !formBody.trim() || formTitle.length + formCategory.length + 2 > 180}>{api.busy ? 'Отправляем…' : 'Отправить обращение'}</button>
       </form>
       <aside className="support-card support-help-card"><span className="support-help-icon"><CircleHelp size={22}/></span><h2>Куда поступит обращение?</h2><p>Сообщение увидят преподаватели вашей учебной группы. Ответ появится в этом разделе.</p><button className="support-secondary" onClick={openFaq}><LifeBuoy size={16}/>Помощь и FAQ</button></aside>
     </div>
@@ -140,7 +170,7 @@ export default function SupportScreens({ api, base, userId, teacher = false, mem
 
   if (selected) return <main className="support-screen">
     <header className="support-subheader">
-      <button className="support-back" onClick={() => setSelectedId(undefined)} aria-label="К обращениям"><ArrowLeft size={18}/></button>
+      <button className="support-back" onClick={() => { api.clearFeedback(); setSelectedId(undefined); }} aria-label="К обращениям"><ArrowLeft size={18}/></button>
       <div><span className="support-eyebrow">ОБРАЩЕНИЕ №{selected.id}</span><h1>{selected.title}</h1></div>
       <span className={`support-status support-status--${selected.status}`}>{statusLabel[selected.status]}</span>
     </header>
@@ -160,11 +190,12 @@ export default function SupportScreens({ api, base, userId, teacher = false, mem
   }
 
   return <main className="support-screen">
-    <header className="support-page-header">{onBack && <button className="support-back" onClick={onBack} aria-label="Назад"><ArrowLeft size={18}/></button>}<div><span className="support-eyebrow">ВОПРОСЫ И ОТВЕТЫ</span><h1>Обращения</h1></div><button className="support-primary support-create-button" onClick={() => setCreating(true)}><Plus size={17}/>Создать обращение</button></header>
+    <header className="support-page-header">{onBack && <button className="support-back" onClick={onBack} aria-label="Назад"><ArrowLeft size={18}/></button>}<div><span className="support-eyebrow">ВОПРОСЫ И ОТВЕТЫ</span><h1>Обращения</h1></div><button className="support-primary support-create-button" onClick={() => beginCreate()}><Plus size={17}/>Создать обращение</button></header>
+    {api.message && <p className="support-success" role="status">{api.message}</p>}
     {api.error && !threads && <div className="support-card support-error" role="alert">Не удалось загрузить обращения: {api.error}<button className="support-secondary" onClick={api.retry}>Повторить</button></div>}
     {!threads && !api.error && <div className="support-card support-loading" aria-label="Загрузка обращений"><span/><span/><span/></div>}
     {threads && <div className="support-layout"><div className="support-threads">{list('Активные', active, true)}{list('Завершённые', finished, false)}</div><aside className="support-card support-help-card"><span className="support-help-icon"><LifeBuoy size={22}/></span><h2>Нужна помощь?</h2><p>Напишите преподавателям группы. Ответ появится в списке обращений.</p><button className="support-secondary" onClick={openFaq}><CircleHelp size={16}/>Помощь и FAQ</button></aside></div>}
     {threads && <section className="support-card support-mobile-help"><h2>Нужна помощь?</h2><p>Опишите вопрос и направьте его в службу поддержки.</p><button className="support-secondary" onClick={openFaq}><CircleHelp size={16}/>Помощь и FAQ</button></section>}
-    <button className="support-fab" onClick={() => setCreating(true)} aria-label="Создать обращение"><FilePlus2 size={20}/></button>
+
   </main>;
 }

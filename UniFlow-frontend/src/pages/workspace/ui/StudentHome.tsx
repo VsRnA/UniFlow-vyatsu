@@ -1,6 +1,7 @@
+import { StudentAssignment } from './StudentAssignment';
 import { StudentTasks, TaskRows } from './StudentTasks';
 import { Channels, RecordBook, InboxDialog, Notifications, Quizzes, Threads, type Quiz, type Notification } from './Portal';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Home, CalendarDays, BookOpen, Check, UserRound, Search, Bell } from 'lucide-react';
 import { Artwork, BottomNavigation, Mascot, NavigationSidebar, type NavigationLink } from '../../../shared/ui';
 import { useBotSession } from '../../../features/bot-auth';
@@ -22,9 +23,10 @@ import { Today, Calendar, Lessons, fullDayLabel, useSchedule, useUpcomingExam } 
 import { StudentAssistant } from './StudentAssistant';
 import { Attendance } from './Attendance';
 import { StudentStudy } from './StudentStudy';
-import { AssignmentPanel, Notices } from './Learning';
+import { StudentNews } from './StudentNews';
+import { AssignmentPanel } from './Learning';
 import StudentRecords from './StudentRecords';
-import StudentAccountScreens from './StudentAccountScreens';
+import StudentAccountScreens, { SearchPage } from './StudentAccountScreens';
 import TeacherScreens, { type TeacherScreenId } from './TeacherScreens';
 import SupportScreens from './SupportScreens';
 import './student-home.css';
@@ -132,6 +134,11 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
   const [teacherScreen, setTeacherScreen] = useState<TeacherScreenId>('home');
   const [returnPages, setReturnPages] = useState<HomeDestination[]>([]);
   const [inbox, setInbox] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [newsOpen, setNewsOpen] = useState(false);
+  const [newsId, setNewsId] = useState<number>();
+  const searchRef = useRef<HTMLDivElement>(null);
+  const [scanOpen, setScanOpen] = useState(false);
   const [courseId, selectCourse] = useState<number>();
   const [materials, showMaterials] = useState(false);
   const [taskId, selectTask] = useState<number>();
@@ -140,6 +147,18 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
   const [quizActive, setQuizActive] = useState(false);
   const [mobile, setMobile] = useState(window.innerWidth <= 600);
   const [{ day, time }, tick] = useState(() => universityTime(new Date()));
+  useEffect(() => {
+    if (!searchOpen) return;
+    function dismiss(event: PointerEvent) {
+      if (!searchRef.current?.contains(event.target as Node)) { api.clearFeedback(); setSearchOpen(false); }
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === 'Escape') { api.clearFeedback(); setSearchOpen(false); }
+    }
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('pointerdown', dismiss); document.removeEventListener('keydown', escape); };
+  }, [searchOpen]);
   useEffect(() => {
     const timer = window.setInterval(() => tick(universityTime(new Date())), 15000);
     const resize = () => setMobile(window.innerWidth <= 600);
@@ -178,7 +197,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
   const week = useSchedule(api, page === 'attendance' || page === 'home' ? group : '', day);
   const today = week?.filter((item) => item.date === day);
   const current = today?.find((lesson) => lesson.startsAt <= time && time < lesson.endsAt);
-  const history = useAttendance(api, current && !teacher && page === 'home' && !taskId ? group : '', time);
+  const history = useAttendance(api, current && !teacher && ['home', 'attendance'].includes(page) && !taskId ? group : '', time);
   const active = history?.find(
     (session) =>
       session.scheduleId === current?.id &&
@@ -186,12 +205,15 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
       Date.parse(session.closesAt) > Date.now(),
   );
   function goBack() {
+    if (page === 'threads' || page === 'faq') api.clearFeedback();
     const previous = returnPages.at(-1);
     setReturnPages(returnPages.slice(0, -1));
     changePage(previous || (membership ? 'home' : 'profile'));
   }
 
   function navigate(id: string) {
+    setSearchOpen(false);
+    if (inbox || searchOpen || page === 'search' || page === 'threads' || page === 'faq') api.clearFeedback();
     if (id === 'notifications') id = 'notices';
     if (id === 'help') id = 'faq';
     if (id === 'notices' && membership && !teacher && page !== 'more') {
@@ -209,6 +231,8 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
   }
 
   function changePage(id: string) {
+    setNewsOpen(false);
+    setNewsId(undefined);
     setInbox(false);
     selectQuiz(undefined);
     showMaterials(id.endsWith(':materials'));
@@ -227,7 +251,8 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
     window.scrollTo(0, 0);
   }
   function open(task: Assignment) {
-    if (page === 'search') setPage('tasks');
+    if (page === 'search' || searchOpen) setPage('tasks');
+    setSearchOpen(false);
     selectCourse(task.courseId);
     selectTask(task.id);
     window.scrollTo(0, 0);
@@ -236,6 +261,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
   const name = [user.firstName, user.lastName].join(' ');
   const initials = user.firstName.slice(0, 1) + user.lastName.slice(0, 1);
   const title =
+    (newsOpen ? 'Объявления' : undefined) ||
     (taskId && !teacher ? 'Задание' : task?.title) ||
     (page === 'courses' && !teacher ? (course ? 'Курс' : 'Учёба') : course?.name) ||
     ({ channels: 'Подключённые мессенджеры', more: 'Ещё', exams: 'Экзамены', settings: 'Настройки', search: 'Поиск', faq: 'Помощь и FAQ' } as Partial<Record<HomeDestination, string>>)[page] ||
@@ -252,12 +278,12 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
       <>
         <StudentMore firstName={user.firstName} group={group} day={day} navigation={moreNavigation}
           navigate={navigate} openAssistant={() => showAssistant(true)} />
-        {assistant && <StudentAssistant home={false} mobile={mobile} onClose={() => showAssistant(false)} />}
+        {assistant && <StudentAssistant firstName={user.firstName} home={false} mobile={mobile} onClose={() => showAssistant(false)} />}
       </>
     );
 
   const selectedTab = page === 'quizzes' ? 'tasks' : scheduleMobileNavigation.some(item => item.id === page) ? page : 'more';
-  const dashboard = !taskId && !teacher && membership && ['home', 'schedule', 'tasks', 'courses', 'attendance'].includes(page);
+  const dashboard = !newsOpen && !taskId && !teacher && membership && ['home', 'schedule', 'tasks', 'courses', 'attendance'].includes(page);
   const mobileHeader = mobile && dashboard && !courseId && (
     <>
       <div className="student-home__profile-mobile">
@@ -279,6 +305,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
   );
 
   function content() {
+    if (newsOpen) return <StudentNews api={api} expanded selectedId={newsId} select={setNewsId} open={() => setNewsOpen(true)} back={() => setNewsOpen(false)} />;
     if (page === 'channels') return <Channels api={api} />;
     if (membership && (page === 'grades' || page === 'exams'))
       return (
@@ -287,6 +314,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
           groupId={membership.id}
           groupCode={group}
           initialTab={page === 'exams' ? 'exams' : 'grades'}
+          onPrepare={() => navigate('quizzes')}
           onBack={goBack}
         />
       );
@@ -334,23 +362,16 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
     if (api.error && !courses && ['courses', 'tasks', 'grades'].includes(page)) return null;
     if (taskId) return task ? (
         <>
-          <button
+          <header className="student-assignment-back"><button
+            aria-label="Назад"
             onClick={() => {
               selectTask(undefined);
               if (page !== 'courses') selectCourse(undefined);
             }}
           >
-            ← Назад
-          </button>
-          <AssignmentPanel
-            key={task.id}
-            portalBase={base}
-            api={api}
-            task={task}
-            owner={owner}
-            student={!teacher}
-            members={members || []}
-          />
+            ←
+          </button><span>Задание</span></header>
+          {teacher ? <AssignmentPanel key={task.id} portalBase={base} api={api} task={task} owner={owner} student={false} members={members || []} /> : <StudentAssignment key={task.id} portalBase={base} api={api} task={task} />}
         </>
       ) : tasks ? (
         <button onClick={() => navigate('tasks')}>Задание недоступно · К списку</button>
@@ -360,14 +381,19 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
     if (page === 'schedule') return <Calendar exams={() => navigate('exams')} api={api} group={group} today={day} time={time} attend={() => navigate('attendance')} />;
     if (page === 'attendance')
       return (
-        <Attendance
+        <div className="student-attendance-page">
+          <section className="student-home__hero attendance-hero"><Today session={active} items={today} time={time} attend={() => setScanOpen(true)} /></section>
+          <Attendance
           api={api}
           teacher={teacher}
           lessons={today || []}
           group={group}
           members={members || []}
           userId={user.id}
+          scanOpen={scanOpen}
+          onCloseScan={() => setScanOpen(false)}
         />
+        </div>
       );
     if (page === 'tasks')
       return (
@@ -420,9 +446,9 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
           <section className="student-home__section student-home__news-section">
             <div className="student-home__section-heading">
               <h2>Объявления</h2>
-              <button onClick={() => navigate('notices')}>Уведомления{unread ? ' · ' + unread : ''}</button>
+              <button onClick={() => { setNewsId(undefined); setNewsOpen(true); }}>Все</button>
             </div>
-            <Notices api={api} courses={[]} university />
+            <StudentNews api={api} expanded={false} selectedId={newsId} select={setNewsId} open={() => setNewsOpen(true)} back={() => setNewsOpen(false)} />
           </section>
         </section>
         <aside className="student-home__study-column">
@@ -540,7 +566,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
           <button className="live-chat" disabled={quizActive} onClick={() => showAssistant(true)}><Mascot size="s" />{quizActive ? 'Недоступен во время теста' : 'ИИ-помощник'}</button>
         </div>
         )}
-        {assistant && <StudentAssistant home={page === 'home'} mobile={mobile} onClose={() => showAssistant(false)} />}
+        {assistant && <StudentAssistant firstName={user.firstName} home={page === 'home'} mobile={mobile} onClose={() => showAssistant(false)} />}
       </>
     );
   return (
@@ -585,7 +611,9 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
       <main className="student-home__main">
         <header className="student-home__topbar">
           <h1 className="student-home__desktop-title">{title}</h1>
-          <button className="student-home__search" onClick={() => navigate('search')} aria-label="Поиск"><Search size={18} /><span>Поиск по UniFlow</span></button>
+          <div className="student-home__search-container" ref={searchRef}>
+            {searchOpen && !mobile ? <div className="student-account search-popover-root"><SearchPage compact api={api} user={user} groups={groups} group={group} onNavigate={navigate} onOpenAssignment={open} /></div> : <button className="student-home__search" onClick={() => { if (mobile) navigate('search'); else { api.clearFeedback(); setSearchOpen(true); } }} aria-label="Поиск"><Search size={18} /><span>Поиск по UniFlow</span></button>}
+          </div>
           {chat}
           <button className="student-home__icon-action" disabled={!membership} onClick={() => navigate('notices')} aria-label="Уведомления"><Bell size={18} />{unread ? <span>{unread}</span> : null}</button>
           <button className="student-home__profile-shortcut" onClick={() => navigate('profile')}>
@@ -605,7 +633,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
               </button>
             </div>
           )}
-          <Feedback api={api} />
+          {!inbox && !searchOpen && page !== 'search' && page !== 'threads' && page !== 'faq' && <Feedback api={api} />}
           {content()}
         </div>
       </main>
@@ -629,9 +657,9 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
         ))}
       </nav>
       {inbox && <InboxDialog api={api} base={base} items={notices} mobile={mobile}
-        close={() => setInbox(false)} settings={() => navigate('settings')} />}
+        close={() => { api.clearFeedback(); setInbox(false); }} settings={() => { setInbox(false); navigate('settings'); }} />}
       {assistant && (
-        <StudentAssistant home={page === 'home'} mobile={mobile} onClose={() => showAssistant(false)} />
+        <StudentAssistant firstName={user.firstName} home={page === 'home'} mobile={mobile} onClose={() => showAssistant(false)} />
       )}
     </div>
   );

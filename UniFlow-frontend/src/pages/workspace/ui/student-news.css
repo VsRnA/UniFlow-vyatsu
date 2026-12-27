@@ -1,0 +1,19 @@
+.student-news { min-width: 0; }
+.student-news__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.student-news__card, .student-news__detail { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 16px; border: 0; border-radius: 16px; color: var(--uf-color-text-primary); background: var(--uf-color-surface-secondary); text-align: left; overflow-wrap: anywhere; }
+.student-news__card { cursor: pointer; }
+.student-news__card small, .student-news__detail small { color: var(--uf-color-text-secondary); font-size: 12px; line-height: 16px; }
+.student-news__card strong { font-size: 16px; line-height: 24px; }
+.student-news__card span { display: -webkit-box; overflow: hidden; color: var(--uf-color-text-secondary); font-size: 14px; line-height: 20px; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.student-news__card b { color: var(--uf-color-text-accent); font-size: 14px; font-weight: 500; }
+.student-news__header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.student-news__header button { width: 44px; height: 44px; color: var(--uf-color-text-accent); font-size: 22px; }
+.student-news__header h1 { margin: 0; font-size: 22px; line-height: 30px; }
+.student-news--expanded .student-news__card, .student-news__detail { background: var(--uf-color-surface-primary); border-radius: 24px; }
+.student-news__detail { gap: 16px; }
+.student-news__detail h2, .student-news__detail p { margin: 0; }
+.student-news__detail p { white-space: pre-wrap; line-height: 24px; }
+.student-news__detail a, .student-news__error button { color: var(--uf-color-text-accent); }
+.student-news__more { margin-top: 16px; padding: 12px 16px; border-radius: 8px; background: var(--uf-color-brand-subtle); }
+.student-news__empty, .student-news__error { margin: 0; padding: 16px; }
+@media (max-width: 600px) { .student-news__grid { grid-template-columns: minmax(0, 1fr); } .student-news__header { justify-content: center; position: relative; } .student-news__header button { position: absolute; left: 0; } }

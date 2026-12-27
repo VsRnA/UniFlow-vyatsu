@@ -25,6 +25,14 @@ export function useColumns(api: Api, tasks: Assignment[] | undefined, grades: bo
 
 type Open = (task: Assignment, userId: number) => void;
 
+function submissionDate(value: string) {
+  return new Date(value).toLocaleDateString('ru-RU', { timeZone: 'Europe/Kirov', day: 'numeric', month: 'short' });
+}
+
+function submissionTime(value: string) {
+  return new Date(value).toLocaleTimeString('ru-RU', { timeZone: 'Europe/Kirov', hour: '2-digit', minute: '2-digit' });
+}
+
 export function WorkList({ works, open, groupCode }: { works: Work[]; open: Open; groupCode?: string }) {
   return <>{works.map(({ submission, task, name }) => (
     <button className="teacher-row teacher-row-button work-row" key={submission.id}
@@ -32,7 +40,7 @@ export function WorkList({ works, open, groupCode }: { works: Work[]; open: Open
       {groupCode ? <>
         <span className="student-home__artwork"><Artwork name={/лаборатор/i.test(task.title) ? 'laboratory' : 'practice'} /></span>
         <span><b>{name}</b><small>{task.courseName} · {groupCode}</small></span>
-        <time>{dateTime(submission.submittedAt)}</time>
+        <time dateTime={submission.submittedAt}>{submissionDate(submission.submittedAt)}<small>{submissionTime(submission.submittedAt)}</small></time>
         <span><b>{task.title}</b><small>{states[submission.state]} · Попытка {submission.attemptNumber}</small></span>
         <span className="review-open">{submission.state === 'submitted' ? 'Проверить' : 'Открыть'}</span>
       </> : <>

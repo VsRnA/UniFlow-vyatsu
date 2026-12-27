@@ -8,6 +8,7 @@ import { academic, useCourses, useData, useTasks, type Api, type Assignment, typ
 import { Quizzes, RecordBook } from './Portal';
 import { TeacherCalendar } from './TeacherCalendar';
 import { Journal, useColumns, WorkList } from './TeacherJournal';
+import { TeacherWork } from './TeacherWork';
 import { filterWorks, latestWorks } from '../model/reviews';
 import { Mascot } from '../../../shared/ui';
 import { fullDayLabel } from './LiveSchedule';
@@ -125,6 +126,7 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
   function content() {
     if (detail) {
       const student = members?.find(item => item.userId === studentId);
+      if (screen === 'review' && studentId !== undefined) return <TeacherWork key={`${assignment.id}:${studentId}`} api={api} task={assignment} student={student} studentId={studentId} groupCode={groupCode} onBack={() => { setAssignment(undefined); selectStudent(undefined); }} />;
       return <section className="teacher-card teacher-work">
         <button className="teacher-back" onClick={() => { setAssignment(undefined); selectStudent(undefined); }}>
           {screen === 'journal' ? '← К журналу' : '← К списку'}
@@ -170,7 +172,7 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
       </div>
     </>;
     if (screen === 'schedule') return <TeacherCalendar api={api} days={weekDays}
-      today={today} lessons={schedule ?? []} loading={!schedule} shift={delta => setWeekOffset(value => delta ? value + delta : 0)}
+      today={today} groupCode={groupCode} lessons={schedule ?? []} loading={!schedule} shift={delta => setWeekOffset(value => delta ? value + delta : 0)}
       attend={() => navigate('attendance')} />;
     if (screen === 'courses') {
       if (assignment) return <><button className="teacher-back" onClick={() => setAssignment(undefined)}>← К курсу</button><AssignmentPanel api={api} task={assignment} owner={selectedCourse?.teacherUserId === userId} student={false} members={members || []} /></>;

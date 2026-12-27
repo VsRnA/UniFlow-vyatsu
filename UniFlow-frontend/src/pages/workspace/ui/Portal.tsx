@@ -259,6 +259,8 @@ function QuizCard({ quiz, api, base, teacher, members, onTestActiveChange }: Pro
   const now = Date.parse(quiz.serverTime) + elapsed;
   const remaining = attempt ? Math.ceil((Date.parse(attempt.deadline) - now) / 1000) : 0;
   const active = !teacher && attempt?.score === null && remaining > 0 && quiz.questions.length > 0;
+  const completed = !teacher && attempt?.score !== null && attempt?.score !== undefined;
+  const expired = !teacher && attempt?.score === null && remaining <= 0;
   useEffect(() => {
     setStarted(performance.now());
     tick(0);
@@ -272,8 +274,8 @@ function QuizCard({ quiz, api, base, teacher, members, onTestActiveChange }: Pro
     onTestActiveChange?.(active);
   }, [active, onTestActiveChange]);
   return (
-    <article className="surface live-stack quiz-card">
-      <header className="quiz-card__heading">
+    <article className={`surface live-stack quiz-card${active || completed || expired ? ' quiz-card--active' : ''}`}>
+      {!active && !completed && !expired && <><header className="quiz-card__heading">
         <img className="quiz-card__art" src="/design-system/artwork-exam.svg" alt="" />
         <div><h2>{quiz.title}</h2><p>Проверка знаний · тест</p></div>
       </header>
@@ -281,7 +283,7 @@ function QuizCard({ quiz, api, base, teacher, members, onTestActiveChange }: Pro
         <div><span>Вопросов</span><strong>{quiz.total}</strong></div>
         <div><span>Время на попытку</span><strong>{quiz.minutes} минут</strong></div>
         <div><span>Попытки</span><strong>{attempt ? '1 из 1' : '0 из 1'}</strong></div>
-      </div>
+      </div></>}
       {teacher ? (
         quiz.attempts.length ? (
           quiz.attempts.map((a) => (
@@ -312,24 +314,33 @@ function QuizCard({ quiz, api, base, teacher, members, onTestActiveChange }: Pro
           </section></div>}
         </>
       ) : attempt.score !== null ? (
-        <div className="quiz-result"><span>Результат попытки</span><strong>{attempt.score} из {quiz.total}</strong></div>
+        <section className="quiz-result"><h2>{quiz.title}</h2><strong>{attempt.score} из {quiz.total} баллов{quiz.total > 0 ? ` · ${Math.round(attempt.score / quiz.total * 100)}%` : ''}</strong><div><span>Верно</span><b>{attempt.score}</b></div><div><span>Ошибок</span><b>{quiz.total - attempt.score}</b></div><div><span>Попытка</span><b>1 из 1</b></div></section>
+      ) : !expired && !active ? (
+        <div className="quiz-expired" role="status"><strong>Вопросы недоступны</strong><p>Не удалось получить вопросы активной попытки.</p><button className="quiz-secondary" onClick={api.retry}>Обновить</button></div>
       ) : !active ? (
-        <div className="quiz-expired" role="status"><strong>Время истекло</strong><p>Время для отправки ответов закончилось.</p><button className="quiz-secondary" onClick={api.retry}>Обновить</button></div>
+        <div className="quiz-expired" role="status"><strong>Время вышло</strong><p>Время для отправки ответов закончилось. Сохранённые ответы доступны серверу.</p><button className="quiz-secondary" onClick={api.retry}>Обновить</button></div>
       ) : (
         <section className="quiz-run">
           <header className="quiz-run__bar"><strong>Вопрос {questionIndex + 1} из {quiz.questions.length}</strong><button className="quiz-secondary" onClick={() => setShowQuestionMap(!showQuestionMap)}>Все вопросы</button><span className={remaining < 60 ? 'is-urgent' : ''}>{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</span></header>
           {showQuestionMap && <nav className="quiz-map" aria-label="Все вопросы">{quiz.questions.map((_, index) => <button key={index} className={`${index === questionIndex ? 'is-current' : ''} ${answers[index] !== undefined ? 'is-answered' : ''}`} disabled={api.busy} onClick={() => { setFailedChoice(undefined); setQuestionIndex(index); setShowQuestionMap(false); }}>Вопрос {index + 1}{answers[index] !== undefined ? ' · Отвечен' : ''}</button>)}</nav>}
           <form onSubmit={(event) => { event.preventDefault(); setFailedChoice(undefined); if (questionIndex < quiz.questions.length - 1) setQuestionIndex((value) => value + 1); else setConfirmFinish(true); }}>
-            <fieldset className="quiz-question"><legend><span>ВОПРОС {questionIndex + 1}</span>{quiz.questions[questionIndex].prompt}</legend>
+            <fieldset className="quiz-question"><legend><span className="quiz-question__hint">Выберите один ответ</span>{quiz.questions[questionIndex].prompt}</legend>
               {quiz.questions[questionIndex].choices.map((choice, choiceIndex) => <label className={`quiz-choice ${answers[questionIndex] === choiceIndex ? 'is-selected' : ''}`} key={choiceIndex}><input type="radio" name={`question-${questionIndex}`} value={choiceIndex} checked={answers[questionIndex] === choiceIndex} disabled={api.busy} onChange={() => void choose(choiceIndex)} /><span className="quiz-choice__marker" />{choice}</label>)}
             </fieldset>
             <div className="quiz-autosave" role="status">
               {api.busy ? 'Сохранение…' : failedChoice !== undefined
                 ? <>Ответ не сохранён. <button type="button" onClick={() => void choose(failedChoice)}>Повторить</button></>
-                : answers[questionIndex] !== undefined ? 'Ответ сохранён' : 'Выберите один вариант'}
+                : answers[questionIndex] !== undefined ? 'Все ответы сохранены' : 'Выберите один вариант'}
             </div>
             <div className="quiz-run__actions">{questionIndex > 0 && <button className="quiz-secondary" type="button" disabled={api.busy} onClick={() => { setFailedChoice(undefined); setQuestionIndex((value) => value - 1); }}>Назад</button>}<button className="quiz-primary" disabled={api.busy} type="submit">{questionIndex < quiz.questions.length - 1 ? answers[questionIndex] === undefined ? 'Пропустить' : 'Далее' : 'Завершить тест'}</button></div>
           </form>
+          <aside className="quiz-run__navigator" aria-label="Навигация по вопросам">
+            <h3>Вопросы</h3>
+            <div className="quiz-run__numbers">{quiz.questions.map((_, index) => <button type="button" key={index} aria-label={`Вопрос ${index + 1}${answers[index] !== undefined ? ', отвечен' : ''}`} aria-current={index === questionIndex ? 'step' : undefined} disabled={api.busy} className={`${index === questionIndex ? 'is-current' : ''} ${answers[index] !== undefined ? 'is-answered' : ''}`} onClick={() => { setFailedChoice(undefined); setQuestionIndex(index); setShowQuestionMap(false); }}>{index + 1}</button>)}</div>
+            <p>Выберите номер, чтобы перейти к вопросу</p>
+            <button type="button" className="quiz-secondary" onClick={() => setShowQuestionMap(!showQuestionMap)}>Все вопросы</button>
+            <button type="button" className="quiz-run__finish" onClick={() => setConfirmFinish(true)}>Завершить досрочно</button>
+          </aside>
           {confirmFinish && <div className="quiz-modal-backdrop" role="presentation"><section className="quiz-modal" role="dialog" aria-modal="true" aria-labelledby={`quiz-finish-${quiz.id}`}><h3 id={`quiz-finish-${quiz.id}`}>Завершить тест?</h3><p>{Object.keys(answers).length} из {quiz.questions.length} вопросов отвечено. {complete ? 'После отправки изменить ответы нельзя.' : 'Ответьте на оставшиеся вопросы через «Все вопросы».'}</p><button className="quiz-primary" disabled={api.busy || !complete} onClick={() => { setConfirmFinish(false); void api.save(base + 'quizzes/finish', { quizId: quiz.id, answers: quiz.questions.map((_, index) => answers[index]) }, 'POST', 'Тест завершён'); }}>Отправить ответы</button><button className="quiz-secondary" onClick={() => setConfirmFinish(false)}>Вернуться к тесту</button></section></div>}
         </section>
       )}
@@ -423,10 +434,11 @@ export function Quizzes(props: Props & { firstQuizId?: number }) {
     <section className="portal live-stack">
       {props.teacher && <QuizEditor api={api} base={base} />}
       {items.length ? (
-        [...items].sort((a, b) => Number(b.id === props.firstQuizId) - Number(a.id === props.firstQuizId)).map((quiz) => <QuizCard key={quiz.id} quiz={quiz} {...props} onTestActiveChange={(active) => setActiveTests((current) => current[quiz.id] === active ? current : ({ ...current, [quiz.id]: active }))} />)
+        items.map((quiz) => <div key={quiz.id} hidden={!props.teacher && props.firstQuizId !== undefined && quiz.id !== props.firstQuizId}><QuizCard quiz={quiz} {...props} onTestActiveChange={(active) => setActiveTests((current) => current[quiz.id] === active ? current : ({ ...current, [quiz.id]: active }))} /></div>)
       ) : (
         <p>Тестов пока нет</p>
       )}
+      {!props.teacher && props.firstQuizId !== undefined && !items.some((quiz) => quiz.id === props.firstQuizId) && <p>Тест недоступен</p>}
     </section>
   );
 }

@@ -34,12 +34,12 @@ function Icon({ name }: { name: string }) {
   return <img alt="" src={`/design-system/assistant/${name}.svg`} />;
 }
 
-function Welcome({ onChoose }: { onChoose: (topic: Topic) => void }) {
+function Welcome({ firstName, onChoose }: { firstName?: string; onChoose: (topic: Topic) => void }) {
   return (
     <>
       <div className="ai-greeting">
         <Mascot size="l" artwork="assistant/owl" />
-        <strong>Привет!</strong>
+        <strong>Привет{firstName ? `, ${firstName}` : ''}!</strong>
         Спроси меня о расписании, заданиях, оценках или подготовке к экзаменам.
       </div>
       <section className="ai-topics">
@@ -69,6 +69,7 @@ type Turn = {
 };
 
 type Props = {
+  firstName?: string;
   home?: boolean;
   mobile: boolean;
   onClose: () => void;
@@ -120,7 +121,7 @@ function SummaryDownload({ markdown, mobile }: { markdown: string; mobile: boole
   );
 }
 
-export function StudentAssistant({ home, mobile, onClose }: Props) {
+export function StudentAssistant({ firstName, home, mobile, onClose }: Props) {
   const { sessionToken, invalidateSession } = useBotSession();
   const dialog = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState('');
@@ -196,8 +197,10 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
       reply: 'summary',
     };
     setTurns((history) => [...history, turn]);
-    setFiles([]);
-    void study.start(files, (reply) => updateReply(turn, reply));
+    void study.start(files, (reply) => {
+      if (reply.markdown) setFiles([]);
+      updateReply(turn, reply);
+    });
   }
 
   function submit(message: string) {
@@ -236,7 +239,7 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
           followReply.current = currentTarget.scrollHeight - currentTarget.scrollTop - currentTarget.clientHeight < 32;
         }}
       >
-        {!latest && !attached && <Welcome onChoose={(item) => submit(item.question)} />}
+        {!latest && !attached && <Welcome firstName={firstName} onChoose={(item) => submit(item.question)} />}
         {turns.map((turn, index) => (
           <div className="ai-turn" key={index}>
             <div className={turn.attachments ? 'ai-question ai-with-files' : 'ai-question'}>
@@ -341,6 +344,7 @@ export function StudentAssistant({ home, mobile, onClose }: Props) {
             onRemove={(index) => setFiles((previous) => previous.filter((_, i) => i !== index))}
           />
         )}
+        {attached && draft.trim() && <p className="ai-draft-notice">Вопрос сохранён в черновике. Отправьте его отдельно после создания конспекта.</p>}
         <form
           onSubmit={(event) => {
             event.preventDefault();

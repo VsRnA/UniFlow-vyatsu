@@ -13,6 +13,12 @@
 **/AGENTS*.md
 
 
+# Local UniFlow audit, prompts and verification results
+/UniFlow-audit.md
+/UniFlow-fix.md
+/design-audit/
+/design-fixes/
+
 # Keep the frontend audit in version control while leaving local Codex data private.
 !/codex/
 /codex/*

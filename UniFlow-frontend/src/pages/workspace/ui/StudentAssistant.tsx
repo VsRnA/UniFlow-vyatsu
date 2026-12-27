@@ -1,3 +1,4 @@
+import { openDialog } from './openDialog';
 import { ChevronDown } from 'lucide-react';
 import type { Course } from '../../../shared/api/academic.generated';
 import { AssistantAttachments, type Attachment } from './AssistantAttachments';
@@ -185,8 +186,7 @@ export function StudentAssistant({ firstName, home, mobile, onClose, teacher }: 
   useLayoutEffect(() => {
     const panel = dialog.current!;
     const trigger = document.activeElement;
-    if (teacher) panel.show();
-    else panel.showModal();
+    openDialog(panel, teacher ? 'non-modal' : 'modal');
     return () => {
       panel.close();
       if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });

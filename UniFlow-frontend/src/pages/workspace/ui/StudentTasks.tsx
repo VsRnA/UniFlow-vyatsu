@@ -1,3 +1,4 @@
+import { openDialog } from './openDialog';
 import type { Quiz } from '../../../shared/api/academic.generated';
 import './student-tasks.css';
 import { useEffect, useRef, useState } from 'react';
@@ -191,7 +192,7 @@ export function StudentTasks({ items, open, quizzes, tests, failed, selection }:
       <section className="student-home__section task-controls">
         <div className="live-actions">
           <h2>Задания</h2>
-          <button aria-haspopup="dialog" onClick={() => { setDraft(filters); sheet.current?.showModal(); }}>Фильтры</button>
+          <button aria-haspopup="dialog" onClick={() => { setDraft(filters); openDialog(sheet.current); }}>Фильтры</button>
         </div>
         <div className="student-schedule__view-switch">
           {['Все', 'Работы', 'Тесты'].map(label => (

@@ -1,3 +1,4 @@
+import { openDialog } from './openDialog';
 import { useEffect, useRef, type ReactNode } from 'react';
 
 export function StudentDialog({ name, label, close, children }: {
@@ -9,7 +10,7 @@ export function StudentDialog({ name, label, close, children }: {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current!;
-    dialog.showModal();
+    openDialog(dialog);
     return () => dialog.close();
   }, []);
   return <dialog ref={ref} className={'student-dialog ' + name} aria-label={label} onCancel={close}

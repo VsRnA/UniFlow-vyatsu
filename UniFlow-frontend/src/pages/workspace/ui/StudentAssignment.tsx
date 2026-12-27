@@ -1,3 +1,4 @@
+import { openDialog } from './openDialog';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '../../../shared/api/client';
 import { Artwork } from '../../../shared/ui/Artwork';
@@ -46,7 +47,7 @@ function VariantPicker({ variants, api, assignmentId }: { variants: Variant[]; a
   const options = refreshed ?? variants;
   const current = options.find(item => item.selectedByMe);
   const [choice, choose] = useState<Variant | undefined>(current);
-  const open = () => dialog.current?.showModal();
+  const open = () => openDialog(dialog.current);
   async function confirm() {
     if (!choice || choice.id === current?.id || occupied.includes(choice.id)) return;
     await api.run(async () => {

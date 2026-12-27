@@ -1,3 +1,4 @@
+import { openDialog } from './openDialog';
 import { useMemo, useRef, useState } from 'react';
 import { useBotSession } from '../../../features/bot-auth';
 import { AccountNavigation } from './account/AccountNavigation';
@@ -172,7 +173,7 @@ export default function StudentAccountScreens(props: Props) {
     if (!account || !external) return api.error ? null : <article role="status"><section>Загрузка профиля…</section></article>;
     if (channel) return <article>
       <Connection name={providers[channel.provider]} connected={channel.connected} current={channel.current}
-        busy={api.busy} disconnect={() => dialog.current?.showModal()} connect={checkConnection} />
+        busy={api.busy} disconnect={() => openDialog(dialog.current)} connect={checkConnection} />
     </article>;
     if (page === 'profile') return <Profile {...props} account={account} summary={summary} />;
     if (page === 'theme') return <Appearance />;
@@ -223,7 +224,7 @@ export default function StudentAccountScreens(props: Props) {
         </Card>
         <Card title="Сеанс">
           <p>{signOutNotice} Учебные данные сохранятся.</p>
-          <button className="account-action account-exit" disabled={api.busy} onClick={() => dialog.current?.showModal()}>Выйти из аккаунта</button>
+          <button className="account-action account-exit" disabled={api.busy} onClick={() => openDialog(dialog.current)}>Выйти из аккаунта</button>
         </Card>
       </div>
     </article>;

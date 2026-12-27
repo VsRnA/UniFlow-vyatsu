@@ -1,3 +1,4 @@
+import { openDialog } from './openDialog';
 import { useEffect, useRef, useState } from 'react';
 import { Home, BookOpen, CalendarDays, Check, ChevronRight, ClipboardList, Users } from 'lucide-react';
 import { shiftDay, universityTime, weekOf } from '../model/calendar';
@@ -242,7 +243,7 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
         if (owned.size > 1 && chooser.current) {
           setCreation(kind);
           chooser.current.returnValue = '';
-          chooser.current.showModal();
+          openDialog(chooser.current);
           return;
         }
         navigate('courses');

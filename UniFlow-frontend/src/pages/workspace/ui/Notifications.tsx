@@ -1,3 +1,4 @@
+import { openDialog } from './openDialog';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { shiftDay, universityTime } from '../model/calendar';
 import type { Api } from '../model/learning';
@@ -27,10 +28,7 @@ export function InboxDialog({ mobile, home, close, ...props }: InboxProps & { mo
   const ref = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const dialog = ref.current!;
-    if (mobile) dialog.show();
-    else dialog.showModal();
-    // Keep initial focus on the dialog so Tab reaches the back button first.
-    dialog.focus({ preventScroll: true });
+    openDialog(dialog, mobile ? 'non-modal' : 'modal');
     const escape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') close();
     };

@@ -1,3 +1,4 @@
+import { openDialog } from './openDialog';
 import { useState } from 'react';
 import { listAttendanceRecords } from '../../../shared/api/academic.generated';
 import { type Api, type Member, type Session } from '../model/learning';
@@ -114,7 +115,7 @@ export function CloseRollCall({ api, session, group, present, total, pending, fi
   first?: string; close: () => void; cancel: () => void;
 }) {
   return <dialog className="ar-dialog" aria-labelledby="ar-title" onCancel={cancel}
-    ref={element => { if (element && !element.open) element.showModal(); }}>
+    ref={element => { if (element && !element.open) openDialog(element); }}>
     <h2 id="ar-title">{pending === 1 ? 'Осталась одна отметка' : pending ? 'Проверьте отметки' : 'Завершить перекличку?'}</h2>
     {pending ? <p>{first} · QR. Перед завершением проверьте все отметки. Осталось {pending}.</p> : <>
       <p>{session.subject} · {group} · {lessonDate(session.date)}</p>

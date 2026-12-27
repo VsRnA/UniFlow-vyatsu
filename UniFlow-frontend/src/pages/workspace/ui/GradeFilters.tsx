@@ -1,3 +1,4 @@
+import { openDialog } from './openDialog';
 import { useRef, useState } from 'react';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
 
@@ -63,7 +64,7 @@ export function GradeFilters({ filters, apply, names, term, terms, changeTerm, t
     {tab === 'exams' ? (
       <button className="gb-filter gb-refresh" onClick={refresh}><RefreshCw size={16} />Обновить</button>
     ) : mobile ? <>
-      <button className="gb-filter" onClick={() => { edit(filters); dialog.current?.showModal(); }}>
+      <button className="gb-filter" onClick={() => { edit(filters); openDialog(dialog.current); }}>
         Фильтры{count > 0 && ' · ' + count}
       </button>
       <dialog ref={dialog} className="gb-sheet" aria-label="Фильтры" onClick={event => {

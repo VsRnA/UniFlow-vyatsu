@@ -1,3 +1,4 @@
+import { openDialog } from './openDialog';
 import { useRef, useState } from 'react';
 import {
   portalAppeal,
@@ -41,7 +42,7 @@ function CategoryPicker({
     dialog.style.left = rect.left + 'px';
     dialog.style.width = Math.min(350, rect.width) + 'px';
     dialog.style.top = Math.max(8, Math.min(rect.bottom + 4, window.innerHeight - 300)) + 'px';
-    dialog.showModal();
+    openDialog(dialog);
   }
   return (
     <div className="sp-field">

@@ -1,3 +1,4 @@
+import { openDialog } from './openDialog';
 import { useEffect, useRef, useState } from 'react';
 import type { Api } from '../model/learning';
 
@@ -134,7 +135,7 @@ function SaveEvent({ item, card, userId }: { item: Announcement; card: Card; use
     setSaved(!saved);
   }
   return <>
-    <button className="news-action primary" onClick={() => dialog.current?.showModal()}>
+    <button className="news-action primary" onClick={() => openDialog(dialog.current)}>
       {saved ? 'Событие сохранено' : 'Сохранить событие'}
     </button>
     <dialog className="news-dialog" ref={dialog} aria-label={item.title}>

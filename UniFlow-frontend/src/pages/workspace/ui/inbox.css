@@ -14,7 +14,6 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.uf-inbox-dialog:focus { outline: none; }
 .uf-inbox-dialog::backdrop { background: transparent; }
 .uf-inbox { display: grid; overflow-wrap: anywhere; }
 .uf-inbox > header, .uf-inbox-tools > div:last-child { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

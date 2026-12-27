@@ -2,6 +2,7 @@
 !UniFlow-backend/
 !service-university/
 !service-integration/schemas/
+!service-academic/services/databaseLab.js
 !service-academic/services/scheduleEntryKey.js
 !infrastructure/demo/*.mjs
 **/node_modules

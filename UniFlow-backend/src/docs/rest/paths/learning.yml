@@ -377,7 +377,17 @@ variantSelection:
           application/json:
             schema: { $ref: '../components/common.yml#/ErrorResponse' }
       '409':
-        description: Вариант заполнен
+        description: Вариант заполнен, истёк срок или работа уже сдана
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '404':
+        description: Данные не найдены
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '400':
+        description: Ошибка запроса
         content:
           application/json:
             schema: { $ref: '../components/common.yml#/ErrorResponse' }
@@ -431,7 +441,7 @@ grades:
                 statusCode: { type: integer, example: 201 }
                 data: { $ref: '../components/academic.yml#/GradeRecord' }
       '400':
-        description: Неверный формат результата
+        description: Неверный формат результата или превышен максимальный балл задания
         content:
           application/json:
             schema: { $ref: '../components/common.yml#/ErrorResponse' }
@@ -483,7 +493,7 @@ submissions:
       schema: { type: integer, minimum: 1 }
   post:
     operationId: submitAssignment
-    summary: Сдать файл PDF или DOCX
+    summary: Сдать до пяти файлов PDF, DOCX или SQL общим размером до 10 МБ
     requestBody:
       required: true
       content:
@@ -492,7 +502,12 @@ submissions:
             type: object
             required: [file]
             properties:
-              file: { type: string, format: binary }
+              file:
+                type: array
+                minItems: 1
+                maxItems: 5
+                items: { type: string, format: binary }
+              comment: { type: string, maxLength: 2000 }
     responses:
       '201':
         description: Файл принят в приватное хранилище
@@ -516,6 +531,21 @@ submissions:
             schema: { $ref: '../components/common.yml#/ErrorResponse' }
       '403':
         description: Требуется подтверждённое членство в группе
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '409':
+        description: Срок истёк, вариант недоступен или сдача запрещена
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '404':
+        description: Данные не найдены
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '401':
+        description: Требуется авторизация
         content:
           application/json:
             schema: { $ref: '../components/common.yml#/ErrorResponse' }
@@ -571,6 +601,21 @@ submission:
         content:
           application/json:
             schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '404':
+        description: Данные не найдены
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '400':
+        description: Ошибка запроса
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
 
 mySubmissions:
   parameters:
@@ -594,6 +639,26 @@ mySubmissions:
                 data:
                   type: array
                   items: { $ref: '../components/academic.yml#/Submission' }
+      '404':
+        description: Данные не найдены
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '403':
+        description: Недостаточно прав
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '400':
+        description: Ошибка запроса
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
 
 submissionFile:
   parameters:
@@ -603,6 +668,11 @@ submissionFile:
       schema: { type: integer, minimum: 1 }
   get:
     operationId: getSubmissionFile
+    parameters:
+      - name: fileIndex
+        in: query
+        description: Ноль для основного файла, далее номер вложения
+        schema: { type: integer, minimum: 0, maximum: 4, default: 0 }
     summary: Получить временную ссылку на файл сдачи
     responses:
       '200':
@@ -624,6 +694,21 @@ submissionFile:
                     contentType: { type: string }
       '403':
         description: Нет доступа к файлу
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '404':
+        description: Данные не найдены
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '400':
+        description: Ошибка запроса
         content:
           application/json:
             schema: { $ref: '../components/common.yml#/ErrorResponse' }

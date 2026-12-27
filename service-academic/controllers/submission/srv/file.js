@@ -9,10 +9,12 @@ export default async ({ payload, context }) => {
   if (submission.userId !== userId && submission.assignment.course.teacherUserId !== userId) {
     throw new ForbiddenError('Нет доступа к файлу');
   }
+  const file = payload.fileIndex ? submission.attachments?.[payload.fileIndex - 1] : submission;
+  if (!file) throw new NotFoundError('Файл не найден');
   return {
     groupCode: submission.assignment.course.groupCode,
-    objectKey: submission.objectKey,
-    fileName: submission.fileName,
-    contentType: submission.contentType,
+    objectKey: file.objectKey,
+    fileName: file.fileName,
+    contentType: file.contentType,
   };
 };

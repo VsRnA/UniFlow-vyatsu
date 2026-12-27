@@ -1,14 +1,20 @@
-import { sequelize } from '#db';
+import db, { sequelize } from '#db';
 import { ConflictError, NotFoundError } from '#errors';
 import assertServiceUser from '#infrastructure/serviceUserContext.js';
-import { rAssignments, rAssignmentVariants, rVariantSelections } from '#repositories';
+import { rAssignments, rSubmissions, rAssignmentVariants, rVariantSelections } from '#repositories';
 
 export default async ({ payload, context }) => {
   const { userId } = assertServiceUser(context);
-  const assignment = await rAssignments.get(payload.assignmentId);
-  if (!assignment || assignment.state !== 'published') throw new NotFoundError('Задание не найдено');
+
   const selection = await sequelize.transaction(async (transaction) => {
     const options = { sequelizeOptions: { transaction, lock: transaction.LOCK.UPDATE } };
+    const assignment = await rAssignments.get(payload.assignmentId, {
+      sequelizeOptions: { transaction, lock: { level: transaction.LOCK.UPDATE, of: db.Assignment } },
+    });
+    if (!assignment || assignment.state !== 'published') throw new NotFoundError('Задание не найдено');
+    if (new Date() >= assignment.dueAt) throw new ConflictError('Срок сдачи задания истёк');
+    const attempts = await rSubmissions.list({ assignmentId: assignment.id, userId }, options);
+    if (attempts.length) throw new ConflictError('После сдачи нельзя сменить вариант');
     const variant = await rAssignmentVariants.get(payload.variantId, options);
     if (!variant || variant.assignmentId !== assignment.id) {
       throw new NotFoundError('Вариант задания не найден');
@@ -39,7 +45,7 @@ export default async ({ payload, context }) => {
   });
 
   return {
-    assignmentId: assignment.id,
+    assignmentId: payload.assignmentId,
     variantId: selection.variant.id,
     label: selection.variant.label,
     userId,

@@ -1,76 +1,254 @@
-import { useState } from 'react';
-import { Clock, Paperclip, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Artwork } from '../../../shared/ui/Artwork';
-import { academic, assignmentPath, dateTime, useData, type Api, type Assignment, type Grade, type Submission, type Variant } from '../model/learning';
+import {
+  getSubmissionFile, listAssignmentVariantsForMember, listMyAssignmentGrades,
+  listMyAssignmentSubmissions, selectAssignmentVariant, submitAssignment,
+} from '../../../shared/api/academic.generated';
+import { assignmentPath, useData, type Api, type Assignment, type Submission, type Variant } from '../model/learning';
 import { Appeal, type Thread } from './Portal';
 import './student-assignment.css';
 
-const labels: Record<string, string> = { submitted: 'На проверке', accepted: 'Принято', rejected: 'Отклонено', returned: 'На доработку', expired: 'Срок истёк', pending: 'Ожидает отправки' };
+function icon(name: string, size = 24) {
+  return <img alt="" width={size} height={size} src={`/design-system/assignment/${name}.svg`} />;
+}
+
+function date(value: string, long = false) {
+  const format = new Intl.DateTimeFormat('ru-RU', {
+    day: 'numeric', month: long ? 'long' : 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kirov',
+  });
+  const parts = Object.fromEntries(format.formatToParts(new Date(value)).map(part => [part.type, part.value]));
+  return `${parts.day} ${parts.month}, ${parts.hour}:${parts.minute}`;
+}
+
+function fileInfo(name: string, bytes: number) {
+  const size = bytes < 1048576 ? Math.ceil(bytes / 1024) + ' КБ'
+    : (bytes / 1048576).toLocaleString('ru', { maximumFractionDigits: 1 }) + ' МБ';
+  return name.split('.').pop()?.toUpperCase() + ' · ' + size;
+}
+
+function VariantName({ variant }: { variant: Variant }) {
+  const [name, description] = variant.label.split(' · ', 2);
+  return <>{name}{description && <small>{description}</small>}</>;
+}
+
+function places(count: number) {
+  if (!count) return 'Нет свободных мест';
+  const unit = new Intl.PluralRules('ru').select(count);
+  return count + (unit === 'one' ? ' свободное место' : unit === 'few' ? ' свободных места' : ' свободных мест');
+}
+
+function VariantPicker({ variants, api, assignmentId }: { variants: Variant[]; api: Api; assignmentId: number }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const current = variants.find(item => item.selectedByMe);
+  const [choice, choose] = useState<Variant | undefined>(current);
+  const open = () => dialog.current?.showModal();
+  return <>
+    {current ? <button className="work-box selected-variant" disabled={api.busy} onClick={open} aria-label={'Изменить вариант. ' + current.label}>
+      <strong><VariantName variant={current} /></strong>
+    </button> : <>
+    <p>Сначала выберите вариант задания.</p>
+    <h3>Вариант задания</h3>
+    <button className="work-option" onClick={open} disabled={api.busy}>
+      <span>Вариант не выбран<small>Выберите из доступных вариантов</small></span><i />
+    </button>
+    <button className="work-action" onClick={open} disabled={api.busy}>Выбрать вариант</button>
+    <small className="work-hint">После выбора можно прикрепить файлы.</small></>}
+    <dialog ref={dialog} aria-labelledby="variant-title" onClick={e => {
+      if (e.target === e.currentTarget) dialog.current?.close();
+    }}>
+      <div className="work-card">
+        <div className="work-line"><h2 id="variant-title">Выберите вариант</h2>
+          <button aria-label="Закрыть" onClick={() => dialog.current?.close()}>{icon('close')}</button>
+        </div>
+        <p>Выберите один из доступных вариантов задания.</p>
+        {variants.map(variant => {
+          const left = Math.max(0, variant.capacity - variant.selectedCount);
+          const checked = variant.id === choice?.id;
+          return <button className="work-option" key={variant.id} aria-pressed={checked}
+            disabled={(!left && !variant.selectedByMe) || api.busy} onClick={() => choose(variant)}>
+            <span><VariantName variant={variant} /><small>{places(left)}</small></span>
+            {checked ? icon('radio', 22) : <i />}
+          </button>;
+        })}
+        {api.error && <p role="alert">{api.error}</p>}
+        <button className="work-action" disabled={!choice || choice.id === current?.id || api.busy} onClick={() => choice && api.run(() =>
+          selectAssignmentVariant({ assignmentId, body: { variantId: choice.id } }, api.token))}>
+          {choice ? 'Подтвердить ' + choice.label.split(' · ')[0].toLocaleLowerCase('ru') : 'Подтвердить вариант'}
+        </button>
+      </div>
+    </dialog>
+  </>;
+}
+
+function SentFiles({ submission, api }: { submission: Submission; api: Api }) {
+  return <div className="work-files">
+    {[submission, ...submission.attachments].map((file, fileIndex) =>
+      <button className="work-file" key={fileIndex} disabled={api.busy} onClick={() => api.run(async () => {
+        const { url } = await getSubmissionFile({ submissionId: submission.id, fileIndex }, api.token);
+        if (url !== '/favt-lab-3.txt' && !/^https?:\/\//i.test(url)) throw Error('Некорректная ссылка');
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.target = '_blank';
+        anchor.rel = 'noopener noreferrer';
+        anchor.click();
+      }, '', false)}>
+        {icon('work-note')}<span>{file.fileName}<small>{fileInfo(file.fileName, file.fileSize)}</small></span>{icon('right', 20)}
+      </button>)}
+  </div>;
+}
 
 export function StudentAssignment({ api, task, portalBase }: { api: Api; task: Assignment; portalBase?: string }) {
   const path = assignmentPath(task.id);
-  const variants = useData(api, path, (signal) => api.get<Variant[]>(path + '/variants', signal));
-  const submissions = useData(api, path, (signal) => api.get<Submission[]>(path + '/submissions/me', signal));
-  const grades = useData(api, path, (signal) => api.get<Grade[]>(path + '/grades/me', signal));
+  const input = { assignmentId: task.id };
+  const variants = useData(api, path, signal => listAssignmentVariantsForMember(input, api.token, signal));
+  const submissions = useData(api, path, signal => listMyAssignmentSubmissions(input, api.token, signal));
+  const grades = useData(api, path, signal => listMyAssignmentGrades(input, api.token, signal));
   const threadsPath = portalBase && grades?.length ? portalBase + 'threads' : '';
-  const threads = useData(api, threadsPath, (signal) => api.get<Thread[]>(threadsPath, signal));
-  const [file, setFile] = useState<File>();
-  const [fileError, setFileError] = useState('');
-  const [resubmitting, setResubmitting] = useState(false);
-  const [variantOpen, setVariantOpen] = useState(false);
-  const [draftVariant, setDraftVariant] = useState<number>();
-  const [variantFailed, setVariantFailed] = useState(false);
-  const [link, setLink] = useState<{ id: number; url: string }>();
-  const latest = submissions?.reduce<Submission | undefined>((a, b) => !a || b.attemptNumber > a.attemptNumber ? b : a, undefined);
-  const expired = Date.parse(task.dueAt) <= Date.now();
-  const selected = variants?.find((item) => item.selectedByMe);
-  const canSubmit = submissions && (!submissions.length || task.allowResubmission) && !expired;
-  const artwork = /лаборатор/i.test(task.title) ? 'laboratory' : /эссе/i.test(task.title) ? 'essay' : 'practice';
+  const threads = useData(api, threadsPath, signal => api.get<Thread[]>(threadsPath, signal));
+  const [files, setFiles] = useState<File[]>([]);
+  const [error, setError] = useState('');
+  const [comment, setComment] = useState('');
+  const [editing, setEditing] = useState(false);
+  const [now, setNow] = useState(Date.now);
+  const latest = submissions?.[0];
+  const returned = latest?.state === 'returned';
+  const deadline = returned && latest.revisionDueAt ? latest.revisionDueAt : task.dueAt;
+  useEffect(() => {
+    if (Date.parse(deadline) <= now) return;
+    const timer = window.setTimeout(() => setNow(Date.now()), Math.min(2147483647, Math.max(0, Date.parse(deadline) - now)));
+    return () => clearTimeout(timer);
+  }, [deadline, now]);
+  const expired = Date.parse(deadline) <= now || task.state !== 'published';
+  const selected = variants?.find(item => item.selectedByMe);
+  const needsVariant = !!variants?.length && !selected && !latest && !expired;
+  const grade = grades?.find(item => !latest || Date.parse(item.createdAt) >= Date.parse(latest.submittedAt));
+  const graded = !returned && (grade || latest?.state === 'accepted');
+  const canEdit = !expired && !needsVariant && (!latest || task.allowResubmission);
+  const form = canEdit && (!latest ? !grade : editing);
+  const status = returned ? 'На доработку' : form && files.length ? 'Не отправлена' : form ? 'К сдаче'
+    : graded ? 'Проверено' : latest?.state === 'rejected' ? 'Отклонено' : latest ? 'На проверке' : expired ? 'Срок истёк' : 'К сдаче';
+  const details = task.details;
+  const feedback = latest?.feedback || grade?.comment;
+  const reviewed = returned ? latest.reviewedAt : grade?.createdAt || latest?.reviewedAt;
+  const artwork = task.assignmentType === 'lab' || /лаборатор/i.test(task.title) ? 'laboratory' : /эссе/i.test(task.title) ? 'essay' : 'practice';
 
-  function requestFile(id: number) {
-    return api.run(async () => {
-      const { url } = await api.get<{ url: string }>(academic + '/submissions/' + id + '/file');
-      if (url !== '/favt-lab-3.txt' && !/^https?:\/\//i.test(url)) throw Error('Некорректная ссылка');
-      setLink({ id, url });
-    }, '', false);
-  }
-
-  function chooseFile(next?: File) {
-    if (next && (!/\.(pdf|docx)$/i.test(next.name) || next.size > 10 * 1024 * 1024)) {
-      setFileError('Выберите PDF или DOCX размером до 10 МБ.');
-      setFile(undefined);
+  function attach(list: FileList | null) {
+    if (!list?.length || api.busy) return;
+    const next = [...files, ...list];
+    if (next.length > 5 || next.some(file => !file.size || !/\.(pdf|docx|sql)$/i.test(file.name))
+        || next.reduce((sum, file) => sum + file.size, 0) > 10485760) {
+      setError('Выберите до пяти непустых файлов PDF, DOCX или SQL общим размером до 10 МБ.');
       return;
     }
-    setFileError('');
-    setFile(next);
+    setError('');
+    setFiles(next);
   }
 
+  const revision = canEdit && latest && !editing && <>
+    {returned && <strong className="work-warning">Повторная сдача до {date(deadline)}</strong>}
+    <button className={returned ? 'work-action' : 'work-action secondary'} disabled={api.busy}
+      onClick={() => setEditing(true)}>{returned ? 'Доработать работу' : 'Отправить новую версию'}</button>
+  </>;
+  const variant = selected && <div className="work-box"><strong><VariantName variant={selected} /></strong></div>;
+  const review = feedback && <div className="work-box">
+    <strong>Комментарий преподавателя</strong><div>{feedback}</div>
+    <small>{[details?.teacher, reviewed && date(reviewed)].filter(Boolean).join(' · ')}</small>
+  </div>;
+  const [intro, ...steps] = task.instructions.split(/\n\n+/);
+
   return <div className="student-assignment">
-    <section className="student-assignment__overview">
-      <div className="student-assignment__title"><div>{task.courseName && <p className="student-assignment__course">{task.courseName}</p>}<h2>{task.title}</h2></div><span className="student-assignment__art"><Artwork name={artwork} /></span></div>
-      <div className="student-assignment__meta"><Clock size={20} /><span>Срок сдачи</span><strong>{dateTime(task.dueAt)}</strong></div>
+    <section className="work-card work-overview">
+      <div className="work-line"><div className="work-title">
+        {task.courseName && <strong>{task.courseName}</strong>}<h2>{task.title}</h2>
+        {details?.topic && <p>{details.topic}</p>}
+      </div><span className="work-art"><Artwork name={artwork} /></span></div>
+      <div className="work-meta">
+        <div>{icon('clock', 20)}<p>Срок сдачи</p><strong>{date(task.dueAt)}</strong></div>
+        {details?.maximum != null && <div>{icon('award', 20)}<p>Максимальный балл</p><strong>{details.maximum} баллов</strong></div>}
+        {details?.teacher && <div>{icon('profile', 20)}<p>Преподаватель</p><strong>{details.teacher}</strong></div>}
+      </div>
     </section>
-    <div className={`student-assignment__columns${file || latest ? ' is-ready' : ''}`}><div className="student-assignment__main">
-      <section className="student-assignment__card"><h2>Описание задания</h2><p className="student-assignment__instructions">{task.instructions || 'Описание отсутствует.'}</p></section>
-      {variants && variants.length > 0 && <section className="student-assignment__card"><h2>Вариант задания</h2><p>{selected ? `Выбран: ${selected.label}` : 'Выберите вариант задания.'}</p><button className="student-assignment__secondary" onClick={() => { setDraftVariant(selected?.id); setVariantFailed(false); setVariantOpen(true); }} disabled={api.busy}>{selected ? 'Посмотреть варианты' : 'Выбрать вариант'}</button></section>}
-    </div><div className="student-assignment__side">
-      <section className="student-assignment__card"><div className="student-assignment__heading"><h2>Моя работа</h2><span>{file ? 'Не отправлена' : latest ? labels[latest.state] || latest.state : expired ? 'Срок истёк' : 'К сдаче'}</span></div>
-        {!submissions ? <p>{api.error ? 'Не удалось загрузить сдачи.' : 'Загрузка…'}</p> : <>
-          {latest && <><p>Отправлено {dateTime(latest.submittedAt)}</p>{latest.state === 'submitted' && <p className="student-assignment__sent">Работа отправлена. Ожидайте результата проверки.</p>}{selected && <p>Вариант: {selected.label}</p>}<div className="student-assignment__submission"><strong>{latest.fileName}</strong><small>Попытка {latest.attemptNumber}</small>{link?.id === latest.id ? <a href={link.url} target="_blank" rel="noreferrer">Скачать файл</a> : <button className="student-assignment__link" disabled={api.busy} onClick={() => requestFile(latest.id)}>Получить ссылку на файл</button>}</div></>}
-          {latest && canSubmit && !resubmitting && <button className="student-assignment__secondary" onClick={() => setResubmitting(true)}>Отправить новую версию</button>}
-          {canSubmit && (!latest || resubmitting) && <form onSubmit={async (event) => { event.preventDefault(); if (!file) return; const data = new FormData(); data.append('file', file); if (await api.save(path + '/submissions', data)) { setFile(undefined); setResubmitting(false); } }}>
-            <p>{file ? 'Файл прикреплён, но работа ещё не отправлена.' : latest ? 'Прикрепите работу для повторной сдачи.' : 'Прикрепите выполненную работу.'}</p>
-            {file ? <div className="student-assignment__file"><Paperclip size={20} /><span>{file.name}<small>{file.size < 1024 * 1024 ? `${Math.max(1, Math.ceil(file.size / 1024))} КБ` : `${(file.size / 1024 / 1024).toFixed(2)} МБ`}</small></span><button type="button" aria-label="Удалить файл" onClick={() => chooseFile()}><Trash2 size={18} /></button></div> : <label className="student-assignment__upload"><Paperclip size={24} /><strong>Прикрепить файл</strong><small>PDF или DOCX · до 10 МБ</small><input type="file" accept=".pdf,.docx" onChange={(event) => { chooseFile(event.target.files?.[0]); event.target.value = ''; }} /></label>}
-            {fileError && <p role="alert" className="student-assignment__error">{fileError}</p>}
-            <button className="student-assignment__submit" disabled={!file || api.busy}>{api.busy ? 'Отправка…' : 'Сдать работу'}</button>
-            {latest && <button className="student-assignment__link" type="button" disabled={api.busy} onClick={() => { chooseFile(); setResubmitting(false); }}>Отменить повторную сдачу</button>}
-          </form>}
-          {expired && !latest && <p>Срок сдачи истёк.</p>}
-        </>}
-      </section>
-      {submissions && submissions.length > 1 && <section className="student-assignment__card"><h2>История сдач</h2>{submissions.filter((item) => item.id !== latest?.id).map((item) => <div className="student-assignment__submission" key={item.id}><strong>{item.fileName}</strong><small>Попытка {item.attemptNumber} · {dateTime(item.submittedAt)} · {labels[item.state] || item.state}</small>{link?.id === item.id ? <a href={link.url} target="_blank" rel="noreferrer">Скачать файл</a> : <button className="student-assignment__link" disabled={api.busy} onClick={() => requestFile(item.id)}>Получить ссылку на файл</button>}</div>)}</section>}
-      {grades?.map((grade) => <section className="student-assignment__card" key={grade.id}><h2>Оценка</h2><p><strong>{grade.score ?? (grade.outcome === 'passed' ? 'Зачёт' : grade.outcome === 'failed' ? 'Незачёт' : 'Результат не указан')}</strong></p>{grade.comment && <p>{grade.comment}</p>}{portalBase && threads && <Appeal thread={threads.find((thread) => thread.gradeId === grade.id)} api={api} base={portalBase} assignmentId={task.id} gradeId={grade.id} />}</section>)}
-    </div></div>
-    {variantOpen && <div className="student-assignment__overlay" onClick={() => setVariantOpen(false)}><div className="student-assignment__dialog" role="dialog" aria-modal="true" aria-labelledby="variant-title" onKeyDown={(event) => { if (event.key === 'Escape') setVariantOpen(false); }} onClick={(event) => event.stopPropagation()}><div className="student-assignment__heading"><h2 id="variant-title">Выберите вариант</h2><button autoFocus aria-label="Закрыть" onClick={() => setVariantOpen(false)}>×</button></div><p>Выберите один из доступных вариантов задания.</p>{variantFailed && api.error && <p role="alert" className="student-assignment__error">{api.error}</p>}{variants?.map((variant) => <label className={`student-assignment__variant${draftVariant === variant.id ? ' is-selected' : ''}`} key={variant.id}><span>{variant.label}<small>{variant.capacity - variant.selectedCount} свободных мест</small></span><input type="radio" name="variant" checked={draftVariant === variant.id} disabled={api.busy || (!variant.selectedByMe && variant.selectedCount >= variant.capacity)} onChange={() => setDraftVariant(variant.id)} /></label>)}<button className="student-assignment__submit" disabled={api.busy || !draftVariant || draftVariant === selected?.id} onClick={async () => { if (await api.save(path + '/variant-selection', { variantId: draftVariant }, 'POST', 'Вариант выбран')) setVariantOpen(false); else setVariantFailed(true); }}>Подтвердить вариант</button></div></div>}
+    <div className={'work-columns' + (variants?.length || latest || expired || files.length ? ' priority' : '')}>
+      <div className="work-stack">
+        <section className="work-card compact">
+          <h2>Описание задания</h2><div>{intro || 'Описание отсутствует.'}</div>
+          {steps.map((step, index) => <div key={index}>{step}</div>)}
+          {details?.criteria && <><h3>Критерии оценивания</h3><p>{details.criteria}</p></>}
+        </section>
+        {!!details?.materials?.length && <section className="work-card work-materials">
+          <h2>Материалы к заданию</h2>
+          {details.materials.map(item => <a key={item.url} className="work-file" href={item.url} download>
+            <i>{icon('work-note')}</i><span>{item.title}<small>{fileInfo(item.url, item.size)}</small></span><b>→</b>
+          </a>)}
+        </section>}
+      </div>
+      <div className="work-stack">
+        <section className={'work-card' + (files.length || editing ? ' compact' : '')}>
+          <div className="work-line"><h2>Моя работа</h2><small className="work-status" data-status={status}>{status}</small></div>
+          {!submissions || !variants || !grades ? <p>{api.error || 'Загрузка…'}</p> : needsVariant ?
+            <VariantPicker variants={variants} api={api} assignmentId={task.id} /> :
+            expired && !latest && !grade ? <>
+              <p role="alert">Срок сдачи закончился {date(task.dueAt).replace(', ', ' в ')}. Работа не отправлена.</p>
+              <div className="work-box"><strong>Приём работ закрыт</strong><p>Если преподаватель разрешит позднюю сдачу, здесь появится форма отправки.</p></div>
+            </> : form ? <>
+              {latest ? <>{review}<div className="work-box">
+                <strong>Предыдущая версия · {date(latest.submittedAt)}</strong>
+                <small>{[latest, ...latest.attachments].map(item => item.fileName).join(' · ')}</small>
+                <small className="work-warning">Повторная сдача до {date(deadline)}</small>
+                {selected && <small>{selected.label}</small>}
+              </div></> : <>
+                <p>{files.length ? 'Файлы прикреплены, но работа ещё не отправлена.' : (selected ? 'Вариант выбран. ' : '') + 'Прикрепите выполненную работу.'}</p>
+                {selected && variants && <VariantPicker variants={variants} api={api} assignmentId={task.id} />}
+              </>}
+              <form onSubmit={event => {
+                event.preventDefault();
+                if (files.length && !error) void api.run(() => submitAssignment({ ...input, body: { file: files, comment } }, api.token));
+              }} onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); attach(event.dataTransfer.files); }}>
+                {files.map((file, index) => <div className="work-file work-draft" key={index}>
+                  {icon('work-note')}<span>{file.name}<small>{fileInfo(file.name, file.size)}</small></span>
+                  <button type="button" disabled={api.busy} aria-label={'Удалить ' + file.name}
+                    onClick={() => { setFiles(files.filter((_, i) => i !== index)); setError(''); }}>{icon('close', 20)}</button>
+                </div>)}
+                <label className={files.length ? 'work-add' : 'work-upload'}>
+                  {files.length ? 'Добавить файл' : <>{icon('clip', 28)}Прикрепить файлы
+                    <small className="work-desktop">Выберите файлы или перетащите их сюда</small>
+                    <small className="work-mobile">Выберите файлы для отправки преподавателю</small></>}
+                  <input type="file" multiple accept=".pdf,.docx,.sql" disabled={api.busy}
+                    onChange={event => { attach(event.target.files); event.target.value = ''; }} />
+                </label>
+                {error && <p role="alert">{error}</p>}
+                <label className="work-comment">Комментарий<textarea maxLength={2000} disabled={api.busy}
+                  placeholder="Комментарий преподавателю (необязательно)" value={comment} onChange={event => setComment(event.target.value)} /></label>
+                <button className="work-action" disabled={!files.length || !!error || api.busy}>{api.busy ? 'Отправка…' : latest ? 'Отправить новую версию' : 'Сдать работу'}</button>
+                {latest && <button type="button" disabled={api.busy} onClick={() => {
+                  setFiles([]); setEditing(false); setComment(''); setError('');
+                }}>Отменить повторную сдачу</button>}
+              </form>
+            </> : <>
+              {returned ? <p>Преподаватель вернул работу</p> : graded ? <>
+                {reviewed && <p>Проверено {date(reviewed, true)}</p>}
+                {grade && <div className="work-box work-success"><strong>Результат проверки</strong>
+                  <div className="work-score">{grade.score ?? (grade.outcome === 'passed' ? 'Зачёт' : 'Незачёт')}
+                    {grade.score != null && details?.maximum != null && <p>/ {details.maximum} баллов</p>}</div>
+                </div>}
+              </> : latest && <><p>Отправлено {date(latest.submittedAt, true)}</p>
+                {latest.state === 'submitted' && <div className="work-box work-success"><strong>Работа успешно отправлена</strong><small>Ожидайте результата проверки.</small></div>}
+              </>}
+              {review}{returned && revision}{variant}
+              {latest && <><h3>Отправленные файлы</h3><SentFiles submission={latest} api={api} />
+                {latest.comment && <><strong>Комментарий</strong><p>{latest.comment}</p></>}</>}
+              {!returned && revision}
+            </>}
+        </section>
+        {submissions && submissions.length > 1 && <section className="work-card"><h2>История сдач</h2>
+          {submissions.slice(1).map(item => <details key={item.id}><summary>Попытка {item.attemptNumber} · {date(item.submittedAt)}</summary>
+            <SentFiles submission={item} api={api} /><p>{item.comment}</p>{item.feedback}</details>)}
+        </section>}
+        {grades?.map(item => <section className="work-card" key={item.id}>
+          {item !== grade && <><h3>Оценка · {date(item.createdAt)}</h3><strong>{item.score ?? (item.outcome === 'passed' ? 'Зачёт' : 'Незачёт')}</strong><p>{item.comment}</p></>}
+          {portalBase && threads && <Appeal thread={threads.find(thread => thread.gradeId === item.id)} api={api} base={portalBase} assignmentId={task.id} gradeId={item.id} />}
+        </section>)}
+      </div>
+    </div>
   </div>;
 }

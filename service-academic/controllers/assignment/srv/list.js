@@ -17,6 +17,7 @@ export default async (query) => {
     ...progress.get(assignment.id),
     courseId: assignment.courseId,
     title: assignment.title,
+    details: assignment.details,
     instructions: assignment.instructions,
     assignmentType: assignment.assignmentType,
     dueAt: assignment.dueAt,
@@ -35,10 +36,17 @@ async function personalProgress(assignments, context) {
     rGradeRecords.list(filter),
   ]);
   // Both lists are newest first. Attempts and grades have independent histories.
-  for (const { assignmentId, state } of attempts) {
-    if (!progress.has(assignmentId)) progress.set(assignmentId, { mySubmissionState: state });
+  const lastAttempt = new Map();
+  for (const { assignmentId, state, revisionDueAt, submittedAt } of attempts) {
+    if (progress.has(assignmentId)) continue;
+    lastAttempt.set(assignmentId, submittedAt);
+    progress.set(assignmentId, {
+      mySubmissionState: state,
+      ...(state === 'returned' && revisionDueAt && { myRevisionDueAt: revisionDueAt }),
+    });
   }
-  for (const { assignmentId, score, outcome } of grades) {
+  for (const { assignmentId, score, outcome, createdAt } of grades) {
+    if (createdAt < lastAttempt.get(assignmentId)) continue;
     const item = progress.get(assignmentId) || {};
     if (item.myScore !== undefined || item.myOutcome !== undefined) continue;
     if (score !== null) item.myScore = Number(score);

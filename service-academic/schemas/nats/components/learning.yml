@@ -106,6 +106,24 @@ Assignment:
     dueAt: { type: string, format: date-time }
     state: { type: string, enum: [draft, published, closed] }
     allowResubmission: { type: boolean }
+    details:
+      type: object
+      nullable: true
+      properties:
+        topic: { type: string }
+        teacher: { type: string }
+        maximum: { type: number }
+        criteria: { type: string }
+        materials:
+          type: array
+          items:
+            type: object
+            required: [title, url, size]
+            properties:
+              title: { type: string }
+              url: { type: string, pattern: '^/assignments/[a-zA-Z0-9._-]+$' }
+              size: { type: integer, minimum: 1 }
+    myRevisionDueAt: { type: string, format: date-time }
     mySubmissionState:
       description: Последняя попытка текущего пользователя в списке заданий
       type: string
@@ -202,8 +220,21 @@ SubmitAssignment:
     assignmentId: { type: integer, minimum: 1 }
     objectKey: { type: string, minLength: 1, maxLength: 512 }
     fileName: { type: string, minLength: 1, maxLength: 255 }
-    contentType: { type: string, enum: [application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document] }
+    contentType: { type: string, enum: [text/plain, application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document] }
     fileSize: { type: integer, minimum: 1, maximum: 10485760 }
+    comment: { type: string, maxLength: 2000 }
+    attachments:
+      type: array
+      maxItems: 4
+      items:
+        type: object
+        additionalProperties: false
+        required: [objectKey, fileName, contentType, fileSize]
+        properties:
+          objectKey: { type: string, minLength: 1, maxLength: 512 }
+          fileName: { type: string, minLength: 1, maxLength: 255 }
+          fileSize: { type: integer, minimum: 1, maximum: 10485760 }
+          contentType: { type: string, enum: [text/plain, application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document] }
     expiresAt: { type: string, format: date-time, nullable: true }
 
 SubmissionQuery:
@@ -221,6 +252,8 @@ ReviewSubmission:
   properties:
     submissionId: { type: integer, minimum: 1 }
     state: { type: string, enum: [returned, accepted, rejected] }
+    feedback: { type: string, maxLength: 2000 }
+    revisionDueAt: { type: string, format: date-time }
 
 SubmissionFileQuery:
   type: object
@@ -228,6 +261,7 @@ SubmissionFileQuery:
   required: [submissionId]
   properties:
     submissionId: { type: integer, minimum: 1 }
+    fileIndex: { type: integer, minimum: 0, maximum: 4 }
 
 OpenAttendance:
   type: object
@@ -305,3 +339,31 @@ AttendanceHistoryItem:
     state: { type: string, enum: [open, closed] }
     closesAt: { type: string, format: date-time }
     mark: { type: string, nullable: true, enum: [claimed, present, absent, null] }
+
+Submission:
+  type: object
+  required: [id, assignmentId, userId, attemptNumber, attachments, fileName, contentType, fileSize, state, submittedAt]
+  properties:
+    id: { type: integer }
+    assignmentId: { type: integer }
+    userId: { type: integer }
+    attemptNumber: { type: integer }
+    comment: { type: string, nullable: true }
+    feedback: { type: string, nullable: true }
+    reviewedAt: { type: string, format: date-time, nullable: true }
+    revisionDueAt: { type: string, format: date-time, nullable: true }
+    attachments:
+      type: array
+      maxItems: 4
+      items:
+        type: object
+        required: [fileName, fileSize, contentType]
+        properties:
+          fileName: { type: string }
+          fileSize: { type: integer }
+          contentType: { type: string }
+    fileName: { type: string }
+    contentType: { type: string, enum: [text/plain, application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document] }
+    fileSize: { type: integer }
+    state: { type: string, enum: [pending, submitted, returned, accepted, rejected, expired] }
+    submittedAt: { type: string, format: date-time }

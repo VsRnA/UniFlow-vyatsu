@@ -1,3 +1,4 @@
+import serialize from './serialize.js';
 import { ForbiddenError, NotFoundError } from '#errors';
 import assertServiceUser from '#infrastructure/serviceUserContext.js';
 import { rAssignments, rSubmissions } from '#repositories';
@@ -12,15 +13,5 @@ export default async ({ payload, context }) => {
     assignmentId: assignment.id,
     ...(payload.forTeacher ? {} : { userId }),
   });
-  return submissions.map((submission) => ({
-    id: submission.id,
-    assignmentId: submission.assignmentId,
-    userId: submission.userId,
-    attemptNumber: submission.attemptNumber,
-    fileName: submission.fileName,
-    contentType: submission.contentType,
-    fileSize: Number(submission.fileSize),
-    state: submission.state,
-    submittedAt: submission.submittedAt,
-  }));
+  return submissions.map(serialize);
 };

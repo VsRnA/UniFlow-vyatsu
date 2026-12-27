@@ -13,6 +13,7 @@ export default async ({ id, context }) => {
     courseId: assignment.courseId,
     groupCode: assignment.course.groupCode,
     title: assignment.title,
+    details: assignment.details,
     instructions: assignment.instructions,
     assignmentType: assignment.assignmentType,
     dueAt: assignment.dueAt,

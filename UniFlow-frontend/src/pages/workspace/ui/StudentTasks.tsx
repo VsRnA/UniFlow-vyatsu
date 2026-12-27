@@ -20,7 +20,7 @@ export function TaskRows({ items, open, compact = false }: Props & { compact?: b
   if (!items.length) return <p>Заданий пока нет</p>;
   const today = universityTime(new Date()).day;
   return <div>{items.map((task) => {
-    const due = new Date(task.dueAt);
+    const due = new Date(task.myRevisionDueAt ?? task.dueAt);
     const { day, time } = universityTime(due);
     const artwork = /лаборатор/i.test(task.title) ? 'laboratory' : /эссе/i.test(task.title) ? 'essay' : 'practice';
     return (
@@ -46,7 +46,7 @@ type Group = typeof groups[number];
 function assignmentGroup(task: Assignment): Group {
   if (task.myScore !== undefined || task.myOutcome || task.mySubmissionState === 'accepted') return 'Завершённые';
   if (task.mySubmissionState === 'submitted') return 'На проверке';
-  if (task.mySubmissionState === 'expired' || Date.parse(task.dueAt) <= Date.now()) return 'Просроченные';
+  if (task.mySubmissionState === 'expired' || Date.parse(task.myRevisionDueAt ?? task.dueAt) <= Date.now()) return 'Просроченные';
   return 'К выполнению';
 }
 

@@ -7,6 +7,7 @@ COPY service-university/package*.json ./
 RUN npm install --omit=dev
 COPY service-university/ ./
 COPY service-academic/services/scheduleEntryKey.js ./services/scheduleEntryKey.js
+COPY service-academic/services/databaseLab.js ./services/databaseLab.js
 WORKDIR /app
 COPY UniFlow-backend/ ./
 COPY service-integration/schemas/ /service-integration/schemas/

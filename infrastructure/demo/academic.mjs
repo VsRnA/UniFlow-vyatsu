@@ -1,3 +1,4 @@
+import databaseLab from './services/databaseLab.js';
 import pg from 'pg';
 import { readFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
@@ -43,6 +44,7 @@ try {
     await db.query('ROLLBACK');
   } else {
     if (!upgrade) await seed();
+    await db.query(databaseLab);
     if (groups) await seedTeachers();
     await db.query('COMMIT');
     console.log(JSON.stringify(portal));

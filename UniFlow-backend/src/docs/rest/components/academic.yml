@@ -111,6 +111,24 @@ Assignment:
     dueAt: { type: string, format: date-time }
     state: { type: string, enum: [draft, published, closed] }
     allowResubmission: { type: boolean }
+    details:
+      type: object
+      nullable: true
+      properties:
+        topic: { type: string }
+        teacher: { type: string }
+        maximum: { type: number }
+        criteria: { type: string }
+        materials:
+          type: array
+          items:
+            type: object
+            required: [title, url, size]
+            properties:
+              title: { type: string }
+              url: { type: string, pattern: '^/assignments/[a-zA-Z0-9._-]+$' }
+              size: { type: integer, minimum: 1 }
+    myRevisionDueAt: { type: string, format: date-time }
     mySubmissionState:
       description: Последняя попытка текущего пользователя в списке заданий
       type: string
@@ -171,14 +189,28 @@ GradeRecord:
 
 Submission:
   type: object
-  required: [id, assignmentId, userId, attemptNumber, fileName, contentType, fileSize, state, submittedAt]
+  required: [id, assignmentId, userId, attemptNumber, attachments, fileName, contentType, fileSize, state, submittedAt]
   properties:
     id: { type: integer }
     assignmentId: { type: integer }
     userId: { type: integer }
     attemptNumber: { type: integer }
+    comment: { type: string, nullable: true }
+    feedback: { type: string, nullable: true }
+    reviewedAt: { type: string, format: date-time, nullable: true }
+    revisionDueAt: { type: string, format: date-time, nullable: true }
+    attachments:
+      type: array
+      maxItems: 4
+      items:
+        type: object
+        required: [fileName, fileSize, contentType]
+        properties:
+          fileName: { type: string }
+          fileSize: { type: integer }
+          contentType: { type: string }
     fileName: { type: string }
-    contentType: { type: string, enum: [application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document] }
+    contentType: { type: string, enum: [text/plain, application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document] }
     fileSize: { type: integer }
     state: { type: string, enum: [pending, submitted, returned, accepted, rejected, expired] }
     submittedAt: { type: string, format: date-time }
@@ -189,6 +221,11 @@ ReviewSubmission:
   required: [state]
   properties:
     state: { type: string, enum: [returned, accepted, rejected] }
+    feedback: { type: string, maxLength: 2000 }
+    revisionDueAt:
+      type: string
+      format: date-time
+      description: Будущий срок только для returned при разрешённой повторной сдаче
 
 OpenAttendance:
   type: object

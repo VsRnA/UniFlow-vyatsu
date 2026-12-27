@@ -3,6 +3,7 @@ export default ({ defineModel, defineAssociations, DataTypes }) => {
     id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
     courseId: { type: DataTypes.INTEGER, allowNull: false, field: 'course_id' },
     title: { type: DataTypes.STRING(255), allowNull: false },
+    details: DataTypes.JSONB,
     instructions: { type: DataTypes.TEXT, allowNull: false },
     assignmentType: {
       type: DataTypes.ENUM('lab', 'test', 'other'),

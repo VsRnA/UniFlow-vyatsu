@@ -288,7 +288,7 @@ submissions.submit:
       OK:
         content:
           application/json:
-            schema: { type: object, required: [data], properties: { data: { type: object } } }
+            schema: { type: object, required: [data], properties: { data: { $ref: '../components/learning.yml#/Submission' } } }
       ERROR:
         content:
           application/json:
@@ -306,7 +306,7 @@ submissions.list:
       OK:
         content:
           application/json:
-            schema: { type: object, required: [data], properties: { data: { type: array, items: { type: object } } } }
+            schema: { type: object, required: [data], properties: { data: { type: array, items: { $ref: '../components/learning.yml#/Submission' } } } }
       ERROR:
         content:
           application/json:
@@ -324,7 +324,7 @@ submissions.review:
       OK:
         content:
           application/json:
-            schema: { type: object, required: [data], properties: { data: { type: object } } }
+            schema: { type: object, required: [data], properties: { data: { $ref: '../components/learning.yml#/Submission' } } }
       ERROR:
         content:
           application/json:

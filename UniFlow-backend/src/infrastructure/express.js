@@ -160,7 +160,7 @@ function buildMiddlewares(route, openapiRoute, auth) {
   }
 
   if (route.upload) {
-    middlewares.push(handleFileUpload);
+    middlewares.push((req, res, next) => handleFileUpload(req, res, next, route.multipleFiles));
   }
 
   if (route.rawUpload) {
@@ -329,6 +329,7 @@ function buildRequest(req, route) {
 
   if (route.streamUpload) request.stream = req;
 
+  if (route.multipleFiles) request.files = req.files;
   if (req.file && route.upload) {
     request.file = {
       originalname: req.file.originalname,
@@ -376,8 +377,12 @@ function getHttpStatusCode(errorCode) {
     || (errorCode.startsWith('ERR_CLIENT') ? 400 : 500);
 }
 
-function handleFileUpload(req, res, next) {
-  upload.single('file')(req, res, (err) => {
+function handleFileUpload(req, res, next, multiple) {
+  const parse = multiple ? multer({
+    defParamCharset: 'utf8',
+    limits: { fileSize: 10485760, files: 5, fields: 1, fieldSize: 8000 },
+  }).array('file', 5) : upload.single('file');
+  parse(req, res, (err) => {
     if (err) {
       if (err.code === 'LIMIT_FILE_SIZE') {
         return res.status(413).json({
@@ -386,6 +391,9 @@ function handleFileUpload(req, res, next) {
             message: 'Максимальный размер файла — 10 МБ',
           },
         });
+      }
+      if (multiple && err instanceof multer.MulterError) {
+        return res.status(400).json({ error: { code: 'ERR_VALIDATION', message: 'Проверьте файлы и комментарий' } });
       }
       const { error, statusCode } = Gateway.errorHandler(err);
       return res.status(statusCode).json({

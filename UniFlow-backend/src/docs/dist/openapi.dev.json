@@ -3551,6 +3551,55 @@
                           "publishedAt": {
                             "type": "string",
                             "format": "date-time"
+                          },
+                          "card": {
+                            "type": "object",
+                            "required": [
+                              "cover",
+                              "date",
+                              "publisher",
+                              "heading",
+                              "sections"
+                            ],
+                            "properties": {
+                              "cover": {
+                                "type": "string",
+                                "enum": [
+                                  "seminar",
+                                  "library"
+                                ]
+                              },
+                              "date": {
+                                "type": "string"
+                              },
+                              "publisher": {
+                                "type": "string"
+                              },
+                              "heading": {
+                                "type": "string"
+                              },
+                              "eventDescription": {
+                                "type": "string"
+                              },
+                              "sections": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "required": [
+                                    "heading",
+                                    "text"
+                                  ],
+                                  "properties": {
+                                    "heading": {
+                                      "type": "string"
+                                    },
+                                    "text": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -3680,6 +3729,55 @@
                         "publishedAt": {
                           "type": "string",
                           "format": "date-time"
+                        },
+                        "card": {
+                          "type": "object",
+                          "required": [
+                            "cover",
+                            "date",
+                            "publisher",
+                            "heading",
+                            "sections"
+                          ],
+                          "properties": {
+                            "cover": {
+                              "type": "string",
+                              "enum": [
+                                "seminar",
+                                "library"
+                              ]
+                            },
+                            "date": {
+                              "type": "string"
+                            },
+                            "publisher": {
+                              "type": "string"
+                            },
+                            "heading": {
+                              "type": "string"
+                            },
+                            "eventDescription": {
+                              "type": "string"
+                            },
+                            "sections": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "heading",
+                                  "text"
+                                ],
+                                "properties": {
+                                  "heading": {
+                                    "type": "string"
+                                  },
+                                  "text": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            }
+                          }
                         }
                       }
                     }
@@ -5090,6 +5188,52 @@
                           "allowResubmission": {
                             "type": "boolean"
                           },
+                          "details": {
+                            "type": "object",
+                            "nullable": true,
+                            "properties": {
+                              "topic": {
+                                "type": "string"
+                              },
+                              "teacher": {
+                                "type": "string"
+                              },
+                              "maximum": {
+                                "type": "number"
+                              },
+                              "criteria": {
+                                "type": "string"
+                              },
+                              "materials": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "required": [
+                                    "title",
+                                    "url",
+                                    "size"
+                                  ],
+                                  "properties": {
+                                    "title": {
+                                      "type": "string"
+                                    },
+                                    "url": {
+                                      "type": "string",
+                                      "pattern": "^/assignments/[a-zA-Z0-9._-]+$"
+                                    },
+                                    "size": {
+                                      "type": "integer",
+                                      "minimum": 1
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "myRevisionDueAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
                           "mySubmissionState": {
                             "description": "Последняя попытка текущего пользователя в списке заданий",
                             "type": "string",
@@ -5321,6 +5465,52 @@
                         "allowResubmission": {
                           "type": "boolean"
                         },
+                        "details": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "topic": {
+                              "type": "string"
+                            },
+                            "teacher": {
+                              "type": "string"
+                            },
+                            "maximum": {
+                              "type": "number"
+                            },
+                            "criteria": {
+                              "type": "string"
+                            },
+                            "materials": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "title",
+                                  "url",
+                                  "size"
+                                ],
+                                "properties": {
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "pattern": "^/assignments/[a-zA-Z0-9._-]+$"
+                                  },
+                                  "size": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "myRevisionDueAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
                         "mySubmissionState": {
                           "description": "Последняя попытка текущего пользователя в списке заданий",
                           "type": "string",
@@ -5509,6 +5699,52 @@
                         },
                         "allowResubmission": {
                           "type": "boolean"
+                        },
+                        "details": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "topic": {
+                              "type": "string"
+                            },
+                            "teacher": {
+                              "type": "string"
+                            },
+                            "maximum": {
+                              "type": "number"
+                            },
+                            "criteria": {
+                              "type": "string"
+                            },
+                            "materials": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "title",
+                                  "url",
+                                  "size"
+                                ],
+                                "properties": {
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "pattern": "^/assignments/[a-zA-Z0-9._-]+$"
+                                  },
+                                  "size": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "myRevisionDueAt": {
+                          "type": "string",
+                          "format": "date-time"
                         },
                         "mySubmissionState": {
                           "description": "Последняя попытка текущего пользователя в списке заданий",
@@ -6008,6 +6244,43 @@
               }
             }
           },
+          "400": {
+            "description": "Ошибка запроса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "401": {
             "description": "Требуется авторизация",
             "content": {
@@ -6082,8 +6355,45 @@
               }
             }
           },
+          "404": {
+            "description": "Данные не найдены",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "409": {
-            "description": "Вариант заполнен",
+            "description": "Вариант заполнен, истёк срок или работа уже сдана",
             "content": {
               "application/json": {
                 "schema": {
@@ -6380,7 +6690,7 @@
             }
           },
           "400": {
-            "description": "Неверный формат результата",
+            "description": "Неверный формат результата или превышен максимальный балл задания",
             "content": {
               "application/json": {
                 "schema": {
@@ -6641,7 +6951,7 @@
       ],
       "post": {
         "operationId": "submitAssignment",
-        "summary": "Сдать файл PDF или DOCX",
+        "summary": "Сдать до пяти файлов PDF, DOCX или SQL общим размером до 10 МБ",
         "requestBody": {
           "required": true,
           "content": {
@@ -6653,8 +6963,17 @@
                 ],
                 "properties": {
                   "file": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  },
+                  "comment": {
                     "type": "string",
-                    "format": "binary"
+                    "maxLength": 2000
                   }
                 }
               }
@@ -6684,6 +7003,7 @@
                         "assignmentId",
                         "userId",
                         "attemptNumber",
+                        "attachments",
                         "fileName",
                         "contentType",
                         "fileSize",
@@ -6703,12 +7023,54 @@
                         "attemptNumber": {
                           "type": "integer"
                         },
+                        "comment": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "feedback": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "reviewedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "revisionDueAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "attachments": {
+                          "type": "array",
+                          "maxItems": 4,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "fileName",
+                              "fileSize",
+                              "contentType"
+                            ],
+                            "properties": {
+                              "fileName": {
+                                "type": "string"
+                              },
+                              "fileSize": {
+                                "type": "integer"
+                              },
+                              "contentType": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
                         "fileName": {
                           "type": "string"
                         },
                         "contentType": {
                           "type": "string",
                           "enum": [
+                            "text/plain",
                             "application/pdf",
                             "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                           ]
@@ -6775,8 +7137,119 @@
               }
             }
           },
+          "401": {
+            "description": "Требуется авторизация",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "403": {
             "description": "Требуется подтверждённое членство в группе",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Данные не найдены",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Срок истёк, вариант недоступен или сдача запрещена",
             "content": {
               "application/json": {
                 "schema": {
@@ -6879,6 +7352,7 @@
                           "assignmentId",
                           "userId",
                           "attemptNumber",
+                          "attachments",
                           "fileName",
                           "contentType",
                           "fileSize",
@@ -6898,12 +7372,54 @@
                           "attemptNumber": {
                             "type": "integer"
                           },
+                          "comment": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "feedback": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "reviewedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "revisionDueAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "attachments": {
+                            "type": "array",
+                            "maxItems": 4,
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "fileName",
+                                "fileSize",
+                                "contentType"
+                              ],
+                              "properties": {
+                                "fileName": {
+                                  "type": "string"
+                                },
+                                "fileSize": {
+                                  "type": "integer"
+                                },
+                                "contentType": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          },
                           "fileName": {
                             "type": "string"
                           },
                           "contentType": {
                             "type": "string",
                             "enum": [
+                              "text/plain",
                               "application/pdf",
                               "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                             ]
@@ -7014,6 +7530,7 @@
                           "assignmentId",
                           "userId",
                           "attemptNumber",
+                          "attachments",
                           "fileName",
                           "contentType",
                           "fileSize",
@@ -7033,12 +7550,54 @@
                           "attemptNumber": {
                             "type": "integer"
                           },
+                          "comment": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "feedback": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "reviewedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "revisionDueAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "attachments": {
+                            "type": "array",
+                            "maxItems": 4,
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "fileName",
+                                "fileSize",
+                                "contentType"
+                              ],
+                              "properties": {
+                                "fileName": {
+                                  "type": "string"
+                                },
+                                "fileSize": {
+                                  "type": "integer"
+                                },
+                                "contentType": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          },
                           "fileName": {
                             "type": "string"
                           },
                           "contentType": {
                             "type": "string",
                             "enum": [
+                              "text/plain",
                               "application/pdf",
                               "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                             ]
@@ -7061,6 +7620,154 @@
                             "type": "string",
                             "format": "date-time"
                           }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ошибка запроса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется авторизация",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Недостаточно прав",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Данные не найдены",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
                         }
                       }
                     }
@@ -7105,6 +7812,15 @@
                       "accepted",
                       "rejected"
                     ]
+                  },
+                  "feedback": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "revisionDueAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Будущий срок только для returned при разрешённой повторной сдаче"
                   }
                 }
               }
@@ -7134,6 +7850,7 @@
                         "assignmentId",
                         "userId",
                         "attemptNumber",
+                        "attachments",
                         "fileName",
                         "contentType",
                         "fileSize",
@@ -7153,12 +7870,54 @@
                         "attemptNumber": {
                           "type": "integer"
                         },
+                        "comment": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "feedback": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "reviewedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "revisionDueAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "attachments": {
+                          "type": "array",
+                          "maxItems": 4,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "fileName",
+                              "fileSize",
+                              "contentType"
+                            ],
+                            "properties": {
+                              "fileName": {
+                                "type": "string"
+                              },
+                              "fileSize": {
+                                "type": "integer"
+                              },
+                              "contentType": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
                         "fileName": {
                           "type": "string"
                         },
                         "contentType": {
                           "type": "string",
                           "enum": [
+                            "text/plain",
                             "application/pdf",
                             "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                           ]
@@ -7188,8 +7947,119 @@
               }
             }
           },
+          "400": {
+            "description": "Ошибка запроса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется авторизация",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "403": {
             "description": "Операция доступна преподавателю курса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Данные не найдены",
             "content": {
               "application/json": {
                 "schema": {
@@ -7242,6 +8112,19 @@
       ],
       "get": {
         "operationId": "getSubmissionFile",
+        "parameters": [
+          {
+            "name": "fileIndex",
+            "in": "query",
+            "description": "Ноль для основного файла, далее номер вложения",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4,
+              "default": 0
+            }
+          }
+        ],
         "summary": "Получить временную ссылку на файл сдачи",
         "responses": {
           "200": {
@@ -7288,8 +8171,119 @@
               }
             }
           },
+          "400": {
+            "description": "Ошибка запроса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется авторизация",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "403": {
             "description": "Нет доступа к файлу",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Данные не найдены",
             "content": {
               "application/json": {
                 "schema": {
@@ -8255,6 +9249,10 @@
                             "type": "integer",
                             "nullable": true
                           },
+                          "roomChanged": {
+                            "type": "boolean",
+                            "default": false
+                          },
                           "room": {
                             "type": "string",
                             "nullable": true
@@ -8462,6 +9460,10 @@
                           "teacherUserId": {
                             "type": "integer",
                             "nullable": true
+                          },
+                          "roomChanged": {
+                            "type": "boolean",
+                            "default": false
                           },
                           "room": {
                             "type": "string",
@@ -8839,6 +9841,10 @@
                             "type": "integer",
                             "nullable": true
                           },
+                          "roomChanged": {
+                            "type": "boolean",
+                            "default": false
+                          },
                           "room": {
                             "type": "string",
                             "nullable": true
@@ -9071,6 +10077,10 @@
                           "teacherUserId": {
                             "type": "integer",
                             "nullable": true
+                          },
+                          "roomChanged": {
+                            "type": "boolean",
+                            "default": false
                           },
                           "room": {
                             "type": "string",

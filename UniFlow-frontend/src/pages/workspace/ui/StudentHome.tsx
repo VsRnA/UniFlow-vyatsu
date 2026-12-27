@@ -296,7 +296,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
       </>
     );
 
-  const selectedTab = page === 'quizzes' ? 'tasks' : scheduleMobileNavigation.some(item => item.id === page) ? page : 'more';
+  const selectedTab = taskId || page === 'quizzes' ? 'tasks' : scheduleMobileNavigation.some(item => item.id === page) ? page : 'more';
   const dashboard = !newsOpen && !taskId && !teacher && membership && ['home', 'schedule', 'tasks', 'courses', 'attendance'].includes(page);
   const mobileHeader = mobile && dashboard && !courseId && (
     <>
@@ -383,7 +383,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
               if (page !== 'courses') selectCourse(undefined);
             }}
           >
-            ←
+            <img src="/design-system/assignment/work-back.svg" alt="" />
           </button><span>Задание</span></header>
           {teacher ? <AssignmentPanel key={task.id} portalBase={base} api={api} task={task} owner={owner} student={false} members={members || []} /> : <StudentAssignment key={task.id} portalBase={base} api={api} task={task} />}
         </>
@@ -604,7 +604,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
       <NavigationSidebar
         caption={'ВятГУ · ' + roleLabel}
         brand="UniFlow"
-        selectedId={page}
+        selectedId={taskId ? 'tasks' : page}
         groups={[
           {
             title: 'Учёба',

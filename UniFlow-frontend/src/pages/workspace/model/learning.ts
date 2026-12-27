@@ -1,35 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { apiRequest, ApiError } from '../../../shared/api';
 export type Course = { id: number; name: string; teacherUserId: number; termCode: string | null };
-export type Assignment = {
-  id: number;
-  courseId: number;
-  courseName?: string;
-  title: string;
-  instructions: string;
-  dueAt: string;
-  state: string;
-  allowResubmission: boolean;
-  mySubmissionState?: string;
-  myScore?: number;
-  myOutcome?: 'passed' | 'failed';
-};
-export type Submission = {
-  id: number;
-  userId: number;
-  assignmentId: number;
-  fileName: string;
-  submittedAt: string;
-  attemptNumber: number;
-  state: string;
-};
-export type Grade = {
-  id: number;
-  userId: number;
-  score: number | null;
-  outcome: string | null;
-  comment: string | null;
-};
+import { listCourseAssignmentsForMember, type Assignment as CourseAssignment } from '../../../shared/api/academic.generated';
+export type { Submission, Grade, Variant } from '../../../shared/api/academic.generated';
+export type Assignment = CourseAssignment & { courseName?: string };
 export type Notice = { id: number; title: string; body: string; publishedAt: string; courseId?: number };
 export type Material = {
   id: number;
@@ -39,13 +13,6 @@ export type Material = {
   sourceUrl: string | null;
 };
 export type Member = { userId: number; firstName: string; lastName: string; role: string };
-export type Variant = {
-  id: number;
-  label: string;
-  capacity: number;
-  selectedByMe: boolean;
-  selectedCount: number;
-};
 export const academic = '/academic/v1';
 export const coursesPath = academic + '/courses';
 export const assignmentPath = (id: number) => academic + '/assignments/' + id;
@@ -148,9 +115,8 @@ export function useTasks(api: Api, courses: Course[] | undefined) {
       async function worker() {
         for (const course of queue) {
           signal.throwIfAborted();
-          const path = coursesPath + '/' + course.id + '/assignments';
           try {
-            const rows = await api.get<Assignment[]>(path, signal);
+            const rows = await listCourseAssignmentsForMember({ courseId: course.id }, api.token, signal);
             for (const row of rows) items.push({ ...row, courseName: course.name });
           } catch (error) {
             if (signal.aborted || (error instanceof ApiError && error.status === 401)) throw error;

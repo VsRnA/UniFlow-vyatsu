@@ -156,6 +156,7 @@ export default [{
   verb: 'post',
   path: '/academic/v1/assignments/:assignmentId/submissions',
   handler: createSubmission,
+  multipleFiles: true,
   statusCode: 201,
   authedOnly: true,
   upload: true,

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { request } from 'node:https';
 import { getCACertificates } from 'node:tls';
+import { welcomeHtml } from './botWelcome.js';
 
 const maxCa = [
   ...getCACertificates('default'),
@@ -78,7 +79,8 @@ async function handleUpdate({ token, bot, update, signal }) {
   if (userId == null) return;
 
   await callMaxApi(token, 'POST', `/messages?user_id=${encodeURIComponent(userId)}`, {
-    text: 'Нажмите «Открыть UniFlow», чтобы посмотреть расписание и оценки.',
+    text: welcomeHtml,
+    format: 'html',
     attachments: [{
       type: 'inline_keyboard',
       payload: {

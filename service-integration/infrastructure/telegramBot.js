@@ -1,3 +1,5 @@
+import { welcomeHtml } from './botWelcome.js';
+
 const TELEGRAM_API_URL = 'https://api.telegram.org';
 const POLL_TIMEOUT_SECONDS = 30;
 const RETRY_DELAY_MS = 5000;
@@ -74,10 +76,12 @@ async function handleUpdate({ token, webAppUrl, update, signal }) {
 
   await callTelegramApi(token, 'sendMessage', {
     chat_id: message.chat.id,
-    text: 'Нажмите «Открыть UniFlow», чтобы посмотреть расписание и оценки.',
+    text: welcomeHtml,
+    parse_mode: 'HTML',
     reply_markup: {
       inline_keyboard: [[{
         text: 'Открыть UniFlow',
+        style: 'primary',
         web_app: { url: webAppUrl },
       }]],
     },

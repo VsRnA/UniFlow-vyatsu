@@ -82,6 +82,7 @@ importGroups:
                   properties:
                     externalId: { type: string, minLength: 1, maxLength: 128 }
                     code: { type: string, minLength: 1, maxLength: 64 }
+                    studyYear: { type: integer, minimum: 1, maximum: 12 }
                     name: { type: string, minLength: 1, maxLength: 128 }
                     status: { type: string, enum: [active, inactive, archived] }
     responses:
@@ -113,6 +114,8 @@ importMemberships:
                     personExternalId: { type: string, minLength: 1, maxLength: 128 }
                     groupExternalId: { type: string, minLength: 1, maxLength: 128 }
                     role: { type: string, enum: [student, teacher, curator] }
+                    semester: { type: integer, minimum: 1, maximum: 24 }
+                    subgroup: { type: string, minLength: 1, maxLength: 64, pattern: \S }
                     status: { type: string, enum: [active, inactive] }
                     validFrom: { type: string, format: date }
                     validTo: { type: string, format: date }

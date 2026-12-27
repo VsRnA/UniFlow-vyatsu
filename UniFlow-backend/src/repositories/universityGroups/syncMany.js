@@ -23,12 +23,14 @@ export default async ({ sourceId, sourceVersion, groups }) => db.sequelize.trans
       group = await db.StudyGroup.create({
         code: importedGroup.code,
         name: importedGroup.name,
+        ...(importedGroup.studyYear !== undefined && { studyYear: importedGroup.studyYear }),
         isActive: importedGroup.status === 'active',
       }, { transaction });
     } else {
       await group.update({
         code: importedGroup.code,
         name: importedGroup.name,
+        ...(importedGroup.studyYear !== undefined && { studyYear: importedGroup.studyYear }),
         isActive: importedGroup.status === 'active',
       }, { transaction });
     }

@@ -29,6 +29,8 @@ export default async ({ sourceId, sourceVersion, memberships, identityEligibilit
       groupId: groupMapping.groupId,
       role: normalizeRole(membership.role),
       status: membership.status,
+      ...(membership.semester !== undefined && { semester: membership.semester }),
+      ...(membership.subgroup !== undefined && { subgroup: membership.subgroup }),
       validFrom: membership.validFrom || null,
       validTo: membership.validTo || null,
       sourceVersion,
@@ -80,6 +82,8 @@ export async function synchronizeUserGroupMemberships(memberships, transaction) 
     }
 
     const values = { role: activeEnrollment.role, status: 'active', assignedByUserId: null };
+    if (activeEnrollment.semester != null) values.semester = activeEnrollment.semester;
+    if (activeEnrollment.subgroup != null) values.subgroup = activeEnrollment.subgroup;
     if (current) await current.update(values, { transaction });
     else await db.UserGroupMembership.create({ userId, groupId, ...values }, { transaction });
   }

@@ -200,7 +200,8 @@ async function synchronizeClaims({ records, items, sourceVersion, requestId }) {
 }
 
 async function synchronizeBackendGroups({ records, sourceVersion, requestId, identityEligibility }) {
-  const groups = records.map(({ externalId, code, name, status }) => ({
+  const groups = records.map(({ externalId, code, name, studyYear, status }) => ({
+    studyYear,
     externalId,
     code,
     name,
@@ -236,6 +237,8 @@ async function synchronizeBackendMemberships({ records, items, sourceVersion, re
     personExternalId: membership.personExternalId,
     groupExternalId: membership.groupExternalId,
     role: membership.role,
+    semester: membership.semester,
+    subgroup: membership.subgroup,
     status: membership.status,
     validFrom: membership.validFrom,
     validTo: membership.validTo,

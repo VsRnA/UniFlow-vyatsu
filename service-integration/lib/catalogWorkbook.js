@@ -100,9 +100,11 @@ export const DATASETS = [
       date('validFrom', false, 'Дата начала действия, формат ГГГГ-ММ-ДД.'),
       date('validTo', false, 'Дата окончания действия, формат ГГГГ-ММ-ДД.'),
       text('status', true, 'active или inactive.'),
+      column('semester', 'integer', false, 'Номер семестра с начала обучения (1–24).'),
+      text('subgroup', false, 'Подгруппа студента, до 64 символов.'),
     ],
     examples: [
-      ['example-membership-01', 'example-student-01', 'example-group-01', 'example-period-01', 'student', '2026-09-01', '2027-01-31', 'active'],
+      ['example-membership-01', 'example-student-01', 'example-group-01', 'example-period-01', 'student', '2026-09-01', '2027-01-31', 'active', 3, '1'],
       ['example-membership-02', 'example-teacher-01', 'example-group-01', 'example-period-01', 'teacher', '2026-09-01', '2027-01-31', 'active'],
     ],
   },

@@ -14,6 +14,7 @@ export default (sequelize, Sequelize) => {
       type: Sequelize.STRING(128),
       allowNull: false,
     },
+    studyYear: { type: Sequelize.TINYINT.UNSIGNED, allowNull: true, field: 'study_year' },
     isActive: {
       type: Sequelize.BOOLEAN,
       allowNull: false,

@@ -42,6 +42,8 @@ export default (sequelize, Sequelize) => sequelize.define('UniversityEnrollment'
     type: Sequelize.ENUM('active', 'inactive'),
     allowNull: false,
   },
+  semester: { type: Sequelize.TINYINT.UNSIGNED, allowNull: true },
+  subgroup: { type: Sequelize.STRING(64), allowNull: true },
   validFrom: {
     type: Sequelize.DATEONLY,
     allowNull: true,

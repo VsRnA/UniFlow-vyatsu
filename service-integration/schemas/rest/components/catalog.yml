@@ -80,6 +80,8 @@ MembershipRecord:
     groupExternalId: { type: string, minLength: 1, maxLength: 128 }
     periodExternalId: { type: string, minLength: 1, maxLength: 128 }
     role: { type: string, enum: [student, teacher, curator] }
+    semester: { type: integer, minimum: 1, maximum: 24 }
+    subgroup: { type: string, minLength: 1, maxLength: 64, pattern: \S }
     validFrom: { type: string, format: date }
     validTo: { type: string, format: date }
     status: { type: string, enum: [active, inactive] }

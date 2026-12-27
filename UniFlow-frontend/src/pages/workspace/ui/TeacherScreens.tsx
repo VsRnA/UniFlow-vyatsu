@@ -126,6 +126,7 @@ export default function TeacherScreens({ api, userId, membership, materialsFirst
     return { key: formatDateKey(date), label: date.toLocaleDateString('ru-RU', { weekday: 'short' }), date: date.getDate() };
   });
   const navigate = (next: TeacherScreenId) => {
+    api.clearFeedback();
     showAssistant(false);
     setScreen(next);
     if (next === 'schedule') {

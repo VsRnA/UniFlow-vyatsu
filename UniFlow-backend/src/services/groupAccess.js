@@ -1,8 +1,11 @@
 import { ForbiddenError, NotFoundError } from '#errors';
 import { rStudyGroups, rUserGroupMemberships } from '#repos';
 
-export async function getGroupRole({ groupCode, userId }) {
-  const group = await rStudyGroups.find({ code: groupCode, isActive: true });
+export async function getGroupMembership({ groupCode, userId }) {
+  const group = await rStudyGroups.find({
+    code: groupCode,
+    isActive: true,
+  });
   if (!group) throw new NotFoundError('Учебная группа не найдена');
 
   const membership = await rUserGroupMemberships.find({
@@ -11,6 +14,11 @@ export async function getGroupRole({ groupCode, userId }) {
     status: 'active',
   });
   if (!membership) throw new ForbiddenError('Подтверждённое членство в группе требуется');
+  return membership;
+}
+
+export async function getGroupRole(query) {
+  const membership = await getGroupMembership(query);
   return membership.role;
 }
 

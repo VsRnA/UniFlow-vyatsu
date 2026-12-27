@@ -1,14 +1,13 @@
-import { termName } from '../model/termName';
 import {
   createAssignmentGrade, createAssignmentVariant, createCourseAnnouncement, getSubmissionFile,
   listAssignmentGradesForTeacher, listAssignmentSubmissions, listAssignmentVariantsForMember,
   listCourseAnnouncements, listCourseMaterialsForMember, listMyAssignmentGrades, listMyAssignmentSubmissions,
   reviewSubmission, selectAssignmentVariant,
 } from '../../../shared/api/academic.generated';
-import { announcementSource, searchCatalog } from '../model/catalog';
+import { announcementSource } from '../model/catalog';
 import { Appeal, type Thread } from './Portal';
 import { useState, type ReactNode } from 'react';
-import { BookOpen, FileText, ChevronRight, Search } from 'lucide-react';
+import { FileText, ChevronRight } from 'lucide-react';
 import {
   validSubmissionUrl,
   assignmentPath,
@@ -485,56 +484,5 @@ export function MaterialCard({ m }: { m: Material }) {
           ),
       )}
     </article>
-  );
-}
-
-export function CourseSearch({ api, courses, tasks, selectCourse, open }: {
-  api: Api;
-  courses: Course[];
-  tasks?: Assignment[];
-  selectCourse: (id: number) => void;
-  open: (task: Assignment) => void;
-}) {
-  const [query, setQuery] = useState('');
-  const term = query.trim();
-  const key = term ? JSON.stringify(courses.map((course) => course.id)) : '';
-  const materials = useData(api, key, async (signal) => {
-    const rows: (Material & { course: Course })[] = [];
-    for (const course of courses) {
-      const items = await listCourseMaterialsForMember({ courseId:course.id }, api.token, signal);
-      for (const item of items) rows.push({ ...item, course });
-    }
-    return rows;
-  });
-  if (!courses.length) return <p>Курсов нет</p>;
-  const { found, assignments, resources } = searchCatalog(term, courses, tasks, materials);
-  return (
-    <div className="course-search">
-      <label>
-        <Search size={20} aria-hidden="true" />
-        <input type="search" aria-label="Поиск по курсам, заданиям и материалам"
-          placeholder="Курсы, задания, материалы" value={query} onChange={(event) => setQuery(event.target.value)} />
-      </label>
-      {found.map((course) => (
-        <button key={course.id} onClick={() => selectCourse(course.id)}>
-          <BookOpen size={22} aria-hidden="true" />
-          <span>{course.name}<small>{termName(course.termCode)}</small></span>
-          <ChevronRight size={18} aria-hidden="true" />
-        </button>
-      ))}
-      {term && (
-        <>
-          {!!assignments?.length && <section className="surface"><Tasks items={assignments} open={open} /></section>}
-          {resources?.map((item) => (
-            <section key={item.course.id + '-' + item.id} className="surface">
-              <small>{item.course.name}</small>
-              <MaterialCard m={item} />
-            </section>
-          ))}
-          {!api.error && (!resources || !assignments) && <p>Идёт поиск…</p>}
-          {!api.error && !found.length && assignments?.length === 0 && resources?.length === 0 && <p>Ничего не найдено</p>}
-        </>
-      )}
-    </div>
   );
 }

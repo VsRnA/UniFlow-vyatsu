@@ -37,6 +37,11 @@ export function useLearningApi(token: string, expire: (message: string) => void)
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  useEffect(() => {
+    if (!message) return;
+    const timer = window.setTimeout(() => setMessage(''), 3500);
+    return () => window.clearTimeout(timer);
+  }, [message, revision]);
   const get = <T>(path: string, signal?: AbortSignal) => apiRequest<T>(path, { token, signal });
   function fail(e: unknown) {
     if (e instanceof ApiError && e.status === 401) expire('Сессия истекла. Откройте приложение через бота.');

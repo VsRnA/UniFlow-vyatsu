@@ -117,26 +117,120 @@ test('A thread delegated to a different teacher stays inaccessible', async (t) =
 });
 
 test('A sole teacher can contact support without notifying or resolving their own request', async (t) => {
-  const author = { ...actor, role: 'teacher' };
-  const transaction = { LOCK: { UPDATE: 'UPDATE' } };
+  const author = {
+    ...actor,
+    role: 'teacher',
+  };
+  const transaction = {
+    LOCK: {
+      UPDATE: 'UPDATE',
+    },
+  };
   t.mock.method(db.sequelize, 'transaction', async (run) => run(transaction));
   t.mock.method(db.UserGroupMembership, 'findAll', async ({ where }) => {
-    assert.deepEqual(where, { groupId: actor.groupId, role: 'teacher', status: 'active' });
-    return [{ userId: actor.userId }];
+    assert.deepEqual(where, {
+      groupId: actor.groupId,
+      role: 'teacher',
+      status: 'active',
+    });
+    return [{
+      userId: actor.userId,
+    }];
   });
-  const thread = { id: 11, teacherId: null };
+  const thread = {
+    id: 11,
+    teacherId: null,
+  };
   t.mock.method(db.StudentThread, 'create', async (fields) => Object.assign(thread, fields));
   t.mock.method(db.StudentThread, 'findOne', async () => thread);
   t.mock.method(db.StudentThread, 'findAll', async () => [thread]);
-  t.mock.method(db.ThreadMessage, 'create', async (fields) => ({ id: 12, ...fields }));
+  t.mock.method(db.ThreadMessage, 'create', async (fields) => ({
+    id: 12,
+    ...fields,
+  }));
   t.mock.method(db.ThreadMessage, 'findAll', async () => []);
   const notify = t.mock.method(db.StudentNotice, 'create', async () => {});
-  const { id } = await contactSupport(author, { title: 'Вопрос', body: 'Журнал недоступен' });
+  const { id } = await contactSupport(author, {
+    title: 'Вопрос',
+    body: 'Журнал недоступен',
+  });
   assert.equal(id, thread.id);
   assert.equal(notify.mock.callCount(), 0);
   assert.match((await listThreads(author))[0].responsible, /нужен другой преподаватель/);
-  assert.deepEqual(await listThreads({ ...actor, userId: 9 }), []);
-  for (const action of [{ decision: 'closed' }, { stage: 'resolved' }]) {
-    await assert.rejects(reply(author, { threadId: id, body: 'Ответ', ...action }), { statusCode: 403 });
+  assert.deepEqual(await listThreads({
+    ...actor,
+    userId: 9,
+  }), []);
+  for (const action of [{
+    decision: 'closed',
+  }, {
+    stage: 'resolved',
+  }]) {
+    await assert.rejects(reply(author, {
+      threadId: id,
+      body: 'Ответ',
+      ...action,
+    }), {
+      statusCode: 403,
+    });
   }
+});
+
+test('Return notices go to the submission author only when revision is requested', async (t) => {
+  const { default: review } = await import('#controllers/academic/reviewSubmission.js');
+  const { default: nats } = await import('#infrastructure/nats.js');
+  t.mock.method(db.StudyGroup, 'findOne', async () => ({
+    id: 2,
+  }));
+  t.mock.method(db.UserGroupMembership, 'findOne', async () => ({
+    groupId: 2,
+    role: 'teacher',
+  }));
+  t.mock.method(nats, 'request', async (subject, { payload }) => {
+    if (subject === 'academic.submissions.v1.file') {
+      return {
+        groupCode: 'test',
+      };
+    }
+    if (subject === 'academic.assignments.v1.get') {
+      return {
+        title: 'Лабораторная №3',
+      };
+    }
+    assert.equal(subject, 'academic.submissions.v1.review');
+    return {
+      userId: 7,
+      assignmentId: 12,
+      state: payload.state,
+      attemptNumber: 1,
+    };
+  });
+  const transaction = {
+    afterCommit: t.mock.fn(),
+  };
+  t.mock.method(db.sequelize, 'transaction', async (run) => run(transaction));
+  const create = t.mock.method(db.StudentNotice, 'create', async () => {});
+  for (const state of ['accepted', 'rejected', 'returned']) {
+    const result = await review({
+      params: {
+        submissionId: '4',
+      },
+      context: {
+        user: {
+          id: 9,
+        },
+      },
+      payload: {
+        state,
+      },
+    });
+    assert.equal(result.state, state);
+    assert.equal(create.mock.callCount(), state === 'returned' ? 1 : 0);
+  }
+  const [notice, options] = create.mock.calls[0].arguments;
+  assert.equal(notice.userId, 7);
+  assert.equal(notice.groupId, 2);
+  assert.match(notice.body, /Лабораторная №3.*доработку/);
+  assert.equal(options.transaction, transaction);
+  assert.equal(transaction.afterCommit.mock.callCount(), 1);
 });

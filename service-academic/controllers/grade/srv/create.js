@@ -12,7 +12,7 @@ export default async ({ payload, context }) => {
   if (payload.resultType === 'score' && (payload.score === undefined || payload.outcome !== undefined)) {
     throw new ValidationError('Для результата score укажите только score');
   }
-  if (assignment.details?.maximum != null && payload.score > assignment.details.maximum) {
+  if (payload.resultType === 'score' && payload.score > (assignment.details?.maximum ?? 100)) {
     throw new ValidationError('Превышен максимальный балл задания');
   }
   if (payload.resultType === 'pass_fail' && (payload.outcome === undefined || payload.score !== undefined)) {

@@ -932,3 +932,10 @@
   .student-home__topbar:not(:has(.student-home__search-container)),
   .student-home__topbar:has(+ .student-home__content .student-records__exam-detail) { height: 68px; }
 }
+.student-home__profile-shortcut > :is(img, .dashboard-avatar) {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}

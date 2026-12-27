@@ -1,3 +1,4 @@
+import { CourseTerm } from './CourseTerm';
 import { useEffect, useState } from 'react';
 import { createCourseForGroup, portalListQuizzes } from '../../../shared/api/academic.generated';
 import { useData, type Api, type Assignment, type Course, type Member } from '../model/learning';
@@ -54,7 +55,7 @@ export function TeacherCourses({ api, membershipId: groupId, groupCode, courses,
       createCourseForGroup({ body: { groupCode, name: String(data.get('name')).trim(),
         termCode: String(data.get('term')).trim() || undefined } }, api.token), 'Курс создан')}>
       <label>Название курса<input name="name" required pattern=".*\S.*" maxLength={255} /></label>
-      <label>Семестр<input name="term" maxLength={32} /></label>
+      <CourseTerm />
     </Editor>}
     {visible.map(course => {
       const assignments = tasks?.filter(t => t.courseId === course.id && t.state !== 'draft').length;

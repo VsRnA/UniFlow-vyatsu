@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cohort, directory } from './favt.mjs';
+import { cohort, directory, demoDaysOff } from './favt.mjs';
 
 test('Один профиль на человека, четыре дисциплины и один староста в каждой группе', () => {
   const data = cohort('2026-12-27', false);
@@ -33,4 +33,11 @@ test('Год набора, семестр и изолированные груп
   assert.deepEqual(winter.programs.map(p => p.semester), [3, 5, 3]);
   assert.deepEqual(spring.programs.map(p => p.semester), [4, 6, 4]);
   assert.deepEqual(spring.programs.map(p => p.level), ['Бакалавриат', 'Бакалавриат', 'Магистратура']);
+});
+
+test('Sunday launch and New Year are excluded from demo lessons', () => {
+  const dates = demoDaysOff('2026-12-27');
+  assert.deepEqual(dates.find(item => item.day === 0), { day: 0, date: '2026-12-27' });
+  assert.deepEqual(dates.find(item => item.day === 5), { day: 5, date: '2027-01-01' });
+  assert.ok(!dates.some(item => item.day === 1));
 });

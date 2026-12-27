@@ -614,3 +614,7 @@ body:has(.student-ai[open]:not(.ai-teacher)) {
   .ai-teacher .ai-chat { padding: 0 0 16px; }
   .ai-teacher-answer { grid-template-columns: minmax(0, 1fr); }
 }
+.ai-desktop:not(.ai-teacher) header button {
+  order: -1;
+  margin-left: 0;
+}

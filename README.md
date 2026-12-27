@@ -60,6 +60,8 @@ docker compose run --rm --no-deps test-data cat /state/codes.json
 docker compose run --rm --no-deps test-data cat /state/codes.json
 ```
 
+Для уже загруженных групп ФАВТ команда `docker compose run --build --rm --no-deps test-data node /fixtures/bootstrap.mjs --fix-schedule` убирает демопары по воскресеньям и 1 января. Занятия с перекличками сохраняются.
+
 Коды действуют 24 часа. Передавайте каждому участнику только его код. Чтобы обновить коды для профилей без привязок или с одним подключённым мессенджером, выполните `docker compose run --rm --no-deps test-data node /fixtures/bootstrap.mjs --renew` и снова прочитайте файл. Действующие привязки сохраняются. Профили с обоими мессенджерами пропускаются. Проверить заполнение таблиц можно командой `docker compose run --rm --no-deps test-data node /fixtures/bootstrap.mjs --check`.
 
 ## Обновление и первая загрузка ВятГУ

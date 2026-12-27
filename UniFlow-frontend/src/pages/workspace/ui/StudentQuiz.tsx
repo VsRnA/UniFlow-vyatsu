@@ -200,6 +200,10 @@ export function StudentQuiz({ api, quiz, groupId, started, onStart }: QuizProps 
         <QuizInfo quiz={quiz} upcoming={upcoming} />
         <section className="quiz-card__before">
           <h3>Перед началом</h3>
+          {repeat && attempt && <>
+            <p>Последняя попытка · {attempt.score} из {quiz.total}</p>
+            <button type="button" className="quiz-secondary" onClick={() => setRepeat(false)}>Вернуться к результатам</button>
+          </>}
           <p>{!quiz.training && quiz.minutes > 0 && 'Таймер идёт даже при выходе. '}{quiz.training ? 'Тренировочная попытка не влияет на оценку.' : 'Ответы сохраняются автоматически. К пропущенным вопросам можно вернуться до отправки.'}</p>
           <small>Во время теста ИИ-помощник недоступен.</small>
           <button type="button" className="quiz-primary" disabled={api.busy || !canStart} onClick={() => setConfirm(true)}>
@@ -214,6 +218,7 @@ export function StudentQuiz({ api, quiz, groupId, started, onStart }: QuizProps 
             setConfirm(false);
             void api.run(async () => {
               await portalStartQuiz({ groupId, body: { quizId: quiz.id } }, api.token);
+              setRepeat(false);
               onStart();
             });
           }}>Начать попытку</button>

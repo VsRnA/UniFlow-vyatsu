@@ -1,3 +1,4 @@
+import { useTheme } from '../../../shared/theme';
 import { useDashboard } from '../model/useDashboard';
 import { avatarUrl } from '../model/avatar';
 import { clearPreview } from '../model/dashboardPreview';
@@ -87,7 +88,7 @@ const scheduleMobileNavigation = navigation.map((item) => ({
   ...item,
   id: item.id === 'profile' ? 'more' : item.id,
 
-  label: item.id === 'courses' ? 'Учёба' : item.id === 'profile' ? 'Ещё' : item.label,
+  label: item.id === 'profile' ? 'Ещё' : item.label,
 }));
 
 const moreNavigation = scheduleMobileNavigation.map((item) => ({
@@ -156,6 +157,7 @@ type WorkspaceProps = SessionProps & {
 
 function Workspace({ user, groups, membership, teacherModule, onSignOut, changeGroup }: WorkspaceProps) {
   const { sessionToken, invalidateSession } = useBotSession();
+  const { dark } = useTheme();
   const api = useLearningApi(sessionToken, invalidateSession);
   const group = membership?.code || '';
   const roleLabel = membership
@@ -163,6 +165,7 @@ function Workspace({ user, groups, membership, teacherModule, onSignOut, changeG
     : 'Нет группы';
   const teacher = membership?.role === 'teacher';
   const [appeal, setAppeal] = useState<AppealContext & { assignment: Assignment }>();
+  const [recordsVersion, resetRecords] = useState(0);
   const [page, setPage] = useState<HomeDestination>(group ? 'home' : 'profile');
   const [teacherScreen, setTeacherScreen] = useState<TeacherScreenId>('home');
   const [reportProfile, setReportProfile] = useState(false);
@@ -269,6 +272,16 @@ function Workspace({ user, groups, membership, teacherModule, onSignOut, changeG
     changePage(previous || (membership ? 'home' : 'profile'));
   }
 
+  function openShortcut(id: string) {
+    if (id === 'results') return navigate('grades');
+    if (id === 'quizzes') {
+      selection.selectTab('Тесты');
+      selection.setFilters({ subject: '', status: '' });
+      return navigate('tasks');
+    }
+    navigate(id);
+  }
+
   function navigate(id: string, confirmed = false) {
     if (!confirmed && page === 'quizzes' && activeTest) {
       setLeaving(id);
@@ -276,7 +289,7 @@ function Workspace({ user, groups, membership, teacherModule, onSignOut, changeG
     }
     setScan(undefined);
     setSearchOpen(false);
-    if (inbox || searchOpen || page === 'search' || page === 'threads' || page === 'faq') api.clearFeedback();
+    api.clearFeedback();
     setReportProfile(id === 'report-profile');
     if (id === 'report-profile') id = 'threads';
     if (id === 'notifications') id = 'notices';
@@ -287,6 +300,7 @@ function Workspace({ user, groups, membership, teacherModule, onSignOut, changeG
     }
     if (teacher && (id === 'home' || id === 'courses')) setTeacherScreen(id);
     if (id === page) {
+      if (id === 'grades') resetRecords(version => version + 1);
       changePage(id);
       return;
     }
@@ -340,7 +354,7 @@ function Workspace({ user, groups, membership, teacherModule, onSignOut, changeG
   const title =
     (newsOpen ? 'Новости и события' : undefined) ||
     (taskId && !teacher ? 'Задание' : task?.title) ||
-    (page === 'courses' && !teacher ? (course ? 'Курс' : 'Учёба') : course?.name) ||
+    (page === 'courses' && !teacher ? (course ? 'Курс' : 'Курсы') : course?.name) ||
     ({ exams: 'Оценки и экзамены', notices: 'Уведомления', channels: 'Подключённые мессенджеры', more: 'Ещё', settings: 'Настройки', search: 'Поиск', faq: 'Помощь и FAQ' } as Partial<Record<HomeDestination, string>>)[page] ||
     desktopNavigation.find((n) => n.id === page)?.label ||
     quickLinks.find((n) => n.id === page)?.label ||
@@ -397,7 +411,7 @@ function Workspace({ user, groups, membership, teacherModule, onSignOut, changeG
           sessionToken={sessionToken}
           groupId={membership.id}
           groupCode={group}
-          key={`${membership.id}:${page}`}
+          key={`${membership.id}:${page}:${recordsVersion}`}
           mobile={mobile}
           initialResult={noticeDestination?.kind === 'result' ? noticeDestination.result : undefined}
           semester={gradeProfile?.semester}
@@ -600,13 +614,13 @@ function Workspace({ user, groups, membership, teacherModule, onSignOut, changeG
             </button>
           </section>}
           <button className="student-home__ai-promo" onClick={() => showAssistant(true)}>
-            <span><b>ИИ-помощник</b><small>Что нужно сдать сегодня?</small><span>Спросить</span></span>
+            <span><b>ИИ-помощник</b><small>Как записаться в бассейн?</small><span>Спросить</span></span>
             <Mascot size="l" />
           </button>
           <section className="student-home__section student-home__quick-links">
             <h2>Быстрые ссылки</h2>
             {quickLinks.map(({ id, label, icon: Icon }) => (
-              <button key={id} onClick={() => navigate(id)}>
+              <button key={id} onClick={() => openShortcut(id)}>
                 <Icon size={20} aria-hidden="true" />
                 {label}
                 <ChevronRight size={18} aria-hidden="true" />
@@ -739,7 +753,7 @@ function Workspace({ user, groups, membership, teacherModule, onSignOut, changeG
         {page !== 'quizzes' && !newsOpen && !(page === "courses" && courseId && !taskId) && <header className="student-home__topbar">
           <h1 className="student-home__desktop-title">{title}</h1>
           <div className="student-home__search-container" ref={searchRef}>
-            {searchOpen && !mobile ? <div className="student-account search-popover-root"><SearchPage compact onOpenQuiz={openQuiz} api={api} user={user} groups={groups} group={group} onNavigate={navigate} onOpenAssignment={open} /></div> : <button className="student-home__search" onClick={() => { if (mobile) navigate('search'); else { api.clearFeedback(); setSearchOpen(true); } }} aria-label="Поиск"><img alt="" src="/design-system/news/search.svg" /><span>Поиск по UniFlow</span></button>}
+            {searchOpen && !mobile ? <div className={'student-account search-popover-root' + (dark ? ' dark' : '')}><SearchPage compact onOpenQuiz={openQuiz} api={api} user={user} groups={groups} group={group} onNavigate={navigate} onOpenAssignment={open} /></div> : <button className="student-home__search" onClick={() => { if (mobile) navigate('search'); else { api.clearFeedback(); setSearchOpen(true); } }} aria-label="Поиск"><img alt="" src="/design-system/news/search.svg" /><span>Поиск по UniFlow</span></button>}
           </div>
           {chat}
           <button className="student-home__icon-action" disabled={!membership} onClick={() => navigate('notices')} aria-label="Уведомления"><img alt="" src="/design-system/news/notification.svg" />{unread ? <span>{unread}</span> : null}</button>

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
-import { cohort, directory } from './favt.mjs';
+import { cohort, directory, demoDaysOff } from './favt.mjs';
 
 const env = process.env;
 const standard = '/state/favt-v3';
@@ -26,13 +26,14 @@ function saveCodes(codes) {
   renameSync(path + '.tmp', path);
 }
 
+const fixSchedule = process.argv.includes('--fix-schedule');
 const check = process.argv.includes('--check');
 const renew = process.argv.includes('--renew');
 if (env.SEED_TEST_DATA !== 'true') {
   console.log('Загрузка отключена, SEED_TEST_DATA не равен true');
-  process.exit(addDemo || check || renew ? 1 : 0);
+  process.exit(addDemo || check || renew || fixSchedule ? 1 : 0);
 }
-if (existsSync(state) && !check && !renew) {
+if (existsSync(state) && !check && !renew && !fixSchedule) {
   if (!existsSync('/state/codes.json')) throw Error('Файл кодов отсутствует. Для перевыпуска используйте --renew');
   console.log('Загрузка уже завершена, коды в /state/codes.json');
   process.exit(0);
@@ -135,6 +136,29 @@ async function checkConflicts(groups) {
   if (academic.rowCount) throw Error('Совпадение с тестовыми занятиями или курсами');
 }
 
+if (fixSchedule) {
+  if (!existsSync(state)) throw Error('Нет завершённой загрузки ФАВТ');
+  // Restrict both stores to generated slots for this cohort and seed date.
+  for (const { day, date: holiday } of demoDaysOff(date)) {
+    const ids = groups.flatMap(group => [0, 1, 2].map(slot => `favt3-${group}-${day}-${slot}`));
+    const { rows } = await query('ACADEMIC', `
+      SELECT source_id FROM schedules s WHERE source_id=ANY($1) AND date=$2
+      AND EXISTS (SELECT 1 FROM attendance_sessions WHERE schedule_id=s.id)`, [ids, holiday]);
+    const unused = ids.filter(id => !rows.some(row => row.source_id === id));
+    const removed = await query('ACADEMIC', `
+      DELETE FROM schedules s WHERE source_id=ANY($1) AND date=$2 AND group_code=ANY($3)
+      AND NOT EXISTS (SELECT 1 FROM attendance_sessions WHERE schedule_id=s.id)
+      RETURNING source_id`, [unused, holiday, groups]);
+    await query('UNIVERSITY', `
+      UPDATE university_catalog_records SET status='cancelled', updated_at=now(),
+        data=jsonb_set(data,'{status}','"cancelled"'::jsonb)
+      WHERE dataset='schedule' AND source_id='vyatsu' AND source_version='demo-v1'
+        AND external_id=ANY($1) AND data->>'date'=$2 AND status='active'`, [unused, holiday]);
+    console.log(holiday, 'Удалено демопар', removed.rowCount, 'Сохранено с перекличкой', rows.length);
+  }
+  process.exit(0);
+}
+
 if (check) {
   const tables = await inspectTables();
   const empty = Object.keys(tables).filter(name => name !== 'revoked_sessions' && !tables[name]);
@@ -184,7 +208,7 @@ if (!existsSync(pending)) {
   writeFileSync(pending, date, { flag: 'wx' });
 }
 const { ids, codes } = JSON.parse(load('accounts', { people, groups, programs }));
-const portal = JSON.parse(load('semester', { ...data, ids }, 'ACADEMIC'));
+const portal = JSON.parse(load('semester', { ...data, ids, daysOff: demoDaysOff(date) }, 'ACADEMIC'));
 load('catalog', { ...data, ids, isolated, lessons: portal.lessons }, 'UNIVERSITY');
 load('campus', { ...data, ids, courses: portal.courses });
 await query('INTEGRATION', `

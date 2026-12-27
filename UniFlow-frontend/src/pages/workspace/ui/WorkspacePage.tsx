@@ -1,3 +1,4 @@
+import { CourseTerm } from './CourseTerm';
 import { useEffect, useState } from 'react';
 import {
   ArrowRight,
@@ -506,10 +507,7 @@ export default function WorkspacePage() {
                         Название курса
                         <input name="name" required maxLength={255} />
                       </label>
-                      <label>
-                        Семестр
-                        <input name="term" maxLength={32} />
-                      </label>
+                      <CourseTerm />
                     </Editor>
                   )}
                 </>

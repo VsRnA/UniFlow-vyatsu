@@ -13,7 +13,7 @@
 .account-body dialog strong button { padding: 6px; }
 .account-body .account-search { grid-template-columns: minmax(0, 754px); }
 .account-search-box { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 12px; background: var(--tile); }
-.account-search-box input { flex: 1; min-width: 0; color: inherit; font: inherit; border: 0; background: transparent; }
+.account-search-box input { flex: 1; min-width: 0; color: inherit; caret-color: currentColor; font: inherit; border: 0; background: transparent; }
 .account-search-box input::placeholder { color: var(--secondary); }
 .account-search-box button { width: 24px; height: 32px; }
 .account-body .search-empty { align-items: center; padding: 24px; text-align: center; }
@@ -26,7 +26,7 @@
   .student-account.account-page .account-body article { padding: 16px 0 calc(80px + env(safe-area-inset-bottom)); }
   .student-account.account-full .account-body article { padding: 16px 0 24px; }
 }
-.account-search-box:focus-within { box-shadow: inset 0 0 0 1px var(--accent); }
+.account-page .account-search-box:focus-within { box-shadow: inset 0 0 0 1px var(--accent); }
 .account-page .account-search-box input:focus-visible { outline: none; }
 .account-search-results { display: contents; }
 .search-popover-root.student-account { position: relative; display: block; width: 260px; height: auto; min-height: 0; background: transparent; }
@@ -40,3 +40,14 @@
 .search-popover-root .account-search-results .search-empty { display: block; text-align: left; }
 .search-popover-root .account-search-results .search-empty .account-tile, .search-popover-root .account-search-results .search-empty .account-action { display: none; }
 .search-popover-root .account-row { font-size: 14px; line-height: 20px; }
+.search-popover-root .account-search-box input:focus { outline: none; }
+.search-popover-root .account-search-results .account-row {
+  height: auto;
+  align-items: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.search-popover-root .account-row > span { min-width: 0; }
+.search-popover-root .account-row .account-tile { flex: none; }
+.student-home:has(.account-search-box input:focus) > .student-home__figma-bottom-nav,
+.student-account:has(.account-search-box input:focus) > .account-tabs { display: none; }

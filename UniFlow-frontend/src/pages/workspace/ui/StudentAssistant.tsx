@@ -22,22 +22,22 @@ function AssistantText({ text, links = true }: { text: string; links?: boolean }
 
 const topics = [
   {
-    icon: 'tasks',
-    title: 'Ближайшие задания',
-    hint: 'Сроки и статусы работ',
-    question: 'Что нужно сдать в ближайшие дни?',
+    icon: 'schedule',
+    title: 'Запись в бассейн',
+    hint: 'Куда обратиться и что взять с собой',
+    question: 'Как записаться в бассейн ВятГУ и какие документы понадобятся?',
   },
   {
-    icon: 'schedule',
-    title: 'Расписание на сегодня',
-    hint: 'Время, корпус и аудитория',
-    question: 'Какие у меня пары сегодня?',
+    icon: 'tasks',
+    title: 'Академический отпуск',
+    hint: 'Основания и порядок оформления',
+    question: 'Как оформить академический отпуск в ВятГУ?',
   },
   {
     icon: 'exam',
-    title: 'Ближайший экзамен',
-    hint: 'Дата и материалы для подготовки',
-    question: 'Когда ближайший экзамен?',
+    title: 'Отчисление по собственному желанию',
+    hint: 'Порядок подачи заявления',
+    question: 'Как отчислиться из ВятГУ по собственному желанию?',
   },
 ] as const;
 
@@ -53,7 +53,7 @@ function Welcome({ firstName, onChoose }: { firstName?: string; onChoose: (topic
       <div className="ai-greeting">
         <Mascot size="l" artwork="assistant/owl" />
         <strong>Привет{firstName ? `, ${firstName}` : ''}!</strong>
-        Спроси меня о расписании, заданиях, оценках или подготовке к экзаменам.
+        Спроси меня об учёбе и жизни в ВятГУ.
       </div>
       <section className="ai-topics">
         Что тебя интересует?

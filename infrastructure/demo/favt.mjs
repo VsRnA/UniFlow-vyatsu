@@ -90,3 +90,13 @@ export function directory({ programs, people }, codes) {
     })),
   };
 }
+
+export function demoDaysOff(date) {
+  const holidays = [];
+  for (let day = -70; day <= 21; day++) {
+    const current = new Date(Date.parse(date + 'T12:00:00Z') + day * 86400000);
+    const key = current.toISOString().slice(0, 10);
+    if (current.getUTCDay() === 0 || key.endsWith('-01-01')) holidays.push({ day, date: key });
+  }
+  return holidays;
+}

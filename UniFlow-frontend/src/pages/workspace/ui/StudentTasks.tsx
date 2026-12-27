@@ -70,20 +70,25 @@ type Row = {
 
 function quizRow(quiz: Quiz, tests: (id: number) => void, elapsed: number): Row {
   const attempt = quiz.attempts[0];
+  const completed = quiz.attempts.flatMap(row => row.score == null ? [] : [row.score]);
+  const best = Math.max(0, ...completed);
   const now = Date.parse(quiz.serverTime) + elapsed;
   const deadline = attempt?.deadline ?? quiz.dueAt;
   let group: Group = 'К выполнению';
   let label = attempt ? 'В процессе' : 'Доступен';
   if (attempt?.score != null) {
     group = 'Завершённые';
-    const best = Math.max(...quiz.attempts.map(row => row.score ?? 0));
-    label = 'Пройден · ' + best + '/' + quiz.total;
+    label = 'Результат · ' + attempt.score + '/' + quiz.total;
+    if (best > attempt.score) label += ' · Лучший ' + best + '/' + quiz.total;
   } else if (deadline && Date.parse(deadline) <= now) {
     group = 'Просроченные';
     label = 'Срок истёк';
   } else if (quiz.opensAt && Date.parse(quiz.opensAt) > now) {
     group = 'Предстоящие';
     label = 'Ещё не открыт';
+  }
+  if (attempt?.score == null && completed.length) {
+    label += ' · Лучший результат ' + best + '/' + quiz.total;
   }
   const questions = new Intl.PluralRules('ru').select(quiz.total);
   const noun = questions === 'one' ? 'вопрос' : questions === 'few' ? 'вопроса' : 'вопросов';
@@ -170,9 +175,9 @@ export function StudentTasks({ items, open, quizzes, tests, failed, selection }:
       </section>
     ) : null;
   });
-  const primary = sections.slice(0, 2);
-  const secondary = sections.slice(2);
   const active = filters.subject || filters.status;
+  const primary = active ? sections : sections.slice(0, 2);
+  const secondary = active ? [] : sections.slice(2);
   const loading = (tab !== 'Тесты' && !items) || (tab !== 'Работы' && !quizzes);
   const plural = new Intl.PluralRules('ru').select(rows.length);
   const noun = plural === 'one' ? 'задание' : plural === 'few' ? 'задания' : 'заданий';

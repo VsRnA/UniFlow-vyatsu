@@ -1,8 +1,6 @@
-import { ChevronDown } from 'lucide-react';
 import { termName } from '../model/termName';
 import { useState } from 'react';
 import { type Api, type Assignment, type Course } from '../model/learning';
-import { CourseSearch } from './Learning';
 import { TaskRows } from './StudentTasks';
 import { LessonArt } from './LessonArt';
 import { CourseResources, recent } from './CourseResources';
@@ -58,18 +56,14 @@ export function StudentStudy({ tab, setTab, api, group, courses, course, tasks, 
   const numberForm = new Intl.PluralRules("ru").select(visible.length);
   if (!course) return <div className="live-stack study">
     <section className="student-home__section study-summary study-list-title">
-      <div><h2><span>Мои курсы</span><span>Учёба</span></h2><small>{visible.length} {numberForm === 'one' ? 'дисциплина' : numberForm === 'few' ? 'дисциплины' : 'дисциплин'}</small></div>
+      <div><h2><span>Мои курсы</span><span>Курсы</span></h2><small>{visible.length} {numberForm === 'one' ? 'дисциплина' : numberForm === 'few' ? 'дисциплины' : 'дисциплин'}</small></div>
       <select disabled={!semesters.length} aria-label="Семестр" value={semester} onChange={event => setSemester(event.target.value)}>
         <option value="">Все семестры</option>
         {semesters.map(code => <option key={code} value={code!}>{termName(code)}</option>)}
       </select>
     </section>
     <div className="study-cards">{visible.map(card)}</div>
-    {!courses.length ? <section className="student-home__section">Курсов нет</section> :
-      <details className="student-home__section">
-        <summary>Поиск в курсах и материалах<ChevronDown size={20} aria-hidden="true" /></summary>
-        <CourseSearch api={api} courses={visible} tasks={tasks} selectCourse={choose} open={open} />
-      </details>}
+    {!courses.length && <section className="student-home__section">Курсов нет</section>}
   </div>;
 
   return <div className="live-stack study study-nested">

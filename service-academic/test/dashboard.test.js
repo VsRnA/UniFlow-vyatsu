@@ -85,3 +85,21 @@ test('Teacher sees owned courses, with the latest eligible attempt per student',
   assert.equal(result.pending[0].pendingCount, 4);
   assert.equal(result.pending[0].userId, undefined);
 });
+
+test('Grading uses the configured maximum or 100 when omitted', async t => {
+  const { default: createGrade } = await import('../controllers/grade/create.js');
+  const course = { isActive: true, teacherUserId: 7 };
+  t.mock.method(db.Assignment, 'findByPk', async id => ({
+    id, course, details: id === 1 ? { maximum: 10 } : null,
+  }));
+  const save = t.mock.method(db.GradeRecord, 'create', async data => data);
+  const grade = (assignmentId, score) => createGrade({
+    context: request(true).context,
+    payload: { assignmentId, score, userId: 8, resultType: 'score' },
+  });
+  assert.equal((await grade(1, 10)).score, 10);
+  assert.equal((await grade(2, 100)).score, 100);
+  await assert.rejects(grade(1, 10.01), /максимальный балл/);
+  await assert.rejects(grade(2, 100.01), /максимальный балл/);
+  assert.equal(save.mock.callCount(), 2);
+});

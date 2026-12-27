@@ -3,7 +3,7 @@ import { readFileSync, statSync } from 'node:fs';
 import pg from 'pg';
 import scheduleEntryKey from './services/scheduleEntryKey.js';
 
-const { date, year, programs, disciplines, people, ids } = JSON.parse(readFileSync(0, 'utf8'));
+const { date, daysOff, year, programs, disciplines, people, ids } = JSON.parse(readFileSync(0, 'utf8'));
 const { POSTGRES_USER: user, POSTGRES_PASSWORD: password, POSTGRES_DB: database } = process.env;
 const db = new pg.Client({ host: 'postgres', user, password, database });
 const at = (day, time = '12:00:00') => new Date(Date.parse(date + 'T' + time + '+03:00') + day * 86400000);
@@ -123,10 +123,11 @@ async function timetable(group, groupCourses, students, groupIndex) {
   }
   let sequence = 0;
   let futureDay = 0;
+  let roomChanged = false;
   for (let day = -70; day <= 21; day++) {
     const current = at(day);
     if (groupCourses.some(c => c.examDate === current.toISOString().slice(0, 10))) continue;
-    if (day !== 0 && [0, 6].includes(current.getUTCDay())) continue;
+    if ((day !== 0 && current.getUTCDay() === 6) || daysOff.some(item => item.day === day)) continue;
     if (day > 0) futureDay++;
     for (const [slot, [startsAt, endsAt]] of slots.entries()) {
       // The order of the four subjects rotates by two between adjacent groups.
@@ -148,7 +149,8 @@ async function timetable(group, groupCourses, students, groupIndex) {
         group_code: group, date: lesson.date, starts_at: startsAt, ends_at: endsAt, lesson_type: lessonType,
         subject, teacher: lesson.teacher, room: lesson.room, teacher_user_id: teacherId,
       }, at(-75));
-      if (day === 0 && slot === 1) {
+      if (!roomChanged && day >= 0 && slot === 1) {
+        roomChanged = true;
         const entry_key = scheduleEntryKey({ ...lesson, groupCode: group, sourceId: externalId });
         await ensure('schedule_room_overrides', { entry_key }, {
           group_code: group, schedule_date: lesson.date, starts_at: startsAt, subject,

@@ -6,7 +6,7 @@ const study = [
   ['attendance', 'Посещаемость'],
   ['grades', 'Оценки и экзамены'],
 ];
-const tabs = [...study.slice(0, 2), ['courses', 'Учёба'], study[3], ['profile', 'Ещё']];
+const tabs = [...study.slice(0, 4), ['profile', 'Ещё']];
 
 export function Icon({ name, dark = false }: { name: string; dark?: boolean }) {
   return <img alt="" src={`/design-system/account/${name}${dark ? '-dark' : ''}.svg`} />;
@@ -74,7 +74,6 @@ export function AccountNavigation({ role, dark, mobile, profile, navigate, open,
         <span>
           Мой профиль<small>{role}</small>
         </span>
-        <Icon name="side-more" dark={dark} />
       </button>
     </nav>
   );

@@ -21,5 +21,5 @@ export default (operation, write) => async ({ params, context, payload, headers 
     groupCode: group.code,
     userId,
     role,
-  }, payload);
+  }, payload, params);
 };

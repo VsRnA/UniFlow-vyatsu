@@ -1,202 +1,481 @@
-import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, CircleHelp, LifeBuoy, MessageCircle, Plus, Send } from 'lucide-react';
-import { dateTime, useData, type Api, type Member } from '../model/learning';
-import type { Thread } from './Portal';
+import { useEffect, useState, type ReactNode } from 'react';
+import {
+  portalDownloadAttachment,
+  portalGetFaq,
+  portalListThreads,
+  type SupportDirectory,
+  type Thread,
+} from '../../../shared/api/academic.generated';
+import { useData, type Api, type Member } from '../model/learning';
+import { SupportForm, type AppealContext } from './SupportForm';
 import './support-screens.css';
 
-const statusLabel: Record<Thread['status'], string> = {
-  open: 'Открыто',
-  closed: 'Завершено',
-  accepted: 'Удовлетворено',
-  rejected: 'Отклонено',
-};
-
+type Article = SupportDirectory['articles'][number];
 type Props = {
   api: Api;
-  base: string;
+  groupId: number;
   userId: number;
   teacher?: boolean;
   members?: Member[];
-  onBack?: () => void;
-  onHelp?: () => void;
-  reportProfile?: boolean;
   initialView?: 'threads' | 'faq';
+  onHelp: () => void;
+  onBack: () => void;
+  appeal?: AppealContext;
+  reportProfile?: boolean;
 };
-
-type FaqCategory = 'Учёба и посещаемость' | 'Задания и оценки' | 'Аккаунт и доступ' | 'Техническая помощь';
-type FaqLocation = { view: 'index' | 'category' | 'article'; category?: FaqCategory; article?: string };
-type FaqArticle = { title: string; category: FaqCategory; steps: { title: string; body: string }[] };
-const faqArticles: FaqArticle[] = [
-  { title: 'Как отметить посещение занятия?', category: 'Учёба и посещаемость', steps: [
-    { title: 'Откройте текущее занятие', body: 'На главной или в расписании нажмите «Отметиться», когда преподаватель откроет перекличку.' },
-    { title: 'Отсканируйте QR-код', body: 'Разрешите доступ к камере и наведите её на код преподавателя.' },
-    { title: 'Проверьте статус', body: 'После сканирования отметка ожидает подтверждения. История доступна в разделе «Посещаемость».' },
-  ] },
-  { title: 'Что делать, если расписание изменилось?', category: 'Учёба и посещаемость', steps: [
-    { title: 'Откройте расписание', body: 'Проверьте предмет, время, корпус и аудиторию в актуальном расписании.' },
-    { title: 'Проверьте уведомления', body: 'Об изменениях занятий появится уведомление в приложении.' },
-    { title: 'Уточните информацию', body: 'Если данные не совпадают, создайте обращение в категории «Расписание».' },
-  ] },
-  { title: 'Что делать, если не согласен с оценкой?', category: 'Задания и оценки', steps: [
-    { title: 'Откройте проверенную работу', body: 'Перейдите в задания или оценки и найдите результат проверки.' },
-    { title: 'Уточните причину', body: 'Нажмите «Не согласна» и опишите, с чем именно вы не согласны. Данные работы будут приложены к обращению.' },
-    { title: 'Следите за ответом', body: 'Ответ появится в разделе «Обращения». Изменение оценки выполняет уполномоченный сотрудник или преподаватель.' },
-  ] },
-  { title: 'Где найти материалы к экзамену?', category: 'Задания и оценки', steps: [
-    { title: 'Перейдите к экзаменам', body: 'Откройте «Ещё» → «Оценки и экзамены» → «Экзамены».' },
-    { title: 'Выберите дисциплину', body: 'Нажмите на нужный экзамен: в деталях доступны время, место и консультации.' },
-    { title: 'Подготовьтесь', body: 'Откройте материалы преподавателя или тренировочный тест, если он добавлен.' },
-  ] },
-  { title: 'Как привязать другой мессенджер?', category: 'Аккаунт и доступ', steps: [
-    { title: 'Откройте UniFlow через нужный канал', body: 'Запустите приложение из бота в MAX, VK или Telegram.' },
-    { title: 'Подтвердите учётную запись', body: 'Следуйте инструкции привязки университетской записи. Используйте только свой вузовский аккаунт.' },
-    { title: 'Проверьте подключение', body: 'Подключённые каналы отображаются в профиле.' },
-  ] },
-  { title: 'Не получается открыть файл', category: 'Техническая помощь', steps: [
-    { title: 'Проверьте подключение', body: 'Убедитесь, что есть интернет, и повторно откройте материал.' },
-    { title: 'Попробуйте загрузить файл', body: 'Если документ не открывается в просмотрщике, воспользуйтесь доступным действием скачивания.' },
-    { title: 'Сообщите об ошибке', body: 'Создайте обращение и укажите название курса, материала и описание ошибки.' },
-  ] },
-];
-const faqIcons: Record<FaqCategory, string> = {
-  'Учёба и посещаемость': 'book',
-  'Задания и оценки': 'award',
-  'Аккаунт и доступ': 'info-circle',
-  'Техническая помощь': 'message-question',
+const stages = {
+  new: 'Новое',
+  waiting: 'Нужен ваш ответ',
+  progress: 'В работе',
+  resolved: 'Решено',
+  closed: 'Закрыто',
 };
-const faqIcon = (category: FaqCategory, title?: string) => <img src={`/design-system/figma-mobile/${title === 'Как отметить посещение занятия?' ? 'clock' : faqIcons[category]}.svg`} alt="" />;
-const faqCategories: FaqCategory[] = ['Учёба и посещаемость', 'Задания и оценки', 'Аккаунт и доступ', 'Техническая помощь'];
+function date(value: string, withTime = false) {
+  return new Date(value).toLocaleString('ru-RU', {
+    timeZone: 'Europe/Kirov',
+    day: 'numeric',
+    month: 'short',
+    ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}),
+  });
+}
+function category(t: Thread) {
+  return t.category ?? (t.gradeId ? 'Оценки' : 'Общий вопрос');
+}
+function meta(t: Thread) {
+  return ['№ ' + t.id, category(t), t.messages.length ? date(t.messages[0].createdAt) : '']
+    .filter(Boolean)
+    .join(' · ');
+}
+function badge(t: Thread) {
+  return <span className={'sp-badge ' + t.stage}>{stages[t.stage]}</span>;
+}
+function icon(name: string) {
+  return (
+    <span className="sp-icon">
+      <img alt="" src={'/design-system/support/' + name + '.svg'} />
+    </span>
+  );
+}
+function Row({
+  name,
+  image,
+  open,
+  children,
+}: {
+  name: string;
+  image: string;
+  open: () => void;
+  children?: ReactNode;
+}) {
+  return (
+    <button className="sp-row" onClick={open}>
+      {icon(image)}
+      <span className="sp-copy">
+        <strong>{name}</strong>
+        {children}
+      </span>
+      <b aria-hidden>→</b>
+    </button>
+  );
+}
+function Help({
+  title,
+  text,
+  label,
+  action,
+}: {
+  title: string;
+  text: string;
+  label: string;
+  action: () => void;
+}) {
+  return (
+    <aside className="sp-card sp-stack">
+      <h2>{title}</h2>
+      <p>{text}</p>
+      <button className="sp-secondary" onClick={action}>
+        {label}
+      </button>
+    </aside>
+  );
+}
+function matches(article: Article, query: string) {
+  const words = [article.title, article.category, ...article.steps.flatMap((step) => [step.title, step.body])]
+    .join(' ')
+    .toLowerCase()
+    .replaceAll('ё', 'е');
+  return query.split(/\s+/).every((word) => {
+    const term = word.replaceAll('ё', 'е');
+    return words.includes(term) || (term.length > 4 && words.includes(term.replace(/[аяыиу]$/, '')));
+  });
+}
 
-export default function SupportScreens({ reportProfile = false, api, base, userId, teacher = false, members, onBack, onHelp, initialView = 'threads' }: Props) {
-  const [selectedId, setSelectedId] = useState<number>();
-  const [creating, setCreating] = useState(reportProfile);
-  const [faq, setFaq] = useState<FaqLocation | undefined>(() => initialView === 'faq' ? { view: 'index' } : undefined);
-  const [faqQuery, setFaqQuery] = useState('');
-  const [formCategory, setFormCategory] = useState('');
-  const [formTitle, setFormTitle] = useState(reportProfile ? 'Ошибка в учебных данных' : '');
-  const [formBody, setFormBody] = useState('');
-  const [returnFaq, setReturnFaq] = useState<FaqLocation>();
-  const [articleReturn, setArticleReturn] = useState<FaqLocation>({ view: 'index' });
+export default function SupportScreens({
+  api,
+  groupId,
+  userId,
+  teacher,
+  members,
+  initialView = 'threads',
+  onHelp,
+  onBack,
+  appeal,
+  reportProfile = false,
+}: Props) {
+  const [creating, create] = useState(!!appeal || reportProfile);
+  const [profileRequest, setProfileRequest] = useState(reportProfile);
+  const [gradeRequest, setGradeRequest] = useState(appeal);
+  const [selected, select] = useState<number>();
+  const [filter, setFilter] = useState('');
+  const [section, setSection] = useState('');
+  const [article, read] = useState<Article>();
+  const faq = initialView === 'faq' && !creating && !selected;
+  const directory = useData(api, faq || creating ? 'faq/' + groupId : '', (signal) =>
+    portalGetFaq({ groupId }, api.token, signal),
+  );
+  const threads = useData(api, !faq && !creating ? 'threads/' + groupId : '', (signal) =>
+    portalListThreads({ groupId }, api.token, signal),
+  );
+  const thread = threads?.find((t) => t.id === selected);
+  const heading = creating
+    ? 'Новое обращение'
+    : selected
+      ? 'Обращение'
+      : article
+        ? 'Ответ'
+        : section
+          ? 'FAQ'
+          : '';
   useEffect(() => {
-    setFaq(initialView === 'faq' ? { view: 'index' } : undefined);
-  }, [initialView]);
-  const path = base + 'threads';
-  const threads = useData(api, !faq && !creating ? path : '', (signal) => api.get<Thread[]>(path, signal));
-  const selected = threads?.find((thread) => thread.id === selectedId);
-  const active = threads?.filter((thread) => thread.status === 'open') ?? [];
-  const finished = threads?.filter((thread) => thread.status !== 'open') ?? [];
-  const normalizedQuery = faqQuery.trim().toLocaleLowerCase('ru');
-  const faqResults = faqArticles.filter((article) => !normalizedQuery || `${article.title} ${article.category} ${article.steps.map((step) => `${step.title} ${step.body}`).join(' ')}`.toLocaleLowerCase('ru').includes(normalizedQuery));
-  const currentArticle = faq?.article ? faqArticles.find((article) => article.title === faq.article) : undefined;
-  const showFaq = () => { setCreating(false); setSelectedId(undefined); setFaq({ view: 'index' }); setFaqQuery(''); };
-  const openFaq = () => onHelp ? onHelp() : showFaq();
-
-  function beginCreate(category = '') {
+    window.scrollTo(0, 0);
+  }, [heading, selected]);
+  function back() {
     api.clearFeedback();
-    setReturnFaq(faq);
-    setFormCategory(category);
-    setFormTitle('');
-    setFormBody('');
-    setFaq(undefined);
-    setCreating(true);
-  }
-
-  function openArticle(article: FaqArticle) {
-    setArticleReturn(faq?.view === 'category' ? faq : { view: 'index' });
-    setFaq({ view: 'article', category: article.category, article: article.title });
-  }
-
-  async function createThread(form: HTMLFormElement) {
-    const data = new FormData(form);
-    const category = String(data.get('category') || 'Общий вопрос');
-    const title = String(data.get('title') || '').trim();
-    const body = String(data.get('body') || '').trim();
-    const saved = await api.save(base + 'support', { title: `${category}: ${title}`, body }, 'POST', 'Обращение отправлено');
-    if (saved) {
-      setCreating(false);
-      setReturnFaq(undefined);
-      setFormTitle('');
-      setFormBody('');
-      form.reset();
+    if (creating && (gradeRequest || profileRequest)) return onBack();
+    if (creating) return create(false);
+    if (selected) {
+      select(undefined);
+      if (initialView === 'faq') onBack();
+      return;
     }
+    if (article) return read(undefined);
+    if (section) return setSection('');
+    onBack();
   }
-
-  function displayName(id: number) {
-    if (id === userId) return 'Вы';
-    const member = members?.find((item) => item.userId === id);
-    return member ? `${member.firstName} ${member.lastName}` : teacher ? `Пользователь №${id}` : 'Преподаватель';
+  function begin() {
+    api.clearFeedback();
+    create(true);
   }
-
-  function faqScreen() {
-    if (!faq) return null;
-    if (faq.view === 'article' && currentArticle) return <main className="support-screen support-faq-screen">
-      <header className="support-subheader"><button className="support-back" onClick={() => setFaq(articleReturn)} aria-label="Назад"><ArrowLeft size={18}/></button><div><span className="support-eyebrow">{currentArticle.category}</span><h1>{currentArticle.title}</h1></div></header>
-      <div className="support-faq-layout"><article className="support-card support-faq-article">{currentArticle.steps.map((step) => <section key={step.title}><h2>{step.title}</h2><p>{step.body}</p></section>)}</article><aside className="support-card support-help-card"><span className="support-help-icon"><LifeBuoy size={22}/></span><h2>Не нашли ответ?</h2><p>Если вопрос остался, создайте обращение. Мы передадим его ответственной службе.</p><button className="support-primary" onClick={() => beginCreate(currentArticle.category)}><Plus size={16}/>Создать обращение</button></aside></div>
-    </main>;
-    if (faq.view === 'category' && faq.category) {
-      const entries = faqArticles.filter((article) => article.category === faq.category);
-      return <main className="support-screen support-faq-screen"><header className="support-subheader"><button className="support-back" onClick={() => setFaq({ view: 'index' })} aria-label="К категориям"><ArrowLeft size={18}/></button><div><span className="support-eyebrow">ПОМОЩЬ И FAQ</span><h1>{faq.category}</h1></div></header><div className="support-faq-layout"><section className="support-list-section"><header><h2>Вопросы</h2><span>{entries.length}</span></header><div className="support-list">{entries.map((article) => <button className="support-thread-row" key={article.title} onClick={() => openArticle(article)}><span className="support-thread-icon">{faqIcon(article.category, article.title)}</span><span className="support-thread-copy"><strong>{article.title}</strong><small>{article.category}</small></span><ArrowRight size={17}/></button>)}</div></section><aside className="support-card support-help-card"><span className="support-help-icon"><LifeBuoy size={22}/></span><h2>Нужна помощь?</h2><p>Если ответ не помог, напишите в службу поддержки.</p><button className="support-primary" onClick={() => beginCreate(faq.category)}><Plus size={16}/>Создать обращение</button></aside></div></main>;
-    }
-    return <main className="support-screen support-faq-screen support-faq-index"><div className="support-faq-search-card"><header className="support-page-header">{onBack && <button className="support-back" onClick={onBack} aria-label="Назад"><ArrowLeft size={18}/></button>}<div><span className="support-eyebrow">ПОМОЩЬ И FAQ</span><h1>Помощь и FAQ</h1></div></header><label className="support-search"><img src="/design-system/figma-mobile/search-normal.svg" width="20" height="20" alt=""/><input aria-label="Поиск по UniFlow" value={faqQuery} onChange={(event) => setFaqQuery(event.target.value)} placeholder="Найти ответ на вопрос"/>{faqQuery && <button type="button" onClick={() => setFaqQuery('')} aria-label="Очистить поиск">×</button>}</label></div>
-      {normalizedQuery ? <section className="support-list-section support-faq-search-results"><header><h2>Результаты поиска</h2><span>{faqResults.length}</span></header>{faqResults.length ? faqResults.map((article) => <button className="support-thread-row" key={article.title} onClick={() => openArticle(article)}><span className="support-thread-icon">{faqIcon(article.category, article.title)}</span><span className="support-thread-copy"><strong>{article.title}</strong><small>{article.category}</small></span><ArrowRight size={17}/></button>) : <div className="support-empty"><span><CircleHelp size={20}/></span><p>Ничего не найдено</p></div>}</section> : <><section className="support-list-section support-faq-categories"><header><h2>Категории</h2></header><div className="support-list">{faqCategories.map((category) => <button className="support-thread-row" key={category} onClick={() => setFaq({ view: 'category', category })}><span className="support-thread-icon">{faqIcon(category)}</span><span className="support-thread-copy"><strong>{category}</strong><small>{faqArticles.filter((article) => article.category === category).length} {faqArticles.filter((article) => article.category === category).length === 1 ? 'статья' : 'статьи'}</small></span><ArrowRight size={17}/></button>)}</div></section><section className="support-list-section support-faq-popular"><header><h2>Популярные вопросы</h2></header><div className="support-list">{faqArticles.filter((article) => ['Как отметить посещение занятия?', 'Что делать, если не согласен с оценкой?', 'Как привязать другой мессенджер?'].includes(article.title)).map((article) => <button className="support-thread-row" key={article.title} onClick={() => openArticle(article)}><span className="support-thread-icon">{faqIcon(article.category, article.title)}</span><span className="support-thread-copy"><strong>{article.title}</strong><small>{article.category}</small></span><ArrowRight size={17}/></button>)}</div></section></>}
-      <section className="support-card support-faq-cta"><h2>Не нашли ответ?</h2><p>Опишите вопрос и направьте его в службу поддержки.</p><button className="support-primary" onClick={() => beginCreate()}><Plus size={16}/>Создать обращение</button></section>
-    </main>;
+  function sent(id: number) {
+    create(false);
+    setGradeRequest(undefined);
+    setProfileRequest(false);
+    select(id);
   }
-
-  if (faq) return faqScreen();
-
-  if (creating) return <main className="support-screen">
-    <header className="support-subheader">
-      <button className="support-back" onClick={() => { api.clearFeedback(); setCreating(false); setFaq(returnFaq); }} aria-label="Назад"><ArrowLeft size={18}/></button>
-      <div><span className="support-eyebrow">ПОДДЕРЖКА</span><h1>Новое обращение</h1></div>
-    </header>
-    <div className="support-create-layout">
-      <form className="support-card support-form" onSubmit={(event) => { event.preventDefault(); void createThread(event.currentTarget); }}>
-        <h2>О чём ваше обращение?</h2>
-        <label>Категория
-          <select name="category" value={formCategory} onChange={(event) => setFormCategory(event.target.value)} required>
-            <option value="" disabled>Выберите категорию</option><option>Общий вопрос</option>{faqCategories.map((category) => <option key={category}>{category}</option>)}
-          </select>
-        </label>
-        <label>Тема<input name="title" maxLength={Math.max(1, 180 - formCategory.length - 2)} value={formTitle} onChange={(event) => setFormTitle(event.target.value)} required placeholder="Кратко опишите вопрос" /></label>
-        <label>Описание<textarea name="body" rows={5} maxLength={4000} value={formBody} onChange={(event) => setFormBody(event.target.value)} required placeholder="Опишите ситуацию подробнее" /></label>
-        <p className="support-hint">Обращение поступит преподавателям вашей учебной группы. Вложения пока не поддерживаются.</p>{formTitle.length + formCategory.length + 2 > 180 && <p className="support-error" role="alert">Сократите тему с учётом выбранной категории.</p>}
-        {api.error && <p className="support-error" role="alert">{api.error}</p>}
-        {api.message && <p className="support-success" role="status">{api.message}</p>}
-        <button className="support-primary" disabled={api.busy || !formCategory || !formTitle.trim() || !formBody.trim() || formTitle.length + formCategory.length + 2 > 180}>{api.busy ? 'Отправляем…' : 'Отправить обращение'}</button>
-      </form>
-      <aside className="support-card support-help-card"><span className="support-help-icon"><CircleHelp size={22}/></span><h2>Куда поступит обращение?</h2><p>Сообщение увидят преподаватели вашей учебной группы. Ответ появится в этом разделе.</p><button className="support-secondary" onClick={openFaq}><LifeBuoy size={16}/>Помощь и FAQ</button></aside>
+  function download(messageId: number, fileIndex: number, name: string) {
+    void api.run(
+      async () => {
+        const { content } = await portalDownloadAttachment({ groupId, messageId, fileIndex }, api.token);
+        const bytes = Uint8Array.from(atob(content), (c) => c.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = name;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+      },
+      '',
+      false,
+    );
+  }
+  function list(title: string, active: boolean) {
+    const items = threads!.filter((t) => (t.status === 'open') === active);
+    return (
+      <section className="sp-card sp-threads">
+        <header>
+          <h2>{title}</h2>
+          <span>{items.length}</span>
+          {active && !teacher && (
+            <button className="sp-primary sp-desktop" onClick={begin}>
+              Создать обращение
+            </button>
+          )}
+        </header>
+        {items.map((t) => (
+          <Row
+            key={t.id}
+            name={t.title}
+            image="BulkMessageQuestion"
+            open={() => {
+              api.clearFeedback();
+              select(t.id);
+            }}
+          >
+            <small>{meta(t)}</small>
+            {badge(t)}
+          </Row>
+        ))}
+        {!items.length && <p>{active ? 'Активных обращений нет' : 'Завершённых обращений нет'}</p>}
+      </section>
+    );
+  }
+  function conversation(t: Thread) {
+    return (
+      <div className="sp-grid">
+        <div className="sp-column">
+          <section className="sp-card sp-stack">
+            <h1>{t.title}</h1>
+            <small>{meta(t)}</small>
+            {badge(t)}
+          </section>
+          <section className="sp-card sp-chat">
+            <h2>Переписка</h2>
+            {t.messages.map((m) => {
+              const mine = m.authorId === userId;
+              const member = members?.find((item) => item.userId === m.authorId);
+              const author = mine
+                ? 'Вы'
+                : member
+                  ? [member.firstName, member.lastName].join(' ')
+                  : teacher
+                    ? 'Студент'
+                    : 'Служба поддержки';
+              return (
+                <article className="sp-row" key={m.id}>
+                  {icon(mine ? 'BulkProfile' : 'BulkMessageQuestion')}
+                  <div className="sp-copy">
+                    <strong>{author}</strong>
+                    <small>{date(m.createdAt, true)}</small>
+                    <p>{m.body}</p>
+                    {m.attachments.map((file, i) => (
+                      <button className="sp-secondary" key={i} onClick={() => download(m.id, i, file)}>
+                        {file}
+                      </button>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
+          </section>
+          {t.status === 'open' && (
+            <SupportForm
+              api={api}
+              groupId={groupId}
+              categories={[]}
+              teacher={teacher}
+              thread={t}
+              onSent={sent}
+            />
+          )}
+          {t.stage === 'resolved' && !teacher && (
+            <Help
+              title="Вопрос решён?"
+              text="Если проблема сохраняется, сообщите об этом в новом обращении."
+              label="Создать обращение"
+              action={begin}
+            />
+          )}
+        </div>
+        <aside className="sp-card sp-stack">
+          <h2>Сведения</h2>
+          <small>Категория</small>
+          <p>{category(t)}</p>
+          <small>Ответственный</small>
+          <p>{t.gradeId ? 'Преподаватель курса' : 'Преподаватели группы'}</p>
+          {t.gradeId && t.status !== 'open' && (
+            <p>{t.status === 'accepted' ? 'Апелляция удовлетворена' : 'Апелляция отклонена'}</p>
+          )}
+        </aside>
+      </div>
+    );
+  }
+  function knowledge({ articles }: SupportDirectory) {
+    const query = filter.trim().toLowerCase();
+    const categories = Array.from(new Set(articles.map((a) => a.category)));
+    const entries = articles.filter((a) =>
+      section ? a.category === section : query ? matches(a, query) : a.popular,
+    );
+    const index = !section && !article;
+    const title = section || (query ? 'Результаты поиска' : 'Популярные вопросы');
+    return (
+      <>
+        {index && (
+          <section className="sp-card sp-control">
+            <h1 className="sp-mobile">Помощь и FAQ</h1>
+            <label className="sp-search">
+              <img src="/design-system/support/OutlineSearchNormal.svg" alt="" />
+              <input
+                type="search"
+                aria-label="Найти ответ на вопрос"
+                placeholder="Найти ответ на вопрос"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+              />
+            </label>
+          </section>
+        )}
+        <div className="sp-grid">
+          <div className="sp-column">
+            {article ? (
+              <article className="sp-card sp-article">
+                <small>{article.category}</small>
+                <h1>{article.title}</h1>
+                {article.steps.map((step) => (
+                  <section key={step.title}>
+                    <h2>{step.title}</h2>
+                    <p>{step.body}</p>
+                  </section>
+                ))}
+              </article>
+            ) : (
+              <>
+                {!section && !query && (
+                  <section className="sp-card">
+                    <h2>Категории</h2>
+                    {categories.map((name) => {
+                      const group = articles.filter((a) => a.category === name);
+                      return (
+                        <Row
+                          key={name}
+                          name={name}
+                          image={group[0].categoryIcon}
+                          open={() => setSection(name)}
+                        >
+                          <small>
+                            {group.length}{' '}
+                            {group.length === 1 ? 'статья' : group.length < 5 ? 'статьи' : 'статей'}
+                          </small>
+                        </Row>
+                      );
+                    })}
+                  </section>
+                )}
+                <section className="sp-card">
+                  <header>
+                    <h2>{title}</h2>
+                    {(section || query) && <span>{entries.length}</span>}
+                  </header>
+                  {entries.map((a) => (
+                    <Row name={a.title} image={a.icon} key={a.id} open={() => read(a)}>
+                      {!section && <small>{a.category}</small>}
+                    </Row>
+                  ))}
+                  {!entries.length && <p>Ничего не найдено</p>}
+                </section>
+              </>
+            )}
+          </div>
+          {!teacher && (
+            <Help
+              title={section && !article ? 'Нужна помощь?' : 'Не нашли ответ?'}
+              text={
+                article
+                  ? 'Если вопрос остался, создайте обращение. Мы передадим его ответственной службе.'
+                  : section
+                    ? 'Если инструкции не помогли, напишите в поддержку.'
+                    : 'Опишите вопрос и направьте его в службу поддержки.'
+              }
+              label="Создать обращение"
+              action={begin}
+            />
+          )}
+        </div>
+      </>
+    );
+  }
+  function content() {
+    if (creating && directory)
+      return (
+        <div className="sp-grid">
+          <SupportForm
+            api={api}
+            groupId={groupId}
+            categories={directory.categories}
+            appeal={gradeRequest}
+            initialTitle={profileRequest ? 'Ошибка в учебных данных' : ''}
+            onSent={sent}
+          />
+          <Help
+            title="Куда поступит обращение?"
+            text={
+              (gradeRequest ? 'Преподавателю курса.' : 'Преподавателям вашей учебной группы.') +
+              ' Ответ и статус появятся в разделе «Обращения».'
+            }
+            label="Помощь и FAQ"
+            action={
+              initialView === 'faq'
+                ? () => {
+                    api.clearFeedback();
+                    create(false);
+                    read(undefined);
+                    setSection('');
+                    setFilter('');
+                  }
+                : onHelp
+            }
+          />
+        </div>
+      );
+    if (faq && directory) return knowledge(directory);
+    if (selected && threads) return thread ? conversation(thread) : <p>Обращение недоступно</p>;
+    if (threads)
+      return (
+        <>
+          <section className="sp-card sp-control sp-mobile">
+            <h1>Обращения</h1>
+            {!teacher && (
+              <button className="sp-primary" onClick={begin}>
+                Создать обращение
+              </button>
+            )}
+          </section>
+          <div className="sp-grid">
+            <div className="sp-column">
+              {list('Активные', true)}
+              {list('Завершённые', false)}
+            </div>
+            <Help
+              title="Нужна помощь?"
+              text="Возможно, ответ уже есть в базе знаний."
+              label="Помощь и FAQ"
+              action={onHelp}
+            />
+          </div>
+        </>
+      );
+    if (!api.error)
+      return (
+        <div role="status" className="sp-card">
+          Загрузка…
+        </div>
+      );
+  }
+  return (
+    <div className={'support-screen' + (heading ? ' sp-nested' : '')}>
+      {heading && (
+        <header className="sp-heading">
+          <button aria-label="Назад" onClick={back}>
+            <img alt="" src="/design-system/support/OutlineArrowLeft.svg" />
+          </button>
+          {heading}
+        </header>
+      )}
+      {api.error && (
+        <div role="alert" className="sp-card">
+          {api.error}
+          {!threads && !directory && (
+            <button className="sp-secondary" onClick={api.retry}>
+              Повторить
+            </button>
+          )}
+        </div>
+      )}
+      {api.message && (
+        <div className="sp-card" role="status">
+          {api.message}
+        </div>
+      )}
+      {content()}
     </div>
-  </main>;
-
-  if (selected) return <main className="support-screen">
-    <header className="support-subheader">
-      <button className="support-back" onClick={() => { api.clearFeedback(); setSelectedId(undefined); }} aria-label="К обращениям"><ArrowLeft size={18}/></button>
-      <div><span className="support-eyebrow">ОБРАЩЕНИЕ №{selected.id}</span><h1>{selected.title}</h1></div>
-      <span className={`support-status support-status--${selected.status}`}>{statusLabel[selected.status]}</span>
-    </header>
-    <section className="support-card support-conversation">
-      {selected.messages.map((message, index) => <article className={`support-message ${message.authorId === userId ? 'support-message--mine' : ''}`} key={`${selected.id}-${index}`}>
-        <div className="support-message-meta"><strong>{displayName(message.authorId)}</strong><time>{dateTime(message.createdAt)}</time></div><p>{message.body}</p>
-      </article>)}
-      {selected.status === 'open' && <form className="support-reply" onSubmit={(event) => { event.preventDefault(); const form = event.currentTarget; const data = new FormData(form); void api.save(base + 'replies', { threadId: selected.id, body: data.get('body') }, 'POST', 'Ответ отправлен').then((ok) => { if (ok) form.reset(); }); }}>
-        <label className="sr-only" htmlFor="support-reply">Ваш ответ</label><textarea id="support-reply" name="body" rows={3} maxLength={4000} required placeholder="Напишите ответ…"/><button className="support-primary" disabled={api.busy}><Send size={16}/>{api.busy ? 'Отправляем…' : 'Отправить'}</button>
-      </form>}
-      {api.error && <p className="support-error" role="alert">{api.error}</p>}{api.message && <p className="support-success" role="status">{api.message}</p>}
-    </section>
-  </main>;
-
-  function list(heading: string, items: Thread[], icon: boolean) {
-    return <section className="support-list-section"><header><h2>{heading}</h2><span>{items.length}</span></header>{items.length ? <div className="support-list">{items.map((thread) => <button className="support-thread-row" key={thread.id} onClick={() => setSelectedId(thread.id)}><span className="support-thread-icon"><MessageCircle size={18}/></span><span className="support-thread-copy"><strong>{thread.title}</strong><small>{thread.messages.at(-1)?.body || (thread.gradeId ? `Апелляция по оценке №${thread.gradeId}` : 'Обращение в поддержку')}</small><small>{thread.messages.at(-1) ? dateTime(thread.messages.at(-1)!.createdAt) : 'Без сообщений'}</small></span><span className={`support-status support-status--${thread.status}`}>{statusLabel[thread.status]}</span><ArrowRight size={17}/></button>)}</div> : <div className="support-empty"><span><MessageCircle size={20}/></span><p>{icon ? 'Активных обращений нет' : 'Завершённых обращений нет'}</p></div>}</section>;
-  }
-
-  return <main className="support-screen">
-    <header className="support-page-header">{onBack && <button className="support-back" onClick={onBack} aria-label="Назад"><ArrowLeft size={18}/></button>}<div><span className="support-eyebrow">ВОПРОСЫ И ОТВЕТЫ</span><h1>Обращения</h1></div><button className="support-primary support-create-button" onClick={() => beginCreate()}><Plus size={17}/>Создать обращение</button></header>
-    {api.message && <p className="support-success" role="status">{api.message}</p>}
-    {api.error && !threads && <div className="support-card support-error" role="alert">Не удалось загрузить обращения: {api.error}<button className="support-secondary" onClick={api.retry}>Повторить</button></div>}
-    {!threads && !api.error && <div className="support-card support-loading" aria-label="Загрузка обращений"><span/><span/><span/></div>}
-    {threads && <div className="support-layout"><div className="support-threads">{list('Активные', active, true)}{list('Завершённые', finished, false)}</div><aside className="support-card support-help-card"><span className="support-help-icon"><LifeBuoy size={22}/></span><h2>Нужна помощь?</h2><p>Напишите преподавателям группы. Ответ появится в списке обращений.</p><button className="support-secondary" onClick={openFaq}><CircleHelp size={16}/>Помощь и FAQ</button></aside></div>}
-    {threads && <section className="support-card support-mobile-help"><h2>Нужна помощь?</h2><p>Опишите вопрос и направьте его в службу поддержки.</p><button className="support-secondary" onClick={openFaq}><CircleHelp size={16}/>Помощь и FAQ</button></section>}
-
-  </main>;
+  );
 }

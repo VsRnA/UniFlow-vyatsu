@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Artwork } from '../../../shared/ui/Artwork';
 import {
+  portalConfirmGrade, portalListConfirmations, portalListThreads,
   getSubmissionFile, listAssignmentVariantsForMember, listMyAssignmentGrades,
   listMyAssignmentSubmissions, selectAssignmentVariant, submitAssignment,
 } from '../../../shared/api/academic.generated';
 import { assignmentPath, useData, type Api, type Assignment, type Submission, type Variant } from '../model/learning';
-import { Appeal, type Thread } from './Portal';
+import type { AppealContext } from './SupportForm';
 import './student-assignment.css';
 
 function icon(name: string, size = 24) {
@@ -97,14 +98,14 @@ function SentFiles({ submission, api }: { submission: Submission; api: Api }) {
   </div>;
 }
 
-export function StudentAssignment({ api, task, portalBase }: { api: Api; task: Assignment; portalBase?: string }) {
+export function StudentAssignment({ api, task, groupId, onAppeal }: { api: Api; task: Assignment; groupId: number; onAppeal: (context: AppealContext) => void }) {
   const path = assignmentPath(task.id);
   const input = { assignmentId: task.id };
   const variants = useData(api, path, signal => listAssignmentVariantsForMember(input, api.token, signal));
   const submissions = useData(api, path, signal => listMyAssignmentSubmissions(input, api.token, signal));
   const grades = useData(api, path, signal => listMyAssignmentGrades(input, api.token, signal));
-  const threadsPath = portalBase && grades?.length ? portalBase + 'threads' : '';
-  const threads = useData(api, threadsPath, signal => api.get<Thread[]>(threadsPath, signal));
+  const threads = useData(api, grades?.length ? 'threads/' + groupId : '', signal => portalListThreads({ groupId }, api.token, signal));
+  const confirmations = useData(api, grades?.length ? 'confirmations/' + groupId : '', signal => portalListConfirmations({ groupId }, api.token, signal));
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState('');
   const [comment, setComment] = useState('');
@@ -246,7 +247,18 @@ export function StudentAssignment({ api, task, portalBase }: { api: Api; task: A
         </section>}
         {grades?.map(item => <section className="work-card" key={item.id}>
           {item !== grade && <><h3>Оценка · {date(item.createdAt)}</h3><strong>{item.score ?? (item.outcome === 'passed' ? 'Зачёт' : 'Незачёт')}</strong><p>{item.comment}</p></>}
-          {portalBase && threads && <Appeal thread={threads.find(thread => thread.gradeId === item.id)} api={api} base={portalBase} assignmentId={task.id} gradeId={item.id} />}
+          {threads && confirmations && (confirmations.includes(item.id) ? <div className="work-box work-success">
+            <strong>Результат подтверждён</strong><h3>Согласие сохранено</h3>
+            <p>Вы подтвердили, что согласны с результатом проверки.</p>
+          </div> : threads.some(thread => thread.gradeId === item.id) ? <p>Апелляция зарегистрирована. Ответ появится в разделе «Обращения».</p> : <>
+            <button className="sp-primary" disabled={api.busy} onClick={() => void api.run(() =>
+              portalConfirmGrade({ groupId, body: { assignmentId: task.id, gradeId: item.id } }, api.token))}>Согласна</button>
+            <button className="sp-secondary" disabled={api.busy} onClick={() => onAppeal({
+              assignmentId: task.id, gradeId: item.id, title: task.title,
+              result: [task.courseName, item.score == null ? (item.outcome === 'passed' ? 'Зачёт' : 'Незачёт')
+                : item.score + (details?.maximum != null ? ' из ' + details.maximum + ' баллов' : ' баллов')].filter(Boolean).join(' · '),
+            })}>Не согласна</button>
+          </>)}
         </section>)}
       </div>
     </div>

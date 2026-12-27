@@ -35,6 +35,12 @@ paths:
     $ref: './rest/paths/portal.yml#/quizzes~1answer'
   /api/portal/v1/groups/{groupId}/quizzes/finish:
     $ref: './rest/paths/portal.yml#/quizzes~1finish'
+  /api/portal/v1/groups/{groupId}/grade-confirmations:
+    $ref: './rest/paths/portal.yml#/confirmations'
+  /api/portal/v1/groups/{groupId}/faq:
+    $ref: './rest/paths/portal.yml#/faq'
+  /api/portal/v1/groups/{groupId}/messages/{messageId}/attachments/{fileIndex}:
+    $ref: './rest/paths/portal.yml#/attachment'
   /api/portal/v1/groups/{groupId}/threads:
     $ref: './rest/paths/portal.yml#/threads'
   /api/portal/v1/groups/{groupId}/support:

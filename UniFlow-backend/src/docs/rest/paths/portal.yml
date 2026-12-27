@@ -764,12 +764,18 @@ threads:
                           - accepted
                           - rejected
                           - closed
+                      category: { type: string, nullable: true }
+                      stage: { type: string, enum: [new, waiting, progress, resolved, closed] }
                       messages:
                         type: array
                         items:
                           type: object
                           additionalProperties: false
                           properties:
+                            id: { type: integer }
+                            attachments:
+                              type: array
+                              items: { type: string }
                             authorId:
                               type: integer
                               minimum: 1
@@ -783,6 +789,8 @@ threads:
                               type: string
                               format: date-time
                           required:
+                            - id
+                            - attachments
                             - authorId
                             - body
                             - createdAt
@@ -794,6 +802,8 @@ threads:
                       - gradeId
                       - assignmentId
                       - status
+                      - category
+                      - stage
                       - messages
                   minItems: 0
                 statusCode:
@@ -838,6 +848,18 @@ support:
                 minLength: 1
                 maxLength: 180
                 pattern: \S
+              category: { type: string, enum: [Учёба, Расписание, Посещаемость, Оценки, Аккаунт, Техническая проблема] }
+              files:
+                type: array
+                maxItems: 5
+                description: До 2 МиБ суммарно, PDF, PNG и JPEG
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [name, content]
+                  properties:
+                    name: { type: string, minLength: 1, maxLength: 180 }
+                    content: { type: string, minLength: 4, maxLength: 2796204 }
               body:
                 type: string
                 minLength: 1
@@ -910,6 +932,18 @@ appeals:
                 type: integer
                 minimum: 1
                 maximum: 2147483647
+              title: { type: string, minLength: 1, maxLength: 180, pattern: \S }
+              files:
+                type: array
+                maxItems: 5
+                description: До 2 МиБ суммарно, PDF, PNG и JPEG
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [name, content]
+                  properties:
+                    name: { type: string, minLength: 1, maxLength: 180 }
+                    content: { type: string, minLength: 4, maxLength: 2796204 }
               body:
                 type: string
                 minLength: 1
@@ -979,6 +1013,18 @@ replies:
                 type: integer
                 minimum: 1
                 maximum: 2147483647
+              stage: { type: string, enum: [waiting, progress, resolved] }
+              files:
+                type: array
+                maxItems: 5
+                description: До 2 МиБ суммарно, PDF, PNG и JPEG
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [name, content]
+                  properties:
+                    name: { type: string, minLength: 1, maxLength: 180 }
+                    content: { type: string, minLength: 4, maxLength: 2796204 }
               body:
                 type: string
                 minLength: 1
@@ -1086,3 +1132,228 @@ currentChannel:
                   properties:
                     signedOut: { type: boolean, enum: [true] }
       '401': { description: Нет активной сессии мессенджера или привязка уже удалена }
+
+faq:
+  get:
+    operationId: portalGetFaq
+    tags:
+      - Кабинет
+    parameters:
+      - in: path
+        name: groupId
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+    responses:
+      '200':
+        description: Успешно
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                data:
+                  type: object
+                  required: [categories, articles]
+                  properties:
+                    categories:
+                      type: array
+                      items: { type: string, enum: [Учёба, Расписание, Посещаемость, Оценки, Аккаунт, Техническая проблема] }
+                    articles:
+                      type: array
+                      items:
+                        type: object
+                        required: [id, title, category, icon, categoryIcon, popular, steps]
+                        properties:
+                          id: { type: integer }
+                          title: { type: string }
+                          category: { type: string }
+                          icon: { type: string }
+                          categoryIcon: { type: string }
+                          popular: { type: boolean }
+                          steps:
+                            type: array
+                            items:
+                              type: object
+                              required: [title, body]
+                              properties:
+                                title: { type: string }
+                                body: { type: string }
+                statusCode:
+                  type: integer
+                  minimum: 1
+                  maximum: 2147483647
+              required:
+                - data
+      '400':
+        description: Ошибка запроса
+      '401':
+        description: Требуется авторизация
+      '403':
+        description: Нет доступа
+      '404':
+        description: Запись не найдена
+      '409':
+        description: Конфликт состояния
+attachment:
+  get:
+    operationId: portalDownloadAttachment
+    tags:
+      - Кабинет
+    parameters:
+      - in: path
+        name: groupId
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+      - in: path
+        name: messageId
+        required: true
+        schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      - in: path
+        name: fileIndex
+        required: true
+        schema: { type: integer, minimum: 0, maximum: 4 }
+    responses:
+      '200':
+        description: Успешно
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                data:
+                  type: object
+                  required: [content]
+                  properties:
+                    content: { type: string, format: byte }
+                statusCode:
+                  type: integer
+                  minimum: 1
+                  maximum: 2147483647
+              required:
+                - data
+      '400':
+        description: Ошибка запроса
+      '401':
+        description: Требуется авторизация
+      '403':
+        description: Нет доступа
+      '404':
+        description: Запись не найдена
+      '409':
+        description: Конфликт состояния
+
+confirmations:
+  get:
+    operationId: portalListConfirmations
+    tags:
+      - Кабинет
+    parameters:
+      - in: path
+        name: groupId
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+    responses:
+      '200':
+        description: Успешно
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                data:
+                  type: array
+                  items: { type: integer }
+                statusCode:
+                  type: integer
+                  minimum: 1
+                  maximum: 2147483647
+              required:
+                - data
+      '400':
+        description: Ошибка запроса
+      '401':
+        description: Требуется авторизация
+      '403':
+        description: Нет доступа
+      '404':
+        description: Запись не найдена
+      '409':
+        description: Конфликт состояния
+  post:
+    operationId: portalConfirmGrade
+    tags:
+      - Кабинет
+    parameters:
+      - in: path
+        name: groupId
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            properties:
+              assignmentId:
+                type: integer
+                minimum: 1
+                maximum: 2147483647
+              gradeId:
+                type: integer
+                minimum: 1
+                maximum: 2147483647
+            required:
+              - assignmentId
+              - gradeId
+    responses:
+      '200':
+        description: Успешно
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                data:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    id:
+                      type: integer
+                      minimum: 1
+                      maximum: 2147483647
+                  required:
+                    - id
+                statusCode:
+                  type: integer
+                  minimum: 1
+                  maximum: 2147483647
+              required:
+                - data
+      '400':
+        description: Ошибка запроса
+      '401':
+        description: Требуется авторизация
+      '403':
+        description: Нет доступа
+      '404':
+        description: Запись не найдена
+      '409':
+        description: Конфликт состояния

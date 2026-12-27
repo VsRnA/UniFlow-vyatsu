@@ -1,4 +1,4 @@
-import { portalListQuizzes, portalPublishQuiz, portalStartQuiz, type Quiz } from '../../../shared/api/academic.generated';
+import { portalListQuizzes, portalPublishQuiz, portalStartQuiz, type Quiz, type Thread } from '../../../shared/api/academic.generated';
 import { shiftDay, universityTime } from '../model/calendar';
 import './inbox.css';
 import { useEffect, useRef, useState } from 'react';
@@ -8,14 +8,7 @@ import './portal.css';
 
 export type Notification = { id: number; body: string; createdAt: string; readAt: string | null };
 type Result = { id: number; userId: number; subject: string; mark: number; term: string };
-export type Thread = {
-  id: number;
-  title: string;
-  userId: number;
-  gradeId: number | null;
-  status: 'open' | 'closed' | 'accepted' | 'rejected';
-  messages: { authorId: number; body: string; createdAt: string }[];
-};
+export type { Thread } from '../../../shared/api/academic.generated';
 type Props = {
   api: Api;
   base: string;

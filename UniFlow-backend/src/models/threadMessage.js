@@ -15,6 +15,8 @@ export default (sequelize, T) => sequelize.define(
       type: T.INTEGER.UNSIGNED,
       allowNull: false,
     },
+    attachments: T.JSON,
+    fileData: T.JSON,
     body: {
       type: T.TEXT,
       allowNull: false,

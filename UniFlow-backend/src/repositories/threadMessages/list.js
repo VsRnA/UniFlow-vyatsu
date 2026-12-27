@@ -8,6 +8,7 @@ export default (query, options) => {
   return db.ThreadMessage.findAll({
     ...options?.sequelizeOptions,
     where,
+    attributes: { exclude: ['fileData'] },
     order: [['id', 'DESC']],
   });
 };

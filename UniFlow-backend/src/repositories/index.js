@@ -28,3 +28,5 @@ export * as rStudentThreads from './studentThreads/index.js';
 export * as rThreadMessages from './threadMessages/index.js';
 export * as rStudentNotices from './studentNotices/index.js';
 export * as rAccount from './account/index.js';
+export * as rFaqArticles from './faqArticles/index.js';
+export * as rGradeConfirmations from './gradeConfirmations.js';

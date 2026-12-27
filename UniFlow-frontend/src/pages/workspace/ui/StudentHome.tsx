@@ -2,7 +2,7 @@ import { RollCall } from './RollCall';
 import { portalGetAccount, portalListQuizzes, listCourseMaterialsForMember, type Session } from '../../../shared/api/academic.generated';
 import { StudentAssignment } from './StudentAssignment';
 import { StudentTasks, TaskRows } from './StudentTasks';
-import { Channels, RecordBook, InboxDialog, Notifications, Quizzes, Threads, type Notification } from './Portal';
+import { Channels, RecordBook, InboxDialog, Notifications, Quizzes, type Notification } from './Portal';
 import { useState, useEffect, useRef } from 'react';
 import { Home, CalendarDays, BookOpen, Check, UserRound, Search, Bell } from 'lucide-react';
 import { Artwork, BottomNavigation, Mascot, NavigationSidebar, type NavigationLink } from '../../../shared/ui';
@@ -31,6 +31,7 @@ import { AssignmentPanel } from './Learning';
 import StudentRecords from './StudentRecords';
 import StudentAccountScreens, { SearchPage } from './StudentAccountScreens';
 import TeacherScreens, { type TeacherScreenId } from './TeacherScreens';
+import type { AppealContext } from './SupportForm';
 import SupportScreens from './SupportScreens';
 import './student-home.css';
 import './student-study.css';
@@ -137,6 +138,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
     ? { teacher: 'Преподаватель', leader: 'Староста', student: 'Студент' }[membership.role]
     : 'Нет группы';
   const teacher = membership?.role === 'teacher';
+  const [appeal, setAppeal] = useState<AppealContext & { assignment: Assignment }>();
   const [page, setPage] = useState<HomeDestination>(group ? 'home' : 'profile');
   const [teacherScreen, setTeacherScreen] = useState<TeacherScreenId>('home');
   const [reportProfile, setReportProfile] = useState(false);
@@ -255,6 +257,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
   }
 
   function changePage(id: string) {
+    setAppeal(undefined);
     setStudyTab('Материалы');
     setNewsOpen(false);
     setNewsId(undefined);
@@ -309,7 +312,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
 
   const selectedTab = taskId || page === 'quizzes' ? 'tasks' : scheduleMobileNavigation.some(item => item.id === page) ? page : 'more';
   const dashboard = !newsOpen && !taskId && !teacher && membership && ['home', 'schedule', 'tasks', 'courses', 'attendance', 'grades'].includes(page);
-  const mobileHeader = mobile && dashboard && !courseId && (
+  const mobileHeader = mobile && (dashboard || page === 'threads' || page === 'faq') && !courseId && (
     <>
       <div className="student-home__profile-mobile">
         <button className="student-home__profile-mobile-account" onClick={() => navigate('profile')}>
@@ -376,8 +379,12 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
       );
     const portal = { api, base, teacher, userId: user.id, members, courses };
     if (page === 'results') return <RecordBook {...portal} />;
-    if (page === 'threads') return <SupportScreens {...portal} reportProfile={reportProfile} onBack={goBack} onHelp={() => navigate('faq')} />;
-    if (page === 'faq') return <SupportScreens {...portal} initialView="faq" onBack={goBack} onHelp={() => navigate('threads')} />;
+    if (page === 'threads') return <SupportScreens key="threads" reportProfile={reportProfile} groupId={membership.id} {...portal} appeal={appeal} onBack={() => {
+      if (!appeal) return goBack();
+      goBack();
+      open(appeal.assignment);
+    }} onHelp={() => navigate('faq')} />;
+    if (page === 'faq') return <SupportScreens key="faq" groupId={membership.id} {...portal} initialView="faq" onBack={() => navigate('threads')} onHelp={() => navigate('faq')} />;
     if (page === 'quizzes')
       return (
         <Quizzes groupId={membership.id} firstQuizId={firstQuizId}
@@ -401,7 +408,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
           >
             <img src="/design-system/assignment/work-back.svg" alt="" />
           </button><span>Задание</span></header>
-          {teacher ? <AssignmentPanel key={task.id} portalBase={base} api={api} task={task} owner={owner} student={false} members={members || []} /> : <StudentAssignment key={task.id} portalBase={base} api={api} task={task} />}
+          {teacher ? <AssignmentPanel key={task.id} portalBase={base} api={api} task={task} owner={owner} student={false} members={members || []} /> : <StudentAssignment key={task.id} groupId={membership.id} onAppeal={context => { navigate('threads'); setAppeal({ ...context, assignment: task }); }} api={api} task={task} />}
         </>
       ) : tasks ? (
         <button onClick={() => navigate('tasks')}>Задание недоступно · К списку</button>
@@ -589,8 +596,9 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
           <div className="student-home live-workspace">
             <main className="student-home__main">
               <SupportScreens
+                key={page}
                 api={api}
-                base={base}
+                groupId={membership.id}
                 userId={user.id}
                 teacher
                 members={members}

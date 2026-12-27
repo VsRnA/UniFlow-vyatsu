@@ -73,6 +73,111 @@ export function portalListResults(input: { groupId: number }, token?: string, si
   return apiRequest<FinalResult[]>(`/portal/v1/groups/${encodeURIComponent(input.groupId)}/results`, { token, signal, method: 'GET' });
 }
 
+export function portalListConfirmations(input: { groupId: number }, token?: string, signal?: AbortSignal) {
+  return apiRequest<Array<number>>(`/portal/v1/groups/${encodeURIComponent(input.groupId)}/grade-confirmations`, { token, signal, method: 'GET' });
+}
+
+export function portalConfirmGrade(input: { groupId: number; body: {
+  assignmentId: number;
+  gradeId: number;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  id: number;
+}>(`/portal/v1/groups/${encodeURIComponent(input.groupId)}/grade-confirmations`, { token, signal, method: 'POST', body: input.body });
+}
+
+export type SupportDirectory = {
+  categories: Array<"Учёба" | "Расписание" | "Посещаемость" | "Оценки" | "Аккаунт" | "Техническая проблема">;
+  articles: Array<{
+  id: number;
+  title: string;
+  category: string;
+  icon: string;
+  categoryIcon: string;
+  popular: boolean;
+  steps: Array<{
+  title: string;
+  body: string;
+}>;
+}>;
+};
+
+export function portalGetFaq(input: { groupId: number }, token?: string, signal?: AbortSignal) {
+  return apiRequest<SupportDirectory>(`/portal/v1/groups/${encodeURIComponent(input.groupId)}/faq`, { token, signal, method: 'GET' });
+}
+
+export function portalDownloadAttachment(input: { groupId: number; messageId: number; fileIndex: number }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  content: string;
+}>(`/portal/v1/groups/${encodeURIComponent(input.groupId)}/messages/${encodeURIComponent(input.messageId)}/attachments/${encodeURIComponent(input.fileIndex)}`, { token, signal, method: 'GET' });
+}
+
+export type Thread = {
+  id: number;
+  title: string;
+  userId: number;
+  gradeId: number | null;
+  assignmentId: number | null;
+  status: "open" | "accepted" | "rejected" | "closed";
+  category: string | null;
+  stage: "new" | "waiting" | "progress" | "resolved" | "closed";
+  messages: Array<{
+  id: number;
+  attachments: Array<string>;
+  authorId: number;
+  body: string;
+  createdAt: string;
+}>;
+};
+
+export function portalListThreads(input: { groupId: number }, token?: string, signal?: AbortSignal) {
+  return apiRequest<Thread[]>(`/portal/v1/groups/${encodeURIComponent(input.groupId)}/threads`, { token, signal, method: 'GET' });
+}
+
+export function portalContactSupport(input: { groupId: number; body: {
+  title: string;
+  category?: "Учёба" | "Расписание" | "Посещаемость" | "Оценки" | "Аккаунт" | "Техническая проблема";
+  files?: Array<{
+  name: string;
+  content: string;
+}>;
+  body: string;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  id: number;
+}>(`/portal/v1/groups/${encodeURIComponent(input.groupId)}/support`, { token, signal, method: 'POST', body: input.body });
+}
+
+export function portalAppeal(input: { groupId: number; body: {
+  assignmentId: number;
+  gradeId: number;
+  title?: string;
+  files?: Array<{
+  name: string;
+  content: string;
+}>;
+  body: string;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  id: number;
+}>(`/portal/v1/groups/${encodeURIComponent(input.groupId)}/appeals`, { token, signal, method: 'POST', body: input.body });
+}
+
+export function portalReply(input: { groupId: number; body: {
+  threadId: number;
+  stage?: "waiting" | "progress" | "resolved";
+  files?: Array<{
+  name: string;
+  content: string;
+}>;
+  body: string;
+  decision?: "accepted" | "rejected" | "closed";
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  id: number;
+}>(`/portal/v1/groups/${encodeURIComponent(input.groupId)}/replies`, { token, signal, method: 'POST', body: input.body });
+}
+
 export type Quiz = {
   id: number;
   title: string;

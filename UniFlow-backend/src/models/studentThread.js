@@ -27,6 +27,8 @@ export default (sequelize, T) => sequelize.define(
       type: T.INTEGER.UNSIGNED,
       allowNull: true,
     },
+    category: T.STRING(64),
+    stage: T.STRING(16),
     title: {
       type: T.STRING(255),
       allowNull: false,

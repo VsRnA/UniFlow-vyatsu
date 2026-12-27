@@ -25,7 +25,7 @@ function persistSession(token: string) {
 declare global {
   interface Window {
     WebApp?: { initData?: string };
-    Telegram?: { WebApp?: { initData?: string; ready?: () => void; expand?: () => void; requestFullscreen?: () => void } };
+    Telegram?: { WebApp?: { initData?: string } };
   }
 }
 

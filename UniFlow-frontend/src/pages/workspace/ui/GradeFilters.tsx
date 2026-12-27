@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { ArrowLeft, RefreshCw } from 'lucide-react';
 
 const statuses = ['Все статусы', 'Проверено', 'На проверке'];
 export const defaultFilters = { subject: '', status: 0 };
@@ -35,9 +36,10 @@ function Choice({ label, options, value, select, shorten }: {
   </div>;
 }
 
-export function GradeFilters({ filters, apply, names, term, terms, changeTerm, exams, mobile }: {
+export function GradeFilters({ filters, apply, names, term, terms, changeTerm, tab, changeTab, onBack, refresh, mobile }: {
   filters: Filters; apply: (next: Filters) => void; names: string[]; term: string;
-  terms: Option[]; changeTerm: (term: string) => void; exams: () => void; mobile: boolean;
+  terms: Option[]; changeTerm: (term: string) => void; tab: 'grades' | 'exams';
+  changeTab: (tab: 'grades' | 'exams') => void; onBack: () => void; refresh: () => void; mobile: boolean;
 }) {
   const [draft, edit] = useState(filters);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -49,10 +51,18 @@ export function GradeFilters({ filters, apply, names, term, terms, changeTerm, e
       options={statuses.map((label, index) => ({ label, value: String(index) }))} />
   </>;
   return <section className="gb-panel gb-controls">
-    {mobile && <h1>Оценки и экзамены</h1>}
-    <div className="gb-tabs"><button disabled aria-pressed="true">Оценки</button><button onClick={exams}>Экзамены</button></div>
+    {mobile && <div className="gb-title">
+      <button aria-label="Назад" onClick={onBack}><ArrowLeft size={20} /></button>
+      <h1>Оценки и экзамены</h1>
+    </div>}
+    <div className="gb-tabs">
+      <button disabled={tab === 'grades'} aria-pressed={tab === 'grades'} onClick={() => changeTab('grades')}>Оценки</button>
+      <button disabled={tab === 'exams'} aria-pressed={tab === 'exams'} onClick={() => changeTab('exams')}>Экзамены</button>
+    </div>
     <Choice label="Семестр" options={terms} value={term} select={changeTerm} shorten={mobile} />
-    {mobile ? <>
+    {tab === 'exams' ? (
+      <button className="gb-filter gb-refresh" onClick={refresh}><RefreshCw size={16} />Обновить</button>
+    ) : mobile ? <>
       <button className="gb-filter" onClick={() => { edit(filters); dialog.current?.showModal(); }}>
         Фильтры{count > 0 && ' · ' + count}
       </button>

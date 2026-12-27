@@ -61,13 +61,8 @@
 .student-home__lesson-row { display: grid; width: 100%; grid-template-columns: 54px 3px minmax(0, 1fr) 32px 18px; align-items: start; gap: 12px; padding: 12px 0; border-top: 1px solid var(--home-border); background: transparent; text-align: left; }
 .student-home__lesson-row > .student-home__artwork { align-self: center; width: 32px; height: 32px; flex-basis: 32px; }
 .student-home__lesson-row > .student-home__artwork .uf-artwork-asset { transform: scale(.3334); }
-.student-home__lesson-row .uf-artwork-asset--english > img,
 .student-home__assignment .uf-artwork-asset--essay > img,
 .student-home__assignment .uf-artwork-asset--practice > img { inset: 0; margin: auto; }
-.student-home__lesson-row .uf-artwork-asset--algorithms > img:nth-child(1) { left: 24px; top: 34px; }
-.student-home__lesson-row .uf-artwork-asset--algorithms > img:nth-child(2) { left: 8px; top: 53px; }
-.student-home__lesson-row .uf-artwork-asset--algorithms > img:nth-child(3) { left: 34px; top: 8px; }
-.student-home__lesson-row .uf-artwork-asset--algorithms > img:nth-child(4) { left: 60px; top: 53px; }
 .student-home__lesson-row > i { height: 66px; border-radius: 2px; background: #8182ed; }
 .student-home__lesson-row > i.is-warning { background: var(--uf-color-text-warning); }
 .student-home__lesson-row > svg { align-self: center; color: #858a9a; }
@@ -849,7 +844,7 @@
   background: var(--uf-color-brand-subtle);
 }
 .student-dashboard .student-home__profile-mobile-account .dashboard-avatar { width: 44px; height: 44px; flex: none; }
-.student-dashboard .student-home__mobile-notifications img { filter: brightness(0) invert(1); }
+.student-home__mobile-notifications img { filter: brightness(0) invert(1); }
 .student-dashboard .student-home__grade-card .uf-artwork-asset img { inset: 0; margin: auto; }
 .calendar-picker { position: relative; flex: none; width: 20px; height: 20px; }
 [data-uf-theme="dark"] .calendar-period img { filter: invert(1); }

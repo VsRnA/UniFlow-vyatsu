@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useData, dateTime, type Api, type Course, type Member } from '../model/learning';
 import { apiRequest } from '../../../shared/api';
 import { StudentQuiz } from './StudentQuiz';
+import { LessonArt } from './LessonArt';
 import './portal.css';
 
 type Result = { id: number; userId: number; subject: string; mark: number; term: string };
@@ -25,10 +26,37 @@ export function RecordBook({ api, base, teacher, members, courses, userId }: Pro
   const path = base + 'results';
   const rows = useData(api, path, () => api.get<Result[]>(path));
   const terms = [...new Set(rows?.map((r) => r.term))].sort().reverse();
+  if (!teacher) return (
+    <section className="grade-book record-book">
+      {!rows && !api.error && <p role="status">Загрузка зачётки…</p>}
+      {rows?.length === 0 && <div className="gb-panel"><p>Итоговых оценок пока нет</p></div>}
+      {terms.map(term => {
+        const results = rows!.filter(row => row.term === term);
+        const year = Number(term.slice(0, 4));
+        const average = results.reduce((sum, row) => sum + row.mark, 0) / results.length;
+        return (
+          <article className="gb-panel" key={term}>
+            <h2>{year}/{year + 1}</h2>
+            <small>{term.endsWith('1') ? 'Сентябрь — январь' : 'Февраль — август'}</small>
+            <div className="record-book-average">
+              Средний балл <strong>{average.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+            </div>
+            {results.map(row => (
+              <div className="gb-row" key={row.id}>
+                <LessonArt subject={row.subject} />
+                <span>{row.subject}</span>
+                <em className={row.mark === 2 ? 'failed' : undefined}>{row.mark}</em>
+              </div>
+            ))}
+          </article>
+        );
+      })}
+    </section>
+  );
   const own = courses?.filter((c) => c.teacherUserId === userId);
   return (
     <section className="portal live-stack">
-      {teacher && !!own?.length && members && (
+      {!!own?.length && members && (
         <form
           className="surface"
           onSubmit={(e) => {
@@ -77,11 +105,11 @@ export function RecordBook({ api, base, teacher, members, courses, userId }: Pro
         </form>
       )}
       {!rows && !api.error && <p>Загрузка…</p>}
-      {teacher && <details className="surface">
+      <details className="surface">
         <summary>Условия зачёта</summary>
         <p>Для отдельной работы выберите «Зачёт» или «Незачёт» при проверке. Итог за семестр выставляется отдельно по шкале от 2 до 5.</p>
         <p>Автоматического перевода баллов в зачёт нет. Следуйте критериям дисциплины.</p>
-      </details>}
+      </details>
       {rows?.length === 0 && <p>Итоговых оценок пока нет</p>}
       {terms.map((term) => {
         const results = rows!.filter((r) => r.term === term);
@@ -91,14 +119,9 @@ export function RecordBook({ api, base, teacher, members, courses, userId }: Pro
             <h2>
               {year}/{year + 1} · {term.endsWith('1') ? 'Сентябрь — январь' : 'Февраль — август'}
             </h2>
-            {!teacher && (
-              <strong>
-                Средний балл · {(results.reduce((sum, r) => sum + r.mark, 0) / results.length).toFixed(2)}
-              </strong>
-            )}
             {results.map((r) => (
               <p key={r.id}>
-                {teacher && person(members, r.userId) + ' · '}
+                {person(members, r.userId)} ·
                 {r.subject} · <strong>{r.mark}</strong>
               </p>
             ))}

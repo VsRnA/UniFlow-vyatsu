@@ -7,8 +7,8 @@ import { Channels, RecordBook, Quizzes } from './Portal';
 import { InboxDialog, Notifications, type NoticeDestination } from './Notifications';
 import { useState, useEffect, useRef } from 'react';
 import {
-  BookMarked, BookOpen, CalendarCheck, CalendarDays, Check, ChevronRight,
-  GraduationCap, Home, ListChecks, MessagesSquare, UserRound,
+  ArrowLeft, BookMarked, BookOpen, CalendarCheck, CalendarDays, Check, ChevronRight,
+  GraduationCap, Home, ListChecks, MessagesSquare, RefreshCw, UserRound,
 } from 'lucide-react';
 import { Artwork, BottomNavigation, Mascot, MascotWidget, NavigationSidebar, type NavigationLink } from '../../../shared/ui';
 import { useBotSession } from '../../../features/bot-auth';
@@ -56,7 +56,7 @@ const quickLinks = [
   { id: 'quizzes', label: 'Тесты', icon: ListChecks },
   { id: 'threads', label: 'Обращения', icon: MessagesSquare },
   { id: 'attendance', label: 'Посещаемость', icon: CalendarCheck },
-  { id: 'exams', label: 'Экзамены', icon: GraduationCap },
+  { id: 'grades', label: 'Оценки и экзамены', icon: GraduationCap },
 ];
 const desktopNavigation = [
   { id: 'home', label: 'Главная', icon: 'home-2.svg' },
@@ -204,7 +204,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
     signal => portalGetAccount({ groupId: membership?.id }, sessionToken, signal));
   const notices = useData(
     api,
-    group && (inbox || ['home', 'profile', 'notices', 'tasks', 'schedule', 'courses', 'attendance', 'grades'].includes(page)) ? noticePath : '',
+    group && (inbox || ['home', 'profile', 'notices', 'tasks', 'schedule', 'courses', 'attendance', 'grades', 'exams'].includes(page)) ? noticePath : '',
     signal => portalListNotices({ groupId: membership!.id }, api.token, signal),
   );
   const unread = notices?.filter((n) => !n.readAt).length;
@@ -336,7 +336,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
     (newsOpen ? 'Новости и события' : undefined) ||
     (taskId && !teacher ? 'Задание' : task?.title) ||
     (page === 'courses' && !teacher ? (course ? 'Курс' : 'Учёба') : course?.name) ||
-    ({ notices: 'Уведомления', channels: 'Подключённые мессенджеры', more: 'Ещё', settings: 'Настройки', search: 'Поиск', faq: 'Помощь и FAQ' } as Partial<Record<HomeDestination, string>>)[page] ||
+    ({ exams: 'Оценки и экзамены', notices: 'Уведомления', channels: 'Подключённые мессенджеры', more: 'Ещё', settings: 'Настройки', search: 'Поиск', faq: 'Помощь и FAQ' } as Partial<Record<HomeDestination, string>>)[page] ||
     desktopNavigation.find((n) => n.id === page)?.label ||
     quickLinks.find((n) => n.id === page)?.label ||
     'Профиль';
@@ -362,7 +362,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
     );
 
   const selectedTab = taskId || page === 'quizzes' ? 'tasks' : scheduleMobileNavigation.some(item => item.id === page) ? page : 'more';
-  const dashboard = !newsOpen && !taskId && !teacher && membership && ['home', 'schedule', 'tasks', 'courses', 'attendance', 'grades'].includes(page);
+  const dashboard = !newsOpen && !taskId && !teacher && membership && ['home', 'schedule', 'tasks', 'courses', 'attendance', 'grades', 'exams'].includes(page);
   const mobileHeader = mobile && (dashboard || page === 'threads' || page === 'faq') && !courseId && (
     <>
       <div className="student-home__profile-mobile">
@@ -392,15 +392,15 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
           sessionToken={sessionToken}
           groupId={membership.id}
           groupCode={group}
-          key={membership.id}
+          key={`${membership.id}:${page}`}
           mobile={mobile}
           initialResult={noticeDestination?.kind === 'result' ? noticeDestination.result : undefined}
           semester={gradeProfile?.semester}
           onAssignment={item => { navigate('tasks'); open(item); }}
           onQuiz={openQuiz}
+          onBack={goBack}
           initialTab={page === 'exams' ? 'exams' : 'grades'}
           api={api}
-          onBack={goBack}
         />
       );
     if (['profile', 'settings', 'search'].includes(page))
@@ -740,9 +740,16 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
         </header>}
         <div className={`student-home__content live-stack${newsOpen ? " news-page" : ""}${dashboard ? ' student-dashboard' : ''}`}>
           {mobileHeader && page !== 'home' && <section className="student-home__hero">{mobileHeader}</section>}
-          {!dashboard && !['threads', 'faq', 'grades', 'exams', 'quizzes', 'notices'].includes(page) && (page !== 'home' || taskId) && <h1 className="live-mobile-title">{title}</h1>}
+          {!dashboard && !['results', 'threads', 'faq', 'grades', 'exams', 'quizzes', 'notices'].includes(page) && (page !== 'home' || taskId) && <h1 className="live-mobile-title">{title}</h1>}
           {page === 'quizzes' && <header className="study-back quiz-back"><button aria-label="Назад" onClick={() => goBack()}><img alt="" src="/design-system/study/back.svg" /></button>{activeTest?.title ?? 'Тест'}</header>}
-          {['results', 'channels'].includes(page) && (
+          {page === 'results' && !teacher && (
+            <header className="record-book-header">
+              <button onClick={() => goBack()} aria-label="Назад"><ArrowLeft size={20} /></button>
+              <h1>Зачётка</h1>
+              <button disabled={api.busy} onClick={api.retry} aria-label="Обновить"><RefreshCw size={18} /></button>
+            </header>
+          )}
+          {(page === 'channels' || (page === 'results' && teacher)) && (
             <div className="live-actions">
               <button onClick={() => goBack()}>← Назад</button>
               <button disabled={api.busy} onClick={api.retry}>

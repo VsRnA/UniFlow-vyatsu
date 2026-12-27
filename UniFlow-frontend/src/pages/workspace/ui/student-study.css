@@ -12,12 +12,6 @@
 .study-course small { font-size: 12px; line-height: 16px; }
 .study-course .student-home__artwork { width: 44px; height: 44px; border-radius: 12px; background: var(--uf-color-surface-secondary); }
 .study-course .uf-artwork-asset { transform: scale(.45833); }
-.study .uf-artwork-asset > img { inset: 0; margin: auto; }
-.study .uf-artwork-asset--algorithms img { margin: 0; }
-.study .uf-artwork-asset--algorithms img:nth-child(1) { left: 24px; top: 34px; }
-.study .uf-artwork-asset--algorithms img:nth-child(2) { left: 8px; top: 53px; }
-.study .uf-artwork-asset--algorithms img:nth-child(3) { left: 34px; top: 8px; }
-.study .uf-artwork-asset--algorithms img:nth-child(4) { left: 60px; top: 53px; }
 .study .student-schedule__view-switch { width: 44%; padding: 4px; }
 .study .student-schedule__view-switch button { min-width: 0; min-height: 36px; flex: 1; padding: 0; font-size: 14px; }
 .study .study-columns h2 { font-size: 18px; }
@@ -48,7 +42,7 @@
 .study .study-summary > .student-home__artwork { width:64px; height:64px }
 .study .study-summary > .student-home__artwork .uf-artwork-asset { transform:scale(.66667) }
 .study .study-tags { display:flex; flex-wrap:wrap; gap:8px; grid-column:1/-1 }
-.study .study-tag,.study .task-status { width:fit-content; padding:4px 6px; border-radius:12px; font-size:12px; line-height:16px; background:var(--uf-color-brand-subtle); color:var(--uf-color-text-accent) }
+.study .study-tag,.course-resources .study-tag,.study .task-status { width:fit-content; padding:4px 6px; border-radius:12px; font-size:12px; line-height:16px; background:var(--uf-color-brand-subtle); color:var(--uf-color-text-accent) }
 .study .study-tag.pending,.study .task-status[data-today=true][data-state="К выполнению"] { background:var(--uf-color-surface-warning); color:var(--uf-color-text-warning) }
 .study .task-status { margin-top:10px }
 .study .task-status[data-state="Завершённые"] { background:var(--uf-color-surface-success); color:var(--uf-color-text-success) }
@@ -58,9 +52,9 @@
 .study .study-columns h2 { line-height:26px }
 .study .study-columns aside .study-course { padding:16px 0 }
 .study .study-columns aside b { font-size:14px; line-height:20px }
-.study .resource-row { width:100%; display:grid; grid-template-columns:44px minmax(0,1fr) 20px; align-items:start; padding:20px 0; gap:12px; text-align:left }
-.study .resource-row + .resource-row { border-top:1px solid var(--home-border) }
-.study .resource-row:last-child,.study .study-columns aside .study-course:last-child { padding-bottom:12px; border:none }
+.course-resources .resource-row { width:100%; display:grid; grid-template-columns:44px minmax(0,1fr) 20px; align-items:start; padding:20px 0; gap:12px; text-align:left }
+.course-resources .resource-row + .resource-row { border-top:1px solid var(--home-border) }
+.course-resources .resource-row:last-child,.study .study-columns aside .study-course:last-child { padding-bottom:12px; border:none }
 .resource-row > span:nth-child(2) { display:grid; gap:4px; font-size:14px; line-height:20px }
 .resource-row b { font-size:16px; line-height:24px; font-weight:600 }
 .resource-row small { font-size:12px; line-height:16px }
@@ -87,3 +81,5 @@
   .study .study-summary > div:first-child:not(:only-child) { flex-basis:calc(100% - 80px) }
   .study .study-columns aside { display:none }
 }
+
+[data-uf-theme="dark"] .course-resources .resource-icon img:only-child { filter: invert(1); }

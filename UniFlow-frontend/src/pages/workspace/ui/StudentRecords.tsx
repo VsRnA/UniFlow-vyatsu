@@ -22,8 +22,8 @@ type Props = {
   initialResult?: FinalResult;
   initialTab: 'grades' | 'exams';
   mobile: boolean;
-  semester?: number | null;
   onBack: () => void;
+  semester?: number | null;
   api: Api;
   onAssignment: (assignment: Assignment) => void;
   onQuiz: (id: number) => void;
@@ -125,22 +125,19 @@ export default function StudentRecords({ sessionToken, groupId, groupCode, initi
     <h2>Не удалось загрузить данные</h2><button onClick={() => retry(v => v + 1)}>Повторить</button>
   </section>;
 
+  const subjects = subjectsForTerm(term, courses, assignments, results, quizzes);
+  const controls = <GradeFilters filters={filters} apply={apply} names={subjects.map(row => row.name)}
+    term={tab === 'exams' ? examTerm : term}
+    terms={tab === 'exams' ? terms.filter(t => /^\d{4}-[12]$/.test(t.value)) : terms}
+    changeTerm={value => { setTerm(value); apply(defaultFilters); }}
+    tab={tab} changeTab={setTab} onBack={onBack} refresh={() => retry(v => v + 1)} mobile={mobile} />;
+
   if (tab === 'exams') return <div className="student-records">
-    <header className="student-records__header">
-      <button className="student-records__back" onClick={() => detailExam ? setDetailExam(undefined) : onBack()} aria-label="Назад"><ArrowLeft size={18} /></button>
-      <div><h1>{detailExam ? examTitle : 'Оценки и экзамены'}</h1></div>
+    {detailExam ? <header className="student-records__header">
+      <button className="student-records__back" onClick={() => setDetailExam(undefined)} aria-label="Назад"><ArrowLeft size={18} /></button>
+      <div><h1>{examTitle}</h1></div>
       <button className="student-records__refresh" onClick={() => retry(v => v + 1)} disabled={status === 'loading'} aria-label="Обновить"><RefreshCw size={18} /></button>
-    </header>
-    {!detailExam && <div className="student-records__controls">
-      <div className="student-records__tabs">
-        <button onClick={() => setTab('grades')}>Оценки</button><button disabled className="is-active">Экзамены</button>
-      </div>
-      <label className="student-records__select-label"><span className="sr-only">Семестр</span>
-        <select value={examTerm} onChange={event => { setTerm(event.target.value); apply(defaultFilters); }}>
-          {terms.filter(t => /^\d{4}-[12]$/.test(t.value)).map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
-        </select>
-      </label>
-    </div>}
+    </header> : <div className="grade-book">{controls}</div>}
     {status === 'loading' && loading}
     {status === 'error' && failure}
     {status === 'ready' && tab === 'exams' && (detailExam ? <section className="student-records__exam-detail">
@@ -184,7 +181,6 @@ export default function StudentRecords({ sessionToken, groupId, groupCode, initi
 
   if (error) return failure;
   if (!book) return loading;
-  const subjects = subjectsForTerm(term, courses, assignments, results, quizzes);
   const selected = subjects.find(row => row.name === detail);
   const open = (name: string) => {
     setDetail(name);
@@ -246,9 +242,7 @@ export default function StudentRecords({ sessionToken, groupId, groupCode, initi
     .sort((a, b) => Date.parse(b.work.date) - Date.parse(a.work.date)).slice(0, 4);
 
   return <div className="grade-book">
-    <GradeFilters filters={filters} apply={apply} names={subjects.map(row => row.name)}
-      term={term} terms={terms} changeTerm={value => { setTerm(value); apply(defaultFilters); }}
-      exams={() => setTab('exams')} mobile={mobile} />
+    {controls}
     {filters.status !== 2 && recent.length > 0 && <section className="gb-panel gb-recent">
       <h2>Последние результаты</h2>
       <div>{recent.map(({ name, work }) => <button className="student-home__grade-card" key={work.assignment?.id ?? 'quiz' + work.quizId}

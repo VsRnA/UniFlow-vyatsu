@@ -186,6 +186,7 @@
 .sp-heading button:hover {
   background: var(--uf-color-background-primary);
 }
+[data-uf-theme="dark"] .sp-icon img { filter: invert(1) grayscale(1) drop-shadow(0 0 0 var(--uf-color-icon-accent)); }
 .sp-icon {
   width: 44px;
   height: 44px;

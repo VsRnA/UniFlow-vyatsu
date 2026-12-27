@@ -337,6 +337,10 @@ quizzes:
                               type: integer
                               minimum: 1
                               maximum: 2147483647
+                            gradedAt:
+                              type: string
+                              format: date-time
+                              description: Дата автоматической проверки завершённой попытки
                             deadline:
                               type: string
                               format: date-time

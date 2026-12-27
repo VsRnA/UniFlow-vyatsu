@@ -7,6 +7,7 @@ const operations = {
   portalDisconnectChannel: null,
   portalEndSession: null,
   portalSetChannel: 'NotificationChannel',
+  portalListResults: 'FinalResult',
   portalListQuizzes: 'Quiz',
   portalPublishQuiz: null,
   portalStartQuiz: null,

@@ -5,6 +5,7 @@ import { randomBytes } from 'node:crypto';
 import scheduleEntryKey from './services/scheduleEntryKey.js';
 import studentCatalog from './services/studentCatalog.js';
 import taskCatalog from './services/taskCatalog.js';
+import gradeCatalog from './services/gradeCatalog.js';
 
 const { date, file, ids = {}, preflight, refresh, fixed, groups, disciplines, upgrade } = JSON.parse(readFileSync(0, 'utf8'));
 const { teacher, anna } = ids;
@@ -50,6 +51,7 @@ try {
     if (groups) await seedTeachers();
     await db.query(studentCatalog);
     await db.query(taskCatalog);
+    await db.query(gradeCatalog);
     await db.query('COMMIT');
     console.log(JSON.stringify(portal));
   }

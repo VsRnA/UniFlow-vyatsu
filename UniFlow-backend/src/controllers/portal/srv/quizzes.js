@@ -84,9 +84,10 @@ export async function listQuizzes({ groupId, userId, role }) {
       ...(active && rows[0].answers ? {
         savedAnswers: rows[0].answers,
       } : {}),
-      attempts: rows.map(({ userId: studentId, deadline, score }) => ({
+      attempts: rows.map(({ userId: studentId, deadline, score, updatedAt }) => ({
         userId: studentId,
         deadline,
+        ...(score !== null && { gradedAt: updatedAt }),
         score,
       })),
       questions: active ? questions.map(({ prompt, choices }) => ({

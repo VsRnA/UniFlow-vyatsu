@@ -61,6 +61,18 @@ export function portalSetChannel(input: { body: {
   return apiRequest<NotificationChannel[]>(`/portal/v1/channels`, { token, signal, method: 'PUT', body: input.body });
 }
 
+export type FinalResult = {
+  id: number;
+  userId: number;
+  subject: string;
+  term: string;
+  mark: number;
+};
+
+export function portalListResults(input: { groupId: number }, token?: string, signal?: AbortSignal) {
+  return apiRequest<FinalResult[]>(`/portal/v1/groups/${encodeURIComponent(input.groupId)}/results`, { token, signal, method: 'GET' });
+}
+
 export type Quiz = {
   id: number;
   title: string;
@@ -74,6 +86,7 @@ export type Quiz = {
   total: number;
   attempts: Array<{
   userId: number;
+  gradedAt?: string;
   deadline: string;
   score: number | null;
 }>;
@@ -251,6 +264,8 @@ export type Assignment = {
 } | null;
   myRevisionDueAt?: string;
   mySubmissionState?: "pending" | "submitted" | "returned" | "accepted" | "rejected" | "expired";
+  mySubmittedAt?: string;
+  myGradedAt?: string;
   myScore?: number;
   myOutcome?: "passed" | "failed";
 };

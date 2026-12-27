@@ -42,6 +42,7 @@ async function personalProgress(assignments, context) {
     lastAttempt.set(assignmentId, submittedAt);
     progress.set(assignmentId, {
       mySubmissionState: state,
+      ...(submittedAt && { mySubmittedAt: submittedAt.toISOString() }),
       ...(state === 'returned' && revisionDueAt && { myRevisionDueAt: revisionDueAt }),
     });
   }
@@ -49,6 +50,7 @@ async function personalProgress(assignments, context) {
     if (createdAt < lastAttempt.get(assignmentId)) continue;
     const item = progress.get(assignmentId) || {};
     if (item.myScore !== undefined || item.myOutcome !== undefined) continue;
+    item.myGradedAt = createdAt.toISOString();
     if (score !== null) item.myScore = Number(score);
     else item.myOutcome = outcome;
     progress.set(assignmentId, item);

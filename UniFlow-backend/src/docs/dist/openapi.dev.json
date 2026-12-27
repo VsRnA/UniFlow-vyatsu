@@ -1318,6 +1318,11 @@
                                   "minimum": 1,
                                   "maximum": 2147483647
                                 },
+                                "gradedAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "description": "Дата автоматической проверки завершённой попытки"
+                                },
                                 "deadline": {
                                   "type": "string",
                                   "format": "date-time"
@@ -5937,6 +5942,16 @@
                               "expired"
                             ]
                           },
+                          "mySubmittedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Дата сдачи последней попытки текущего пользователя"
+                          },
+                          "myGradedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Дата выставления актуальной оценки текущего пользователя"
+                          },
                           "myScore": {
                             "type": "number",
                             "description": "Последняя оценка текущего пользователя в баллах"
@@ -6214,6 +6229,16 @@
                             "expired"
                           ]
                         },
+                        "mySubmittedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Дата сдачи последней попытки текущего пользователя"
+                        },
+                        "myGradedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Дата выставления актуальной оценки текущего пользователя"
+                        },
                         "myScore": {
                           "type": "number",
                           "description": "Последняя оценка текущего пользователя в баллах"
@@ -6448,6 +6473,16 @@
                             "rejected",
                             "expired"
                           ]
+                        },
+                        "mySubmittedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Дата сдачи последней попытки текущего пользователя"
+                        },
+                        "myGradedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Дата выставления актуальной оценки текущего пользователя"
                         },
                         "myScore": {
                           "type": "number",

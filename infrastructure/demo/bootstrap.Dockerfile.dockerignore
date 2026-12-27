@@ -6,6 +6,7 @@
 !service-academic/services/scheduleEntryKey.js
 !service-academic/services/studentCatalog.js
 !service-academic/services/taskCatalog.js
+!service-academic/services/gradeCatalog.js
 !infrastructure/demo/*.mjs
 **/node_modules
 **/.env*

@@ -1,5 +1,5 @@
 import { RollCall } from './RollCall';
-import { portalListQuizzes, listCourseMaterialsForMember, type Session } from '../../../shared/api/academic.generated';
+import { portalGetAccount, portalListQuizzes, listCourseMaterialsForMember, type Session } from '../../../shared/api/academic.generated';
 import { StudentAssignment } from './StudentAssignment';
 import { StudentTasks, TaskRows } from './StudentTasks';
 import { Channels, RecordBook, InboxDialog, Notifications, Quizzes, Threads, type Notification } from './Portal';
@@ -178,16 +178,18 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
   }, []);
   const base = '/portal/v1/groups/' + membership?.id + '/';
   const noticePath = base + 'notices';
+  const gradeProfile = useData(api, membership && !teacher && (page === 'grades' || page === 'exams') ? String(membership.id) : '',
+    signal => portalGetAccount({ groupId: membership?.id }, sessionToken, signal));
   const notices = useData(
     api,
-    group && (inbox || ['home', 'profile', 'notices', 'tasks', 'schedule', 'courses', 'attendance'].includes(page)) ? noticePath : '',
+    group && (inbox || ['home', 'profile', 'notices', 'tasks', 'schedule', 'courses', 'attendance', 'grades'].includes(page)) ? noticePath : '',
     () => api.get<Notification[]>(noticePath),
   );
   const unread = notices?.filter((n) => !n.readAt).length;
   const quizPath = base + 'quizzes';
   const quizzes = useData(api, page === 'tasks' && !teacher && !taskId && group ? quizPath : '',
     signal => portalListQuizzes({ groupId: membership!.id }, api.token, signal));
-  const needsTasks = ['home', 'courses', 'tasks', 'grades'].includes(page);
+  const needsTasks = ['home', 'courses', 'tasks'].includes(page);
   const courses = useCourses(api, needsTasks || page === 'schedule' || (teacher && page === 'results') ? group : '');
   const tasks = useTasks(api, needsTasks ? courses : undefined);
   const course = courses?.find((c) => c.id === courseId);
@@ -303,12 +305,12 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
     );
 
   const selectedTab = taskId || page === 'quizzes' ? 'tasks' : scheduleMobileNavigation.some(item => item.id === page) ? page : 'more';
-  const dashboard = !newsOpen && !taskId && !teacher && membership && ['home', 'schedule', 'tasks', 'courses', 'attendance'].includes(page);
+  const dashboard = !newsOpen && !taskId && !teacher && membership && ['home', 'schedule', 'tasks', 'courses', 'attendance', 'grades'].includes(page);
   const mobileHeader = mobile && dashboard && !courseId && (
     <>
       <div className="student-home__profile-mobile">
         <button className="student-home__profile-mobile-account" onClick={() => navigate('profile')}>
-          <span className="dashboard-avatar">{initials}</span>
+          {gradeProfile?.avatar ? <img src={gradeProfile.avatar} alt="" /> : <span className="dashboard-avatar">{initials}</span>}
           <span><b>{user.firstName}</b><small>{group} · {dayLabel(day).split(', ').pop()}</small></span>
         </button>
         <button className="student-home__mobile-assistant" aria-label="ИИ-помощник" onClick={() => showAssistant(true)}>
@@ -333,6 +335,11 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
           sessionToken={sessionToken}
           groupId={membership.id}
           groupCode={group}
+          key={membership.id}
+          mobile={mobile}
+          semester={gradeProfile?.semester}
+          onAssignment={item => { navigate('tasks'); open(item); }}
+          onQuiz={id => { navigate('quizzes'); selectQuiz(id); }}
           initialTab={page === 'exams' ? 'exams' : 'grades'}
           onPrepare={() => navigate('quizzes')}
           onBack={goBack}
@@ -661,7 +668,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
           {chat}
           <button className="student-home__icon-action" disabled={!membership} onClick={() => navigate('notices')} aria-label="Уведомления"><img alt="" src="/design-system/news/notification.svg" />{unread ? <span>{unread}</span> : null}</button>
           <button className="student-home__profile-shortcut" onClick={() => navigate('profile')}>
-            <span className="dashboard-avatar">{initials}</span>
+            {gradeProfile?.avatar ? <img src={gradeProfile.avatar} alt="" /> : <span className="dashboard-avatar">{initials}</span>}
             <span><b>{user.firstName}</b><small>{roleLabel} · {group}</small></span>
           </button>
         </header>}

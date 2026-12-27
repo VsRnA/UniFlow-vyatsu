@@ -129,6 +129,8 @@ Assignment:
       description: Последняя попытка текущего пользователя в списке заданий
       type: string
       enum: [pending, submitted, returned, accepted, rejected, expired]
+    mySubmittedAt: { type: string, format: date-time, description: Дата сдачи последней попытки текущего пользователя }
+    myGradedAt: { type: string, format: date-time, description: Дата выставления актуальной оценки текущего пользователя }
     myScore: { type: number, description: Последняя оценка текущего пользователя в баллах }
     myOutcome: { type: string, enum: [passed, failed] }
 

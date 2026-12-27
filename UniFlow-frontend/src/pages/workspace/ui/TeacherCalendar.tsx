@@ -4,6 +4,7 @@ import type { ScheduleItem } from '../../../entities/schedule';
 import { academic, type Api } from '../model/learning';
 
 type Props = {
+  initialDay?: string;
   api: Api;
   days: { key: string; label: string; date: number }[];
   lessons: ScheduleItem[];
@@ -11,13 +12,13 @@ type Props = {
   today: string;
   groupCode: string;
   shift: (delta: number) => void;
-  attend: () => void;
+  attend: (scheduleId: number) => void;
 };
 
-export function TeacherCalendar({ api, days, lessons, today, groupCode, shift, attend, loading }: Props) {
-  const [weekday, select] = useState(() => days.findIndex(d => d.key === today));
+export function TeacherCalendar({ initialDay, api, days, lessons, today, groupCode, shift, attend, loading }: Props) {
+  const [weekday, select] = useState(() => days.findIndex(d => d.key === (initialDay ?? today)));
   const period = new Intl.DateTimeFormat('ru-RU', { month: 'long', day: 'numeric', timeZone: 'UTC' });
-  const [daily, setDaily] = useState(() => window.innerWidth < 760);
+  const [daily, setDaily] = useState(() => !!initialDay || window.innerWidth < 760);
   const [editing, edit] = useState<number>();
   const selected = days[weekday]?.key ?? days[0].key;
   const visible = daily ? days.filter(d => d.key === selected) : days;
@@ -74,7 +75,7 @@ export function TeacherCalendar({ api, days, lessons, today, groupCode, shift, a
               <button disabled={api.busy}>Сохранить</button>
               <button type="button" onClick={() => edit(undefined)}>Отмена</button>
             </form> : <button onClick={() => edit(item.id)}>Изменить аудиторию</button>}
-            {item.date === today && item.groupCode === groupCode && <button onClick={attend}>Посещаемость</button>}
+            {item.date === today && item.groupCode === groupCode && <button onClick={() => attend(item.id)}>Посещаемость</button>}
             </div>
           </article>)}
         </section>;

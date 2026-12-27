@@ -257,6 +257,75 @@ export function getScheduleRange(input: { groupCode: string; kind?: "exam"; from
   return apiRequest<ScheduleItem[]>(`/academic/v1/schedule?${params}`, { token, signal, method: 'GET' });
 }
 
+export type GroupMember = {
+  userId: number;
+  firstName: string;
+  lastName: string;
+  role: "student" | "teacher" | "leader";
+};
+
+export function listStudyGroupMembers(input: { groupId: number }, token?: string, signal?: AbortSignal) {
+  return apiRequest<GroupMember[]>(`/groups/v1/${encodeURIComponent(input.groupId)}/members`, { token, signal, method: 'GET' });
+}
+
+export function getTeacherSchedule(input: { teacherId: number; from: string; to: string }, token?: string, signal?: AbortSignal) {
+  const params = new URLSearchParams();
+  if (input.from !== undefined) params.set('from', String(input.from));
+  if (input.to !== undefined) params.set('to', String(input.to));
+  return apiRequest<ScheduleItem[]>(`/academic/v1/teachers/${encodeURIComponent(input.teacherId)}/schedule?${params}`, { token, signal, method: 'GET' });
+}
+
+export type Announcement = {
+  id: number;
+  title: string;
+  body: string;
+  sourceUrl?: string | null;
+  publishedAt: string;
+  card?: {
+  cover: "seminar" | "library";
+  date: string;
+  publisher: string;
+  heading: string;
+  eventDescription?: string;
+  sections: Array<{
+  heading: string;
+  text: string;
+}>;
+};
+};
+
+export function listAnnouncements(input: { limit?: number; beforeId?: number }, token?: string, signal?: AbortSignal) {
+  const params = new URLSearchParams();
+  if (input.limit !== undefined) params.set('limit', String(input.limit));
+  if (input.beforeId !== undefined) params.set('beforeId', String(input.beforeId));
+  return apiRequest<Announcement[]>(`/announcements/v1?${params}`, { token, signal, method: 'GET' });
+}
+
+export type Submission = {
+  id: number;
+  assignmentId: number;
+  userId: number;
+  attemptNumber: number;
+  comment?: string | null;
+  feedback?: string | null;
+  reviewedAt?: string | null;
+  revisionDueAt?: string | null;
+  attachments: Array<{
+  fileName: string;
+  fileSize: number;
+  contentType: string;
+}>;
+  fileName: string;
+  contentType: "text/plain" | "application/pdf" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  fileSize: number;
+  state: "pending" | "submitted" | "returned" | "accepted" | "rejected" | "expired";
+  submittedAt: string;
+};
+
+export function listAssignmentSubmissions(input: { assignmentId: number }, token?: string, signal?: AbortSignal) {
+  return apiRequest<Submission[]>(`/academic/v1/assignments/${encodeURIComponent(input.assignmentId)}/submissions`, { token, signal, method: 'GET' });
+}
+
 export function getTodaySchedule(input: { groupCode: string }, token?: string, signal?: AbortSignal) {
   const params = new URLSearchParams();
   if (input.groupCode !== undefined) params.set('groupCode', String(input.groupCode));
@@ -480,27 +549,6 @@ export type Grade = {
 export function listMyAssignmentGrades(input: { assignmentId: number }, token?: string, signal?: AbortSignal) {
   return apiRequest<Grade[]>(`/academic/v1/assignments/${encodeURIComponent(input.assignmentId)}/grades/me`, { token, signal, method: 'GET' });
 }
-
-export type Submission = {
-  id: number;
-  assignmentId: number;
-  userId: number;
-  attemptNumber: number;
-  comment?: string | null;
-  feedback?: string | null;
-  reviewedAt?: string | null;
-  revisionDueAt?: string | null;
-  attachments: Array<{
-  fileName: string;
-  fileSize: number;
-  contentType: string;
-}>;
-  fileName: string;
-  contentType: "text/plain" | "application/pdf" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-  fileSize: number;
-  state: "pending" | "submitted" | "returned" | "accepted" | "rejected" | "expired";
-  submittedAt: string;
-};
 
 export function listMyAssignmentSubmissions(input: { assignmentId: number }, token?: string, signal?: AbortSignal) {
   return apiRequest<Submission[]>(`/academic/v1/assignments/${encodeURIComponent(input.assignmentId)}/submissions/me`, { token, signal, method: 'GET' });

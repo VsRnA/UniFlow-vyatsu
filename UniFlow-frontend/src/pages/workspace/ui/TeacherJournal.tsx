@@ -1,3 +1,4 @@
+import { listAssignmentSubmissions } from '../../../shared/api/academic.generated';
 import { useState } from 'react';
 import { assignmentPath, dateTime, useData, type Api, type Assignment, type Grade, type Member, type Submission } from '../model/learning';
 import { latestWorks, type Column, type Work } from '../model/reviews';
@@ -13,7 +14,7 @@ export function useColumns(api: Api, tasks: Assignment[] | undefined, grades: bo
       for (const task of queue) {
         signal.throwIfAborted();
         const path = assignmentPath(task.id);
-        const submissions = await api.get<Submission[]>(path + '/submissions', signal);
+        const submissions = await listAssignmentSubmissions({ assignmentId: task.id }, api.token, signal);
         const marks = grades ? await api.get<Grade[]>(path + '/grades', signal) : [];
         columns.push({ task, submissions, grades: marks });
       }

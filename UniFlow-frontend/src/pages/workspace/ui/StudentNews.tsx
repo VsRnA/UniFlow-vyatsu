@@ -3,16 +3,10 @@ import type { Api } from '../model/learning';
 
 import './student-news.css';
 
-type Card = {
-  cover: 'seminar' | 'library';
-  publisher: string;
-  date: string;
-  heading: string;
-  eventDescription?: string;
-  sections: { heading: string; text: string }[];
-};
-type Announcement = { card?: Card; id: number; title: string; body: string; publishedAt: string; sourceUrl?: string | null };
-type Props = { userId: number; api: Api; expanded: boolean; selectedId?: number; select: (id?: number) => void; open: () => void; back: () => void };
+import { listAnnouncements, type Announcement } from '../../../shared/api/academic.generated';
+
+type Card = NonNullable<Announcement['card']>;
+type Props = { title?: string; userId: number; api: Api; expanded: boolean; selectedId?: number; select: (id?: number) => void; open: () => void; back: () => void };
 
 function sourceLink(value?: string | null) {
   if (!value) return undefined;
@@ -24,7 +18,7 @@ function sourceLink(value?: string | null) {
   }
 }
 
-export function StudentNews({ userId, api, expanded, selectedId, select, open, back }: Props) {
+export function StudentNews({ title = 'Новости и события', userId, api, expanded, selectedId, select, open, back }: Props) {
   const [items, setItems] = useState<Announcement[]>();
   const [error, setError] = useState('');
   const [loadingMore, setLoadingMore] = useState(false);
@@ -34,7 +28,7 @@ export function StudentNews({ userId, api, expanded, selectedId, select, open, b
     const controller = new AbortController();
     setItems(undefined);
     setError('');
-    api.get<Announcement[]>('/announcements/v1?limit=50', controller.signal).then((rows) => {
+    listAnnouncements({ limit: 50 }, api.token, controller.signal).then((rows) => {
       if (controller.signal.aborted) return;
       setItems(rows);
       setHasMore(rows.length === 50);
@@ -49,7 +43,7 @@ export function StudentNews({ userId, api, expanded, selectedId, select, open, b
     setLoadingMore(true);
     setError('');
     try {
-      const rows = await api.get<Announcement[]>(`/announcements/v1?limit=50&beforeId=${items[items.length - 1].id}`);
+      const rows = await listAnnouncements({ limit: 50, beforeId: items[items.length - 1].id }, api.token);
       setItems([...items, ...rows]);
       setHasMore(rows.length === 50);
     } catch (failure) {
@@ -76,7 +70,7 @@ export function StudentNews({ userId, api, expanded, selectedId, select, open, b
       <button onClick={() => selected ? view() : back()} aria-label="Назад">
         <img src="/design-system/news/back.svg" alt="" />
       </button>
-      <h1>{selected ? kind(selected) : 'Новости и события'}</h1>
+      <h1>{selected ? kind(selected) : title}</h1>
     </header>}
     {!items && !error && <p role="status">Загрузка объявлений…</p>}
     {error && <p role="alert">{error} <button onClick={() => items ? void loadMore() : setReload(value => value + 1)}>Повторить</button></p>}

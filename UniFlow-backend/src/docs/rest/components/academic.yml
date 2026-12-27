@@ -322,3 +322,41 @@ AttendanceClaimResult:
     userId: { type: integer }
     state: { type: string, enum: [claimed] }
     changedByUserId: { type: integer }
+
+AttendanceRecord:
+  type: object
+  required: [sessionId, userId, state, changedByUserId, history]
+  properties:
+    sessionId: { type: integer }
+    userId: { type: integer }
+    state: { type: string, enum: [claimed, present, absent] }
+    changedByUserId: { type: integer }
+    history:
+      type: array
+      items:
+        type: object
+        required: [previousState, state, changedByUserId, reason, createdAt]
+        properties:
+          previousState: { type: string, nullable: true, enum: [claimed, present, absent, null] }
+          state: { type: string, enum: [claimed, present, absent] }
+          changedByUserId: { type: integer }
+          reason: { type: string, nullable: true }
+          createdAt: { type: string, format: date-time }
+
+AttendanceDecision:
+  type: object
+  required: [sessionId, userId, state, changedByUserId]
+  properties:
+    sessionId: { type: integer }
+    userId: { type: integer }
+    state: { type: string, enum: [present, absent] }
+    changedByUserId: { type: integer }
+
+ClosedAttendance:
+  type: object
+  required: [id, scheduleId, state, closesAt]
+  properties:
+    id: { type: integer }
+    scheduleId: { type: integer }
+    state: { type: string, enum: [closed] }
+    closesAt: { type: string, format: date-time }

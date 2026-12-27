@@ -336,6 +336,77 @@ export function getAttendanceHistory(input: { term?: string; includeOpen?: boole
   return apiRequest<Session[]>(`/academic/v1/attendance/history?${params}`, { token, signal, method: 'GET' });
 }
 
+export function createCourseForGroup(input: { body: {
+  groupCode: string;
+  name: string;
+  termCode?: string | null;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  id: number;
+  groupCode: string;
+  name: string;
+  termCode?: string | null;
+  latestMaterialAt?: string | null;
+  teacherName?: string | null;
+  teacherUserId: number;
+}>(`/academic/v1/courses`, { token, signal, method: 'POST', body: input.body });
+}
+
+export type AttendanceToken = {
+  sessionId: number;
+  scheduleId: number;
+  token: string;
+  opensAt: string;
+  closesAt: string;
+  state: "open" | "closed";
+};
+
+export function openScheduleAttendance(input: { scheduleId: number; body: {
+  opensAt?: string;
+  closesAt?: string;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<AttendanceToken>(`/academic/v1/schedule/${encodeURIComponent(input.scheduleId)}/attendance`, { token, signal, method: 'POST', body: input.body });
+}
+
+export type AttendanceRecord = {
+  sessionId: number;
+  userId: number;
+  state: "claimed" | "present" | "absent";
+  changedByUserId: number;
+  history: Array<{
+  previousState: "claimed" | "present" | "absent" | null;
+  state: "claimed" | "present" | "absent";
+  changedByUserId: number;
+  reason: string | null;
+  createdAt: string;
+}>;
+};
+
+export function listAttendanceRecords(input: { sessionId: number }, token?: string, signal?: AbortSignal) {
+  return apiRequest<AttendanceRecord[]>(`/academic/v1/attendance/sessions/${encodeURIComponent(input.sessionId)}/records`, { token, signal, method: 'GET' });
+}
+
+export function correctAttendanceRecord(input: { sessionId: number; userId: number; body: {
+  state: "present" | "absent";
+  reason?: string;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  sessionId: number;
+  userId: number;
+  state: "present" | "absent";
+  changedByUserId: number;
+}>(`/academic/v1/attendance/sessions/${encodeURIComponent(input.sessionId)}/records/${encodeURIComponent(input.userId)}`, { token, signal, method: 'PUT', body: input.body });
+}
+
+export function closeAttendanceSession(input: { sessionId: number }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  id: number;
+  scheduleId: number;
+  state: "closed";
+  closesAt: string;
+}>(`/academic/v1/attendance/sessions/${encodeURIComponent(input.sessionId)}`, { token, signal, method: 'PATCH' });
+}
+
 export function claimAttendance(input: { sessionId: number; body: {
   token: string;
 } }, token?: string, signal?: AbortSignal) {

@@ -394,7 +394,7 @@ attendance.list:
         application/json:
           schema: { $ref: '../components/learning.yml#/AttendanceSessionQuery' }
     responses:
-      OK: { content: { application/json: { schema: { type: object } } } }
+      OK: { content: { application/json: { schema: { type: array, items: { $ref: '../components/learning.yml#/AttendanceRecord' } } } } }
       ERROR: { content: { application/json: { schema: { $ref: '../components/errors.yml#/ErrorResponse' } } } }
 
 attendance.correct:
@@ -406,7 +406,7 @@ attendance.correct:
         application/json:
           schema: { $ref: '../components/learning.yml#/CorrectAttendance' }
     responses:
-      OK: { content: { application/json: { schema: { type: object } } } }
+      OK: { content: { application/json: { schema: { $ref: '../components/learning.yml#/AttendanceDecision' } } } }
       ERROR: { content: { application/json: { schema: { $ref: '../components/errors.yml#/ErrorResponse' } } } }
 
 attendance.close:
@@ -418,7 +418,7 @@ attendance.close:
         application/json:
           schema: { $ref: '../components/learning.yml#/AttendanceSessionQuery' }
     responses:
-      OK: { content: { application/json: { schema: { type: object } } } }
+      OK: { content: { application/json: { schema: { $ref: '../components/learning.yml#/ClosedAttendance' } } } }
       ERROR: { content: { application/json: { schema: { $ref: '../components/errors.yml#/ErrorResponse' } } } }
 
 attendance.mine:

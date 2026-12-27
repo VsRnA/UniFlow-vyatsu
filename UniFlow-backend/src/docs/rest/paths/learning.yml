@@ -737,6 +737,26 @@ attendanceOpen:
               properties:
                 statusCode: { type: integer, example: 201 }
                 data: { $ref: '../components/academic.yml#/AttendanceToken' }
+      '400':
+        description: Некорректные параметры
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '404':
+        description: Занятие или сессия не найдены
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '409':
+        description: Конфликт состояния
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
       '403':
         description: Операция доступна назначенному преподавателю
         content:
@@ -803,7 +823,22 @@ attendanceRecords:
         description: Текущее состояние и аудит записей
         content:
           application/json:
-            schema: { type: object, required: [statusCode, data], properties: { statusCode: { type: integer }, data: { type: array, items: { type: object } } } }
+            schema: { type: object, required: [statusCode, data], properties: { statusCode: { type: integer }, data: { type: array, items: { $ref: '../components/academic.yml#/AttendanceRecord' } } } }
+      '400':
+        description: Некорректные параметры
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '404':
+        description: Занятие или сессия не найдены
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
       '403':
         description: Операция доступна назначенному преподавателю
         content:
@@ -854,7 +889,27 @@ attendanceRecord:
         description: Запись сохранена и добавлена в аудит
         content:
           application/json:
-            schema: { type: object, required: [statusCode, data], properties: { statusCode: { type: integer }, data: { type: object } } }
+            schema: { type: object, required: [statusCode, data], properties: { statusCode: { type: integer }, data: { $ref: '../components/academic.yml#/AttendanceDecision' } } }
+      '400':
+        description: Некорректные параметры
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '404':
+        description: Занятие или сессия не найдены
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '409':
+        description: Конфликт состояния
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
       '403':
         description: Операция доступна назначенному преподавателю
         content:
@@ -875,7 +930,27 @@ attendanceSession:
         description: Отметка закрыта
         content:
           application/json:
-            schema: { type: object, required: [statusCode, data], properties: { statusCode: { type: integer }, data: { type: object } } }
+            schema: { type: object, required: [statusCode, data], properties: { statusCode: { type: integer }, data: { $ref: '../components/academic.yml#/ClosedAttendance' } } }
+      '400':
+        description: Некорректные параметры
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '404':
+        description: Занятие или сессия не найдены
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '409':
+        description: Конфликт состояния
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
       '403':
         description: Операция доступна назначенному преподавателю
         content:

@@ -93,7 +93,7 @@ async function handleUpdate({ token, bot, update, signal }) {
   }, signal);
 }
 
-async function callMaxApi(token, method, path, payload, signal) {
+export async function callMaxApi(token, method, path, payload, signal) {
   const response = await new Promise((resolve, reject) => {
     const req = request(MAX_API_URL + path, {
       method,

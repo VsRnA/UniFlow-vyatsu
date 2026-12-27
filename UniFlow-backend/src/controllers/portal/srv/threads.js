@@ -1,3 +1,4 @@
+import notify from '#services/studentNotice.js';
 import db from '#db';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '#errors';
 import {
@@ -6,7 +7,6 @@ import {
   rAcademicGrades,
   rFaqArticles,
   rGradeConfirmations,
-  rStudentNotices,
   rStudentThreads,
   rThreadMessages,
   rUserGroupMemberships,
@@ -123,7 +123,7 @@ async function append(actor, thread, body, options, files) {
   }
   if (!recipients.length) throw new ConflictError('Нет доступных преподавателей');
   for (const recipient of recipients) {
-    await rStudentNotices.create(
+    await notify('support',
       {
         groupId,
         userId: recipient,

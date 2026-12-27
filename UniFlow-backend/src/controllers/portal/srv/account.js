@@ -1,8 +1,11 @@
 import db from '#db';
-import { ConflictError, NotFoundError, UnauthorizedError } from '#errors';
+import { ConflictError, NotFoundError, UnauthorizedError, ValidationError } from '#errors';
 import { rAccount, rExternalIdentities, rUserGroupMemberships } from '#repos';
 
+const providers = ['telegram', 'max', 'vk'];
+
 export async function read({ user, identityId }, groupId) {
+  if (groupId !== undefined && (!Number.isInteger(groupId) || groupId < 1)) throw new ValidationError('Некорректная группа');
   const userId = user.id;
   const [identities, categories, preferences, profile, membership] = await Promise.all([
     rExternalIdentities.listChannels({ userId }),
@@ -16,7 +19,7 @@ export async function read({ user, identityId }, groupId) {
     }) : null,
   ]);
   if (groupId && !membership) throw new NotFoundError('Группа недоступна');
-  const channels = ['telegram', 'max', 'vk'].map(provider => {
+  const channels = providers.map(provider => {
     const rows = identities.filter(row => row.provider === provider);
     return {
       provider,
@@ -45,6 +48,7 @@ export async function setPreference({ user }, { code, enabled }) {
 
 export async function disconnect({ user, identityId }, provider) {
   const userId = user.id;
+  if (!providers.includes(provider)) throw new ValidationError('Неизвестный мессенджер');
   return db.sequelize.transaction(async transaction => {
     // Serialize competing disconnects from different messenger sessions.
     const options = { sequelizeOptions: { transaction, lock: transaction.LOCK.UPDATE } };

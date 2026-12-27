@@ -18,3 +18,5 @@ paths:
     $ref: './paths/templates.yml#/v1.getObject'
   integration.attendance.v1.formatExport:
     $ref: './paths/attendance.yml#/v1.formatExport'
+  integration.notifications.v1.deliver:
+    $ref: './paths/notifications.yml#/v1.deliver'

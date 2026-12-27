@@ -30,7 +30,7 @@ export function AccountNavigation({ role, dark, mobile, profile, navigate, open,
         {tabs.map(([id, title]) => (
           <button key={id} aria-current={id === 'profile' ? 'page' : undefined} onClick={() => navigate(id === 'profile' ? 'more' : id)}>
             <Icon name={'tab-' + id} dark={dark} />
-            {title}
+            {id === 'schedule' ? <><span className="account-long">{title}</span><span className="account-short">Пары</span></> : title}
           </button>
         ))}
       </nav>
@@ -45,7 +45,7 @@ export function AccountNavigation({ role, dark, mobile, profile, navigate, open,
       <section>
         <small>Учёба</small>
         {study.map(([id, title]) => (
-          <button key={id} onClick={() => navigate(id === 'profile' ? 'more' : id)}>
+          <button key={id} onClick={() => navigate(id)}>
             <Icon name={'side-' + id} dark={dark} />
             {title}
           </button>

@@ -1,3 +1,4 @@
+import notify from '#services/studentNotice.js';
 import db from '#db';
 import { ConflictError, ForbiddenError } from '#errors';
 import { rAcademicCourses, rFinalResults, rStudentNotices } from '#repos';
@@ -54,7 +55,7 @@ export async function publishResult(
         },
         options,
       );
-      await rStudentNotices.create(
+      await notify('reviews',
         {
           groupId,
           userId,

@@ -1,6 +1,7 @@
+import notify from '#services/studentNotice.js';
 import db from '#db';
 import { ConflictError, NotFoundError, ValidationError } from '#errors';
-import { rQuizzes, rQuizAttempts, rStudentNotices, rUserGroupMemberships } from '#repos';
+import { rQuizzes, rQuizAttempts, rUserGroupMemberships } from '#repos';
 import { assertStudent, assertTeacher } from '#services/groupAccess.js';
 
 export async function publishQuiz({ groupId, userId, role }, { title, minutes, questions, subject, opensAt, dueAt, training }) {
@@ -40,7 +41,7 @@ export async function publishQuiz({ groupId, userId, role }, { title, minutes, q
       options,
     );
     if (members.length) {
-      await rStudentNotices.bulkCreate(
+      await notify('tasks',
         members.map((member) => ({
           groupId,
           userId: member.userId,
@@ -218,7 +219,7 @@ export async function finishQuiz(actor, { quizId, answers }) {
         answers,
       },
     }, options);
-    await rStudentNotices.create(
+    await notify('reviews',
       {
         groupId,
         userId,

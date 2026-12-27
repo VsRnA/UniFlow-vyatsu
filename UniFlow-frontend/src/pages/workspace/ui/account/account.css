@@ -80,7 +80,7 @@
 .account-row[aria-checked=true] i { background: var(--uf-color-brand); }
 .account-row[aria-checked=true] i::before { margin-left: auto; }
 .student-account .account-theme { width: 100%; padding-left: 16px; font-weight: 500; font-size: 16px; line-height: 24px; }
-.student-account dialog { border: none; padding: 0; width: 480px; max-width: 100%; background: transparent; color: inherit; }
+.student-account dialog { margin: auto; border: none; padding: 0; width: 480px; max-width: 100%; background: transparent; color: inherit; }
 .student-account dialog::backdrop { background: rgb(99 103 119 / 42%); }
 .student-account dialog button:focus:not(:focus-visible) { outline: none; }
 .student-account dialog img { transform: rotate(-90deg); }
@@ -132,6 +132,9 @@
 @media (max-width: 1100px) {
   .student-account .notifications section:nth-child(2) { grid-column: auto; grid-row: auto; }
 }
+.account-tabs .account-short { display: none; }
 @media (max-width: 359px) {
+  .account-tabs .account-long { display: none; }
+  .account-tabs .account-short { display: inline; }
   .account-full header h1 { font-size: 16px; line-height: 20px; }
 }

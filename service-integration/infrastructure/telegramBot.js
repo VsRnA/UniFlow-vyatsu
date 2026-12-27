@@ -84,7 +84,7 @@ async function handleUpdate({ token, webAppUrl, update, signal }) {
   }, signal);
 }
 
-async function callTelegramApi(token, method, payload, signal) {
+export async function callTelegramApi(token, method, payload, signal) {
   let response;
   try {
     response = await fetch(`${TELEGRAM_API_URL}/bot${token}/${method}`, {

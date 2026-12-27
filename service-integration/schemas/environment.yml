@@ -57,6 +57,9 @@ properties:
   MAX_APPLICATION_ID:
     type: string
     default: ''
+  VK_COMMUNITY_TOKEN:
+    type: string
+    default: ''
   VK_APP_SECRET:
     type: string
     default: ''

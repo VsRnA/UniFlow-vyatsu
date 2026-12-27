@@ -1,0 +1,20 @@
+v1.deliver:
+  publish:
+    operationId: deliverStudentNotification
+    description: Уведомить пользователя о событии после фиксации в кабинете. Публикует только UniFlow Backend.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [category, provider, applicationId, externalUserId]
+            properties:
+              category: { type: string, enum: [schedule, tasks, deadlines, reviews, announcements, support, events] }
+              provider: { type: string, enum: [telegram, max, vk] }
+              applicationId: { type: string, minLength: 1, maxLength: 128 }
+              externalUserId: { type: string, pattern: '^[1-9][0-9]{0,19}$' }
+    responses:
+      OK:
+        description: Асинхронная публикация без ответа

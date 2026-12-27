@@ -1,3 +1,4 @@
+import { termName } from '../model/termName';
 import {
   createAssignmentGrade, createAssignmentVariant, createCourseAnnouncement, getSubmissionFile,
   listAssignmentGradesForTeacher, listAssignmentSubmissions, listAssignmentVariantsForMember,
@@ -7,7 +8,7 @@ import {
 import { announcementSource, searchCatalog } from '../model/catalog';
 import { Appeal, type Thread } from './Portal';
 import { useState, type ReactNode } from 'react';
-import { BookOpen, FileText, ChevronRight } from 'lucide-react';
+import { BookOpen, FileText, ChevronRight, Search } from 'lucide-react';
 import {
   validSubmissionUrl,
   assignmentPath,
@@ -508,15 +509,17 @@ export function CourseSearch({ api, courses, tasks, selectCourse, open }: {
   if (!courses.length) return <p>Курсов нет</p>;
   const { found, assignments, resources } = searchCatalog(term, courses, tasks, materials);
   return (
-    <>
-      <label className="surface live-stack">
-        Поиск по курсам, заданиям и материалам
-        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
+    <div className="course-search">
+      <label>
+        <Search size={20} aria-hidden="true" />
+        <input type="search" aria-label="Поиск по курсам, заданиям и материалам"
+          placeholder="Курсы, задания, материалы" value={query} onChange={(event) => setQuery(event.target.value)} />
       </label>
       {found.map((course) => (
-        <button key={course.id} className="surface live-course" onClick={() => selectCourse(course.id)}>
-          <BookOpen />
-          {course.name} {course.termCode}
+        <button key={course.id} onClick={() => selectCourse(course.id)}>
+          <BookOpen size={22} aria-hidden="true" />
+          <span>{course.name}<small>{termName(course.termCode)}</small></span>
+          <ChevronRight size={18} aria-hidden="true" />
         </button>
       ))}
       {term && (
@@ -532,6 +535,6 @@ export function CourseSearch({ api, courses, tasks, selectCourse, open }: {
           {!api.error && !found.length && assignments?.length === 0 && resources?.length === 0 && <p>Ничего не найдено</p>}
         </>
       )}
-    </>
+    </div>
   );
 }

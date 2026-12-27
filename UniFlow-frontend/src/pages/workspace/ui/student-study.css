@@ -20,7 +20,21 @@
 .study .announcement-item { padding: 16px 0; border-bottom: 1px solid var(--home-border); }
 .study .announcement-item p { margin: 6px 0; font-size: 14px; line-height: 20px; }
 .study .announcement-item a { color: var(--uf-color-text-accent); }
-.study summary { cursor: pointer; color: var(--uf-color-text-accent); }
+.study summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; cursor: pointer; font-weight: 600; }
+.study summary::-webkit-details-marker { display: none; }
+.study summary svg, .course-search svg { flex: none; color: var(--home-muted); }
+.study details[open] summary svg { transform: rotate(180deg); }
+.course-search { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 8px; }
+.course-search label { display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 12px; background: var(--uf-color-surface-secondary); }
+.course-search label:focus-within { outline: 2px solid var(--uf-color-text-accent); }
+.course-search input { appearance: none; width: 100%; min-width: 0; height: 44px; padding: 0; border: 0; outline: none; background: transparent; color: inherit; font: inherit; font-size: 16px; }
+.course-search input::placeholder { color: var(--home-muted); font-size: 14px; }
+.course-search > button { display: flex; align-items: center; gap: 12px; padding: 12px 4px; text-align: left; }
+.course-search > button + button { border-top: 1px solid var(--home-border); }
+.course-search > button svg:first-child { color: var(--uf-color-text-accent); }
+.course-search > button span { flex: 1; min-width: 0; font-weight: 500; line-height: 22px; }
+.course-search > button small { display: block; margin-top: 2px; font-size: 12px; line-height: 16px; }
+.course-search > section { margin-top: 12px; padding: 12px; }
 @media (min-width: 1160px) {
   .study-columns { grid-template-columns: minmax(0, 1fr) 360px; }
   .study-cards { grid-template-columns: repeat(3,minmax(0,1fr)); }

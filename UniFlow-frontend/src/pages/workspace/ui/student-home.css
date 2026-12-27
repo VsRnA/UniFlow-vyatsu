@@ -615,10 +615,8 @@
 .live-workspace .student-home__time-place span { display:grid; }
 .live-workspace .student-home__time-place small { display:block; }
 .live-workspace .student-home__section h2 { margin:0; font-size:18px; }
-.live-actions, .live-course { display:flex; align-items:center; gap:12px; }
+.live-actions { display:flex; align-items:center; gap:12px; }
 .live-actions { justify-content:space-between; flex-wrap:wrap; }
-.live-course { padding:20px; font-weight:600; }
-.live-course svg { color:var(--uf-color-text-accent); }
 .live-workspace .assignment-copy strong { font-size:15px; }
 .live-workspace .assignment-copy > small { font-size:13px; }
 .live-workspace .primary { color:white; }

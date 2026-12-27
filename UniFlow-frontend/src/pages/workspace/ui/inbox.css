@@ -11,6 +11,7 @@
   box-shadow: 0 8px 28px #17192526;
   background: var(--uf-color-surface-primary);
   color: var(--home-ink);
+  overflow-y: auto;
   overscroll-behavior: contain;
 }
 .uf-inbox-dialog::backdrop { background: transparent; }
@@ -22,7 +23,7 @@
 .uf-inbox .student-schedule__view-switch { padding: 4px; }
 .uf-inbox .student-schedule__view-switch button { flex: 1; min-height: 36px; font-size: 14px; }
 .uf-inbox-tools { border-bottom: 1px solid var(--home-border); }
-.uf-inbox-tools > div:last-child { margin-top: 8px; color: var(--home-muted); font-size: 14px; }
+.uf-inbox-tools > div:last-child { flex-wrap: wrap; margin-top: 8px; color: var(--home-muted); font-size: 14px; }
 .uf-inbox-tools > div:last-child button { min-height: 44px; color: var(--uf-color-text-accent); }
 .uf-inbox-tools span { margin-right: auto; }
 .uf-inbox .uf-inbox-day { padding-bottom: 4px; }
@@ -30,7 +31,7 @@
 .uf-inbox article + article { border-top: 1px solid var(--home-border); }
 .uf-inbox-icon, .uf-inbox-empty img { box-sizing: border-box; padding: 10px; width: 44px; height: 44px; background: var(--uf-color-surface-secondary); border-radius: 12px; }
 .uf-inbox-icon { position: relative; display: grid; flex: none; place-items: center; }
-.uf-inbox-icon > span { width: 24px; height: 24px; }
+.uf-inbox-icon > :is(span, img) { width: 24px; height: 24px; }
 .uf-inbox-medal {
   background:
     url('/design-system/inbox/medal.svg') center 1.125px no-repeat,
@@ -42,7 +43,7 @@
     url('/design-system/inbox/mint.svg') 7.5px 10.125px no-repeat,
     url('/design-system/inbox/chat.svg') 1.5px 1.875px no-repeat;
 }
-.uf-inbox-icon .uf-artwork-asset--test { position: absolute; width: 96px; height: 96px; transform: scale(.3); }
+.uf-inbox-icon .uf-artwork-asset--test { position: absolute; inset: 50% auto auto 50%; width: 96px; height: 96px; transform: translate(-50%, -50%) scale(.3); }
 [data-uf-theme="dark"] .uf-inbox-icon > img { filter: invert(1); }
 [data-uf-theme="dark"] .uf-inbox-empty img { filter: brightness(1.9); }
 [data-uf-theme="dark"] .uf-inbox > header img { filter: brightness(2.5); }

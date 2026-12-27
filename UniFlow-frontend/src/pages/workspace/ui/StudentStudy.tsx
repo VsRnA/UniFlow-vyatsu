@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react';
 import { termName } from '../model/termName';
 import { useState } from 'react';
 import { type Api, type Assignment, type Course } from '../model/learning';
@@ -66,7 +67,7 @@ export function StudentStudy({ tab, setTab, api, group, courses, course, tasks, 
     <div className="study-cards">{visible.map(card)}</div>
     {!courses.length ? <section className="student-home__section">Курсов нет</section> :
       <details className="student-home__section">
-        <summary>Поиск в курсах и материалах</summary>
+        <summary>Поиск в курсах и материалах<ChevronDown size={20} aria-hidden="true" /></summary>
         <CourseSearch api={api} courses={visible} tasks={tasks} selectCourse={choose} open={open} />
       </details>}
   </div>;

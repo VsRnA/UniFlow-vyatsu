@@ -6,8 +6,11 @@ import { StudentTasks, TaskRows, useTaskFilters } from './StudentTasks';
 import { Channels, RecordBook, Quizzes } from './Portal';
 import { InboxDialog, Notifications, type NoticeDestination } from './Notifications';
 import { useState, useEffect, useRef } from 'react';
-import { Home, CalendarDays, BookOpen, Check, UserRound } from 'lucide-react';
-import { Artwork, BottomNavigation, Mascot, NavigationSidebar, type NavigationLink } from '../../../shared/ui';
+import {
+  BookMarked, BookOpen, CalendarCheck, CalendarDays, Check, ChevronRight,
+  GraduationCap, Home, ListChecks, MessagesSquare, UserRound,
+} from 'lucide-react';
+import { Artwork, BottomNavigation, Mascot, MascotWidget, NavigationSidebar, type NavigationLink } from '../../../shared/ui';
 import { useBotSession } from '../../../features/bot-auth';
 import { getCurrentUser, getMyGroups, type CurrentUser, type GroupMembership } from '../../../entities/user';
 import { selectStudyGroup } from '../../../features/select-study-group';
@@ -48,11 +51,12 @@ const navigation: NavigationLink[] = [
   { id: 'tasks', label: 'Задания', icon: <Check size={20} /> },
   { id: 'profile', label: 'Профиль', icon: <UserRound size={20} /> },
 ];
-const portalLinks = [
-  { id: 'results', label: 'Зачётка' },
-  { id: 'quizzes', label: 'Тесты' },
-  { id: 'threads', label: 'Обращения' },
-  { id: 'notices', label: 'Уведомления' },
+const quickLinks = [
+  { id: 'results', label: 'Зачётка', icon: BookMarked },
+  { id: 'quizzes', label: 'Тесты', icon: ListChecks },
+  { id: 'threads', label: 'Обращения', icon: MessagesSquare },
+  { id: 'attendance', label: 'Посещаемость', icon: CalendarCheck },
+  { id: 'exams', label: 'Экзамены', icon: GraduationCap },
 ];
 const desktopNavigation = [
   { id: 'home', label: 'Главная', icon: 'home-2.svg' },
@@ -332,9 +336,9 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
     (newsOpen ? 'Новости и события' : undefined) ||
     (taskId && !teacher ? 'Задание' : task?.title) ||
     (page === 'courses' && !teacher ? (course ? 'Курс' : 'Учёба') : course?.name) ||
-    ({ channels: 'Подключённые мессенджеры', more: 'Ещё', exams: 'Экзамены', settings: 'Настройки', search: 'Поиск', faq: 'Помощь и FAQ' } as Partial<Record<HomeDestination, string>>)[page] ||
+    ({ notices: 'Уведомления', channels: 'Подключённые мессенджеры', more: 'Ещё', settings: 'Настройки', search: 'Поиск', faq: 'Помощь и FAQ' } as Partial<Record<HomeDestination, string>>)[page] ||
     desktopNavigation.find((n) => n.id === page)?.label ||
-    portalLinks.find((n) => n.id === page)?.label ||
+    quickLinks.find((n) => n.id === page)?.label ||
     'Профиль';
   const chat = (
     <button className="live-chat student-home__assistant-shortcut" onClick={() => showAssistant(true)} title={quizActive ? 'ИИ-помощник недоступен во время теста' : undefined}>
@@ -519,14 +523,18 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
                 {fullDayLabel(day)} · {group}
               </p>
             </div>
-            <Today session={currentSession} historyReady={!!history} items={today} time={time} attend={() => active && !active.mark ? setScan(active) : navigate('attendance')} />
+            {today?.length === 0 ? (
+              <MascotWidget title="Сегодня пар нет" description="Выдохни и отдохни. Восстановление тоже важно." />
+            ) : (
+              <Today session={currentSession} historyReady={!!history} items={today} time={time} attend={() => active && !active.mark ? setScan(active) : navigate('attendance')} />
+            )}
           </section>
           <section className="student-home__section student-home__schedule-section">
             <div className="student-home__section-heading">
-              <h2>Далее сегодня</h2>
+              <h2>{today?.length === 0 ? 'План на неделю' : 'Далее сегодня'}</h2>
               <button onClick={() => navigate('schedule')}>Расписание</button>
             </div>
-            {later && (later.length ? <Lessons items={later} /> : <p>Других занятий сегодня нет</p>)}
+            {today?.length !== 0 && later && (later.length ? <Lessons items={later} /> : <p>Других занятий сегодня нет</p>)}
           </section>
           <section className="student-home__section student-home__news-section">
             <div className="student-home__section-heading">
@@ -589,14 +597,15 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
             <span><b>ИИ-помощник</b><small>Что нужно сдать сегодня?</small><span>Спросить</span></span>
             <Mascot size="l" />
           </button>
-          <section className="student-home__section live-actions student-home__quick-links">
-            {portalLinks.slice(0, 3).map((link) => (
-              <button key={link.id} onClick={() => navigate(link.id)}>
-                {link.label} →
+          <section className="student-home__section student-home__quick-links">
+            <h2>Быстрые ссылки</h2>
+            {quickLinks.map(({ id, label, icon: Icon }) => (
+              <button key={id} onClick={() => navigate(id)}>
+                <Icon size={20} aria-hidden="true" />
+                {label}
+                <ChevronRight size={18} aria-hidden="true" />
               </button>
             ))}
-            <button onClick={() => navigate('attendance')}>Посещаемость →</button>
-            <button onClick={() => navigate('exams')}>Экзамены →</button>
           </section>
         </aside>
       </div>

@@ -5,6 +5,8 @@ import {
   portalListQuizzes, portalListResults, portalListThreads, portalReadNotice,
   type PortalNotice, type FinalResult,
 } from '../../../shared/api/academic.generated';
+import { ArrowRight } from 'lucide-react';
+import { Artwork } from '../../../shared/ui';
 import './inbox.css';
 
 export type NoticeDestination =
@@ -130,11 +132,17 @@ export function Notifications({ api, groupId, teacher, onOpen, items, close, set
           <h2>{day === today ? 'Сегодня' : day === yesterday ? 'Вчера' : new Date(day).toLocaleDateString('ru-RU')}</h2>
           {rows.map(item => (
             <article key={item.id}>
-              <img src="/design-system/inbox/note.svg" alt="" />
+              <span className="uf-inbox-icon" aria-hidden="true">
+                {item.target?.kind === 'quiz' && <Artwork name="test" />}
+                {item.target?.kind === 'result' && <span className="uf-inbox-medal" />}
+                {item.target?.kind === 'thread' && <span className="uf-inbox-chat" />}
+                {!item.target && <img src="/design-system/inbox/note.svg" alt="" />}
+              </span>
               <div>
                 {item.target && (!teacher || item.target.kind === 'thread') ?
                   <button className="uf-inbox-target" disabled={api.busy} onClick={() => openTarget(item.target!)}>
                     <strong>{item.body}</strong>
+                    <ArrowRight size={18} aria-hidden="true" />
                   </button> : <strong>{item.body}</strong>}
                 <small>{universityTime(new Date(item.createdAt)).time.slice(0, 5)}</small>
                 {!item.readAt && <button disabled={api.busy} aria-label={'Отметить прочитанным: ' + item.body}

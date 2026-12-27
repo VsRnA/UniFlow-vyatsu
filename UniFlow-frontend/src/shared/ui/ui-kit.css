@@ -533,3 +533,5 @@ select.uf-field__input { appearance: none; cursor: pointer; }
 .uf-artwork-laboratory__flask img { position: absolute; top: 0; left: 0; transform: scale(.830, .685); transform-origin: top left; }
 .uf-artwork-laboratory__terminal { inset: 43.32% 8.33% 15.52% 36.47%; }
 .uf-artwork-laboratory__terminal img { position: absolute; top: 0; left: 0; transform: scale(.835, .690); transform-origin: top left; }
+.uf-artwork-asset--test img:first-child { left: 18px; top: 16px; }
+.uf-artwork-asset--test img:last-child { left: 43px; top: 45px; }

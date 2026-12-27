@@ -24,7 +24,7 @@ claim:
       '400':
         $ref: '../components/common.yml#/BadRequest'
       '401':
-        description: Подпись платформы недействительна или код не принят.
+        description: Подпись платформы недействительна или код не принят. При ERR_LAUNCH_EXPIRED откройте мини-приложение заново.
       '409':
         $ref: '../components/common.yml#/Conflict'
       '503':
@@ -51,6 +51,6 @@ authenticate:
       '200':
         description: Токен UniFlow для связанного внешнего аккаунта.
       '401':
-        description: Подпись платформы недействительна или аккаунт не привязан.
+        description: Подпись платформы недействительна или аккаунт не привязан. При ERR_LAUNCH_EXPIRED откройте мини-приложение заново.
       '503':
         $ref: '../components/common.yml#/Unavailable'

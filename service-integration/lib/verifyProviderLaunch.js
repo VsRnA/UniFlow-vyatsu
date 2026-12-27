@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import config from '#config';
-import { invalidRequest } from '#lib/errors.js';
+import { IntegrationError, invalidRequest } from '#lib/errors.js';
 
 const MAX_LAUNCH_AGE_SECONDS = 300;
 
@@ -107,8 +107,9 @@ function parseUser(value) {
 function assertFresh(value) {
   const timestamp = Number(value);
   const now = Math.floor(Date.now() / 1000);
-  if (!Number.isInteger(timestamp) || timestamp > now + 30 || now - timestamp > MAX_LAUNCH_AGE_SECONDS) {
-    throw invalidLaunch();
+  if (!Number.isSafeInteger(timestamp) || timestamp <= 0 || timestamp > now + 30) throw invalidLaunch();
+  if (now - timestamp > MAX_LAUNCH_AGE_SECONDS) {
+    throw new IntegrationError('ERR_LAUNCH_EXPIRED', 'Время входа истекло. Закройте мини-приложение и откройте его заново через бота.', 401);
   }
 }
 

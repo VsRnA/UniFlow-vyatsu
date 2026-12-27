@@ -20,7 +20,7 @@ claimIdentityPublic:
     responses:
       '200': { description: Channel identity linked }
       '400': { description: Invalid claim code or provider }
-      '401': { description: Invalid integration credentials or launch proof }
+      '401': { description: Invalid integration credentials or launch proof. ERR_LAUNCH_EXPIRED requires reopening the mini app. }
       '409': { description: Channel or email is already linked }
 authenticateIdentityPublic:
   post:
@@ -41,7 +41,7 @@ authenticateIdentityPublic:
               launchData: { type: string, minLength: 1, maxLength: 16384 }
     responses:
       '200': { description: JWT for a linked account }
-      '401': { description: Invalid integration credentials, launch proof, or identity }
+      '401': { description: Invalid integration credentials, launch proof, or identity. ERR_LAUNCH_EXPIRED requires reopening the mini app. }
 create:
   post:
     operationId: importUniversityDataset

@@ -22,6 +22,7 @@
   [data-learning] .teacher-tabs button { border-radius: 8px; flex-shrink: 0; height: 44px; padding: 8px 12px; gap: 12px; font: 500 14px/20px 'Inter Variable', sans-serif; }
   [data-learning] .teacher-tabs button:not(.is-active) { color: var(--teacher-ink); }
   [data-learning] .teacher-support { display: grid; gap: 4px; border: 0; margin-top: 8px; }
+  [data-learning=home] .teacher-topline { height: 72px; }
   [data-learning] .teacher-topline [aria-label="Уведомления"] { width: 44px; }
   [data-learning] .teacher-identity { text-align: left; font-size: 16px; }
 }
@@ -32,7 +33,12 @@
   min-width: 0;
   font: 400 14px/20px 'Inter Variable', sans-serif;
 }
+.teacher-content:has(> .th-grid) { max-width: none; }
 .th-grid { grid-template-columns: minmax(0, 1fr) min(40%, 400px); }
+@media (min-width: 1440px) {
+  /* Preserve the 704:400 column ratio of the 1440px layout. */
+  .th-grid { grid-template-columns: minmax(0, 44fr) minmax(0, 25fr); }
+}
 .th-column > section, .teacher-roster section, .teacher-register section {
   min-width: 0;
   display: grid;
@@ -52,9 +58,14 @@
 [data-learning] button:hover:not(:disabled) { filter: brightness(.94); }
 .th-grid header button, .teacher-roster header button, .teacher-roster .register-back { color: var(--th-accent); white-space: nowrap; }
 .th-column .th-hero { padding: 20px; background: var(--th-gradient); color: white; gap: 12px; }
-.th-hero > header { display: grid; gap: 2px; }
+.th-hero > header { display: grid; gap: 0; }
+.th-news .news-preview { align-items: stretch; }
+.th-news .news-card { display: grid; align-content: start; }
+.th-news .news-card strong { overflow-wrap: anywhere; }
 .th-hero h1 { font-size: 32px; font-weight: 600; line-height: 40px; letter-spacing: -.01em; }
 .th-hero > header small { color: white; }
+.th-hero .th-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.th-empty button { color: var(--th-accent); }
 .th-hero article { background: var(--uf-color-surface-primary); border-radius: 16px; padding: 16px; display: grid; gap: 12px; color: var(--teacher-ink); }
 .th-hero article header { color: var(--th-accent); font-weight: 500; }
 .th-hero article header small, .register-label { border-radius: 12px; color: var(--th-success); background: var(--uf-color-surface-success); font-weight: 500; padding: 4px 8px; }
@@ -78,8 +89,8 @@
 .th-actions :is(h2,button) > span:last-child { display: none; }
 .th-grid .th-alert { display: flex; gap: 16px; align-items: center; background: var(--uf-color-surface-warning); color: var(--th-warning); padding: 12px 16px; text-align: left; border-radius: 24px; }
 .th-alert small { color: var(--teacher-ink); margin-top: 2px; }
-.th-grid :is(.th-review,.th-next,.th-deadlines) { padding-bottom: 4px; gap: 0; }
-.th-grid :is(.th-review,.th-next,.th-deadlines) header { margin-bottom: 8px; }
+.th-grid :is(.th-review,.th-next,.th-deadlines):has(.th-row) { padding-bottom: 4px; gap: 0; }
+.th-grid :is(.th-review,.th-next,.th-deadlines):has(.th-row) header { margin-bottom: 8px; }
 .th-grid .th-row { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; text-align: left; gap: 12px; padding: 12px 0; }
 .th-row + .th-row { border-top: 1px solid var(--th-line); }
 .th-row small { margin-top: 4px; }
@@ -97,7 +108,7 @@
 .th-next .th-row > span[data-changed=true] { border-color: currentColor; color: var(--th-warning); }
 .th-next .th-row > img { justify-self: center; margin-top: 5px; }
 .th-exams > div { gap: 12px; }
-.th-exams > div button { display: grid; align-content: start; text-align: left; background: var(--uf-color-brand-subtle); padding: 16px; border-radius: 16px; gap: 8px; }
+.th-exams > div button { min-height: 164px; display: grid; align-content: start; text-align: left; background: var(--uf-color-brand-subtle); padding: 16px; border-radius: 16px; gap: 8px; }
 .th-exams button small:first-child { display: flex; justify-content: space-between; align-items: center; min-height: 32px; color: var(--th-accent); }
 .th-exams strong { font-size: 28px; line-height: 36px; font-weight: 600; color: var(--th-accent); }
 .th-exams b { font-size: 16px; line-height: 22px; font-weight: 600; }
@@ -143,7 +154,7 @@
   .th-hero > header, .th-place span:first-child::before, .th-actions :is(h2,button) > span:first-child { display: none; }
   .th-hero article { gap: 8px; }
   .th-current { grid-template-columns: minmax(0,1fr) 48px; gap: 8px 12px; }
-  .th-current > div:first-child { padding: 5px 0; }
+  .th-current > div:first-child { min-height: 56px; }
   .th-place { grid-column: 1 / -1; grid-template-columns: minmax(90px, 36%) 1fr; gap: 12px; padding: 6px 12px; }
   .th-place span { display: grid; align-content: start; gap: 2px; }
   .th-place small, .th-actions :is(h2,button) > span:last-child { display: block; }
@@ -158,7 +169,7 @@
   .register-student { min-height: 40px; }
   .register-actions .register-action { min-height: 44px; }
 }
-@media (max-width: 520px) {
+@media (max-width: 389px) {
   .th-news .news-preview { grid-template-columns: minmax(0,1fr); }
   .th-exams > div button { padding: 12px; }
   .th-exams strong { font-size: 24px; line-height: 32px; }

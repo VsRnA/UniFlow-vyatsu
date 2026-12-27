@@ -1,3 +1,4 @@
+import { needsRelaunch } from './launchError';
 import { portalEndSession, portalSignOut } from '../../../shared/api/academic.generated';
 import { useCallback, useEffect, useState } from 'react';
 import { authenticateBotIdentity, claimBotIdentity } from '../api/bot-auth';
@@ -24,8 +25,8 @@ function persistSession(token: string) {
 
 declare global {
   interface Window {
-    WebApp?: { initData?: string };
-    Telegram?: { WebApp?: { initData?: string } };
+    WebApp?: { initData?: string; close?: () => void };
+    Telegram?: { WebApp?: { initData?: string; close?: () => void } };
   }
 }
 
@@ -46,7 +47,7 @@ function readBotLaunch(): BotLaunch {
 export function useBotAuth() {
   const [launch] = useState<BotLaunch>(() => readBotLaunch());
   const [sessionToken, setSessionToken] = useState(readSession);
-  const [status, setStatus] = useState<'checking' | 'claim' | 'ready' | 'error'>(launch ? 'checking' : sessionToken ? 'ready' : 'claim');
+  const [status, setStatus] = useState<'checking' | 'relaunch' | 'claim' | 'ready' | 'error'>(launch ? 'checking' : sessionToken ? 'ready' : 'claim');
   const [error, setError] = useState('');
   const [claimBusy, setClaimBusy] = useState(false);
 
@@ -65,6 +66,10 @@ export function useBotAuth() {
       .catch((cause: Error) => {
         if (!active) return;
         setError(cause.message);
+        if (needsRelaunch(cause)) {
+          setStatus('relaunch');
+          return;
+        }
         setStatus(cause.message.toLocaleLowerCase('ru-RU').includes('не привязан') ? 'claim' : 'error');
       });
     return () => { active = false; };
@@ -87,6 +92,7 @@ export function useBotAuth() {
       return true;
     } catch (cause) {
       setError((cause as Error).message);
+      if (needsRelaunch(cause)) setStatus('relaunch');
     } finally {
       setClaimBusy(false);
     }

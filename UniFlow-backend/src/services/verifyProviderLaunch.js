@@ -107,8 +107,11 @@ function parseUser(value) {
 function assertFresh(value) {
   const timestamp = Number(value);
   const now = Math.floor(Date.now() / 1000);
-  if (!Number.isInteger(timestamp) || timestamp > now + 30 || now - timestamp > MAX_LAUNCH_AGE_SECONDS) {
-    throw invalidLaunch();
+  if (!Number.isSafeInteger(timestamp) || timestamp <= 0 || timestamp > now + 30) throw invalidLaunch();
+  if (now - timestamp > MAX_LAUNCH_AGE_SECONDS) {
+    throw new UnauthorizedError('Время входа истекло. Закройте мини-приложение и откройте его заново через бота.', {
+      code: 'ERR_LAUNCH_EXPIRED',
+    });
   }
 }
 

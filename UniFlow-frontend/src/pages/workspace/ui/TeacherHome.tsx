@@ -82,7 +82,9 @@ export function TeacherHome({ api, userId, firstName, group, today, time, schedu
     <div className="th-column">
       <section className="th-hero">
         <header><h1>Здравствуйте, {firstName}!</h1><small>{fullDayLabel(today)}</small></header>
-        {!schedule ? loading : !lesson ? <p>На сегодня занятий больше нет</p> : <article>
+        {!schedule ? loading : !lesson ? <article className="th-empty">
+          <p>На сегодня занятий больше нет</p>{calendar}
+        </article> : <article>
           <header><small>{active ? 'Идёт сейчас' : 'Следующая пара'}</small>
             <span>{minutes(active ? lesson.endsAt : lesson.startsAt) - minutes(time)} мин до {active ? 'конца' : 'начала'}</span>
           </header>
@@ -110,16 +112,16 @@ export function TeacherHome({ api, userId, firstName, group, today, time, schedu
           <span>{['Задание', 'Тест', 'Материал'][i]}</span>
         </button>)}</div>
       </section>
-      <section className="th-next">
+      {lesson && <section className="th-next">
         <header><h2>Далее сегодня</h2>{calendar}</header>
-        {!schedule ? loading : !upcoming.length ? <p>Больше занятий сегодня нет</p> : upcoming.slice(0, 2).map(item =>
+        {!upcoming.length ? <p>Больше занятий сегодня нет</p> : upcoming.slice(0, 2).map(item =>
           <button key={item.id} className="th-row" onClick={() => showDay(item.date)}>
             <span>{item.startsAt.slice(0, 5)}<small>{item.endsAt.slice(0, 5)}</small></span>
             <span data-changed={item.roomChanged}><b>{item.subject}</b>
               <small>{[item.groupCode, item.lessonType].filter(Boolean).join(' · ')}</small>{item.room}</span>
             {/баз[аы] данных/i.test(item.subject) ? <img src="/design-system/teacher/database.svg" alt="" /> : <LessonArt subject={item.subject} />}
           </button>)}
-      </section>
+      </section>}
       <section className="th-news">
         <header><h2>Объявления и события</h2><button onClick={() => { select(undefined); showNews(true); }}>Все</button></header>
         {announcements}

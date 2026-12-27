@@ -2,13 +2,14 @@
 import { useEffect, useState } from 'react';
 import { getCurrentUser, getMyGroups, type CurrentUser, type GroupMembership } from '../../../entities/user';
 import { portalGetAccount } from '../../../shared/api/academic.generated';
+import { legacyLaunchError } from '../model/launchError';
 import type { BotLaunch } from '../model/types';
 import './bot-auth.css';
 
 type BotAuthGateProps = {
   launch: BotLaunch;
   sessionToken?: string;
-  status: 'checking' | 'claim' | 'ready' | 'error';
+  status: 'checking' | 'relaunch' | 'claim' | 'ready' | 'error';
   error: string;
   busy: boolean;
   onClaim: (email: string, claimCode: string) => void;
@@ -102,6 +103,25 @@ export default function BotAuthGate({ launch, sessionToken = '', status, error, 
 
   function content() {
     if (status === 'checking') return <h1>Проверяем привязку аккаунта…</h1>;
+    if (status === 'relaunch' && launch) {
+      const app = launch.provider === 'max' ? window.WebApp : launch.provider === 'telegram' ? window.Telegram?.WebApp : undefined;
+      return (
+        <>
+          <div role="alert">
+            <h1>Откройте UniFlow заново</h1>
+            <p>{error}</p>
+            {error === legacyLaunchError && (
+              <p>Полностью закройте мини-приложение и запустите его через {channels[launch.provider]}.</p>
+            )}
+            Действующий код можно использовать снова.
+          </div>
+          <div className="bot-actions">
+            {app?.close && <button onClick={() => app.close?.()}>Закрыть мини-приложение</button>}
+            <button onClick={() => follow('SUPPORT')}>Связаться с поддержкой</button>
+          </div>
+        </>
+      );
+    }
     if (missingGroup || status === 'error')
       return (
         <>
@@ -233,7 +253,7 @@ export default function BotAuthGate({ launch, sessionToken = '', status, error, 
       </header>
       <section>
         {content()}
-        {hint && (status === 'claim' || missingGroup || status === 'error') && <p role="status">{hint}</p>}
+        {hint && (status === 'claim' || status === 'relaunch' || missingGroup || status === 'error') && <p role="status">{hint}</p>}
       </section>
       {!launch && status === 'claim' && (
         <footer>

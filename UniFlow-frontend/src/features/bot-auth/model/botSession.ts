@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { useBotAuth } from './useBotAuth';
 
-type BotSession = Pick<ReturnType<typeof useBotAuth>, 'sessionToken' | 'invalidateSession'>;
+type BotSession = Pick<ReturnType<typeof useBotAuth>, 'sessionToken' | 'invalidateSession'> & { signOutNotice: string };
 
 export const BotSessionContext = createContext<BotSession | null>(null);
 

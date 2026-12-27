@@ -1,4 +1,4 @@
-import { portalEndSession } from '../../../shared/api/academic.generated';
+import { portalEndSession, portalSignOut } from '../../../shared/api/academic.generated';
 import { useCallback, useEffect, useState } from 'react';
 import { authenticateBotIdentity, claimBotIdentity } from '../api/bot-auth';
 import type { BotLaunch } from './types';
@@ -86,7 +86,8 @@ export function useBotAuth() {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 15000);
     try {
-      await portalEndSession({}, sessionToken, controller.signal);
+      if (launch) await portalSignOut({}, sessionToken, controller.signal);
+      else await portalEndSession({}, sessionToken, controller.signal);
       sessionStorage.removeItem(SESSION_KEY);
       setSessionToken('');
       setError('');
@@ -94,7 +95,7 @@ export function useBotAuth() {
     } finally {
       window.clearTimeout(timeout);
     }
-  }, [sessionToken]);
+  }, [launch, sessionToken]);
 
   return { signOut, launch, sessionToken, status, error, claimBusy, submitClaim, invalidateSession };
 }

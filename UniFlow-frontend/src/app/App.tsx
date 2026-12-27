@@ -8,14 +8,17 @@ export default function App() {
 
   const [signingOut, setSigningOut] = useState(false);
   const [linked, setLinked] = useState(false);
-  const [signedOut, setSignedOut] = useState(false);
-  if (signingOut || signedOut) return <SignedOut pending={signingOut} />;
+  if (signingOut) return <SignedOut />;
+
+  const signOutNotice = launch
+    ? 'Этот мессенджер отключится от UniFlow на всех устройствах. Для нового входа понадобятся вузовская почта и действующий код.'
+    : 'Текущий сеанс завершится. Чтобы войти снова, откройте UniFlow через подключённый мессенджер.';
 
   async function signOut() {
     setSigningOut(true);
     try {
       await disconnect();
-      setSignedOut(true);
+      setLinked(false);
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : '';
       window.alert(`Не удалось подтвердить выход. ${message} Откройте приложение заново и повторите попытку.`);
@@ -41,7 +44,7 @@ export default function App() {
   }
 
   return (
-    <BotSessionContext.Provider value={{ sessionToken, invalidateSession }}>
+    <BotSessionContext.Provider value={{ sessionToken, invalidateSession, signOutNotice }}>
       <StudentHome key={sessionToken} onSignOut={signOut} />
     </BotSessionContext.Provider>
   );

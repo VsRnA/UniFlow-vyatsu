@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { useBotSession } from '../../../features/bot-auth';
 import { AccountNavigation } from './account/AccountNavigation';
 import { portalGetAccount, portalDisconnectChannel, portalSetChannel, portalSetPreference, type StudentAccount } from '../../../shared/api/academic.generated';
 import { Avatar } from '../../../shared/ui';
@@ -94,6 +95,7 @@ type Channel = StudentAccount['channels'][number];
 type Preference = StudentAccount['preferences'][number];
 
 export default function StudentAccountScreens(props: Props) {
+  const { signOutNotice } = useBotSession();
   const { screen, api, onNavigate, mobile, group, groups } = props;
   const { dark, theme } = useTheme();
   const [detail, setDetail] = useState<'notifications' | 'theme'>();
@@ -219,7 +221,7 @@ export default function StudentAccountScreens(props: Props) {
           <Row icon="message" title="Обращения" detail="Связаться с поддержкой" open={() => onNavigate('threads')} />
         </Card>
         <Card title="Сеанс">
-          <p>Выход завершит текущий сеанс, но не удалит учебные данные.</p>
+          <p>{signOutNotice} Учебные данные сохранятся.</p>
           <button className="account-action account-exit" disabled={api.busy} onClick={() => dialog.current?.showModal()}>Выйти из аккаунта</button>
         </Card>
       </div>
@@ -243,7 +245,7 @@ export default function StudentAccountScreens(props: Props) {
           <button aria-label="Закрыть" onClick={() => dialog.current?.close()}><img src="/design-system/account/close.svg" alt="" /></button>
         </strong>
         <p>{provider ? 'Вход через ' + providers[provider] + ' станет недоступен. ' + (current ? providers[current.provider] + ' останется подключён, ' : '') + 'учебные данные сохранятся.'
-          : 'Вы завершите текущий сеанс. Для входа снова откройте UniFlow через подключённый мессенджер.'}</p>
+          : signOutNotice}</p>
         <footer>
           <button className="account-action" onClick={() => dialog.current?.close()}>Отмена</button>
           <button className="account-action" disabled={api.busy} onClick={confirm}>{provider ? 'Отключить' : 'Выйти'}</button>

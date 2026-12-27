@@ -92,6 +92,17 @@ function Feedback({ api }: { api: Api }) {
   return api.message ? <p role="status">{api.message}</p> : null;
 }
 
+function SignOutButton({ onSignOut }: SessionProps) {
+  const { signOutNotice } = useBotSession();
+  return (
+    <button className="secondary-button" onClick={() => {
+      if (window.confirm(signOutNotice)) onSignOut();
+    }}>
+      Выйти
+    </button>
+  );
+}
+
 type SessionProps = { onSignOut: () => void };
 export default function StudentHome({ onSignOut }: SessionProps) {
   const { sessionToken, invalidateSession } = useBotSession();
@@ -103,7 +114,7 @@ export default function StudentHome({ onSignOut }: SessionProps) {
     return (
       <main className="surface">
         <Feedback api={api} />
-        {!api.error && 'Загрузка профиля…'} <button onClick={onSignOut}>Выйти</button>
+        {!api.error && 'Загрузка профиля…'} <SignOutButton onSignOut={onSignOut} />
       </main>
     );
   const [user, groups] = profile;
@@ -372,9 +383,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
           <h2>{name}</h2>
           <p>{user.email}</p>
           <p>{roleLabel} · Нет доступных учебных групп</p>
-          <button className="secondary-button" onClick={onSignOut}>
-            Выйти
-          </button>
+          <SignOutButton onSignOut={onSignOut} />
         </section>
       );
     const portal = { api, base, teacher, userId: user.id, members, courses };

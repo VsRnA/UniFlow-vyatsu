@@ -517,7 +517,7 @@ grades.create:
 attendance.history:
   request:
     operationId: attendanceHistory
-    description: Последние 100 собственных отметок или занятий преподавателя по подписанному контексту
+    description: История за семестр с закрытыми перекличками без отметки или последние 100 своих отметок либо занятий преподавателя
     requestBody:
       required: true
       content:
@@ -527,6 +527,7 @@ attendance.history:
             additionalProperties: false
             required: [groupCode, teaching]
             properties:
+              term: { type: string, pattern: '^20[0-9]{2}-[12]$' }
               includeOpen: { type: boolean, default: false, description: Добавить активные сессии без отметки студента }
               groupCode: { type: string, minLength: 1, maxLength: 64 }
               teaching: { type: boolean }

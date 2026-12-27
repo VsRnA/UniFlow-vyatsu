@@ -294,8 +294,12 @@ ScheduleRoomOverride:
 
 AttendanceHistoryItem:
   type: object
-  required: [sessionId, scheduleId, subject, date, startsAt, state, closesAt, mark]
+  required: [sessionId, scheduleId, subject, date, startsAt, endsAt, state, closesAt, mark, teacher, lessonType, room, markedAt]
   properties:
+    teacher: { type: string, nullable: true }
+    lessonType: { type: string, nullable: true }
+    room: { type: string, nullable: true }
+    markedAt: { type: string, format: date-time, nullable: true }
     presentCount: { type: integer, minimum: 0, description: Все подтверждённые присутствия до ограничения истории }
     markedCount: { type: integer, minimum: 0, description: Все отметки present и absent до ограничения истории }
     sessionId: { type: integer }

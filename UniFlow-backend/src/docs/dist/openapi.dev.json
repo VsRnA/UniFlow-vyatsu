@@ -8531,8 +8531,17 @@
     "/api/academic/v1/attendance/history": {
       "get": {
         "operationId": "getAttendanceHistory",
-        "summary": "Последние 100 собственных отметок или занятий преподавателя в группе",
+        "summary": "История группы за семестр или последние 100 своих отметок либо занятий преподавателя",
         "parameters": [
+          {
+            "name": "term",
+            "in": "query",
+            "description": "Учебный год и семестр (2026-1 или 2026-2). Включает завершённые переклички без отметки, без ограничения в 100 строк.",
+            "schema": {
+              "type": "string",
+              "pattern": "^20[0-9]{2}-[12]$"
+            }
+          },
           {
             "name": "includeOpen",
             "in": "query",
@@ -8578,11 +8587,33 @@
                           "subject",
                           "date",
                           "startsAt",
+                          "endsAt",
                           "state",
                           "closesAt",
-                          "mark"
+                          "mark",
+                          "teacher",
+                          "lessonType",
+                          "room",
+                          "markedAt"
                         ],
                         "properties": {
+                          "teacher": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "lessonType": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "room": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "markedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
                           "presentCount": {
                             "type": "integer",
                             "minimum": 0,

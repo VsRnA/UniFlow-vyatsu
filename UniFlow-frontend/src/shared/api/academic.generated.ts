@@ -134,6 +134,10 @@ export function listCourseAnnouncements(input: { courseId: number }, token?: str
 }
 
 export type Session = {
+  teacher: string | null;
+  lessonType: string | null;
+  room: string | null;
+  markedAt: string | null;
   presentCount?: number;
   markedCount?: number;
   sessionId: number;
@@ -141,14 +145,15 @@ export type Session = {
   subject: string;
   date: string;
   startsAt: string;
-  endsAt?: string;
+  endsAt: string;
   state: "open" | "closed";
   closesAt: string;
   mark: "claimed" | "present" | "absent" | null;
 };
 
-export function getAttendanceHistory(input: { includeOpen?: boolean; groupCode: string }, token?: string, signal?: AbortSignal) {
+export function getAttendanceHistory(input: { term?: string; includeOpen?: boolean; groupCode: string }, token?: string, signal?: AbortSignal) {
   const params = new URLSearchParams();
+  if (input.term !== undefined) params.set('term', String(input.term));
   if (input.includeOpen !== undefined) params.set('includeOpen', String(input.includeOpen));
   if (input.groupCode !== undefined) params.set('groupCode', String(input.groupCode));
   return apiRequest<Session[]>(`/academic/v1/attendance/history?${params}`, { token, signal, method: 'GET' });

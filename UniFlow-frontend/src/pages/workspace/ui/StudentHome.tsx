@@ -23,6 +23,7 @@ import { universityTime, dayLabel } from '../model/calendar';
 import type { HomeDestination } from '../model/home';
 import { LessonArt, Today, Calendar, Lessons, fullDayLabel, useSchedule, useUpcomingExam } from './LiveSchedule';
 import { StudentAssistant } from './StudentAssistant';
+import { AttendanceDesktop } from './AttendanceDesktop';
 import { Attendance } from './Attendance';
 import { StudentStudy } from './StudentStudy';
 import { StudentNews } from './StudentNews';
@@ -214,7 +215,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
   const week = useSchedule(api, page === 'attendance' || page === 'home' ? group : '', day);
   const today = week?.filter((item) => item.date === day);
   const current = today?.find((lesson) => lesson.startsAt <= time && time < lesson.endsAt);
-  const history = useAttendance(api, current && !teacher && ['home', 'attendance'].includes(page) && !taskId ? group : '', time);
+  const history = useAttendance(api, current && !teacher && (page === 'home' || (mobile && page === 'attendance')) && !taskId ? group : '', time);
   const active = history?.find(
     (session) =>
       session.scheduleId === current?.id &&
@@ -398,6 +399,9 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
         <p>Загрузка задания…</p>
       );
     if (page === 'schedule') return <Calendar courses={courses} openCourse={id => navigate('course:' + id)} api={api} group={group} today={day} time={time} attend={session => session ? setScan(session) : navigate('attendance')} />;
+    if (page === 'attendance' && !teacher && !mobile)
+      return <AttendanceDesktop key={group + day} api={api} group={group} day={day} time={time}
+        name={user.firstName} lessons={today} scan={setScan} help={() => navigate('threads')} />;
     if (page === 'attendance')
       return (
         <div className="student-attendance-page">

@@ -1,3 +1,4 @@
+import seedTaskQuizzes from './src/services/taskQuizzes.cjs';
 import { readFileSync } from 'node:fs';
 import db from '#db';
 
@@ -46,6 +47,7 @@ try {
         ],
       },
     );
+    await seedTaskQuizzes(db.sequelize, transaction);
     if (groups) {
       await ensure(db.QuizAttempt, { quizId: quiz.id, userId: ids.maria }, {
         deadline: new Date(date + 'T09:00:00+03:00'), answers: [0, 1], score: 2,

@@ -8,6 +8,7 @@ RUN npm install --omit=dev
 COPY service-university/ ./
 COPY service-academic/services/scheduleEntryKey.js ./services/scheduleEntryKey.js
 COPY service-academic/services/studentCatalog.js ./services/studentCatalog.js
+COPY service-academic/services/taskCatalog.js ./services/taskCatalog.js
 COPY service-academic/services/databaseLab.js ./services/databaseLab.js
 WORKDIR /app
 COPY UniFlow-backend/ ./

@@ -224,7 +224,7 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
           <button aria-pressed={tab === 'Итоги'} onClick={() => selectTab('Итоги')}>Итоги</button>
         </div>
       </section>
-      {tab === 'Тесты' ? <Quizzes {...portal} /> : tab === 'Итоги' ? <RecordBook {...portal} />
+      {tab === 'Тесты' ? <Quizzes groupId={membershipId} {...portal} /> : tab === 'Итоги' ? <RecordBook {...portal} />
         : columns && members ? <Journal columns={columns} members={members} open={openWork} /> : loading}
     </>;
   }

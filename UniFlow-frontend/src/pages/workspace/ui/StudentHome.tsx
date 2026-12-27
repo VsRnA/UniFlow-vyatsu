@@ -1,8 +1,8 @@
 import { RollCall } from './RollCall';
-import { listCourseMaterialsForMember, type Session } from '../../../shared/api/academic.generated';
+import { portalListQuizzes, listCourseMaterialsForMember, type Session } from '../../../shared/api/academic.generated';
 import { StudentAssignment } from './StudentAssignment';
 import { StudentTasks, TaskRows } from './StudentTasks';
-import { Channels, RecordBook, InboxDialog, Notifications, Quizzes, Threads, type Quiz, type Notification } from './Portal';
+import { Channels, RecordBook, InboxDialog, Notifications, Quizzes, Threads, type Notification } from './Portal';
 import { useState, useEffect, useRef } from 'react';
 import { Home, CalendarDays, BookOpen, Check, UserRound, Search, Bell } from 'lucide-react';
 import { Artwork, BottomNavigation, Mascot, NavigationSidebar, type NavigationLink } from '../../../shared/ui';
@@ -185,7 +185,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
   const unread = notices?.filter((n) => !n.readAt).length;
   const quizPath = base + 'quizzes';
   const quizzes = useData(api, page === 'tasks' && !teacher && !taskId && group ? quizPath : '',
-    signal => api.get<Quiz[]>(quizPath, signal));
+    signal => portalListQuizzes({ groupId: membership!.id }, api.token, signal));
   const needsTasks = ['home', 'courses', 'tasks', 'grades'].includes(page);
   const courses = useCourses(api, needsTasks || page === 'schedule' || (teacher && page === 'results') ? group : '');
   const tasks = useTasks(api, needsTasks ? courses : undefined);
@@ -369,7 +369,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
     if (page === 'faq') return <SupportScreens {...portal} initialView="faq" onBack={goBack} onHelp={() => navigate('threads')} />;
     if (page === 'quizzes')
       return (
-        <Quizzes firstQuizId={firstQuizId}
+        <Quizzes groupId={membership.id} firstQuizId={firstQuizId}
           {...portal}
           onTestActiveChange={(active) => {
             setQuizActive(active);

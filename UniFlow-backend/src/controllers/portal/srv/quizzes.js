@@ -3,8 +3,11 @@ import { ConflictError, NotFoundError, ValidationError } from '#errors';
 import { rQuizzes, rQuizAttempts, rStudentNotices, rUserGroupMemberships } from '#repos';
 import { assertStudent, assertTeacher } from '#services/groupAccess.js';
 
-export async function publishQuiz({ groupId, userId, role }, { title, minutes, questions }) {
+export async function publishQuiz({ groupId, userId, role }, { title, minutes, questions, subject, opensAt, dueAt, training }) {
   assertTeacher(role);
+  if (dueAt && Date.parse(dueAt) <= (opensAt ? Math.max(Date.now(), Date.parse(opensAt)) : Date.now())) {
+    throw new ValidationError('Срок сдачи должен быть позже открытия теста и текущего времени');
+  }
   const invalid = ({ correct, choices }) => (
     correct >= choices.length || new Set(choices).size !== choices.length
   );
@@ -21,6 +24,10 @@ export async function publishQuiz({ groupId, userId, role }, { title, minutes, q
       groupId,
       teacherId: userId,
       title,
+      subject,
+      opensAt,
+      dueAt,
+      training,
       minutes,
       questions,
     }, options);
@@ -61,12 +68,16 @@ export async function listQuizzes({ groupId, userId, role }) {
     })
     : [];
   const serverTime = new Date();
-  return quizzes.map(({ id, title, minutes, questions }) => {
+  return quizzes.map(({ id, title, minutes, questions, subject, opensAt, dueAt, training }) => {
     const rows = attempts.filter((a) => a.quizId === id);
     const active = !teacher && rows.some((a) => a.score === null && a.deadline > serverTime);
     return {
       id,
       title,
+      subject,
+      opensAt,
+      dueAt,
+      training,
       minutes,
       total: questions.length,
       serverTime,
@@ -109,11 +120,15 @@ export async function startQuiz({ groupId, role, userId }, { quizId }) {
         id: previous.id,
       };
     }
+    const now = Date.now();
+    if (quiz.opensAt && quiz.opensAt > now) throw new ConflictError('Тест ещё не открыт');
+    if (quiz.dueAt && quiz.dueAt <= now) throw new ConflictError('Срок сдачи теста истёк');
+    const deadline = now + quiz.minutes * 60000;
     const attempt = await rQuizAttempts.create(
       {
         quizId,
         userId,
-        deadline: new Date(Date.now() + quiz.minutes * 60000),
+        deadline: new Date(Math.min(deadline, quiz.dueAt?.getTime() ?? deadline)),
       },
       options,
     );
@@ -185,7 +200,10 @@ export async function finishQuiz(actor, { quizId, answers }) {
   return withActiveAttempt(actor, quizId, async ({ quiz, attempt, options }) => {
     const { groupId, userId } = actor;
     const { questions } = quiz;
-    const invalid = (q, i) => answers[i] >= q.choices.length;
+    if (dueAt && Date.parse(dueAt) <= (opensAt ? Math.max(Date.now(), Date.parse(opensAt)) : Date.now())) {
+    throw new ValidationError('Срок сдачи должен быть позже открытия теста и текущего времени');
+  }
+  const invalid = (q, i) => answers[i] >= q.choices.length;
     if (answers.length !== questions.length || questions.some(invalid)) {
       throw new ValidationError('Выберите один ответ на каждый вопрос');
     }

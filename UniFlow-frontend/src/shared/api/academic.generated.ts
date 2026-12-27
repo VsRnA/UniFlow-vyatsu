@@ -2,6 +2,58 @@
 
 import { apiRequest } from './client';
 
+export type Quiz = {
+  id: number;
+  title: string;
+  subject: string | null;
+  opensAt: string | null;
+  dueAt: string | null;
+  training: boolean;
+  minutes: number;
+  savedAnswers?: Array<number | null>;
+  serverTime: string;
+  total: number;
+  attempts: Array<{
+  userId: number;
+  deadline: string;
+  score: number | null;
+}>;
+  questions: Array<{
+  prompt: string;
+  choices: Array<string>;
+}>;
+};
+
+export function portalListQuizzes(input: { groupId: number }, token?: string, signal?: AbortSignal) {
+  return apiRequest<Quiz[]>(`/portal/v1/groups/${encodeURIComponent(input.groupId)}/quizzes`, { token, signal, method: 'GET' });
+}
+
+export function portalPublishQuiz(input: { groupId: number; body: {
+  title: string;
+  subject?: string | null;
+  opensAt?: string | null;
+  dueAt?: string | null;
+  training?: boolean;
+  minutes: number;
+  questions: Array<{
+  prompt: string;
+  choices: Array<string>;
+  correct: number;
+}>;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  id: number;
+}>(`/portal/v1/groups/${encodeURIComponent(input.groupId)}/quizzes`, { token, signal, method: 'POST', body: input.body });
+}
+
+export function portalStartQuiz(input: { groupId: number; body: {
+  quizId: number;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  id: number;
+}>(`/portal/v1/groups/${encodeURIComponent(input.groupId)}/quizzes/start`, { token, signal, method: 'POST', body: input.body });
+}
+
 export type ScheduleItem = {
   id: number;
   groupCode: string;

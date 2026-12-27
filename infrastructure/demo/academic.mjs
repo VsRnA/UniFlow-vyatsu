@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import scheduleEntryKey from './services/scheduleEntryKey.js';
 import studentCatalog from './services/studentCatalog.js';
+import taskCatalog from './services/taskCatalog.js';
 
 const { date, file, ids = {}, preflight, refresh, fixed, groups, disciplines, upgrade } = JSON.parse(readFileSync(0, 'utf8'));
 const { teacher, anna } = ids;
@@ -48,6 +49,7 @@ try {
     await db.query(databaseLab);
     if (groups) await seedTeachers();
     await db.query(studentCatalog);
+    await db.query(taskCatalog);
     await db.query('COMMIT');
     console.log(JSON.stringify(portal));
   }

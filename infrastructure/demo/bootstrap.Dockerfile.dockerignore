@@ -5,6 +5,7 @@
 !service-academic/services/databaseLab.js
 !service-academic/services/scheduleEntryKey.js
 !service-academic/services/studentCatalog.js
+!service-academic/services/taskCatalog.js
 !infrastructure/demo/*.mjs
 **/node_modules
 **/.env*

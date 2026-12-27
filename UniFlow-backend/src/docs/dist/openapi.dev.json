@@ -643,6 +643,27 @@
                             "maxLength": 180,
                             "pattern": "\\S"
                           },
+                          "subject": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180,
+                            "pattern": "\\S",
+                            "nullable": true
+                          },
+                          "opensAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "dueAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "training": {
+                            "type": "boolean",
+                            "default": false
+                          },
                           "minutes": {
                             "type": "integer",
                             "minimum": 1,
@@ -733,6 +754,10 @@
                         "required": [
                           "id",
                           "title",
+                          "subject",
+                          "opensAt",
+                          "dueAt",
+                          "training",
                           "minutes",
                           "serverTime",
                           "total",
@@ -802,6 +827,27 @@
                     "minLength": 1,
                     "maxLength": 180,
                     "pattern": "\\S"
+                  },
+                  "subject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 180,
+                    "pattern": "\\S",
+                    "nullable": true
+                  },
+                  "opensAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "dueAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "training": {
+                    "type": "boolean",
+                    "default": false
                   },
                   "minutes": {
                     "type": "integer",

@@ -1,3 +1,4 @@
+import { portalListQuizzes, portalPublishQuiz, portalStartQuiz, type Quiz } from '../../../shared/api/academic.generated';
 import { shiftDay, universityTime } from '../model/calendar';
 import './inbox.css';
 import { useEffect, useRef, useState } from 'react';
@@ -7,17 +8,6 @@ import './portal.css';
 
 export type Notification = { id: number; body: string; createdAt: string; readAt: string | null };
 type Result = { id: number; userId: number; subject: string; mark: number; term: string };
-type Attempt = { userId: number; deadline: string; score: number | null };
-export type Quiz = {
-  id: number;
-  title: string;
-  minutes: number;
-  total: number;
-  serverTime: string;
-  savedAnswers?: (number | null)[];
-  questions: { prompt: string; choices: string[] }[];
-  attempts: Attempt[];
-};
 export type Thread = {
   id: number;
   title: string;
@@ -229,7 +219,7 @@ export function RecordBook({ api, base, teacher, members, courses, userId }: Pro
   );
 }
 
-function QuizCard({ quiz, api, base, teacher, members, onTestActiveChange }: Props & { quiz: Quiz }) {
+function QuizCard({ quiz, groupId, api, base, teacher, members, onTestActiveChange }: Props & { quiz: Quiz; groupId: number }) {
   const attempt = quiz.attempts[0];
   const [started, setStarted] = useState(() => performance.now());
   const [elapsed, tick] = useState(0);
@@ -257,6 +247,8 @@ function QuizCard({ quiz, api, base, teacher, members, onTestActiveChange }: Pro
   const [showQuestionMap, setShowQuestionMap] = useState(false);
   const [confirmFinish, setConfirmFinish] = useState(false);
   const now = Date.parse(quiz.serverTime) + elapsed;
+  const upcoming = quiz.opensAt && Date.parse(quiz.opensAt) > now;
+  const closed = quiz.dueAt && Date.parse(quiz.dueAt) <= now;
   const remaining = attempt ? Math.ceil((Date.parse(attempt.deadline) - now) / 1000) : 0;
   const active = !teacher && attempt?.score === null && remaining > 0 && quiz.questions.length > 0;
   const completed = !teacher && attempt?.score !== null && attempt?.score !== undefined;
@@ -266,10 +258,10 @@ function QuizCard({ quiz, api, base, teacher, members, onTestActiveChange }: Pro
     tick(0);
   }, [quiz.serverTime]);
   useEffect(() => {
-    if (!active) return;
+    if (!active && (teacher || attempt || closed || (!quiz.opensAt && !quiz.dueAt))) return;
     const timer = setInterval(() => tick(performance.now() - started), 1000);
     return () => clearInterval(timer);
-  }, [active, started]);
+  }, [active, started, teacher, attempt, closed, quiz.opensAt, quiz.dueAt]);
   useEffect(() => {
     onTestActiveChange?.(active);
   }, [active, onTestActiveChange]);
@@ -306,10 +298,10 @@ function QuizCard({ quiz, api, base, teacher, members, onTestActiveChange }: Pro
             <p>Таймер идёт даже при выходе. Каждый выбор сохраняется автоматически. К пропущенным вопросам можно вернуться до отправки.</p>
             <small>Во время теста ИИ-помощник недоступен.</small>
           </section>
-          <button className="quiz-primary" disabled={api.busy} onClick={() => setConfirmStart(true)}>Начать тест</button>
+          <button className="quiz-primary" disabled={api.busy || !!upcoming || !!closed} onClick={() => setConfirmStart(true)}>{upcoming ? "Ещё не открыт" : closed ? "Срок истёк" : "Начать тест"}</button>
           {confirmStart && <div className="quiz-modal-backdrop" role="presentation"><section className="quiz-modal" role="dialog" aria-modal="true" aria-labelledby={`quiz-start-${quiz.id}`}>
-            <h3 id={`quiz-start-${quiz.id}`}>Начать тест?</h3><p>После начала запустится таймер на {quiz.minutes} минут. Попытка одна, завершить её нужно до окончания времени.</p>
-            <button className="quiz-primary" disabled={api.busy} onClick={() => { setConfirmStart(false); void api.save(base + 'quizzes/start', { quizId: quiz.id }, 'POST', 'Попытка начата'); }}>Начать попытку</button>
+            <h3 id={`quiz-start-${quiz.id}`}>Начать тест?</h3><p>После начала запустится таймер на {quiz.minutes} минут. Попытка одна, завершить её нужно до окончания времени.{quiz.dueAt && ' Срок сдачи: ' + dateTime(quiz.dueAt)}</p>
+            <button className="quiz-primary" disabled={api.busy || !!closed || !!upcoming} onClick={() => { setConfirmStart(false); void api.run(() => portalStartQuiz({ groupId, body: { quizId: quiz.id } }, api.token), 'Попытка начата'); }}>Начать попытку</button>
             <button className="quiz-secondary" onClick={() => setConfirmStart(false)}>Отмена</button>
           </section></div>}
         </>
@@ -348,7 +340,7 @@ function QuizCard({ quiz, api, base, teacher, members, onTestActiveChange }: Pro
   );
 }
 
-function QuizEditor({ api, base }: Pick<Props, 'api' | 'base'>) {
+function QuizEditor({ api, groupId }: { api: Api; groupId: number }) {
   const [count, setCount] = useState(1);
   return (
     <details className="surface">
@@ -359,7 +351,7 @@ function QuizEditor({ api, base }: Pick<Props, 'api' | 'base'>) {
           const form = e.currentTarget;
           const fields = new FormData(form);
           const questions = Array.from({ length: count }, (_, i) => ({
-            prompt: fields.get('prompt' + i),
+            prompt: String(fields.get('prompt' + i)),
             choices: String(fields.get('choices' + i))
               .split(/\r?\n/)
               .map((s) => s.trim())
@@ -367,11 +359,15 @@ function QuizEditor({ api, base }: Pick<Props, 'api' | 'base'>) {
             correct: Number(fields.get('correct' + i)) - 1,
           }));
           if (
-            await api.save(base + 'quizzes', {
-              title: fields.get('title'),
+            await api.run(() => portalPublishQuiz({ groupId, body: {
+              title: String(fields.get('title')),
+              subject: String(fields.get('subject')).trim() || null,
+              opensAt: fields.get('opensAt') ? new Date(fields.get('opensAt') + '+03:00').toISOString() : null,
+              dueAt: fields.get('dueAt') ? new Date(fields.get('dueAt') + '+03:00').toISOString() : null,
+              training: fields.has('training'),
               minutes: Number(fields.get('minutes')),
               questions,
-            })
+            } }, api.token), 'Тест опубликован')
           ) {
             form.reset();
             setCount(1);
@@ -382,6 +378,10 @@ function QuizEditor({ api, base }: Pick<Props, 'api' | 'base'>) {
           Название
           <input name="title" required maxLength={180} />
         </label>
+        <label>Дисциплина<input name="subject" maxLength={180} /></label>
+        <label>Открытие (Киров)<input type="datetime-local" name="opensAt" /></label>
+        <label>Срок сдачи (Киров)<input type="datetime-local" name="dueAt" /></label>
+        <label><input type="checkbox" name="training" /> Тренировочный тест</label>
         <label>
           Время в минутах
           <input name="minutes" type="number" defaultValue="10" min={1} max={180} required />
@@ -421,18 +421,18 @@ function QuizEditor({ api, base }: Pick<Props, 'api' | 'base'>) {
   );
 }
 
-export function Quizzes(props: Props & { firstQuizId?: number }) {
+export function Quizzes(props: Props & { groupId: number; firstQuizId?: number }) {
   const { api, base } = props;
   const [activeTests, setActiveTests] = useState<Record<number, boolean>>({});
   const path = base + 'quizzes';
-  const items = useData(api, path, () => api.get<Quiz[]>(path));
+  const items = useData(api, path, signal => portalListQuizzes({ groupId: props.groupId }, api.token, signal));
   useEffect(() => {
     props.onTestActiveChange?.(Object.values(activeTests).some(Boolean));
   }, [activeTests, props.onTestActiveChange]);
   if (!items) return api.error ? null : <p>Загрузка…</p>;
   return (
     <section className="portal live-stack">
-      {props.teacher && <QuizEditor api={api} base={base} />}
+      {props.teacher && <QuizEditor api={api} groupId={props.groupId} />}
       {items.length ? (
         items.map((quiz) => <div key={quiz.id} hidden={!props.teacher && props.firstQuizId !== undefined && quiz.id !== props.firstQuizId}><QuizCard quiz={quiz} {...props} onTestActiveChange={(active) => setActiveTests((current) => current[quiz.id] === active ? current : ({ ...current, [quiz.id]: active }))} /></div>)
       ) : (

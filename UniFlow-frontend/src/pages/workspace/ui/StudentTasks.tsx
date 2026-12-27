@@ -1,5 +1,6 @@
-import type { Quiz } from './Portal';
-import { useState } from 'react';
+import type { Quiz } from '../../../shared/api/academic.generated';
+import './student-tasks.css';
+import { useEffect, useRef, useState } from 'react';
 import { Artwork } from '../../../shared/ui';
 import { universityTime } from '../model/calendar';
 import type { Assignment } from '../model/learning';
@@ -42,7 +43,7 @@ export function TaskRows({ items, open, compact = false, courseView = false }: P
   })}</div>;
 }
 
-const groups = ['К выполнению', 'На проверке', 'Завершённые', 'Просроченные'] as const;
+const groups = ['К выполнению', 'Предстоящие', 'На проверке', 'Завершённые', 'Просроченные'] as const;
 type Group = typeof groups[number];
 
 function assignmentGroup(task: Assignment): Group {
@@ -52,87 +53,169 @@ function assignmentGroup(task: Assignment): Group {
   return 'К выполнению';
 }
 
-function quizGroup(quiz: Quiz): Group {
+type Row = {
+  key: string;
+  title: string;
+  subject?: string | null;
+  group: Group;
+  label: string;
+  artwork: 'test' | 'practice' | 'laboratory' | 'essay';
+  date?: string | null;
+  info?: string;
+  activate: () => void;
+};
+
+function quizRow(quiz: Quiz, tests: (id: number) => void, elapsed: number): Row {
   const attempt = quiz.attempts[0];
-  if (!attempt) return 'К выполнению';
-  if (attempt.score !== null) return 'Завершённые';
-  return Date.parse(attempt.deadline) <= Date.parse(quiz.serverTime) ? 'Просроченные' : 'К выполнению';
+  const now = Date.parse(quiz.serverTime) + elapsed;
+  const deadline = attempt?.deadline ?? quiz.dueAt;
+  let group: Group = 'К выполнению';
+  let label = attempt ? 'В процессе' : 'Доступен';
+  if (attempt?.score != null) {
+    group = 'Завершённые';
+    label = 'Пройден · ' + attempt.score + '/' + quiz.total;
+  } else if (deadline && Date.parse(deadline) <= now) {
+    group = 'Просроченные';
+    label = 'Срок истёк';
+  } else if (quiz.opensAt && Date.parse(quiz.opensAt) > now) {
+    group = 'Предстоящие';
+    label = 'Ещё не открыт';
+  }
+  const questions = new Intl.PluralRules('ru').select(quiz.total);
+  const noun = questions === 'one' ? 'вопрос' : questions === 'few' ? 'вопроса' : 'вопросов';
+  return {
+    key: 'quiz-' + quiz.id, title: quiz.title, subject: quiz.subject, group, label, artwork: 'test',
+    date: group === 'Предстоящие' ? quiz.opensAt : deadline,
+    info: 'Тест · ' + quiz.total + ' ' + noun + (quiz.training ? ' · Тренировочный' : ' · ' + quiz.minutes + ' мин · В оценку'),
+    activate: () => tests(quiz.id),
+  };
 }
 
-function quizStatus(quiz: Quiz) {
-  const attempt = quiz.attempts[0];
-  if (!attempt) return 'Доступен';
-  if (attempt.score !== null) return attempt.score + ' из ' + quiz.total;
-  return quizGroup(quiz) === 'Просроченные' ? 'Срок истёк' : 'В процессе';
+function workRow(task: Assignment, open: Props['open']): Row {
+  const group = assignmentGroup(task);
+  const maximum = task.details?.maximum;
+  let label = status(task);
+  if (group === 'Просроченные') label = 'Просрочено';
+  if (task.myScore !== undefined && maximum) label = task.myScore + ' из ' + maximum + ' баллов';
+  return {
+    key: 'work-' + task.id, title: task.title, subject: task.courseName, group, label,
+    artwork: task.assignmentType === 'lab' || /лаборатор/i.test(task.title) ? 'laboratory' : /эссе/i.test(task.title) ? 'essay' : 'practice',
+    date: task.myRevisionDueAt ?? task.dueAt, activate: () => open(task),
+  };
 }
+
+function TaskItem({ row }: { row: Row }) {
+  const due = row.date ? new Date(row.date) : null;
+  return (
+    <button className="student-home__assignment" onClick={row.activate}>
+      <span className="student-home__artwork"><Artwork name={row.artwork} /></span>
+      <span className="student-home__assignment-copy">
+        <b>{row.title}</b>
+        {row.subject && <small>{row.subject}</small>}
+        <small className={'task-status' + (row.info ? ' quiz-status' : '')}>{row.label}</small>
+        {row.info && <small className="task-info">{row.info}</small>}
+      </span>
+      {due && <time className="student-home__due" dateTime={due.toISOString()}>
+        <b>{due.toLocaleDateString('ru-RU', { timeZone: 'Europe/Kirov', day: 'numeric', month: 'short' })}</b>
+        <small>{universityTime(due).time.slice(0, 5)}</small>
+      </time>}
+    </button>
+  );
+}
+
+const initial = { subject: '', status: '' };
+const available = 'Доступные';
 
 export function StudentTasks({ items, open, quizzes, tests, failed }: Props & {
   failed: boolean;
   quizzes?: Quiz[];
   tests: (id: number) => void;
 }) {
-  const [filters, showFilters] = useState(false);
-  const [course, selectCourse] = useState('');
-  const [group, selectGroup] = useState('');
+  const sheet = useRef<HTMLDialogElement>(null);
+  const [filters, setFilters] = useState(initial);
+  const [draft, setDraft] = useState(initial);
   const [tab, selectTab] = useState('Все');
-  const courses = new Map(items?.map(task => [String(task.courseId), task.courseName]));
-  const works = tab === 'Тесты' ? [] : items?.filter(task => !course || String(task.courseId) === course);
-  const available = tab === 'Работы' || course ? [] : quizzes;
-  const count = Number(!!course) + Number(!!group);
-  const sections = groups.map(label => {
-    if (group && group !== label) return null;
-    const rows = works?.filter(task => assignmentGroup(task) === label) ?? [];
-    const groupQuizzes = available?.filter(quiz => quizGroup(quiz) === label) ?? [];
-    const total = rows.length + groupQuizzes.length;
-    if (!total) return null;
-    return (
-      <section key={label} className="student-home__section task-group" data-group={label}>
-        <div className="live-actions"><h2>{label}</h2><small>{total}</small></div>
-        {!!rows.length && <TaskRows items={rows} open={open} />}
-        {groupQuizzes.map(quiz => (
-          <button key={quiz.id} className="student-home__assignment" onClick={() => tests(quiz.id)}>
-            <span className="student-home__artwork"><Artwork name="test" /></span>
-            <span className="student-home__assignment-copy">
-              <b>{quiz.title}</b>
-              <small className="task-status quiz-status">{quizStatus(quiz)}</small>
-              <small>Тест · Вопросов: {quiz.total} · {quiz.minutes} мин</small>
-            </span>
-          </button>
-        ))}
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const start = Date.now();
+    setElapsed(0);
+    const timer = setInterval(() => setElapsed(Date.now() - start), 15000);
+    return () => clearInterval(timer);
+  }, [quizzes]);
+  const all = [
+    ...(items ?? []).map(item => workRow(item, open)),
+    ...(quizzes ?? []).map(quiz => quizRow(quiz, tests, elapsed)),
+  ];
+  const subjects = [...new Set(all.map(row => row.subject).filter((name): name is string => !!name))];
+  const rows = all.filter(row =>
+    (tab === 'Все' || (tab === 'Тесты') === !!row.info) &&
+    (!filters.subject || filters.subject === row.subject) &&
+    (!filters.status || (filters.status === available ? row.label === 'Доступен' : row.group === filters.status))
+  ).sort((a, b) => (a.date ? Date.parse(a.date) : Infinity) - (b.date ? Date.parse(b.date) : Infinity));
+  const sections = groups.map(group => {
+    const list = rows.filter(row => row.group === group);
+    return list.length ? (
+      <section key={group} className="student-home__section task-group" data-group={group}>
+        <div className="live-actions"><h2>{group}</h2><small>{list.length}</small></div>
+        {list.map(row => <TaskItem key={row.key} row={row} />)}
       </section>
-    );
+    ) : null;
   });
-  const primary = sections[0];
-  const secondary = sections.slice(1);
+  const primary = sections.slice(0, 2);
+  const secondary = sections.slice(2);
+  const active = filters.subject || filters.status;
+  const loading = (tab !== 'Тесты' && !items) || (tab !== 'Работы' && !quizzes);
+  const plural = new Intl.PluralRules('ru').select(rows.length);
+  const noun = plural === 'one' ? 'задание' : plural === 'few' ? 'задания' : 'заданий';
+  function controls(value: typeof initial, update: (next: typeof initial) => void) {
+    return <>
+      <select aria-label="Дисциплина" value={value.subject} onChange={event => update({ ...value, subject: event.target.value })}>
+        <option value="">Все дисциплины</option>
+        {subjects.map(name => <option key={name}>{name}</option>)}
+      </select>
+      <select aria-label="Статус" value={value.status} onChange={event => update({ ...value, status: event.target.value })}>
+        <option value="">Все статусы</option>
+        {[...groups, available].map(label => <option key={label}>{label}</option>)}
+      </select>
+    </>;
+  }
   return (
     <div className="live-stack student-tasks">
       <section className="student-home__section task-controls">
         <div className="live-actions">
           <h2>Задания</h2>
-          <button aria-expanded={filters} onClick={() => showFilters(!filters)}>Фильтры{count > 0 && ' · ' + count}</button>
+          <button aria-haspopup="dialog" onClick={() => { setDraft(filters); sheet.current?.showModal(); }}>Фильтры</button>
         </div>
         <div className="student-schedule__view-switch">
           {['Все', 'Работы', 'Тесты'].map(label => (
             <button key={label} className={tab === label ? 'is-selected' : ''} aria-pressed={tab === label}
-              onClick={() => { selectTab(label); if (label === 'Тесты') selectCourse(''); }}>{label}</button>
+              onClick={() => selectTab(label)}>{label}</button>
           ))}
         </div>
-        <div className={'task-filters' + (filters ? ' is-open' : '')}>
-          {tab !== 'Тесты' && <select aria-label="Дисциплина" value={course} onChange={event => selectCourse(event.target.value)}>
-            <option value="">Все дисциплины</option>
-            {[...courses].map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-          </select>}
-          <select aria-label="Статус" value={group} onChange={event => selectGroup(event.target.value)}>
-            <option value="">Все статусы</option>
-            {groups.map(label => <option key={label}>{label}</option>)}
-          </select>
-        </div>
+        <div className="task-filters">{controls(filters, setFilters)}</div>
       </section>
-      {!failed && (!works || !available) && <p>Загрузка заданий…</p>}
-      {works && available && !sections.some(Boolean) && <section className="student-home__section">Заданий не найдено</section>}
+      <dialog ref={sheet} className="task-sheet" aria-labelledby="task-filter-title"
+        onClick={event => { if (event.target === event.currentTarget) sheet.current?.close(); }}>
+        <form method="dialog" onSubmit={() => setFilters(draft)}>
+          <div className="live-actions"><h2 id="task-filter-title">Фильтры</h2>
+            <button type="button" onClick={() => setDraft(initial)}>Сбросить</button>
+          </div>
+          {controls(draft, setDraft)}
+          <button type="submit">Показать задания</button>
+        </form>
+      </dialog>
+      {loading && !failed && <p role="status">Загрузка заданий…</p>}
+      {!loading && !rows.length && <section className="student-home__section">Заданий не найдено</section>}
       <div className="live-stack task-columns">
-        {primary}
-        {secondary.some(Boolean) && <div className="live-stack">{secondary}</div>}
+        {primary.some(Boolean) && <div className="live-stack">{primary}</div>}
+        {(secondary.some(Boolean) || active) && <div className="live-stack">
+          {active && !loading && <section className="student-home__section task-summary">
+            <h2>Найдено {rows.length} {noun}</h2>
+            <p>{[filters.subject && 'Выбрана дисциплина «' + filters.subject + '»', filters.status && (filters.subject ? 'статус' : 'Выбран статус') + ' «' + filters.status + '»'].filter(Boolean).join(' и ')}.</p>
+            <button onClick={() => setFilters(initial)}>Сбросить фильтры</button>
+          </section>}
+          {secondary}
+        </div>}
       </div>
     </div>
   );

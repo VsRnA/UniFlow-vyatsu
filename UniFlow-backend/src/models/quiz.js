@@ -19,6 +19,14 @@ export default (sequelize, T) => sequelize.define(
       type: T.STRING(255),
       allowNull: false,
     },
+    subject: T.STRING(180),
+    opensAt: T.DATE,
+    dueAt: T.DATE,
+    training: {
+      type: T.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
     minutes: {
       type: T.INTEGER.UNSIGNED,
       allowNull: false,

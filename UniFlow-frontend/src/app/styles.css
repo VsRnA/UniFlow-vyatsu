@@ -528,3 +528,20 @@ input, select { color: var(--ink); }
 .course-card + .course-card { margin-top: 10px; }
 .assignment-detail, .announcement-item, .submission-card { overflow-wrap: anywhere; }
 button:disabled { opacity: .6; cursor: default; }
+
+.startup-actions {
+  display: grid;
+  gap: 12px;
+  width: min(100% - 32px, 360px);
+  text-align: center;
+}
+.startup-actions h1 { margin: 0; font-size: 20px; color: var(--uf-color-text-primary); }
+.startup-actions p { margin: 0; }
+.startup-actions button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: var(--uf-color-surface-primary);
+  color: var(--uf-color-text-accent);
+}
+.startup-actions button:last-child { color: var(--uf-color-text-error); }

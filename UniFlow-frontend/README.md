@@ -46,3 +46,25 @@ VITE_SUPPORT_URL=
 ```
 
 Значения попадают в клиентскую сборку. Используйте адреса ботов без токенов. Если адрес отсутствует, при нажатии появится сообщение о ненастроенной ссылке. Вход из WebView по-прежнему использует параметры запуска мессенджера.
+
+### Проверка сжатия за внешним Nginx
+
+После обновления исходников выполните в каталоге работающего Compose-проекта `docker compose up -d --build --no-deps frontend`. Стартовые JS и CSS имеют хеш в имени. Проверяйте путь из текущего HTML, так как HTML может сжиматься отдельно.
+
+```sh
+site=https://app-hs.dcmail.ru
+asset=$(curl -fsS --compressed "$site/" | grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' | head -1)
+if [ -n "$asset" ]; then
+  curl -fsS --http1.0 -H 'Accept-Encoding: gzip' -D - -o /dev/null "http://127.0.0.1:${FRONTEND_PORT:-8080}$asset"
+  curl -fsS -H 'Accept-Encoding: gzip' -D - -o /dev/null "$site$asset"
+fi
+```
+
+Ожидается HTTP 200 и `Content-Encoding: gzip` в обоих ответах. Для нестандартного порта задайте `FRONTEND_PORT` в оболочке. Если сжатие есть только на порту контейнера, проверьте через `sudo nginx -T` секцию внешнего прокси для фронтенда. В существующем блоке с `proxy_pass` на фронтенд проверьте следующие директивы, избегая дубликатов.
+
+```nginx
+proxy_http_version 1.1;
+proxy_set_header Accept-Encoding $http_accept_encoding;
+```
+
+Сохраните существующие заголовки Host и X-Forwarded-*. Если они наследуются, редактируйте настройки заголовков на том же уровне. После изменения проверьте конфигурацию и перечитайте её командой `sudo nginx -t && sudo systemctl reload nginx`. Повторите проверку JS.

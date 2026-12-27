@@ -32,10 +32,22 @@
       .startup { background: var(--uf-color-background-primary, #171925); color: var(--uf-color-text-secondary, #c1c5d1) }
       .startup strong { color: var(--uf-color-text-accent, #a5a6ff) }
     }
+    #startup-retry { padding: 12px 20px; color: white; background: #4f51e0; border: 0; border-radius: 12px; font: inherit }
   </style>
 </head>
 <body>
-  <div id="root"><div class="startup" role="status"><strong>UniFlow</strong>Открываем приложение…</div></div>
+  <div id="root"><div class="startup" role="status"><strong>UniFlow</strong>Открываем приложение…
+    <button id="startup-retry" hidden>Обновить страницу</button>
+  </div></div>
+  <script>
+    setTimeout(() => {
+      const retry = document.getElementById('startup-retry');
+      if (retry) {
+        retry.hidden = false;
+        retry.onclick = () => location.reload();
+      }
+    }, 12000);
+  </script>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

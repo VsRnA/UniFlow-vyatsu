@@ -29,7 +29,7 @@ export function StudentNews({ title = 'Новости и события', userId
     const controller = new AbortController();
     setItems(undefined);
     setError('');
-    listAnnouncements({ limit: 50 }, api.token, controller.signal).then((rows) => {
+    listAnnouncements({ limit: expanded ? 50 : 2 }, api.token, controller.signal).then((rows) => {
       if (controller.signal.aborted) return;
       setItems(rows);
       setHasMore(rows.length === 50);
@@ -37,7 +37,7 @@ export function StudentNews({ title = 'Новости и события', userId
       if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : 'Не удалось загрузить объявления');
     });
     return () => controller.abort();
-  }, [api.token, reload]);
+  }, [api.token, reload, expanded]);
 
   async function loadMore() {
     if (!items?.length || loadingMore) return;
@@ -120,7 +120,7 @@ function Preview({ item, onClick }: { item: Announcement; onClick?: () => void }
   });
   const Container = onClick ? 'button' : 'div';
   return <Container className="news-card" onClick={onClick}>
-    {item.card && <img alt="" src={`/design-system/news/${item.card.cover}.png`} />}
+    {item.card && <img loading="lazy" decoding="async" fetchPriority="low" alt="" src={`/design-system/news/${item.card.cover}.png`} />}
     <span><small>{kind(item)}<time>{date}</time></small><strong>{item.title}</strong></span>
   </Container>;
 }
@@ -139,7 +139,7 @@ function SaveEvent({ item, card, userId }: { item: Announcement; card: Card; use
       {saved ? 'Событие сохранено' : 'Сохранить событие'}
     </button>
     <dialog className="news-dialog" ref={dialog} aria-label={item.title}>
-      <img alt="" src={`/design-system/news/${card.cover}.png`} />
+      <img loading="lazy" decoding="async" fetchPriority="low" alt="" src={`/design-system/news/${card.cover}.png`} />
       <div>
         <h2>{item.title}</h2>
         <p>{card.date} · ВятГУ</p>

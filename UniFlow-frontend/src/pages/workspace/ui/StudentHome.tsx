@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { Artwork, BottomNavigation, Mascot, MascotWidget, NavigationSidebar, type NavigationLink } from '../../../shared/ui';
 import { useBotSession } from '../../../features/bot-auth';
-import { getCurrentUser, getMyGroups, type CurrentUser, type GroupMembership } from '../../../entities/user';
+import { type Profile, type CurrentUser, type GroupMembership } from '../../../entities/user';
 import { selectStudyGroup } from '../../../features/select-study-group';
 import {
   useAttendance,
@@ -87,7 +87,7 @@ const scheduleMobileNavigation = navigation.map((item) => ({
 
 const moreNavigation = scheduleMobileNavigation.map((item) => ({
   ...item,
-  icon: <img alt="" width="24" height="24" src={item.id === 'more' ? '/design-system/figma-mobile/more-square.svg' : `/design-system/account/tab-${item.id}.svg`} />,
+  icon: <img alt="" width="24" height="24" src={`/design-system/account/tab-${item.id === 'more' ? 'profile' : item.id}.svg`} />,
 }));
 
 function Feedback({ api }: { api: Api }) {
@@ -115,21 +115,9 @@ function SignOutButton({ onSignOut }: SessionProps) {
 }
 
 type SessionProps = { onSignOut: () => void };
-export default function StudentHome({ onSignOut }: SessionProps) {
-  const { sessionToken, invalidateSession } = useBotSession();
-  const api = useLearningApi(sessionToken, invalidateSession);
-  const profile = useData(api, 'profile', () =>
-    Promise.all([getCurrentUser(sessionToken), getMyGroups(sessionToken)]),
-  );
-  if (!profile)
-    return (
-      <main className="surface">
-        <Feedback api={api} />
-        {!api.error && 'Загрузка профиля…'} <SignOutButton onSignOut={onSignOut} />
-      </main>
-    );
-  const [user, groups] = profile;
-  const membership = groups.find((g) => g.id === user.selectedGroupId) ?? groups[0];
+export default function StudentHome({ onSignOut, profile, refresh }: SessionProps & { profile: Profile; refresh: () => void }) {
+  const { sessionToken } = useBotSession();
+  const { user, groups, group: membership } = profile;
   return (
     <Workspace
       key={membership?.id}
@@ -139,7 +127,7 @@ export default function StudentHome({ onSignOut }: SessionProps) {
       onSignOut={onSignOut}
       changeGroup={async (id) => {
         await selectStudyGroup(sessionToken, id);
-        api.retry();
+        refresh();
       }}
     />
   );
@@ -228,8 +216,8 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
     && Date.parse(attempt.deadline) > Date.parse(quiz.serverTime) + Date.now() - clock));
   const quizActive = !!activeTests?.length;
   const activeTest = activeTests?.find(quiz => firstQuizId === undefined || quiz.id === firstQuizId);
-  const needsTasks = ['home', 'courses', 'tasks'].includes(page);
-  const courses = useCourses(api, needsTasks || page === 'schedule' || (teacher && page === 'results') ? group : '');
+  const needsTasks = !teacher && ['home', 'courses', 'tasks'].includes(page);
+  const courses = useCourses(api, needsTasks || (!teacher && page === 'schedule') ? group : '');
   const tasks = useTasks(api, needsTasks ? courses : undefined);
   const course = courses?.find((c) => c.id === courseId);
   const updateKey = page === 'home' && !teacher && !newsOpen && courses?.length
@@ -247,13 +235,13 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
   const owner = teacher && course?.teacherUserId === user.id;
   const roster =
     membership &&
-    ((teacher && (['attendance', 'profile', 'results', 'quizzes', 'threads'].includes(page) || !!taskId)) ||
+    ((teacher && page === 'threads') ||
       (membership.role === 'leader' && page === 'profile'))
       ? '/groups/v1/' + membership.id + '/members'
       : '';
   const members = useData(api, roster, () => api.get<Member[]>(roster));
   const exam = useUpcomingExam(api, page === 'home' && !taskId && !teacher ? group : '', day, time);
-  const week = useSchedule(api, page === 'attendance' || page === 'home' ? group : '', day);
+  const week = useSchedule(api, !teacher && (page === 'attendance' || page === 'home') ? group : '', day);
   const today = week?.filter((item) => item.date === day);
   const current = today?.find((lesson) => lesson.startsAt <= time && time < lesson.endsAt);
   const history = useAttendance(api, !teacher && ((current && page === 'home') || (mobile && page === 'attendance')) && !taskId ? group : '', time);

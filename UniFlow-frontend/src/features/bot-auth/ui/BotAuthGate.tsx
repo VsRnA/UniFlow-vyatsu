@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import { useEffect, useState } from 'react';
-import { getCurrentUser, getMyGroups, type CurrentUser, type GroupMembership } from '../../../entities/user';
+import type { Profile } from '../../../entities/user';
 import { portalGetAccount } from '../../../shared/api/academic.generated';
 import { legacyLaunchError } from '../model/launchError';
 import type { BotLaunch } from '../model/types';
@@ -9,57 +9,32 @@ import './bot-auth.css';
 type BotAuthGateProps = {
   launch: BotLaunch;
   sessionToken?: string;
+  profile?: Profile;
+  profileError?: string;
+  refresh?: () => void;
   status: 'checking' | 'relaunch' | 'claim' | 'ready' | 'error';
   error: string;
   busy: boolean;
   onClaim: (email: string, claimCode: string) => void;
   onContinue?: () => void;
+  onSignOut?: () => void;
 };
 
 const channels = { max: 'MAX', vk: 'VK', telegram: 'Telegram' };
 const invalidCode = 'Код неверный или истёк. Проверьте код, полученный от ВятГУ.';
 
-type LinkedProfile = {
-  user: CurrentUser;
-  group?: GroupMembership;
-  studyYear?: number | null;
-};
-
-function useLinkedProfile(token: string) {
-  const [profile, setProfile] = useState<LinkedProfile>();
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-
+export default function BotAuthGate({ launch, sessionToken = '', profile, profileError, refresh, status, error, busy, onClaim, onContinue, onSignOut }: BotAuthGateProps) {
+  const [studyYear, setStudyYear] = useState<number | null>();
   useEffect(() => {
-    if (!token) return;
-    let active = true;
-    Promise.all([getCurrentUser(token), getMyGroups(token)])
-      .then(async ([user, groups]) => {
-        if (!active) return;
-        const group = groups.find(item => item.id === user.selectedGroupId) ?? groups[0];
-        setProfile({ user, group });
-        if (group?.role === 'student' || group?.role === 'leader') {
-          const { studyYear } = await portalGetAccount({ groupId: group.id }, token);
-          if (active) setProfile({ user, group, studyYear });
-        }
-      })
-      .catch(() => {
-        if (active) setFailed(true);
-      });
-    return () => { active = false; };
-  }, [token, attempt]);
-
-  function refresh() {
-    setFailed(false);
-    setProfile(undefined);
-    setAttempt(value => value + 1);
-  }
-
-  return { profile, failed, refresh };
-}
-
-export default function BotAuthGate({ launch, sessionToken = '', status, error, busy, onClaim, onContinue }: BotAuthGateProps) {
-  const { profile, failed, refresh } = useLinkedProfile(status === 'ready' ? sessionToken : '');
+    setStudyYear(undefined);
+    const group = profile?.group;
+    if (!group || group.role === 'teacher' || status !== 'ready') return;
+    const controller = new AbortController();
+    portalGetAccount({ groupId: group.id }, sessionToken, controller.signal)
+      .then(account => { if (!controller.signal.aborted) setStudyYear(account.studyYear); })
+      .catch(() => { /* The study year is optional on the confirmation screen. */ });
+    return () => controller.abort();
+  }, [profile, sessionToken, status]);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [hint, setHint] = useState('');
@@ -91,7 +66,7 @@ export default function BotAuthGate({ launch, sessionToken = '', status, error, 
 
   function retry() {
     setHint('');
-    if (status === 'ready') refresh();
+    if (status === 'ready' && refresh) refresh();
     else window.location.reload();
   }
 
@@ -148,19 +123,22 @@ export default function BotAuthGate({ launch, sessionToken = '', status, error, 
               <span aria-hidden="true">{profile.user.firstName[0]}{profile.user.lastName[0]}</span>
               <div>
                 <strong>{profile.user.firstName} {profile.user.lastName}</strong>
-                <p>{[profile.group?.code, profile.studyYear && profile.studyYear + ' курс'].filter(Boolean).join(' · ')}</p>
+                <p>{[profile.group?.code, studyYear && studyYear + ' курс'].filter(Boolean).join(' · ')}</p>
               </div>
             </div>
           )}
-          {failed && (
+          {profileError && (
             <div className="bot-profile-error" role="alert">
-              <p>Не удалось загрузить данные профиля.</p>
+              <p>{profileError}</p>
               <button onClick={retry}>Проверить ещё раз</button>
             </div>
           )}
-          {!profile && !failed && <p className="bot-person" role="status">Загрузка профиля…</p>}
+          {!profile && !profileError && <p className="bot-person" role="status">Загрузка профиля…</p>}
           <p>В следующий раз просто откройте UniFlow в подключённом мессенджере.</p>
-          <button onClick={onContinue}>Перейти в UniFlow</button>
+          <div className="bot-actions">
+            <button onClick={onContinue}>Перейти в UniFlow</button>
+            {onSignOut && <button onClick={onSignOut}>Выйти из аккаунта</button>}
+          </div>
         </>
       );
     if (!launch)

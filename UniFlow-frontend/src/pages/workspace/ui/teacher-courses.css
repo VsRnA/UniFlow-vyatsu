@@ -37,7 +37,6 @@
 .tc-row > span:nth-child(2) { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .tc-row b { font-size: 16px; line-height: 24px; font-weight: 600; }
 .tc-row small { font-size: 12px; color: var(--teacher-muted); }
-.tc-row > span:last-child { color: var(--uf-color-text-accent); font-size: 18px; font-weight: 600; line-height: 26px; }
 .tc-tags { flex-wrap: wrap; gap: 8px; }
 .tc-tags span { padding: 4px 6px; border-radius: 999px; font-weight: 500; background: var(--uf-color-brand-subtle); color: var(--uf-color-text-accent); }
 .tc-tags span:not(:last-child) { background: var(--uf-color-surface-warning); color: var(--uf-color-text-warning); }

@@ -5,12 +5,12 @@ import { callMaxApi } from '#infrastructure/maxBot.js';
 
 const topics = {
   schedule: 'Изменение расписания',
-  tasks: 'Новые задания и материалы',
+  tasks: 'Обновление заданий и материалов',
   deadlines: 'Сроки сдачи',
   reviews: 'Результаты проверки',
   announcements: 'Новое объявление',
   support: 'Обновление обращения',
-  events: 'Мероприятия',
+  events: 'Новое мероприятие',
 };
 
 async function sendVk(userId, message, signal) {

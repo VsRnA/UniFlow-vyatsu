@@ -1,3 +1,4 @@
+import { RowArrow } from '../../../shared/ui/RowArrow';
 import { freshness } from '../model/queryCache';
 import { termName } from '../model/termName';
 import { portalListQuizzes, portalListResults, getAttendanceHistory, listAttendanceRecords, type Course, type Quiz,
@@ -148,10 +149,10 @@ export function Journal({ api, groupId, groupCode, courses, columns, members, co
         <section><h2>Оценки</h2>
           {data.map(({ task, label }) => <button className="tc-entry" key={task.id} onClick={() => open(task, id)}>
             <Artwork name={task.assignmentType === 'lab' ? 'laboratory' : 'practice'} />
-            <span>{task.title}<small>{label(id)} {task.details?.topic}</small></span><img src="/design-system/study/right.svg" alt="" /></button>)}
+            <span>{task.title}<small>{label(id)} {task.details?.topic}</small></span><RowArrow /></button>)}
           {tests.map(q => <button className="tc-entry" key={q.id} onClick={() => showAttempts(q.id)}>
             <img src="/design-system/teacher/exam.svg" alt="" /><span>{q.title}<small>{bestScore(q,id) ?? '—'} из {q.total}</small></span>
-            <img src="/design-system/study/right.svg" alt="" /></button>)}
+            <RowArrow /></button>)}
           {!data.length && !tests.length && <p>Нет оценок</p>}</section>
         <section><h2>Посещаемость</h2>
           {latest ? <p>{latest.lesson.date} · {latest.lesson.lessonType}<br />

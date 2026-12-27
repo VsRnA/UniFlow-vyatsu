@@ -103,7 +103,6 @@
 .work-materials i { display:grid; place-items:center; width:44px; height:44px; border-radius:12px; background:var(--soft); }
 .work-materials span { font-size:16px; line-height:24px; font-weight:600; }
 .work-materials small { margin-top:4px; }
-.work-materials b { color:var(--accent); font-size:18px; }
 .student-assignment .work-status {
   border-radius:20px;
   padding:4px 6px;

@@ -1,3 +1,4 @@
+import { RowArrow } from '../../../shared/ui/RowArrow';
 import { CourseTerm } from './CourseTerm';
 import { useEffect, useState } from 'react';
 import { createCourseForGroup, portalListQuizzes } from '../../../shared/api/academic.generated';
@@ -67,7 +68,7 @@ export function TeacherCourses({ api, membershipId: groupId, groupCode, courses,
             : <LessonArt subject={course.name} />}
           <span><b>{course.name}</b><small>{termName(course.termCode).split(' · ')[0]} · 1 группа
             {students !== undefined && ' · ' + count(students, 'студент', 'студента', 'студентов')}</small></span>
-          <span aria-hidden>→</span>
+          <RowArrow />
         </span>
         <span className="tc-tags">
           {course.materialCount !== undefined && <span>{count(course.materialCount, 'материал', 'материала', 'материалов')}</span>}

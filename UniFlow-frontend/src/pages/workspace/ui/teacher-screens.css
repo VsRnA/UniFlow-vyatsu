@@ -197,7 +197,7 @@
 .teacher-work-detail .teacher-card p, .teacher-work-detail .teacher-card small { color: var(--teacher-muted); font-size: 14px; line-height: 20px; }
 .teacher-work-detail__summary > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .teacher-work-detail__status { padding: 4px 8px; border-radius: 999px; background: var(--uf-color-brand-subtle); color: var(--teacher-blue); font-size: 12px; }
-.teacher-work-detail__file { width: 100%; min-height: 44px; padding: 12px; border: 0; border-radius: 12px; background: var(--teacher-field); text-align: left; overflow-wrap: anywhere; }
+.teacher-work-detail__file { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 12px; border: 0; border-radius: 12px; background: var(--teacher-field); text-align: left; overflow-wrap: anywhere; }
 .teacher-work-detail__form label { display: grid; gap: 8px; color: var(--teacher-muted); font-size: 14px; }
 .teacher-work-detail__form input, .teacher-work-detail__form textarea { box-sizing: border-box; width: 100%; padding: 12px; border: 0; border-radius: 12px; background: var(--teacher-field); color: var(--teacher-ink); font: inherit; }
 .teacher-work-detail__form input { min-height: 56px; }

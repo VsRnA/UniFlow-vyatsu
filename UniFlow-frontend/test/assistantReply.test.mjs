@@ -52,13 +52,21 @@ test('Ресурсы выводятся один раз, с названием �
   const duplicate = { resource_id: '1', title: 'Копия', url: 'https://example.org/copy' };
   const reply = { sources: [source, source], results: [result, duplicate, result] };
   const html = renderToStaticMarkup(createElement(AssistantResources, { reply }));
-  assert.deepEqual(html.match(/<strong>.*?<\/strong>/g), ['<strong>Источник: Лекция</strong>', '<strong>Практика</strong>']);
-  assert.ok(html.includes(source.url));
+  assert.deepEqual(html.match(/<strong>.*?<\/strong>/g), ['<strong>Источник: [Лекция]</strong>', '<strong>[Практика]</strong>']);
+  assert.ok(html.includes(`href="${source.url}"`));
   assert.ok(!html.includes(duplicate.url));
 });
 
 test('Без источников показываются результаты в исходном порядке без пометок', () => {
   const reply = { sources: [], results: [result, source] };
   const html = renderToStaticMarkup(createElement(AssistantResources, { reply }));
-  assert.deepEqual(html.match(/<strong>.*?<\/strong>/g), ['<strong>Практика</strong>', '<strong>Лекция</strong>']);
+  assert.deepEqual(html.match(/<strong>.*?<\/strong>/g), ['<strong>[Практика]</strong>', '<strong>[Лекция]</strong>']);
+});
+
+test('Ссылка показывает только название в скобках, URL остаётся в href', () => {
+  const url = 'https://new.vyatsu.ru/admission/admission_faq/';
+  const reply = { sources: [], results: [{ resource_id: 'faq', title: 'Вопросы поступающих', url }] };
+  const html = renderToStaticMarkup(createElement(AssistantResources, { reply }));
+  assert.ok(html.includes(`href="${url}"`));
+  assert.equal(html.replace(/<[^>]+>/g, ''), '[Вопросы поступающих]');
 });

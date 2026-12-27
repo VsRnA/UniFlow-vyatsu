@@ -83,3 +83,42 @@ test('Only committed notices refresh matching streams and notify enabled bots', 
     category: 'reviews',
   })));
 });
+
+test('A failed bot publication does not skip other enabled messengers', async (t) => {
+  const tried = [];
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(db.StudentNotice, 'bulkCreate', async () => {});
+  t.mock.method(db.NotificationPreference, 'findAll', async () => [{
+    userId: 8,
+  }]);
+  t.mock.method(db.ExternalIdentity, 'findAll', async ({ where }) => {
+    assert.deepEqual(where.userId[db.Sequelize.Op.in], [7]);
+    return ['telegram', 'max'].map((provider) => ({
+      provider,
+      applicationId: 'app',
+      externalUserId: '123',
+    }));
+  });
+  t.mock.method(nats, 'publish', async (topic, data) => {
+    if (topic !== 'integration.notifications.v1.deliver') return;
+    tried.push(data.payload.provider);
+    assert.equal(data.payload.category, 'deadlines');
+    if (data.payload.provider === 'telegram') throw new Error('test failure');
+  });
+  let commit;
+  const transaction = {
+    afterCommit(fn) { commit = fn; },
+  };
+  await notify('deadlines', [7, 8].map((userId) => ({
+    groupId: 2,
+    userId,
+    body: 'private',
+  })), {
+    sequelizeOptions: {
+      transaction,
+    },
+  });
+  commit();
+  await setImmediate();
+  assert.deepEqual(tried, ['telegram', 'max']);
+});

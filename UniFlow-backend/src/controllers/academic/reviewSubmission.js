@@ -1,23 +1,12 @@
-import db from '#db';
+import { afterChange, groupNotice } from '#services/groupNotices.js';
 import { assertTeacher, getGroupMembership } from '#services/groupAccess.js';
-import notify from '#services/studentNotice.js';
 import { rAcademicAssignments, rAcademicSubmissions } from '#repos';
 
-async function notifyReturn(groupId, submission) {
-  const { title } = await rAcademicAssignments.get(submission.assignmentId);
-  const body = `Работа «${title}» возвращена на доработку. Откройте её в разделе «Задания».`;
-  await db.sequelize.transaction(async (transaction) => {
-    await notify('reviews', {
-      groupId,
-      userId: submission.userId,
-      body,
-    }, {
-      sequelizeOptions: {
-        transaction,
-      },
-    });
-  });
-}
+const decisions = {
+  accepted: 'принята',
+  rejected: 'отклонена',
+  returned: 'возвращена на доработку',
+};
 
 export default async ({ params, payload, context }) => {
   const submissionId = Number(params.submissionId);
@@ -35,16 +24,14 @@ export default async ({ params, payload, context }) => {
     feedback: payload.feedback,
     revisionDueAt: payload.revisionDueAt,
   });
-  if (submission.state === 'returned') {
-    try {
-      await notifyReturn(membership.groupId, submission);
-    } catch (error) {
-      // The academic service already committed the review. Do not retry the decision.
-      console.error('Submission return notice failed', {
-        submissionId,
-        code: error.code,
-      });
-    }
-  }
+  await afterChange('review', async () => {
+    const { title } = await rAcademicAssignments.get(submission.assignmentId);
+    await groupNotice({
+      groupId: membership.groupId,
+      category: 'reviews',
+      recipientIds: [submission.userId],
+      body: `Работа «${title}» ${decisions[submission.state]}. Откройте её в разделе «Задания».`,
+    });
+  });
   return submission;
 };

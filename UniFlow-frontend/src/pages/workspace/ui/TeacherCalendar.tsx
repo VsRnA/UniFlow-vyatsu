@@ -1,3 +1,4 @@
+import { RowArrow } from '../../../shared/ui/RowArrow';
 import { useState } from 'react';
 import { useData } from '../model/learning';
 import { getAttendanceHistory, setScheduleRoomOverride, clearScheduleRoomOverride } from '../../../shared/api/academic.generated';
@@ -150,7 +151,7 @@ export function TeacherCalendar({ initialDay, api, days, lessons, today, groupCo
       <section><h2>{selected === today ? 'Группы сегодня' : 'Группы на этот день'}</h2>
         {[...groups].map(([code, item]) => <button key={code} onClick={() => openGroup(code)}>
           <LessonArt subject={item.subject} /><span>{code}<small>{item.subject}</small></span>
-          <img alt="" src="/design-system/study/right.svg" />
+          <RowArrow />
         </button>)}
       </section>
     </aside>}</>}

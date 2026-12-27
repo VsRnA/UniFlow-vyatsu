@@ -1,11 +1,10 @@
+import { RowArrow } from '../../../shared/ui/RowArrow';
 import { CourseTerm } from './CourseTerm';
 import { useEffect, useState } from 'react';
 import {
-  ArrowRight,
   BookOpen,
   CalendarDays,
   CheckCircle2,
-  ChevronRight,
   ClipboardCheck,
   Clock3,
   FileText,
@@ -289,7 +288,7 @@ export default function WorkspacePage() {
             <b>{group || 'Выбрать группу'}</b>
             <small>Учебная группа</small>
           </span>
-          <ChevronRight size={16} />
+          <RowArrow />
         </button>
         <button className="rail-profile" onClick={() => navigate('profile')}>
           <span className="avatar">{user ? `${user.firstName[0] || ''}${user.lastName[0] || ''}` : 'U'}</span>
@@ -297,7 +296,7 @@ export default function WorkspacePage() {
             <b>{user ? `${user.firstName} ${user.lastName}` : 'Профиль'}</b>
             <small>{role}</small>
           </span>
-          <ChevronRight size={16} />
+          <RowArrow />
         </button>
       </aside>
 
@@ -375,7 +374,7 @@ export default function WorkspacePage() {
                     <div className="next-class-top">
                       <span className="subtle-label">РАСПИСАНИЕ НА СЕГОДНЯ</span>
                       <button className="text-button" onClick={() => navigate('schedule')}>
-                        Всё расписание <ArrowRight size={15} />
+                        Всё расписание <RowArrow />
                       </button>
                     </div>
                     {todayScheduleStatus === 'loading' ? (
@@ -411,7 +410,7 @@ export default function WorkspacePage() {
                             <Clock3 size={15} /> Данные из расписания группы
                           </span>
                           <button className="primary" onClick={() => navigate('attendance')}>
-                            Посещаемость <ChevronRight size={16} />
+                            Посещаемость <RowArrow />
                           </button>
                         </div>
                       </>
@@ -487,7 +486,7 @@ export default function WorkspacePage() {
                             {c.termCode} {c.teacherUserId === user?.id ? '· Мой курс' : ''}
                           </small>
                         </span>
-                        <ChevronRight />
+                        <RowArrow />
                       </button>
                     ))
                   )}

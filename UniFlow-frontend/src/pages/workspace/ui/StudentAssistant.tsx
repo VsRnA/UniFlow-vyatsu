@@ -1,3 +1,4 @@
+import { RowArrow } from '../../../shared/ui/RowArrow';
 import { openDialog } from './openDialog';
 import { ChevronDown } from 'lucide-react';
 import type { Course } from '../../../shared/api/academic.generated';
@@ -66,7 +67,7 @@ function Welcome({ firstName, onChoose }: { firstName?: string; onChoose: (topic
               {topic.title}
               <small>{topic.hint}</small>
             </span>
-            <b>→</b>
+            <RowArrow />
           </button>
         ))}
       </section>

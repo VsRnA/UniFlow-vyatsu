@@ -1,3 +1,4 @@
+import { RowArrow } from '../../../shared/ui/RowArrow';
 import {
   createAssignmentGrade, createAssignmentVariant, createCourseAnnouncement, getSubmissionFile,
   listAssignmentGradesForTeacher, listAssignmentSubmissions, listAssignmentVariantsForMember,
@@ -7,7 +8,7 @@ import {
 import { announcementSource } from '../model/catalog';
 import { Appeal, type Thread } from './Portal';
 import { useState, type ReactNode } from 'react';
-import { FileText, ChevronRight } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import {
   validSubmissionUrl,
   assignmentPath,
@@ -83,7 +84,7 @@ export function Tasks({ items, open }: { items?: Assignment[]; open: (task: Assi
                 {dateTime(a.dueAt)}
               </small>
             </span>
-            <ChevronRight size={18} />
+            <RowArrow />
           </button>
         ))
       ) : (

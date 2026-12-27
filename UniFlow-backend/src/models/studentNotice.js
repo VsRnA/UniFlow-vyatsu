@@ -19,6 +19,7 @@ export default (sequelize, T) => sequelize.define(
       type: T.TEXT,
       allowNull: false,
     },
+    eventKey: T.STRING(128),
     targetKind: {
       type: T.STRING(24),
       allowNull: true,

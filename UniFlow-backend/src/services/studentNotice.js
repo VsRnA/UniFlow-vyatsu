@@ -9,14 +9,21 @@ async function deliver(category, userIds) {
   });
   // Only announce the category outside UniFlow. Grades and support text stay private.
   for (const { provider, applicationId, externalUserId } of recipients) {
-    await nats.publish('integration.notifications.v1.deliver', {
-      payload: {
+    try {
+      await nats.publish('integration.notifications.v1.deliver', {
+        payload: {
+          category,
+          provider,
+          applicationId,
+          externalUserId,
+        },
+      });
+    } catch {
+      console.error('External notice publication failed', {
         category,
         provider,
-        applicationId,
-        externalUserId,
-      },
-    });
+      });
+    }
   }
 }
 

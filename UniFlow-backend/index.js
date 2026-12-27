@@ -1,3 +1,4 @@
+import { startReminders } from '#services/deadlines.js';
 import nats from '#infrastructure/nats.js';
 import sequelize from './config/sequelize.js';
 import config from './config/config.js';
@@ -7,10 +8,12 @@ import { loadOpenapiRoutes } from './src/lib/openapi.js';
 import { subscribeNatsRoutes } from './src/infrastructure/natsSubscribe.js';
 
 let shuttingDown = false;
+let stopReminders;
 
 async function shutdown(signal) {
   if (shuttingDown) return;
   shuttingDown = true;
+  await stopReminders?.();
   console.info(`Shutting down (${signal})...`);
 
   if (app.listening) {
@@ -36,11 +39,15 @@ try {
     const routes = await loadOpenapiRoutes('src/docs/nats/openapi.yml');
     subscribeNatsRoutes({
       natsGateway: nats,
-      routes: routes.map((route) => ({ ...route, path: route.path.replace(/^\//, '') })),
+      routes: routes.map((route) => ({
+        ...route,
+        path: route.path.replace(/^\//, ''),
+      })),
       operations: natsOperations,
     });
+    stopReminders = startReminders();
+    console.log('Connection to the NATS server - successfully.');
   }
-  if (nats) console.log('Connection to the NATS server - successfully.');
 
   app.listen(config.port, () => {
     console.info(`Server started on port ${config.port}`);
@@ -50,6 +57,7 @@ try {
   process.once('SIGTERM', () => shutdown('SIGTERM'));
 } catch (err) {
   console.error('Server init error:', err);
+  await stopReminders?.();
   await Promise.allSettled([nats?.close(), sequelize.close()]);
   process.exitCode = 1;
 }

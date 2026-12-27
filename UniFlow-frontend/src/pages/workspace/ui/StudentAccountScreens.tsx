@@ -1,3 +1,4 @@
+import { RowArrow } from '../../../shared/ui/RowArrow';
 import { freshness } from '../model/queryCache';
 import { avatarUrl } from '../model/avatar';
 import { openDialog } from './openDialog';
@@ -46,7 +47,7 @@ function Row({ icon, title, detail, open, connected }: {
   return <button className="account-row" onClick={open}>
     <span className="account-tile"><AccountIcon name={icon} /></span>
     <span>{title}<small>{detail}</small>{connected && <Badge>Подключён</Badge>}</span>
-    <b aria-hidden>→</b>
+    <RowArrow />
   </button>;
 }
 

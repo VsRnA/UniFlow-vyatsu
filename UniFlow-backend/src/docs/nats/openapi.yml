@@ -1,7 +1,7 @@
 openapi: 3.0.4
 info:
   title: UniFlow Backend NATS operations
-  description: Private commands consumed from the trusted Integration service.
+  description: Private commands consumed from the Integration and Academic services.
   version: 1.0.0
 paths:
   /backend.people.claims.v1.import:
@@ -20,3 +20,5 @@ paths:
     $ref: './paths/integration.yml#/claimIdentity'
   /backend.identities.v1.authenticate:
     $ref: './paths/integration.yml#/authenticateIdentity'
+  /backend.notices.v1.schedule:
+    $ref: './paths/scheduleNotice.yml'

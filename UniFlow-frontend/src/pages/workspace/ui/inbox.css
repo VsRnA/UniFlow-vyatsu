@@ -75,7 +75,7 @@
   color: inherit;
   text-align: left;
 }
-.uf-inbox-target svg { flex: none; margin-top: 3px; color: var(--uf-color-icon-accent); }
+.uf-inbox-target .uf-row-arrow { margin-top: 2px; }
 .uf-inbox-target:is(:hover, :focus-visible) strong { text-decoration: underline; }
 @media (min-width: 601px) {
   .uf-inbox-dialog.uf-inbox-section { top: 68px; right: 40px; }

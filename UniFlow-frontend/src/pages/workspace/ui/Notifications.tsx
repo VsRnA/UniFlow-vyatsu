@@ -1,3 +1,4 @@
+import { RowArrow } from '../../../shared/ui/RowArrow';
 import { openDialog } from './openDialog';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { shiftDay, universityTime } from '../model/calendar';
@@ -6,7 +7,6 @@ import {
   portalListQuizzes, portalListResults, portalListThreads, portalReadNotice,
   type PortalNotice, type FinalResult,
 } from '../../../shared/api/academic.generated';
-import { ArrowRight } from 'lucide-react';
 import { Artwork } from '../../../shared/ui';
 import './inbox.css';
 
@@ -142,7 +142,7 @@ export function Notifications({ api, groupId, teacher, onOpen, items, close, set
                 {item.target && (!teacher || item.target.kind === 'thread') ?
                   <button className="uf-inbox-target" disabled={api.busy} onClick={() => openTarget(item.target!)}>
                     <strong>{item.body}</strong>
-                    <ArrowRight size={18} aria-hidden="true" />
+                    <RowArrow />
                   </button> : <strong>{item.body}</strong>}
                 <small>{universityTime(new Date(item.createdAt)).time.slice(0, 5)}</small>
                 {!item.readAt && <button disabled={api.busy} aria-label={'Отметить прочитанным: ' + item.body}

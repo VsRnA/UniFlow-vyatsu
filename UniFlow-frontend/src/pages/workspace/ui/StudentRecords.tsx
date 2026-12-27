@@ -1,5 +1,6 @@
+import { RowArrow } from '../../../shared/ui/RowArrow';
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, CalendarDays, Clock3, RefreshCw } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Clock3, RefreshCw } from 'lucide-react';
 import {
   getScheduleRange, portalListQuizzes, portalListResults,
   type Assignment, type ScheduleItem, type FinalResult,
@@ -151,7 +152,7 @@ export default function StudentRecords({ sessionToken, groupId, groupCode, initi
     </section> : <div className="student-records__exam-layout">
       {nextExam && <section className="student-records__next-wrap"><button type="button" className="student-records__next-exam" onClick={() => setDetailExam(nextExam)}><div className="student-records__next-label"><CalendarDays size={16} /> Ближайший экзамен</div><h2>{shortDate(nextExam.date)}</h2><strong>{nextExam.subject}</strong><div className="student-records__exam-meta"><span>{nextExam.startsAt.slice(0, 5)}</span><span>·</span><span>{nextExam.room || 'Аудитория уточняется'}</span></div></button><button className="student-records__prepare" onClick={() => setDetailExam(nextExam)}>К подготовке</button></section>}
       {!!futureExams.length && <section className="student-records__section"><div className="student-records__section-heading"><h2>Расписание сессии</h2><span>{futureExams.length}</span></div>
-        <div className="student-records__exam-list">{futureExams.map((item) => <button type="button" className="student-records__exam student-records__exam-button" key={item.id} onClick={() => setDetailExam(item)}><div className="student-records__exam-date"><strong>{new Date(`${item.date}T12:00:00`).getDate()}</strong><span>{new Date(`${item.date}T12:00:00`).toLocaleDateString('ru-RU', { month: 'short' })}</span></div><div className="student-records__exam-copy"><span className="student-records__exam-type">{item.lessonType || 'Экзамен'}</span><h3>{item.subject}</h3><p><Clock3 size={14} />{item.startsAt.slice(0, 5)} · {item.room || 'Место уточняется'}</p></div><ArrowRight className="student-records__exam-arrow" size={17} /></button>)}</div>
+        <div className="student-records__exam-list">{futureExams.map((item) => <button type="button" className="student-records__exam student-records__exam-button" key={item.id} onClick={() => setDetailExam(item)}><div className="student-records__exam-date"><strong>{new Date(`${item.date}T12:00:00`).getDate()}</strong><span>{new Date(`${item.date}T12:00:00`).toLocaleDateString('ru-RU', { month: 'short' })}</span></div><div className="student-records__exam-copy"><span className="student-records__exam-type">{item.lessonType || 'Экзамен'}</span><h3>{item.subject}</h3><p><Clock3 size={14} />{item.startsAt.slice(0, 5)} · {item.room || 'Место уточняется'}</p></div><RowArrow /></button>)}</div>
       </section>}
       {!futureExams.length && !completedExams.length && <section className="student-records__section student-records__empty">
         <div className="student-records__empty-icon"><CalendarDays /></div>
@@ -253,7 +254,7 @@ export default function StudentRecords({ sessionToken, groupId, groupCode, initi
           <LessonArt subject={row.name} />
           <span>{row.name}<small>{!mobile && row.teacher && row.teacher + ' · '}{progress}</small></span>
           {row.mark && <em className={row.mark === 2 ? 'failed' : ''}>{row.mark}</em>}
-          <b aria-hidden="true">→</b>
+          <RowArrow />
         </button>;
       })}
       {!rows.length && <p>{filters.status || filters.subject ? 'Нет результатов с такими фильтрами' : 'Результатов за семестр пока нет'}</p>}

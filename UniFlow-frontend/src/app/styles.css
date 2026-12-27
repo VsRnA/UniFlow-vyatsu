@@ -131,6 +131,8 @@ input, select { color: var(--ink); }
 .class-footer > span { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; }
 .class-footer > span svg { color: var(--dark-copy, #8d6a11); }
 .primary, .secondary-button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 7px; padding: 0 14px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+.uf-row-arrow { flex: none; }
+.primary > .uf-row-arrow { filter: brightness(0) invert(1); }
 .primary { color: #fff; background: var(--blue); }
 .primary:hover { background: #253f89; }
 .secondary-button { color: var(--dark-link, var(--blue-dark)); background: var(--blue-soft); }
@@ -189,7 +191,6 @@ input, select { color: var(--ink); }
 .action-tile b, .action-tile small { display: block; }
 .action-tile b { font-size: 11px; }
 .action-tile small { margin-top: 3px; color: var(--muted); font-size: 10px; }
-.action-tile > svg:last-child { flex: 0 0 auto; color: var(--dark-copy, #8793a3); }
 
 .schedule-surface { padding: 16px 18px 20px; }
 .week-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -268,7 +269,6 @@ input, select { color: var(--ink); }
 .material-row strong, .material-row small { display: block; }
 .material-row strong { font-size: 12px; }
 .material-row small { margin-top: 4px; color: var(--muted); font-size: 10px; }
-.material-row > svg:last-child { color: var(--dark-link, var(--blue)); }
 .announcements-list { padding: 3px 0; }
 .announcement-item { padding: 14px 0; border-bottom: 1px solid #edf0f4; }
 .announcement-item:last-child { border-bottom: 0; }
@@ -464,7 +464,7 @@ input, select { color: var(--ink); }
   .teacher-next .secondary-button { min-height: 37px; flex: 1; padding: 0 9px; font-size: 10px; }
   .teacher-actions { grid-template-columns: 1fr 1fr; }
   .action-tile { align-items: flex-start; }
-  .action-tile > svg:last-child { display: none; }
+  .action-tile > .uf-row-arrow { display: none; }
   .schedule-surface { padding: 12px; }
   .day-picker { gap: 3px; margin: 8px 0 15px; }
   .day-picker button { min-height: 49px; }

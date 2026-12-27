@@ -1,3 +1,4 @@
+import { RowArrow } from '../../../shared/ui/RowArrow';
 import { freshness } from '../model/queryCache';
 import { createAssignmentGrade, listAssignmentSubmissions, listAssignmentGradesForTeacher, getSubmissionFile, reviewSubmission } from '../../../shared/api/academic.generated';
 import { useState, type FormEvent } from 'react';
@@ -72,7 +73,7 @@ export function TeacherWork({ api, task, student, studentId, groupCode, onBack }
         {mode === 'details' && <><h3>Отправленные файлы</h3>
           {[submission, ...submission.attachments].map((item, index) =>
             <button type="button" className="teacher-work-detail__file" disabled={api.busy}
-              key={index} onClick={() => loadFile(index)}>{item.fileName} →</button>)}
+              key={index} onClick={() => loadFile(index)}><span>{item.fileName}</span><RowArrow /></button>)}
           {submission.comment && <p>Комментарий студента · {submission.comment}</p>}
           <small>Сдача №{submission.attemptNumber} · Номер меняется при повторной отправке</small></>}
       </section>

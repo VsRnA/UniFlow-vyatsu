@@ -84,3 +84,5 @@ paths:
     $ref: './paths/learning.yml#/materials.remove'
   academic.assignments.v1.update:
     $ref: './paths/learning.yml#/assignments.update'
+  academic.assignments.v1.deadlines:
+    $ref: './paths/deadlines.yml'

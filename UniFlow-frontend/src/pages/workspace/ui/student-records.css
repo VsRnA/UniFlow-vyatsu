@@ -68,7 +68,6 @@
 .student-records__exam-type { color: var(--records-blue); font-size: 11px; font-weight: 700; text-transform: uppercase; }
 .student-records__exam-copy h3 { margin: 3px 0; font-size: 15px; }
 .student-records__exam-copy p { margin: 0; color: var(--records-muted); font-size: 12px; }
-.student-records__exam-arrow { color: #9aa5b7; flex: 0 0 auto; }
 .student-records__empty, .student-records__inline-empty { display: grid; justify-items: center; text-align: center; padding: 30px 18px; border: 1px dashed var(--uf-color-border-primary); border-radius: 16px; background: var(--uf-color-surface-primary); }
 .student-records__empty h2 { margin: 11px 0 3px; font-size: 16px; }
 .student-records__empty p { margin: 0; color: var(--records-muted); font-size: 13px; }

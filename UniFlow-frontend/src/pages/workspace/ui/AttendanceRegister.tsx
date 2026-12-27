@@ -1,3 +1,4 @@
+import { RowArrow } from '../../../shared/ui/RowArrow';
 import { openDialog } from './openDialog';
 import { useState } from 'react';
 import { listAttendanceRecords } from '../../../shared/api/academic.generated';
@@ -104,7 +105,7 @@ export function AttendanceRegister({ api, group, members, sessions, select, grad
           : <LessonArt subject={row.subject} />}
         <span>{[lessonDate(row.date), row.lessonType, !subject && row.subject].filter(Boolean).join(' · ')}
           <small>{lessonTime(row)} · {row.presentCount ?? '…'} из {students}</small>
-        </span>→
+        </span><RowArrow />
       </button>)}
     </section>
   </div>;

@@ -10,8 +10,7 @@ export function AssistantResources({ reply }: { reply: AssistantChatResponse }) 
       seen.add(item.resource_id);
       resources.push(
         <a className="ai-result" key={item.resource_id} href={item.url} target="_blank" rel="noopener noreferrer">
-          <strong>{group === 'sources' && 'Источник: '}{item.title}</strong>
-          <span>{item.url}</span>
+          <strong>{group === 'sources' && 'Источник: '}[{item.title}]</strong>
         </a>
       );
     }

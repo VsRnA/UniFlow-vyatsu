@@ -26,7 +26,6 @@
 .gb-row + .gb-row { border-top: 1px solid var(--uf-color-border-primary); }
 .gb-row > span:nth-child(2) { flex: 1; min-width: 0; font: 600 16px/24px 'Inter Variable', sans-serif; }
 .gb-row small { margin-top: 4px; }
-.gb-row > b { font: 600 18px/26px 'Inter Variable', sans-serif; color: var(--accent); }
 .gb-row em { border-radius: 20px; background: var(--uf-color-surface-success); color: var(--uf-color-text-success); font: 500 12px/16px 'Inter Variable', sans-serif; padding: 4px 6px; }
 .gb-row em.waiting { background: var(--secondary); color: var(--muted); }
 .gb-row em.failed { background: var(--uf-color-surface-error); color: var(--uf-color-text-error); }

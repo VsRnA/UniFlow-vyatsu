@@ -1,3 +1,4 @@
+import { RowArrow } from '../../../shared/ui/RowArrow';
 import { freshness } from '../model/queryCache';
 import { useState } from 'react';
 import { createCourseAssignment, createCourseMaterial, getScheduleRange, listCourseMaterialsForMember,
@@ -88,7 +89,7 @@ export function TeacherCourse({ api, course, groupId, userId, today, members, wo
           ))}
         </details>}
         <button className="tc-entry" onClick={() => showRoster(true)}><LessonArt subject={course.name} />
-          <span>{groupCode}<small>{count}</small></span><img src="/design-system/study/right.svg" alt="" /></button>
+          <span>{groupCode}<small>{count}</small></span><RowArrow /></button>
       </section>}
       {tab === 'Тесты' && <section><h2>Тесты курса</h2>{quizzes(false)}</section>}
       {tab === 'Материалы' && <section><h2>Материалы курса</h2>
@@ -108,7 +109,7 @@ export function TeacherCourse({ api, course, groupId, userId, today, members, wo
         {!materials ? loading : !materials.length ? <p>Материалов пока нет</p> : materials.map(m =>
           <button key={m.id} className="tc-entry" onClick={() => view(m.id)}>
             <ResourceIcon item={m} /><span>{m.title}<small>{materialInfo(m)}</small></span>
-            <img src="/design-system/study/right.svg" alt="" /></button>)}
+            <RowArrow /></button>)}
       </section>}
       {tab === 'Задания' && <section><h2>Задания курса</h2>
         {owner && <button className="tc-primary" aria-expanded={adding} onClick={() => add(!adding)}>Назначить задание</button>}

@@ -1,3 +1,4 @@
+import { afterChange, groupNotice } from '#services/groupNotices.js';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { ValidationError } from '#errors';
@@ -50,6 +51,12 @@ export default async ({ params, payload, file, context }) => {
       contentType: attachment?.contentType,
       fileSize: file?.size,
     });
+    await afterChange('material', () => groupNotice({
+      groupCode: course.groupCode,
+      category: 'tasks',
+      recipientIds,
+      body: `Новый материал · ${material.title}`,
+    }));
     return serializeMaterial(material);
   } catch (error) {
     if (objectKey) await storage.delete(objectKey);

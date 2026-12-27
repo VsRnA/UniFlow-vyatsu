@@ -13,6 +13,7 @@ CreateAnnouncement:
       minLength: 1
       maxLength: 20000
       pattern: '.*\S.*'
+    card: { $ref: '#/AnnouncementCard' }
     sourceUrl:
       type: string
       format: uri
@@ -27,20 +28,22 @@ Announcement:
     body: { type: string }
     sourceUrl: { type: string, nullable: true }
     publishedAt: { type: string, format: date-time }
-    card:
-      type: object
-      required: [cover, date, publisher, heading, sections]
-      properties:
-        cover: { type: string, enum: [seminar, library] }
-        date: { type: string }
-        publisher: { type: string }
-        heading: { type: string }
-        eventDescription: { type: string }
-        sections:
-          type: array
-          items:
-            type: object
-            required: [heading, text]
-            properties:
-              heading: { type: string }
-              text: { type: string }
+    card: { $ref: '#/AnnouncementCard' }
+
+AnnouncementCard:
+  type: object
+  required: [cover, date, publisher, heading, sections]
+  properties:
+    cover: { type: string, enum: [seminar, library] }
+    date: { type: string }
+    publisher: { type: string }
+    heading: { type: string }
+    eventDescription: { type: string }
+    sections:
+      type: array
+      items:
+        type: object
+        required: [heading, text]
+        properties:
+          heading: { type: string }
+          text: { type: string }

@@ -106,7 +106,6 @@
 .student-home__course-update-row > span:nth-child(2) { display: grid; flex: 1; min-width: 0; gap: 2px; }
 .student-home__course-update-row b { font-size: 14px; font-weight: 500; line-height: 20px; }
 .student-home__course-update-row small { color: var(--home-muted); font-size: 12px; line-height: 16px; }
-.student-home__course-update-row > svg { color: var(--uf-color-text-accent); }
 .student-home__ai-promo { display: flex; min-height: 132px; align-items: center; gap: 14px; padding: 16px; border-radius: 16px; background: var(--uf-color-brand-subtle); text-align: left; }
 .student-home__ai-promo > span:first-child { display: grid; flex: 1; gap: 8px; }
 .student-home__ai-promo b { font-size: 18px; font-weight: 600; line-height: 26px; }
@@ -753,7 +752,7 @@
 }
 .student-home__quick-links button + button { border-top: 1px solid var(--home-border); }
 .student-home__quick-links svg { color: var(--uf-color-icon-accent); }
-.student-home__quick-links svg:last-child { margin-left: auto; color: var(--uf-color-icon-secondary); }
+.student-home__quick-links .uf-row-arrow { margin-left: auto; }
 .student-home__quick-links button:is(:hover, :focus-visible) { color: var(--uf-color-text-accent); }
 .live-workspace .student-home__topbar { gap: 8px; }
 .live-workspace .student-home__topbar .live-chat { white-space: nowrap; width: auto; gap: 6px; }
@@ -913,7 +912,6 @@
 .student-landing .student-home__account { display: none; }
 .student-landing .student-home__sidebar .uf-navigation-item--selected img,
 .student-landing .student-home__figma-bottom-nav button img { filter: none; }
-.student-landing .student-home__course-update-row > span:last-child { color: var(--uf-color-text-accent); }
 .student-landing .student-home__course-update-row small {
   overflow: hidden;
   text-overflow: ellipsis;

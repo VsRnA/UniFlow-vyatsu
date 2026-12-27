@@ -1,3 +1,4 @@
+import { scheduleNotice, timetableSignature } from '#services/scheduleNotice.js';
 import { Transaction } from 'sequelize';
 import { sequelize } from '#db';
 import scheduleEntryKey from '#services/scheduleEntryKey.js';
@@ -20,6 +21,7 @@ export default async ({ groupCode, from, to, lessons, fromParser = false }) => {
     );
   }
 
+  let changed = false;
   const schedules = await sequelize.transaction({
     isolationLevel: Transaction.ISOLATION_LEVELS.SERIALIZABLE,
   }, async (transaction) => {
@@ -33,6 +35,7 @@ export default async ({ groupCode, from, to, lessons, fromParser = false }) => {
       return existing;
     }
 
+    const before = timetableSignature(existing);
     // Удаление занятия каскадно удаляет журнал. Сохраняем занятия с открытой или закрытой сессией.
     const sessions = await rAttendanceSessions.listForSchedules({
       scheduleIds: existing.map((entry) => entry.id),
@@ -53,8 +56,13 @@ export default async ({ groupCode, from, to, lessons, fromParser = false }) => {
     }
     await rSchedules.deleteRange({ ...range, excludeIds: [...protectedIds] }, options);
     const created = records.length ? await rSchedules.bulkCreate(records, options) : [];
-    return [...retained, ...created];
+    const updated = [...retained, ...created];
+    changed = before !== timetableSignature(updated);
+    return updated;
   });
 
+  if (changed) {
+    await scheduleNotice({ groupCode, body: `Изменилось расписание группы ${groupCode} за период ${from} — ${to}` });
+  }
   return serializeSchedules(schedules);
 };

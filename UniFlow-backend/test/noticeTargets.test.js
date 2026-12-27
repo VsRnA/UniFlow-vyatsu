@@ -10,6 +10,7 @@ for (const name of [
   process.env[name] = 'test-fixture-unconnected-0000000000000000';
 }
 
+process.env.NATS_HOST = 'unconnected';
 const { default: db } = await import('#db');
 const { default: portal } = await import('#controllers/portal/index.js');
 const { listNotices, readNotice } = await import('#controllers/portal/srv/results.js');
@@ -176,7 +177,7 @@ test('A sole teacher can contact support without notifying or resolving their ow
   }
 });
 
-test('Return notices go to the submission author only when revision is requested', async (t) => {
+test('All three review decisions notify only the submission author', async (t) => {
   const { default: review } = await import('#controllers/academic/reviewSubmission.js');
   const { default: nats } = await import('#infrastructure/nats.js');
   t.mock.method(db.StudyGroup, 'findOne', async () => ({
@@ -209,7 +210,13 @@ test('Return notices go to the submission author only when revision is requested
     afterCommit: t.mock.fn(),
   };
   t.mock.method(db.sequelize, 'transaction', async (run) => run(transaction));
-  const create = t.mock.method(db.StudentNotice, 'create', async () => {});
+  t.mock.method(db.UserGroupMembership, 'findAll', async ({ where }) => {
+    assert.deepEqual(where.userId, [7]);
+    return [{
+      userId: 7,
+    }];
+  });
+  const create = t.mock.method(db.StudentNotice, 'bulkCreate', async () => {});
   for (const state of ['accepted', 'rejected', 'returned']) {
     const result = await review({
       params: {
@@ -225,12 +232,14 @@ test('Return notices go to the submission author only when revision is requested
       },
     });
     assert.equal(result.state, state);
-    assert.equal(create.mock.callCount(), state === 'returned' ? 1 : 0);
   }
-  const [notice, options] = create.mock.calls[0].arguments;
+  assert.equal(create.mock.callCount(), 3);
+  assert.match(create.mock.calls[0].arguments[0][0].body, /принята/);
+  assert.match(create.mock.calls[1].arguments[0][0].body, /отклонена/);
+  const [[notice], options] = create.mock.calls[2].arguments;
   assert.equal(notice.userId, 7);
   assert.equal(notice.groupId, 2);
   assert.match(notice.body, /Лабораторная №3.*доработку/);
   assert.equal(options.transaction, transaction);
-  assert.equal(transaction.afterCommit.mock.callCount(), 1);
+  assert.equal(transaction.afterCommit.mock.callCount(), 3);
 });

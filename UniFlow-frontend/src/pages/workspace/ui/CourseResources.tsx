@@ -1,3 +1,4 @@
+import { RowArrow } from '../../../shared/ui/RowArrow';
 import { freshness } from '../model/queryCache';
 import { useState } from 'react';
 import { listCourseAnnouncements, listCourseMaterialsForMember, type Course, type Material } from '../../../shared/api/academic.generated';
@@ -56,7 +57,7 @@ export function CourseResources({ course, api, notices, title = notices ? 'Об�
           {note && <span>{item.body}</span>}
           {recent(item.publishedAt, note ? 1 : 3) && <small className="study-tag">Новое</small>}
         </span>
-        <img alt="" src="/design-system/study/right.svg" />
+        <RowArrow />
       </button>;
     })}
     {detail && <StudentDialog name="course-detail" label={title} close={close}>

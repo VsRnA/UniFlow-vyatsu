@@ -7,7 +7,19 @@ import resolveAttendanceIdentities from '#controllers/integration/resolveAttenda
 import resolveTeachers from '#controllers/integration/resolveTeachers.js';
 import updateIdentityEligibility from '#controllers/integration/updateIdentityEligibility.js';
 
+import { groupNotice } from '#services/groupNotices.js';
+
 export default {
+  notifyScheduleChange: async ({ payload }) => {
+    await groupNotice({
+      ...payload,
+      category: 'schedule',
+      roles: ['student', 'leader', 'teacher'],
+    });
+    return {
+      saved: true,
+    };
+  },
   importClaims: importIdentityClaims,
   updateIdentityEligibility,
   importGroups,

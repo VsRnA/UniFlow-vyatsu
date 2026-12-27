@@ -1,3 +1,4 @@
+import { RowArrow } from '../../../shared/ui/RowArrow';
 import { termName } from '../model/termName';
 import { useState } from 'react';
 import { type Api, type Assignment, type Course } from '../model/learning';
@@ -45,7 +46,7 @@ export function StudentStudy({ tab, setTab, api, group, courses, course, tasks, 
     return <button key={item.id} className="study-course" onClick={() => choose(item.id)}>
       <LessonArt subject={item.name} />
       <span><b>{item.name}</b><small>{item.teacherName || termName(item.termCode)}</small></span>
-      <img src="/design-system/study/right.svg" alt="" />
+      <RowArrow />
       {!course && (count > 0 || fresh) && <span className="study-tags">
         {count > 0 && <small className="study-tag pending">{count} {form === 'one' ? 'задание' : form === 'few' ? 'задания' : 'заданий'} к сдаче</small>}
         {fresh && <small className="study-tag">Новые материалы</small>}

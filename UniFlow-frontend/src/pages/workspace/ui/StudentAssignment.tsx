@@ -1,3 +1,4 @@
+import { RowArrow } from '../../../shared/ui/RowArrow';
 import { freshness } from '../model/queryCache';
 import { openDialog } from './openDialog';
 import { useEffect, useRef, useState } from 'react';
@@ -113,7 +114,7 @@ function SentFiles({ submission, api }: { submission: Submission; api: Api }) {
         anchor.rel = 'noopener noreferrer';
         anchor.click();
       }, '', false)}>
-        {icon('work-note')}<span>{file.fileName}<small>{fileInfo(file.fileName, file.fileSize)}</small></span>{icon('right', 20)}
+        {icon('work-note')}<span>{file.fileName}<small>{fileInfo(file.fileName, file.fileSize)}</small></span><RowArrow />
       </button>)}
   </div>;
 }
@@ -199,7 +200,7 @@ export function StudentAssignment({ api, task, groupId, onAppeal }: { api: Api; 
         {!!details?.materials?.length && <section className="work-card work-materials">
           <h2>Материалы к заданию</h2>
           {details.materials.map(item => <a key={item.url} className="work-file" href={item.url} download>
-            <i>{icon('work-note')}</i><span>{item.title}<small>{fileInfo(item.url, item.size)}</small></span><b>→</b>
+            <i>{icon('work-note')}</i><span>{item.title}<small>{fileInfo(item.url, item.size)}</small></span><RowArrow />
           </a>)}
         </section>}
       </div>

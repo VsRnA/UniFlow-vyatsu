@@ -1,3 +1,4 @@
+import { RowArrow } from '../../../shared/ui/RowArrow';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   portalDownloadAttachment,
@@ -76,7 +77,7 @@ function Row({
         <strong>{name}</strong>
         {children}
       </span>
-      <b aria-hidden>→</b>
+      <RowArrow />
     </button>
   );
 }

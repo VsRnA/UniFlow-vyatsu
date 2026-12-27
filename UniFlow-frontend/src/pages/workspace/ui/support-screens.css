@@ -201,14 +201,6 @@
   flex: 1;
   align-items: flex-start;
 }
-.sp-row b {
-  font:
-    600 18px/26px 'Inter Variable', Inter,
-    sans-serif;
-  color: var(--uf-color-text-accent);
-  width: 20px;
-  text-align: center;
-}
 .sp-badge {
   align-self: flex-start;
   border-radius: 12px;
@@ -383,7 +375,7 @@
   .sp-threads .sp-copy {
     max-width: calc(100% - 114px);
   }
-  .sp-threads .sp-row b {
+  .sp-threads .sp-row .uf-row-arrow {
     margin-left: auto;
   }
 }

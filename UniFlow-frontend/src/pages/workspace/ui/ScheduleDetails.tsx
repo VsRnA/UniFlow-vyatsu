@@ -1,3 +1,4 @@
+import { RowArrow } from '../../../shared/ui/RowArrow';
 import type { Course, ScheduleItem } from '../../../shared/api/academic.generated';
 import { LessonArt } from './LessonArt';
 import { StudentDialog } from './StudentDialog';
@@ -36,7 +37,7 @@ export function DayCourses({ items, courses, open, change, today }: {
       {links.map(course => course && <button className="study-course" key={course.id} onClick={() => open(course.id)}>
         <LessonArt subject={course.name} />
         <span><b>{course.name}</b><small>Материалы и задания</small></span>
-        <img alt="" src="/design-system/study/right.svg" />
+        <RowArrow />
       </button>)}
     </section>}
   </aside>;

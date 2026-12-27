@@ -1,3 +1,4 @@
+import { RowArrow } from '../../../shared/ui/RowArrow';
 import { useTheme } from '../../../shared/theme';
 import { useDashboard } from '../model/useDashboard';
 import { avatarUrl } from '../model/avatar';
@@ -11,7 +12,7 @@ import { Channels, RecordBook, Quizzes } from './Portal';
 import { InboxDialog, Notifications, type NoticeDestination } from './Notifications';
 import { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import {
-  Bell, X, ArrowLeft, BookMarked, BookOpen, CalendarCheck, CalendarDays, Check, ChevronRight,
+  Bell, X, ArrowLeft, BookMarked, BookOpen, CalendarCheck, CalendarDays, Check,
   GraduationCap, Home, ListChecks, MessagesSquare, RefreshCw, UserRound,
 } from 'lucide-react';
 import { Artwork, BottomNavigation, Mascot, MascotWidget, NavigationSidebar, type NavigationLink } from '../../../shared/ui';
@@ -610,7 +611,7 @@ function Workspace({ user, groups, membership, teacherModule, onSignOut, changeG
             <button className="student-home__course-update-row" onClick={() => navigate(`course:${latest.courseId}`)}>
               <LessonArt subject={latest.courseName} />
               <span><b>{latest.courseName}</b><small>Новый материал · {latest.title}</small></span>
-              <span aria-hidden="true">→</span>
+              <RowArrow />
             </button>
           </section>}
           <button className="student-home__ai-promo" onClick={() => showAssistant(true)}>
@@ -623,7 +624,7 @@ function Workspace({ user, groups, membership, teacherModule, onSignOut, changeG
               <button key={id} onClick={() => openShortcut(id)}>
                 <Icon size={20} aria-hidden="true" />
                 {label}
-                <ChevronRight size={18} aria-hidden="true" />
+                <RowArrow />
               </button>
             ))}
           </section>

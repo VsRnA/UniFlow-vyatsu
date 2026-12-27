@@ -1,0 +1,45 @@
+request:
+  operationId: listUpcomingDeadlines
+  description: Только для backend. Сроки сдачи и доработки на ближайшие сутки.
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          additionalProperties: false
+          required: [afterId]
+          properties:
+            afterId: { type: integer, minimum: 0 }
+  responses:
+    OK:
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                type: array
+                maxItems: 50
+                items:
+                  type: object
+                  required: [id, groupCode, title, dueAt, excluded, revisions]
+                  properties:
+                    id: { type: integer }
+                    groupCode: { type: string }
+                    title: { type: string }
+                    dueAt: { type: string, format: date-time }
+                    excluded: { type: array, items: { type: integer } }
+                    revisions:
+                      type: array
+                      items:
+                        type: object
+                        required: [userId, dueAt]
+                        properties:
+                          userId: { type: integer }
+                          dueAt: { type: string, format: date-time }
+    ERROR:
+      content:
+        application/json:
+          schema: { $ref: '../components/errors.yml#/ErrorResponse' }

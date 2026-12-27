@@ -1,0 +1,61 @@
+.ar-journal { display: grid; gap: 16px; min-width: 0; }
+.ar-journal > section, .ar-dialog {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  color: var(--teacher-ink);
+  border-radius: 24px;
+  background: var(--teacher-surface);
+  font: 400 14px/20px 'Inter Variable', sans-serif;
+}
+.ar-journal h2, .ar-dialog h2 { margin: 0; font: 600 18px/26px 'Inter Variable', sans-serif; }
+.ar-tabs, .ar-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.ar-tabs > *, .ar-filters > *, .teacher-roster .ar-edit :is(button,textarea,output),
+.teacher-roster .ar-export, .ar-dialog button {
+  display: block;
+  border: none;
+  border-radius: 12px;
+  background: var(--teacher-field);
+  color: inherit;
+  font: 500 14px/20px 'Inter Variable', sans-serif;
+  padding: 12px;
+  min-height: 44px;
+  min-width: 0;
+}
+.ar-filters > * { flex: 1 1 140px; }
+.ar-tabs > * { flex: 1; text-align: center; }
+.ar-tabs span, .ar-journal .ar-export, .teacher-roster .ar-export, .teacher-roster button.ar-primary {
+  background: #4f51e0;
+  color: white;
+}
+.ar-journal button.ar-lesson {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  padding: 12px 0;
+  color: var(--teacher-ink);
+  background: transparent;
+  font: 500 16px/24px 'Inter Variable', sans-serif;
+}
+.ar-lesson small { display: block; color: var(--teacher-muted); font: 400 12px/16px 'Inter Variable', sans-serif; }
+.ar-journal button.ar-lesson:hover { background: var(--teacher-field); }
+.ar-edit form, .ar-edit label { display: grid; gap: 12px; }
+.ar-edit textarea { resize: vertical; min-height: 96px; }
+.ar-dialog { width: min(440px, calc(100vw - 32px)); padding: 24px; border: 0; }
+.ar-dialog:not([open]) { display: none; }
+.ar-dialog::backdrop { background: rgb(23 25 37 / 42%); }
+.ar-dialog p { margin: 0; }
+.teacher-roster .teacher-qr { box-sizing: content-box; width: min(80%, 250px); padding: 40px 0; }
+.teacher-roster .register-label { padding: 4px 6px; }
+.teacher-roster .register-actions .register-action { min-height: 44px; }
+.teacher-roster button:disabled, .ar-journal button:disabled { opacity: .55; cursor: default; }
+@media (max-width: 900px) {
+  .teacher-roster .teacher-qr { width: 150px; padding: 24px 0; }
+  .teacher-roster .register-student { min-height: 40px; }
+  .teacher-roster:has(.ar-edit) > section:first-of-type { display: none; }
+  [data-learning=attendance] .teacher-main .teacher-content { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+}

@@ -9945,12 +9945,12 @@
                           "presentCount": {
                             "type": "integer",
                             "minimum": 0,
-                            "description": "Все подтверждённые присутствия до ограничения истории"
+                            "description": "Присутствия за занятие для преподавателя или за весь период для студента"
                           },
                           "markedCount": {
                             "type": "integer",
                             "minimum": 0,
-                            "description": "Все отметки present и absent до ограничения истории"
+                            "description": "Решения present и absent за занятие для преподавателя или за весь период для студента"
                           },
                           "sessionId": {
                             "type": "integer"

@@ -1,9 +1,13 @@
-import { openDialog } from './openDialog';
+import { FilterSheet } from './FilterSheet';
 import { useRef, useState } from 'react';
-import { ArrowLeft, RefreshCw } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
-const statuses = ['Все статусы', 'Проверено', 'На проверке'];
-export const defaultFilters = { subject: '', status: 0 };
+const allStatuses = { value: '', label: 'Все статусы' };
+const statuses = {
+  grades: [allStatuses, { value: 'checked', label: 'Проверено' }, { value: 'pending', label: 'На проверке' }],
+  exams: [allStatuses, { value: 'upcoming', label: 'Предстоящие' }, { value: 'past', label: 'Прошедшие' }],
+};
+export const defaultFilters = { subject: '', status: '' };
 type Filters = typeof defaultFilters;
 type Option = { value: string; label: string };
 
@@ -37,20 +41,14 @@ function Choice({ label, options, value, select, shorten }: {
   </div>;
 }
 
-export function GradeFilters({ filters, apply, names, term, terms, changeTerm, tab, changeTab, onBack, refresh, mobile }: {
+export function GradeFilters({ filters, apply, names, term, terms, changeTerm, tab, changeTab, onBack, mobile }: {
   filters: Filters; apply: (next: Filters) => void; names: string[]; term: string;
   terms: Option[]; changeTerm: (term: string) => void; tab: 'grades' | 'exams';
-  changeTab: (tab: 'grades' | 'exams') => void; onBack: () => void; refresh: () => void; mobile: boolean;
+  changeTab: (tab: 'grades' | 'exams') => void; onBack: () => void; mobile: boolean;
 }) {
-  const [draft, edit] = useState(filters);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [draft, edit] = useState<Filters | null>(null);
   const count = Number(!!filters.subject) + Number(!!filters.status);
-  const fields = (state: Filters, update: typeof apply) => <>
-    <Choice label="Дисциплина" value={state.subject} select={subject => update({ ...state, subject })}
-      options={['', ...names].map(value => ({ value, label: value || 'Все дисциплины' }))} />
-    <Choice label="Статус" value={String(state.status)} select={value => update({ ...state, status: Number(value) })}
-      options={statuses.map((label, index) => ({ label, value: String(index) }))} />
-  </>;
+  const subjects = ['', ...names].map(value => ({ value, label: value || 'Все дисциплины' }));
   return <section className="gb-panel gb-controls">
     {mobile && <div className="gb-title">
       <button aria-label="Назад" onClick={onBack}><ArrowLeft size={20} /></button>
@@ -61,19 +59,22 @@ export function GradeFilters({ filters, apply, names, term, terms, changeTerm, t
       <button disabled={tab === 'exams'} aria-pressed={tab === 'exams'} onClick={() => changeTab('exams')}>Экзамены</button>
     </div>
     <Choice label="Семестр" options={terms} value={term} select={changeTerm} shorten={mobile} />
-    {tab === 'exams' ? (
-      <button className="gb-filter gb-refresh" onClick={refresh}><RefreshCw size={16} />Обновить</button>
-    ) : mobile ? <>
-      <button className="gb-filter" onClick={() => { edit(filters); openDialog(dialog.current); }}>
+    {mobile ? <>
+      <button className="gb-filter" aria-haspopup="dialog" onClick={() => edit(filters)}>
         Фильтры{count > 0 && ' · ' + count}
       </button>
-      <dialog ref={dialog} className="gb-sheet" aria-label="Фильтры" onClick={event => {
-        if (event.target === event.currentTarget && event.clientY < event.currentTarget.getBoundingClientRect().top) dialog.current?.close();
-      }}>
-        <div><h2>Фильтры</h2><button onClick={() => edit(defaultFilters)}>Сбросить</button></div>
-        {fields(draft, edit)}
-        <button className="gb-apply" onClick={() => { apply(draft); dialog.current?.close(); }}>Показать результаты</button>
-      </dialog>
-    </> : <div className="gb-desktop-fields">{fields(filters, apply)}</div>}
+      {draft && <FilterSheet action={tab === 'exams' ? 'Показать экзамены' : 'Показать результаты'}
+        reset={() => edit(defaultFilters)} apply={() => apply(draft)} close={() => edit(null)}>
+        <select aria-label="Дисциплина" value={draft.subject} onChange={event => edit({ ...draft, subject: event.target.value })}>
+          {subjects.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
+        <select aria-label="Статус" value={draft.status} onChange={event => edit({ ...draft, status: event.target.value })}>
+          {statuses[tab].map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
+      </FilterSheet>}
+    </> : <div className="gb-desktop-fields">
+      <Choice label="Дисциплина" options={subjects} value={filters.subject} select={subject => apply({ ...filters, subject })} />
+      <Choice label="Статус" options={statuses[tab]} value={filters.status} select={status => apply({ ...filters, status })} />
+    </div>}
   </section>;
 }

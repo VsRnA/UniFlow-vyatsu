@@ -1,0 +1,66 @@
+body:has(.filter-sheet[open]) { overflow: hidden; }
+.filter-sheet {
+  width: 100%;
+  max-width: none;
+  max-height: 100dvh;
+  margin: auto 0 0;
+  border: none;
+  padding: 0;
+  border-radius: 24px 24px 0 0;
+  color: var(--uf-color-text-primary);
+  background: var(--uf-color-surface-primary);
+  overscroll-behavior: contain;
+}
+.filter-sheet::backdrop { background: rgb(23 26 43 / 40%); }
+.filter-sheet form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 0 24px max(28px, env(safe-area-inset-bottom));
+}
+.filter-sheet header {
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 36px 12px 8px 24px;
+  margin: 0 -24px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.filter-sheet header::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 4px;
+  background: var(--uf-color-border-primary);
+  border-radius: 4px;
+}
+.filter-sheet header h2 { margin: 0 auto 0 0; font: 600 22px/28px 'Inter Variable', sans-serif; }
+.filter-sheet header button { display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 8px; font-size: 14px; color: var(--uf-color-text-accent); }
+.filter-sheet header button:last-child { color: var(--uf-color-text-secondary); }
+.student-dashboard .task-filters select,
+.student-home .filter-sheet select {
+  appearance: none;
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  padding: 0 44px 0 16px;
+  border: none;
+  border-radius: 12px;
+  background: var(--uf-color-surface-secondary) url('/design-system/study/down.svg') no-repeat right 16px center;
+  color: inherit;
+  font: 400 16px/24px 'Inter Variable', sans-serif;
+  text-overflow: ellipsis;
+}
+.filter-sheet button[type="submit"] {
+  margin-top: 8px;
+  min-height: 44px;
+  border-radius: 8px;
+  background: var(--uf-color-button-primary);
+  color: var(--uf-color-text-inverse);
+  font-size: 14px;
+  font-weight: 500;
+}

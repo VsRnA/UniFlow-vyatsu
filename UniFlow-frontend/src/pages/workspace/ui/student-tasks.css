@@ -1,5 +1,4 @@
-.student-dashboard .student-tasks .task-controls h2,
-.student-tasks .task-sheet h2 {
+.student-dashboard .student-tasks .task-controls h2 {
   margin: 0;
   font-size: 22px;
   line-height: 28px;
@@ -27,8 +26,7 @@
 }
 .student-tasks .task-summary { display: grid; gap: 8px; }
 .student-tasks .task-summary p { margin: 0; color: var(--home-muted); font-size: 14px; line-height: 20px; }
-.student-tasks .task-summary button,
-.student-tasks .task-sheet button {
+.student-tasks .task-summary button {
   min-height: 44px;
   border-radius: 8px;
   font-size: 14px;
@@ -36,48 +34,11 @@
   background: var(--uf-color-button-secondary);
   color: var(--home-ink);
 }
-.student-tasks .task-sheet {
-  width: 100%;
-  max-width: 100%;
-  margin: auto auto 0;
-  border: none;
-  padding: 0;
-  color: var(--home-ink);
-  border-radius: 24px 24px 0 0;
-}
-.student-tasks .task-sheet::backdrop { background: rgb(23 26 43 / 40%); }
-.student-tasks .task-sheet form {
-  display: grid;
-  gap: 8px;
-  padding: 24px 24px max(28px, env(safe-area-inset-bottom));
-}
-.student-tasks .task-sheet form::before {
-  content: '';
-  justify-self: center;
-  width: 36px;
-  height: 4px;
-  background: var(--home-border);
-  border-radius: 4px;
-}
-.student-tasks .task-sheet .live-actions { margin: 8px 0; }
-.student-tasks .task-sheet .live-actions button { background: transparent; color: var(--uf-color-text-accent); }
-.student-tasks .task-sheet button[type="submit"] { background: var(--uf-color-button-primary); color: var(--uf-color-text-inverse); margin-top: 8px; }
-.student-dashboard .student-tasks select {
-  appearance: none;
-  background: var(--uf-color-surface-secondary) url('/design-system/study/down.svg') no-repeat right 16px center;
-  border: none;
-  color: var(--home-ink);
-  border-radius: 12px;
-  height: 44px;
-  font-size: 16px;
-  padding: 0 44px 0 16px;
-  text-overflow: ellipsis;
-}
 .student-tasks :is(button, select):focus-visible { outline: 2px solid var(--uf-color-text-accent); outline-offset: 2px; }
 .student-tasks button:disabled { opacity: .5; cursor: default; }
 @media (hover: hover) {
   .student-tasks .task-group button:hover { background: var(--uf-color-brand-subtle); }
-  .student-tasks :is(.task-sheet, .task-controls, .task-summary) button:hover { filter: brightness(.96); }
+  .student-tasks :is(.task-controls, .task-summary) button:hover { filter: brightness(.96); }
 }
 @media (min-width: 1181px) {
   .student-dashboard .student-tasks .task-columns { grid-template-columns: minmax(0, 1fr) 400px; }

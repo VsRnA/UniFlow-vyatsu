@@ -1,0 +1,51 @@
+.grade-book {
+  font-optical-sizing: none;
+  --ink: var(--uf-color-text-primary);
+  --secondary: var(--uf-color-surface-secondary);
+  --muted: var(--uf-color-text-secondary);
+  --accent: var(--uf-color-text-accent);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  color: var(--ink);
+  font: 400 14px/20px 'Inter Variable', sans-serif;
+  min-width: 0;
+}
+.grade-book :where(button) { background: none; padding: 0; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.grade-book button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.grade-book button:disabled { opacity: 1; cursor: default; }
+.grade-book :is(h1,h2,p) { margin: 0; }
+.grade-book h1, .grade-book .gb-info h2 { font: 600 22px/30px 'Inter Variable', sans-serif; letter-spacing: -.3px; }
+.grade-book h2 { display: flex; align-items: center; justify-content: space-between; font-size: 18px; line-height: 26px; font-weight: 600; }
+.grade-book small { display: block; color: var(--muted); font: 400 12px/16px 'Inter Variable', sans-serif; }
+.grade-book h2 small { font: 500 14px/20px 'Inter Variable', sans-serif; }
+.gb-panel { min-width: 0; background: var(--uf-color-surface-primary); border-radius: 24px; padding: 16px; }
+.gb-panel > p { padding: 24px 0; color: var(--muted); text-align: center; }
+
+.gb-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 0; text-align: left; }
+.gb-row + .gb-row { border-top: 1px solid var(--uf-color-border-primary); }
+.gb-row > span:nth-child(2) { flex: 1; min-width: 0; font: 600 16px/24px 'Inter Variable', sans-serif; }
+.gb-row small { margin-top: 4px; }
+.gb-row > b { font: 600 18px/26px 'Inter Variable', sans-serif; color: var(--accent); }
+.gb-row em { border-radius: 20px; background: var(--uf-color-surface-success); color: var(--uf-color-text-success); font: 500 12px/16px 'Inter Variable', sans-serif; padding: 4px 6px; }
+.gb-row em.waiting { background: var(--secondary); color: var(--muted); }
+.gb-row em.failed { background: var(--uf-color-surface-error); color: var(--uf-color-text-error); }
+.gb-row .student-home__artwork { width: 44px; height: 44px; flex-basis: 44px; background: var(--secondary); border-radius: 12px; }
+.gb-row .uf-artwork-asset { transform: scale(.458333); }
+
+.record-book-header, .record-book-average {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--uf-color-surface-primary);
+}
+.record-book-header { padding: 8px; border-radius: 16px; }
+.record-book-header h1 { margin: 0; font-size: 18px; font-weight: 600; }
+.record-book-header button { display: grid; place-items: center; width: 44px; height: 44px; color: var(--uf-color-icon-accent); }
+.record-book-average { margin: 16px 0 4px; padding: 12px 16px; border-radius: 12px; background: var(--uf-color-brand-subtle); }
+.record-book-average strong { color: var(--accent); font-size: 18px; }
+.record-book .gb-row em { padding: 6px 12px; font-size: 16px; }
+.record-book .gb-row:last-child { padding-bottom: 0; }
+@media (min-width: 821px) {
+  .record-book-header h1 { display: none; }
+}

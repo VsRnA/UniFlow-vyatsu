@@ -1,7 +1,7 @@
-import { openDialog } from './openDialog';
+import { FilterSheet } from './FilterSheet';
 import type { Quiz } from '../../../shared/api/academic.generated';
 import './student-tasks.css';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Artwork } from '../../../shared/ui';
 import { universityTime } from '../model/calendar';
 import type { Assignment } from '../model/learning';
@@ -142,9 +142,8 @@ export function StudentTasks({ items, open, quizzes, tests, failed, selection }:
   quizzes?: Quiz[];
   tests: (id: number) => void;
 }) {
-  const sheet = useRef<HTMLDialogElement>(null);
   const { filters, setFilters, tab, selectTab } = selection;
-  const [draft, setDraft] = useState(initial);
+  const [draft, setDraft] = useState<typeof initial | null>(null);
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
     const start = Date.now();
@@ -194,7 +193,9 @@ export function StudentTasks({ items, open, quizzes, tests, failed, selection }:
       <section className="student-home__section task-controls">
         <div className="live-actions">
           <h2>Задания</h2>
-          <button aria-haspopup="dialog" onClick={() => { setDraft(filters); openDialog(sheet.current); }}>Фильтры</button>
+          <button aria-haspopup="dialog" onClick={() => setDraft(filters)}>
+            Фильтры{active && ' · ' + (Number(!!filters.subject) + Number(!!filters.status))}
+          </button>
         </div>
         <div className="student-schedule__view-switch">
           {['Все', 'Работы', 'Тесты'].map(label => (
@@ -204,16 +205,10 @@ export function StudentTasks({ items, open, quizzes, tests, failed, selection }:
         </div>
         <div className="task-filters">{controls(filters, setFilters)}</div>
       </section>
-      <dialog ref={sheet} className="task-sheet" aria-labelledby="task-filter-title"
-        onClick={event => { if (event.target === event.currentTarget) sheet.current?.close(); }}>
-        <form method="dialog" onSubmit={() => setFilters(draft)}>
-          <div className="live-actions"><h2 id="task-filter-title">Фильтры</h2>
-            <button type="button" onClick={() => setDraft(initial)}>Сбросить</button>
-          </div>
-          {controls(draft, setDraft)}
-          <button type="submit">Показать задания</button>
-        </form>
-      </dialog>
+      {draft && <FilterSheet action="Показать задания" reset={() => setDraft(initial)}
+        apply={() => setFilters(draft)} close={() => setDraft(null)}>
+        {controls(draft, setDraft)}
+      </FilterSheet>}
       {loading && !failed && <p role="status">Загрузка заданий…</p>}
       {!loading && !rows.length && <section className="student-home__section">Заданий не найдено</section>}
       <div className="live-stack task-columns">

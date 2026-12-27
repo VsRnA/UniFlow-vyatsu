@@ -5,6 +5,7 @@ import {
   type Assignment, type ScheduleItem, type FinalResult,
 } from '../../../shared/api/academic.generated';
 import { Artwork } from '../../../shared/ui';
+import { examSchedule, isUpcoming } from '../model/exams';
 import { academicTerm, examRange } from '../model/terms';
 import { universityTime } from '../model/calendar';
 import { calendarTerm, resultLabel, semesterName, subjectsForTerm, type Work } from '../model/grades';
@@ -52,6 +53,7 @@ export default function StudentRecords({ sessionToken, groupId, groupCode, initi
   const [detail, setDetail] = useState(initialResult?.subject ?? '');
   const [detailExam, setDetailExam] = useState<ScheduleItem>();
   const [filters, apply] = useState(defaultFilters);
+  const [examFilters, applyExamFilters] = useState(defaultFilters);
   const examTerm = /^\d{4}-[12]$/.test(term) ? term : currentTerm;
   const courseRows = useCourses(api, groupCode);
   const tasks = useTasks(api, courseRows);
@@ -81,28 +83,32 @@ export default function StudentRecords({ sessionToken, groupId, groupCode, initi
   periods.add((year - 1) + '-2');
   periods.add((currentTerm.endsWith('-1') ? year - 1 : year) + '-1');
   const terms = [...periods].sort().reverse().map(value => ({ value, label: semesterName(value, courses, currentTerm, semester) }));
-  const upcoming = (item: ScheduleItem) => item.date > day || (item.date === day && item.endsAt > time);
-  const futureExams = exams.filter(upcoming).sort((a, b) => (a.date + a.startsAt).localeCompare(b.date + b.startsAt));
-  const nextExam = futureExams[0];
-  const completedExams = exams.filter(item => !upcoming(item)).sort((a, b) => (b.date + b.startsAt).localeCompare(a.date + a.startsAt));
+  const { futureExams, nextExam, completedExams } = examSchedule(exams, day, time, tab === 'exams' ? examFilters : defaultFilters);
   const status = calendar ? 'ready' : error ? 'error' : 'loading';
   const resultFor = (exam: ScheduleItem) =>
     results.find(row => row.term === examTerm && row.subject === exam.subject);
   const preparationCourses = courses.filter(course => course.name === detailExam?.subject &&
     (!course.termCode || calendarTerm(course.termCode) === examTerm));
   const training = quizzes.filter(quiz => quiz.training && quiz.subject === detailExam?.subject);
-  const examTitle = detailExam && !upcoming(detailExam) ? 'Результат' : 'Экзамен';
+  const examTitle = detailExam && !isUpcoming(detailExam, day, time) ? 'Результат' : 'Экзамен';
   const loading = <div className="student-records__loading" role="status" aria-label="Загрузка"><span /><span /><span /></div>;
   const failure = <section className="student-records__empty gb-failure" role="alert">
     <h2>Не удалось загрузить данные</h2><button onClick={api.retry}>Повторить</button>
   </section>;
 
   const subjects = subjectsForTerm(term, courses, assignments, results, quizzes);
-  const controls = <GradeFilters filters={filters} apply={apply} names={subjects.map(row => row.name)}
+  const controls = <GradeFilters
+    filters={tab === 'exams' ? examFilters : filters}
+    apply={tab === 'exams' ? applyExamFilters : apply}
+    names={tab === 'exams' ? [...new Set(exams.map(exam => exam.subject))] : subjects.map(row => row.name)}
     term={tab === 'exams' ? examTerm : term}
     terms={tab === 'exams' ? terms.filter(t => /^\d{4}-[12]$/.test(t.value)) : terms}
-    changeTerm={value => { setTerm(value); apply(defaultFilters); }}
-    tab={tab} changeTab={setTab} onBack={onBack} refresh={api.retry} mobile={mobile} />;
+    changeTerm={value => {
+      setTerm(value);
+      apply(defaultFilters);
+      applyExamFilters(defaultFilters);
+    }}
+    tab={tab} changeTab={setTab} onBack={onBack} mobile={mobile} />;
 
   if (tab === 'exams') return <div className="student-records">
     {detailExam ? <header className="student-records__header">
@@ -114,7 +120,7 @@ export default function StudentRecords({ sessionToken, groupId, groupCode, initi
     {status === 'error' && failure}
     {status === 'ready' && tab === 'exams' && (detailExam ? <section className="student-records__exam-detail">
       <div className="student-records__exam-detail-card"><h2>{detailExam.subject}</h2>{detailExam.teacher && <p>{detailExam.teacher}</p>}<p>{groupCode}{detailExam.lessonType ? ` · ${detailExam.lessonType}` : ''}</p></div>
-      {!upcoming(detailExam) ? <div className="student-records__exam-detail-card">
+      {!isUpcoming(detailExam, day, time) ? <div className="student-records__exam-detail-card">
         <h2>Итоговый результат</h2>
         {error ? failure : !book ? loading : <>
           <dl><div><dt>Итог за семестр</dt><dd>{resultFor(detailExam)?.mark ?? 'Ещё не опубликован'}</dd></div></dl>
@@ -144,9 +150,19 @@ export default function StudentRecords({ sessionToken, groupId, groupCode, initi
       </>}
     </section> : <div className="student-records__exam-layout">
       {nextExam && <section className="student-records__next-wrap"><button type="button" className="student-records__next-exam" onClick={() => setDetailExam(nextExam)}><div className="student-records__next-label"><CalendarDays size={16} /> Ближайший экзамен</div><h2>{shortDate(nextExam.date)}</h2><strong>{nextExam.subject}</strong><div className="student-records__exam-meta"><span>{nextExam.startsAt.slice(0, 5)}</span><span>·</span><span>{nextExam.room || 'Аудитория уточняется'}</span></div></button><button className="student-records__prepare" onClick={() => setDetailExam(nextExam)}>К подготовке</button></section>}
-      <section className="student-records__section"><div className="student-records__section-heading"><h2>Расписание сессии</h2><span>{futureExams.length}</span></div>
-        {futureExams.length ? <div className="student-records__exam-list">{futureExams.map((item) => <button type="button" className="student-records__exam student-records__exam-button" key={item.id} onClick={() => setDetailExam(item)}><div className="student-records__exam-date"><strong>{new Date(`${item.date}T12:00:00`).getDate()}</strong><span>{new Date(`${item.date}T12:00:00`).toLocaleDateString('ru-RU', { month: 'short' })}</span></div><div className="student-records__exam-copy"><span className="student-records__exam-type">{item.lessonType || 'Экзамен'}</span><h3>{item.subject}</h3><p><Clock3 size={14} />{item.startsAt.slice(0, 5)} · {item.room || 'Место уточняется'}</p></div><ArrowRight className="student-records__exam-arrow" size={17} /></button>)}</div> : <div className="student-records__empty"><div className="student-records__empty-icon"><CalendarDays /></div><h2>Экзамены не опубликованы</h2><p>Когда расписание сессии появится, оно будет показано здесь.</p></div>}
-      </section>
+      {!!futureExams.length && <section className="student-records__section"><div className="student-records__section-heading"><h2>Расписание сессии</h2><span>{futureExams.length}</span></div>
+        <div className="student-records__exam-list">{futureExams.map((item) => <button type="button" className="student-records__exam student-records__exam-button" key={item.id} onClick={() => setDetailExam(item)}><div className="student-records__exam-date"><strong>{new Date(`${item.date}T12:00:00`).getDate()}</strong><span>{new Date(`${item.date}T12:00:00`).toLocaleDateString('ru-RU', { month: 'short' })}</span></div><div className="student-records__exam-copy"><span className="student-records__exam-type">{item.lessonType || 'Экзамен'}</span><h3>{item.subject}</h3><p><Clock3 size={14} />{item.startsAt.slice(0, 5)} · {item.room || 'Место уточняется'}</p></div><ArrowRight className="student-records__exam-arrow" size={17} /></button>)}</div>
+      </section>}
+      {!futureExams.length && !completedExams.length && <section className="student-records__section student-records__empty">
+        <div className="student-records__empty-icon"><CalendarDays /></div>
+        {examFilters.subject || examFilters.status ? <>
+          <h2>Нет экзаменов с такими фильтрами</h2>
+          <button onClick={() => applyExamFilters(defaultFilters)}>Сбросить фильтры</button>
+        </> : <>
+          <h2>Экзамены не опубликованы</h2>
+          <p>Когда расписание сессии появится, оно будет показано здесь.</p>
+        </>}
+      </section>}
       {!!completedExams.length && <section className="student-records__section"><div className="student-records__section-heading"><h2>Прошедшие</h2><span>{completedExams.length}</span></div><div className="student-records__discipline-list">{completedExams.map((item) => <button type="button" className="student-records__discipline student-records__discipline-button" key={item.id} onClick={() => setDetailExam(item)}><span className="student-records__exam-date"><strong>{new Date(`${item.date}T12:00:00`).getDate()}</strong><span>{new Date(`${item.date}T12:00:00`).toLocaleDateString('ru-RU', { month: 'short' })}</span></span><span className="student-records__discipline-name"><strong>{item.subject}</strong><small>{dayLabel(item.date)}</small></span><span className="student-records__completed-badge">{error ? 'Ошибка загрузки' : !book ? 'Загрузка…' : resultFor(item)?.mark ?? 'Нет итога'}</span></button>)}</div></section>}
     </div>)}
   </div>;
@@ -206,8 +222,8 @@ export default function StudentRecords({ sessionToken, groupId, groupCode, initi
 
   const rows = subjects.filter(row => !filters.subject || filters.subject === row.name)
     .filter(row => {
-      if (filters.status === 1) return row.mark || row.works.some(checked);
-      if (filters.status === 2) return row.works.some(w => !checked(w));
+      if (filters.status === 'checked') return row.mark || row.works.some(checked);
+      if (filters.status === 'pending') return row.works.some(w => !checked(w));
       return true;
     });
   const recent = rows.flatMap(row => row.works.filter(checked).map(work => ({ work, name: row.name })))
@@ -215,7 +231,7 @@ export default function StudentRecords({ sessionToken, groupId, groupCode, initi
 
   return <div className="grade-book">
     {controls}
-    {filters.status !== 2 && recent.length > 0 && <section className="gb-panel gb-recent">
+    {filters.status !== 'pending' && recent.length > 0 && <section className="gb-panel gb-recent">
       <h2>Последние результаты</h2>
       <div>{recent.map(({ name, work }) => <button className="student-home__grade-card" key={work.assignment?.id ?? 'quiz' + work.quizId}
         onClick={() => work.type === 'Лабораторная' || work.quizId ? openWork(work) : open(name)}>
@@ -230,7 +246,7 @@ export default function StudentRecords({ sessionToken, groupId, groupCode, initi
         const graded = row.works.filter(checked).length;
         const count = total - graded;
         const pending = new Intl.PluralRules('ru').select(count);
-        const progress = filters.status === 2
+        const progress = filters.status === 'pending'
           ? count + ' ' + (pending === 'one' ? 'работа' : pending === 'few' ? 'работы' : 'работ') + ' на проверке'
           : total ? 'Проверено ' + graded + ' из ' + total : row.mark ? 'Итог за семестр' : 'Сданных работ пока нет';
         return <button key={row.name} className="gb-row" onClick={() => open(row.name)}>

@@ -5,6 +5,7 @@ import { apiRequest } from '../../../shared/api';
 import { StudentQuiz } from './StudentQuiz';
 import { LessonArt } from './LessonArt';
 import './portal.css';
+import './grade-book.css';
 
 type Result = { id: number; userId: number; subject: string; mark: number; term: string };
 export type { Thread } from '../../../shared/api/academic.generated';

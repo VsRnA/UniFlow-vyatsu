@@ -132,6 +132,7 @@
   .student-records__exam-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr); align-items: start; column-gap: 16px; }
   .student-records__exam-layout > .student-records__next-wrap { grid-column: 2; grid-row: 1 / span 2; }
   .student-records__exam-layout > .student-records__section { grid-column: 1; }
+  .student-records__exam-layout > .student-records__section:only-child { grid-column: 1 / -1; }
   .student-records__grade-strip { grid-auto-columns: calc((100% - 36px) / 4); }
 }
 .student-records__training { display: grid; gap: 8px; margin-top: 16px; }

@@ -474,7 +474,10 @@ function Workspace({ user, groups, membership, teacherModule, onSignOut, changeG
     if (page === 'attendance')
       return (
         <div className="student-attendance-page">
-          <section className="student-home__hero attendance-hero"><Today session={currentSession} historyReady={!!history} items={today} time={time} attend={() => active && !active.mark ? setScan(active) : document.querySelector('.student-attendance-history')?.scrollIntoView()} /></section>
+          <section className="student-home__hero attendance-hero">
+            {mobileHeader}
+            <Today session={currentSession} historyReady={!!history} items={today} time={time} attend={() => active && !active.mark ? setScan(active) : document.querySelector('.student-attendance-history')?.scrollIntoView()} />
+          </section>
           <Attendance
           api={api}
           teacher={teacher}
@@ -746,7 +749,7 @@ function Workspace({ user, groups, membership, teacherModule, onSignOut, changeG
           </button>
         </header>}
         <div className={`student-home__content live-stack${newsOpen ? " news-page" : ""}${dashboard ? ' student-dashboard' : ''}`}>
-          {mobileHeader && page !== 'home' && <section className="student-home__hero">{mobileHeader}</section>}
+          {mobileHeader && page !== 'home' && page !== 'attendance' && <section className="student-home__hero">{mobileHeader}</section>}
           {!dashboard && !['results', 'threads', 'faq', 'grades', 'exams', 'quizzes', 'notices'].includes(page) && (page !== 'home' || taskId) && <h1 className="live-mobile-title">{title}</h1>}
           {page === 'quizzes' && <header className="study-back quiz-back"><button aria-label="Назад" onClick={() => goBack()}><img alt="" src="/design-system/study/back.svg" /></button>{activeTest?.title ?? 'Тест'}</header>}
           {page === 'results' && !teacher && (

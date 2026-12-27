@@ -1,6 +1,7 @@
+import { freshness } from '../model/queryCache';
 import { createAssignmentGrade, listAssignmentSubmissions, listAssignmentGradesForTeacher, getSubmissionFile, reviewSubmission } from '../../../shared/api/academic.generated';
 import { useState, type FormEvent } from 'react';
-import { validSubmissionUrl, assignmentPath, dateTime, useData, type Api, type Assignment, type Member } from '../model/learning';
+import { validSubmissionUrl, assignmentPath, dateTime, useData, useCachedData, type Api, type Assignment, type Member } from '../model/learning';
 import { states } from './Learning';
 
 export function TeacherWork({ api, task, student, studentId, groupCode, onBack }: {
@@ -8,7 +9,7 @@ export function TeacherWork({ api, task, student, studentId, groupCode, onBack }
 }) {
   const path = assignmentPath(task.id);
   const submissions = useData(api, path, signal => listAssignmentSubmissions({ assignmentId: task.id }, api.token, signal));
-  const grades = useData(api, path, signal => listAssignmentGradesForTeacher({ assignmentId: task.id }, api.token, signal));
+  const grades = useCachedData(api, 'teacher-grades:' + path, freshness.progress, signal => listAssignmentGradesForTeacher({ assignmentId: task.id }, api.token, signal));
   const submission = submissions?.filter(item => item.userId === studentId).sort((a, b) => b.attemptNumber - a.attemptNumber)[0];
   const grade = grades?.filter(item => item.userId === studentId).sort((a, b) => b.id - a.id)[0];
   const [mode, setMode] = useState<'details' | 'grade' | 'return'>('details');

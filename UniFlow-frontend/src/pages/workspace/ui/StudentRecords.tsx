@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, Clock3, RefreshCw } from 'lucide-react';
 import {
-  getScheduleRange, listCourseAssignmentsForMember, listCoursesForGroup, portalListQuizzes, portalListResults,
+  getScheduleRange, portalListQuizzes, portalListResults,
   type Assignment, type ScheduleItem, type FinalResult,
 } from '../../../shared/api/academic.generated';
 import { Artwork } from '../../../shared/ui';
@@ -9,7 +9,8 @@ import { academicTerm, examRange } from '../model/terms';
 import { universityTime } from '../model/calendar';
 import { calendarTerm, resultLabel, semesterName, subjectsForTerm, type Work } from '../model/grades';
 import { GradeFilters, defaultFilters } from './GradeFilters';
-import type { Api } from '../model/learning';
+import { useCachedData, useCourses, useData, useTasks, type Api } from '../model/learning';
+import { freshness } from '../model/queryCache';
 import { CourseResources } from './CourseResources';
 import { LessonArt } from './LessonArt';
 import './student-records.css';
@@ -29,16 +30,6 @@ type Props = {
   onQuiz: (id: number) => void;
 };
 
-async function loadBook(groupId: number, groupCode: string, token: string, signal: AbortSignal) {
-  const [results, quizzes, courses] = await Promise.all([
-    portalListResults({ groupId }, token, signal),
-    portalListQuizzes({ groupId }, token, signal),
-    listCoursesForGroup({ groupCode }, token, signal),
-  ]);
-  const assignments = await Promise.all(courses.map(course => listCourseAssignmentsForMember({ courseId: course.id }, token, signal)));
-  return { results, quizzes, courses, assignments: assignments.flat() };
-}
-
 const format = (date: string, month: 'long' | 'short', weekday?: 'long') =>
   new Date(date.length === 10 ? date + 'T12:00:00+03:00' : date).toLocaleDateString('ru-RU', {
     timeZone: 'Europe/Kirov', day: 'numeric', month, weekday,
@@ -55,46 +46,27 @@ function WorkArt({ type }: { type: string }) {
 
 export default function StudentRecords({ sessionToken, groupId, groupCode, initialTab, initialResult, onBack, api, mobile, semester, onAssignment, onQuiz }: Props) {
   const [tab, setTab] = useState(initialTab);
-  const [book, setBook] = useState<Awaited<ReturnType<typeof loadBook>>>();
-  const [exams, setExams] = useState<ScheduleItem[]>([]);
   const { day, time } = universityTime(new Date());
   const currentTerm = academicTerm(day);
   const [term, setTerm] = useState(initialResult?.term ?? currentTerm);
   const [detail, setDetail] = useState(initialResult?.subject ?? '');
   const [detailExam, setDetailExam] = useState<ScheduleItem>();
   const [filters, apply] = useState(defaultFilters);
-  const [error, failed] = useState(false);
-  const [examStatus, setExamStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [revision, retry] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    failed(false);
-    setBook(undefined);
-    loadBook(groupId, groupCode, sessionToken, signal).then(data => {
-      if (!signal.aborted) setBook(data);
-    }).catch(() => { if (!signal.aborted) failed(true); });
-    return () => controller.abort();
-  }, [groupId, groupCode, sessionToken, revision]);
-
   const examTerm = /^\d{4}-[12]$/.test(term) ? term : currentTerm;
-  useEffect(() => {
-    if (tab !== 'exams' && !detail) return;
-    const controller = new AbortController();
-    const { signal } = controller;
-    setExamStatus('loading');
-    setExams([]);
-    getScheduleRange({ groupCode, kind: 'exam', ...examRange(examTerm) }, sessionToken, signal)
-      .then(rows => {
-        if (signal.aborted) return;
-        setExams(rows);
-        setExamStatus('ready');
-      }).catch(() => { if (!signal.aborted) setExamStatus('error'); });
-    return () => controller.abort();
-  }, [tab, detail, groupCode, examTerm, sessionToken, revision]);
-
-  const { courses, assignments, results, quizzes } = book ?? { courses: [], assignments: [], results: [], quizzes: [] };
+  const courseRows = useCourses(api, groupCode);
+  const tasks = useTasks(api, courseRows);
+  const marks = useCachedData(api, 'results:' + groupId, freshness.progress,
+    signal => portalListResults({ groupId }, sessionToken, signal));
+  const tests = useData(api, 'quizzes:' + groupId, signal => portalListQuizzes({ groupId }, sessionToken, signal));
+  const calendar = useCachedData(api, tab === 'exams' || detail ? 'exams:' + groupCode + ':' + examTerm : '', freshness.schedule,
+    signal => getScheduleRange({ groupCode, kind: 'exam', ...examRange(examTerm) }, sessionToken, signal));
+  const book = courseRows && tasks && marks && tests;
+  const error = !!api.error;
+  const courses = courseRows ?? [];
+  const assignments = tasks ?? [];
+  const quizzes = tests ?? [];
+  const results = marks ?? [];
+  const exams = calendar ?? [];
   const periods = new Set([currentTerm]);
   for (const course of courses) if (course.termCode) periods.add(calendarTerm(course.termCode));
   for (const result of results) periods.add(result.term);
@@ -113,7 +85,7 @@ export default function StudentRecords({ sessionToken, groupId, groupCode, initi
   const futureExams = exams.filter(upcoming).sort((a, b) => (a.date + a.startsAt).localeCompare(b.date + b.startsAt));
   const nextExam = futureExams[0];
   const completedExams = exams.filter(item => !upcoming(item)).sort((a, b) => (b.date + b.startsAt).localeCompare(a.date + a.startsAt));
-  const status = examStatus;
+  const status = calendar ? 'ready' : error ? 'error' : 'loading';
   const resultFor = (exam: ScheduleItem) =>
     results.find(row => row.term === examTerm && row.subject === exam.subject);
   const preparationCourses = courses.filter(course => course.name === detailExam?.subject &&
@@ -122,7 +94,7 @@ export default function StudentRecords({ sessionToken, groupId, groupCode, initi
   const examTitle = detailExam && !upcoming(detailExam) ? 'Результат' : 'Экзамен';
   const loading = <div className="student-records__loading" role="status" aria-label="Загрузка"><span /><span /><span /></div>;
   const failure = <section className="student-records__empty gb-failure" role="alert">
-    <h2>Не удалось загрузить данные</h2><button onClick={() => retry(v => v + 1)}>Повторить</button>
+    <h2>Не удалось загрузить данные</h2><button onClick={api.retry}>Повторить</button>
   </section>;
 
   const subjects = subjectsForTerm(term, courses, assignments, results, quizzes);
@@ -130,13 +102,13 @@ export default function StudentRecords({ sessionToken, groupId, groupCode, initi
     term={tab === 'exams' ? examTerm : term}
     terms={tab === 'exams' ? terms.filter(t => /^\d{4}-[12]$/.test(t.value)) : terms}
     changeTerm={value => { setTerm(value); apply(defaultFilters); }}
-    tab={tab} changeTab={setTab} onBack={onBack} refresh={() => retry(v => v + 1)} mobile={mobile} />;
+    tab={tab} changeTab={setTab} onBack={onBack} refresh={api.retry} mobile={mobile} />;
 
   if (tab === 'exams') return <div className="student-records">
     {detailExam ? <header className="student-records__header">
       <button className="student-records__back" onClick={() => setDetailExam(undefined)} aria-label="Назад"><ArrowLeft size={18} /></button>
       <div><h1>{examTitle}</h1></div>
-      <button className="student-records__refresh" onClick={() => retry(v => v + 1)} disabled={status === 'loading'} aria-label="Обновить"><RefreshCw size={18} /></button>
+      <button className="student-records__refresh" onClick={api.retry} disabled={status === 'loading'} aria-label="Обновить"><RefreshCw size={18} /></button>
     </header> : <div className="grade-book">{controls}</div>}
     {status === 'loading' && loading}
     {status === 'error' && failure}
@@ -217,8 +189,8 @@ export default function StudentRecords({ sessionToken, groupId, groupCode, initi
         </div><LessonArt subject={detail} />
         {mobile && summary}
       </section>
-      {examStatus === 'error' && failure}
-      {examStatus === 'loading' && !selected.mark && loading}
+      {status === 'error' && failure}
+      {status === 'loading' && !selected.mark && loading}
       {!mobile && summary && <aside className="gb-panel">{summary}</aside>}
       <section className="gb-panel gb-works">
         <h2>Все работы<small>{selected.works.length}</small></h2>

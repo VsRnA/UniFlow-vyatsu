@@ -29,14 +29,10 @@ function requestNativeFullscreen(host: TelegramHost) {
 
 export function loadBridge(host: Window & TelegramHost = window) {
   const params = new URLSearchParams(host.location.hash.slice(1));
-  const script = host.document.createElement('script');
-  if (params.has('WebAppData')) {
-    script.src = 'https://st.max.ru/js/max-web-app.js';
-    host.document.head.appendChild(script);
-    return;
-  }
-  if (!params.has('tgWebAppData')) return;
+  // MAX is initialized by the HTML entry point before React loads.
+  if (params.has('WebAppData') || !params.has('tgWebAppData')) return;
 
+  const script = host.document.createElement('script');
   const platform = params.get('tgWebAppPlatform');
   let requested = false;
   function initialize() {

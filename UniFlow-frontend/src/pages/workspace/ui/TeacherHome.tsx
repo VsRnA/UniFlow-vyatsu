@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { type Api, type Assignment, type Member } from '../model/learning';
-import type { Work } from '../model/reviews';
+import { type Api } from '../model/learning';
+import type { Dashboard } from '../../../shared/api/academic.generated';
 import type { ScheduleItem } from '../../../entities/schedule';
 import type { TeacherScreenId } from './TeacherScreens';
 import { universityTime } from '../model/calendar';
 import { fullDayLabel } from './LiveSchedule';
 import { LessonArt } from './LessonArt';
 import { StudentNews } from './StudentNews';
+
+type Task = Dashboard['summary']['upcoming'][number];
 
 type Props = {
   api: Api;
@@ -16,17 +18,16 @@ type Props = {
   today: string;
   time: string;
   schedule?: ScheduleItem[];
-  members?: Member[];
-  queue?: Work[];
-  tasks?: Assignment[];
+  students?: number;
+  summary?: Dashboard['summary'];
   news: boolean;
   showNews: (open: boolean) => void;
   showDay: (date: string) => void;
   navigate: (id: TeacherScreenId) => void;
   openQR: (lesson: ScheduleItem) => void;
-  review: (task?: Assignment) => void;
+  review: (task?: Task) => void;
   create: (type: 'task' | 'test' | 'material') => void;
-  open: (task: Assignment) => void;
+  open: (task: Task) => void;
 };
 
 const plural = new Intl.PluralRules('ru');
@@ -43,7 +44,7 @@ function shortDate(day: string) {
   return new Date(day).toLocaleDateString('ru-RU', { timeZone: 'Europe/Kirov', day: 'numeric', month: 'short' });
 }
 
-function TaskArt({ task }: { task: Assignment }) {
+function TaskArt({ task }: { task: Task }) {
   return <span className="th-art">{task.assignmentType === 'lab' ? <>
     <img alt="" src="/design-system/grades/DetailChemistryFlask.svg" />
     <img alt="" src="/design-system/grades/DetailLaboratoryTerminal.svg" />
@@ -51,10 +52,10 @@ function TaskArt({ task }: { task: Assignment }) {
     '/design-system/grades/DetailPracticalChecklist.svg'} />}</span>;
 }
 
-export function TeacherHome({ api, userId, firstName, group, today, time, schedule, members, queue,
-  tasks, news, showNews, navigate, showDay, openQR, review, create, open }: Props) {
+export function TeacherHome({ api, userId, firstName, group, today, time, schedule, students, summary,
+  news, showNews, navigate, showDay, openQR, review, create, open }: Props) {
   const [selected, select] = useState<number>();
-  const announcements = <StudentNews title="Объявления и события" api={api} userId={userId} expanded={news}
+  const announcements = <StudentNews enabled={news || !!summary || !!api.error} title="Объявления и события" api={api} userId={userId} expanded={news}
     selectedId={news ? selected : undefined} select={select} open={() => showNews(true)}
     back={() => { select(undefined); showNews(false); }} />;
   if (news) return announcements;
@@ -66,14 +67,7 @@ export function TeacherHome({ api, userId, firstName, group, today, time, schedu
   const changed = lessons.find(item => item.roomChanged);
   const exams = schedule?.filter(item => /консультац|экзамен|зач[её]т|exam|consultation/i.test(item.lessonType ?? '') &&
     (item.date > today || item.endsAt > time)).slice(0, 2);
-  const students = members?.filter(member => member.role !== 'teacher').length;
-  const pending = new Map<number, { task: Assignment; count: number }>();
-  for (const { task } of queue ?? []) {
-    const row = pending.get(task.id);
-    if (row) row.count++;
-    else pending.set(task.id, { task, count: 1 });
-  }
-  const deadlines = tasks?.filter(task => task.state === 'published' && Date.parse(task.dueAt) > Date.now()).slice(0, 3);
+  const deadlines = summary?.upcoming.filter(task => Date.parse(task.dueAt) > Date.now());
   const loading = !api.error && <p role="status">Загрузка…</p>;
   const courses = <button onClick={() => navigate('courses')}>Курсы</button>;
   const calendar = <button onClick={() => navigate('schedule')}>Расписание</button>;
@@ -133,11 +127,11 @@ export function TeacherHome({ api, userId, firstName, group, today, time, schedu
         <span>Аудитория изменена<small>{changed.groupCode} · {changed.startsAt.slice(0, 5)} · {changed.room}</small></span>
       </button>}
       <section className="th-review">
-        <header><h2>На проверке · {queue?.length ?? '…'}</h2><button onClick={() => review()}>Все работы</button></header>
-        {!queue ? loading : !queue.length ? <p>Все работы проверены</p> : [...pending.values()].slice(0, 3).map(({ task, count }) =>
+        <header><h2>На проверке · {summary?.pendingCount ?? '…'}</h2><button onClick={() => review()}>Все работы</button></header>
+        {!summary ? loading : !summary.pendingCount ? <p>Все работы проверены</p> : summary.pending.map(task =>
           <button key={task.id} className="th-row" onClick={() => review(task)}><TaskArt task={task} />
             <span>{task.title}<small>{task.courseName}</small></span>
-            <span>{quantity(count, 'работа', 'работы', 'работ')}<small>{group}</small></span>
+            <span>{quantity(task.pendingCount ?? 0, 'работа', 'работы', 'работ')}<small>{group}</small></span>
           </button>)}
       </section>
       <section className="th-deadlines">

@@ -17,11 +17,18 @@ export function useNotices(api: Api, groupId?: number) {
     setItems(undefined);
     setToast(undefined);
     if (!groupId) return;
-    return watchNotices(groupId, token, () => invalidate(n => n + 1), error => fail.current(error));
+    // The stream sends a refresh frame on connection. Keep a fallback for buffering proxies.
+    const refresh = () => invalidate(n => n + 1);
+    const fallback = window.setTimeout(refresh, 900);
+    const stop = watchNotices(groupId, token, () => {
+      window.clearTimeout(fallback);
+      refresh();
+    }, error => fail.current(error));
+    return () => { window.clearTimeout(fallback); stop(); };
   }, [groupId, token]);
 
   useEffect(() => {
-    if (!groupId) return;
+    if (!groupId || !version) return;
     const controller = new AbortController();
     const { signal } = controller;
     async function load(id: number) {

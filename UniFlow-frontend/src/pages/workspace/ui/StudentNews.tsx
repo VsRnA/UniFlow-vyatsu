@@ -1,3 +1,5 @@
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { freshness } from '../model/queryCache';
 import { openDialog } from './openDialog';
 import { useEffect, useRef, useState } from 'react';
 import type { Api } from '../model/learning';
@@ -7,7 +9,7 @@ import './student-news.css';
 import { listAnnouncements, type Announcement } from '../../../shared/api/academic.generated';
 
 type Card = NonNullable<Announcement['card']>;
-type Props = { title?: string; userId: number; api: Api; expanded: boolean; selectedId?: number; select: (id?: number) => void; open: () => void; back: () => void };
+type Props = { enabled?: boolean; title?: string; userId: number; api: Api; expanded: boolean; selectedId?: number; select: (id?: number) => void; open: () => void; back: () => void };
 
 function sourceLink(value?: string | null) {
   if (!value) return undefined;
@@ -19,40 +21,18 @@ function sourceLink(value?: string | null) {
   }
 }
 
-export function StudentNews({ title = 'Новости и события', userId, api, expanded, selectedId, select, open, back }: Props) {
-  const [items, setItems] = useState<Announcement[]>();
-  const [error, setError] = useState('');
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [reload, setReload] = useState(0);
-  const [hasMore, setHasMore] = useState(false);
-  useEffect(() => {
-    const controller = new AbortController();
-    setItems(undefined);
-    setError('');
-    listAnnouncements({ limit: expanded ? 50 : 2 }, api.token, controller.signal).then((rows) => {
-      if (controller.signal.aborted) return;
-      setItems(rows);
-      setHasMore(rows.length === 50);
-    }).catch((failure) => {
-      if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : 'Не удалось загрузить объявления');
-    });
-    return () => controller.abort();
-  }, [api.token, reload, expanded]);
-
-  async function loadMore() {
-    if (!items?.length || loadingMore) return;
-    setLoadingMore(true);
-    setError('');
-    try {
-      const rows = await listAnnouncements({ limit: 50, beforeId: items[items.length - 1].id }, api.token);
-      setItems([...items, ...rows]);
-      setHasMore(rows.length === 50);
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Не удалось загрузить объявления');
-    } finally {
-      setLoadingMore(false);
-    }
-  }
+export function StudentNews({ enabled = true, title = 'Новости и события', userId, api, expanded, selectedId, select, open, back }: Props) {
+  const limit = expanded ? 50 : 2;
+  const news = useInfiniteQuery({
+    queryKey: ['news', limit], enabled, staleTime: freshness.announcements,
+    initialPageParam: undefined as number | undefined,
+    queryFn: ({ signal, pageParam }) => listAnnouncements({ limit, beforeId: pageParam }, api.token, signal),
+    getNextPageParam: rows => expanded && rows.length === limit ? rows.at(-1)?.id : undefined,
+  }, api.cache);
+  const items = news.data?.pages.flat();
+  const error = news.error?.message;
+  const loadingMore = news.isFetchingNextPage;
+  const loadMore = () => { void news.fetchNextPage(); };
 
   const selected = items?.find((item) => item.id === selectedId);
   const related = items?.find(item => item.id !== selectedId);
@@ -74,7 +54,7 @@ export function StudentNews({ title = 'Новости и события', userId
       <h1>{selected ? kind(selected) : title}</h1>
     </header>}
     {!items && !error && <p role="status">Загрузка объявлений…</p>}
-    {error && <p role="alert">{error} <button onClick={() => items ? void loadMore() : setReload(value => value + 1)}>Повторить</button></p>}
+    {error && <p role="alert">{error} <button onClick={() => news.isFetchNextPageError ? loadMore() : void news.refetch()}>Повторить</button></p>}
     {items && !items.length && <p>Объявлений пока нет</p>}
     {selected ? <div className="news-grid news-detail">
       <article key={selected.id}>
@@ -106,7 +86,7 @@ export function StudentNews({ title = 'Новости и события', userId
         </article>;
       })}
     </div>}
-    {expanded && !selected && hasMore && <button className="news-action" onClick={loadMore} disabled={loadingMore}>{loadingMore ? 'Загрузка…' : 'Показать ещё'}</button>}
+    {expanded && !selected && news.hasNextPage && <button className="news-action" onClick={loadMore} disabled={loadingMore}>{loadingMore ? 'Загрузка…' : 'Показать ещё'}</button>}
   </section>;
 }
 
@@ -120,7 +100,7 @@ function Preview({ item, onClick }: { item: Announcement; onClick?: () => void }
   });
   const Container = onClick ? 'button' : 'div';
   return <Container className="news-card" onClick={onClick}>
-    {item.card && <img loading="lazy" decoding="async" fetchPriority="low" alt="" src={`/design-system/news/${item.card.cover}.png`} />}
+    {item.card && <img loading="lazy" decoding="async" fetchPriority="low" alt="" src={`/design-system/news/${item.card.cover}-${onClick ? 480 : 960}.webp`} />}
     <span><small>{kind(item)}<time>{date}</time></small><strong>{item.title}</strong></span>
   </Container>;
 }
@@ -139,7 +119,7 @@ function SaveEvent({ item, card, userId }: { item: Announcement; card: Card; use
       {saved ? 'Событие сохранено' : 'Сохранить событие'}
     </button>
     <dialog className="news-dialog" ref={dialog} aria-label={item.title}>
-      <img loading="lazy" decoding="async" fetchPriority="low" alt="" src={`/design-system/news/${card.cover}.png`} />
+      <img loading="lazy" decoding="async" fetchPriority="low" alt="" src={`/design-system/news/${card.cover}-960.webp`} />
       <div>
         <h2>{item.title}</h2>
         <p>{card.date} · ВятГУ</p>

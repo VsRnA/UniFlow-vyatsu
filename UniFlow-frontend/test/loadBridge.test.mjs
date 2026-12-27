@@ -58,19 +58,26 @@ test('На мобильных клиентах Telegram полноэкранны
   }
 });
 
-test('HTML starts only the SDK download that loadBridge will use', async () => {
+async function startHtml(hash, overrides = {}) {
   const { readFile } = await import('node:fs/promises');
   const { runInNewContext } = await import('node:vm');
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const source = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-  for (const hash of ['', '#WebAppData=test', '#tgWebAppData=test']) {
-    const elements = [];
-    const host = {
-      location: { hash },
-      document: { createElement: tag => ({ tag }), head: { appendChild: element => elements.push(element) } },
-      setTimeout() {},
-    };
-    runInNewContext(source, { ...host, URLSearchParams });
+  const elements = [];
+  const host = {
+    location: { hash },
+    document: { createElement: tag => ({ tag }), head: { appendChild: element => elements.push(element) } },
+    setTimeout(callback) { host.timeout = callback; },
+    addEventListener(event, callback) { host[event] = callback; },
+    ...overrides,
+  };
+  runInNewContext(source, { ...host, window: host, URLSearchParams });
+  return { elements, host };
+}
+
+test('обычная страница не загружает SDK, Telegram использует предварительную загрузку', async () => {
+  for (const hash of ['', '#tgWebAppData=test']) {
+    const { host, elements } = await startHtml(hash);
     loadBridge(host);
     if (!hash) {
       assert.equal(elements.length, 0);
@@ -81,6 +88,54 @@ test('HTML starts only the SDK download that loadBridge will use', async () => {
     assert.equal(link.rel, 'preload');
     assert.equal(link.as, 'script');
     assert.equal(link.href, script.src);
-    assert.equal(new URL(link.href).hostname, hash.startsWith('#tg') ? 'telegram.org' : 'st.max.ru');
+    assert.equal(new URL(link.href).hostname, 'telegram.org');
   }
+});
+
+test('MAX получает ready до React и повторно при восстановлении из кеша страницы', async () => {
+  const { host, elements } = await startHtml('#WebAppData=test');
+  const [script] = elements;
+  assert.equal(script.src, 'https://st.max.ru/js/max-web-app.js');
+  assert.equal(script.async, true);
+  let ready = 0;
+  host.WebApp = { ready() { ready++; } };
+  script.onload();
+  assert.equal(ready, 1);
+  loadBridge(host);
+  host.timeout();
+  host.pageshow({ persisted: false });
+  assert.equal(elements.length, 1);
+  assert.equal(ready, 1);
+  host.pageshow({ persisted: true });
+  assert.equal(ready, 2);
+});
+
+test('MAX Desktop получает одно событие при медленной загрузке SDK', async () => {
+  const calls = [];
+  const { host, elements } = await startHtml('#WebAppData=private', {
+    WebViewHandler: { postEvent: (...args) => calls.push(args) },
+  });
+  host.timeout();
+  host.WebApp = { ready() { calls.push('duplicate'); } };
+  elements[0].onload();
+  assert.deepEqual(calls, [['WebAppReady', '{}']]);
+});
+
+test('MAX Web получает только событие готовности, если SDK недоступен', async () => {
+  const calls = [];
+  const { host, elements } = await startHtml('#WebAppData=private', {
+    parent: { postMessage: (data) => calls.push(JSON.parse(data)) },
+  });
+  elements[0].onerror();
+  host.timeout();
+  assert.deepEqual(calls, [{ type: 'WebAppReady' }]);
+});
+
+test('поздно загруженный SDK MAX вызывает ready, если нативный мост недоступен', async () => {
+  const { host, elements } = await startHtml('#WebAppData=test');
+  host.timeout();
+  let ready = 0;
+  host.WebApp = { ready() { ready++; } };
+  elements[0].onload();
+  assert.equal(ready, 1);
 });

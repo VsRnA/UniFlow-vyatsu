@@ -18,6 +18,8 @@ paths:
     $ref: './paths/schedule.yml#/v1.overrideRoom'
   academic.schedule.v1.clearRoomOverride:
     $ref: './paths/schedule.yml#/v1.clearRoomOverride'
+  academic.courses.v1.dashboard:
+    $ref: './paths/dashboard.yml#/dashboard'
   academic.courses.v1.list:
     $ref: './paths/learning.yml#/courses.list'
   academic.courses.v1.create:

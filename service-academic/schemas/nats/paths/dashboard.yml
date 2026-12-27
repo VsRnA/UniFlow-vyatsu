@@ -1,0 +1,28 @@
+dashboard:
+  request:
+    operationId: getDashboard
+    description: Карточки главной страницы для подтверждённого пользователя группы
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [groupCode, teacher]
+            properties:
+              groupCode: { type: string, minLength: 1, maxLength: 64 }
+              teacher: { type: boolean }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data: { $ref: '../components/dashboard.yml#/Summary' }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }

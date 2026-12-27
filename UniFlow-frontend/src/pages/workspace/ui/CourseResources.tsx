@@ -1,6 +1,7 @@
+import { freshness } from '../model/queryCache';
 import { useState } from 'react';
 import { listCourseAnnouncements, listCourseMaterialsForMember, type Course, type Material } from '../../../shared/api/academic.generated';
-import { useData, type Api } from '../model/learning';
+import { useCachedData, type Api } from '../model/learning';
 import { universityTime, shiftDay } from '../model/calendar';
 import { StudentDialog } from './StudentDialog';
 
@@ -32,11 +33,12 @@ export function ResourceIcon({ item }: { item?: Material }) {
 
 export function CourseResources({ course, api, notices, title = notices ? 'Объявления' : 'Материалы курса' }: { course: Course; api: Api; notices: boolean; title?: string }) {
   const [selected, select] = useState<number>();
-  const items = useData(api, title + course.id, async signal => {
-    const input = { courseId:course.id };
-    if (notices) return listCourseAnnouncements(input, api.token, signal);
-    return listCourseMaterialsForMember(input, api.token, signal);
-  });
+  const items = useCachedData(api, (notices ? 'announcements:' : 'materials:') + course.id,
+    notices ? freshness.announcements : freshness.materials, async signal => {
+      const input = { courseId: course.id };
+      if (notices) return listCourseAnnouncements(input, api.token, signal);
+      return listCourseMaterialsForMember(input, api.token, signal);
+    });
   const detail = items?.find(item => item.id === selected);
   const linked = detail && !('body' in detail) && items?.find(item => item.id === detail.linkedMaterialId);
   const close = () => select(undefined);

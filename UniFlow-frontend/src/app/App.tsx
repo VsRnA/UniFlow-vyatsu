@@ -1,11 +1,22 @@
+import { clearPreview } from '../pages/workspace/model/dashboardPreview';
 import { BotAuthGate, BotSessionContext, useBotAuth } from '../features/bot-auth';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { SignedOut } from '../pages/workspace/ui/account/SignedOut';
 import { useProfile } from '../entities/user';
 import { WorkspaceBoundary, WorkspaceLoading } from './WorkspaceLoading';
 
 const loadWorkspace = () => import('../pages/workspace/ui/StudentHome');
-const StudentHome = lazy(loadWorkspace);
+const loadTeacher = () => import('../pages/workspace/ui/TeacherScreens');
+
+// Keep the existing loading screen mounted until the module resolves. A second
+// suspense fallback delays mounting the queries, even for a preloaded module.
+function useScreenModule<T>(load: () => Promise<T>, enabled: boolean) {
+  const [module, setModule] = useState<T | null>();
+  useEffect(() => {
+    if (enabled) void load().then(setModule, () => setModule(null));
+  }, [enabled, load]);
+  return module;
+}
 
 export default function App() {
   const { launch, sessionToken, status, error, claimBusy, submitClaim, signOut: disconnect, invalidateSession } = useBotAuth();
@@ -17,15 +28,15 @@ export default function App() {
   const token = status === 'ready' && !exit ? sessionToken : '';
   const { profile, error: profileError, refresh } = useProfile(token, invalidateSession);
 
-  // Fetch code while the profile requests run, including during first-time linking.
   useEffect(() => {
-    if (token) void loadWorkspace().catch(() => undefined);
+    if (token) return () => { void clearPreview(); };
   }, [token]);
-  useEffect(() => {
-    if (profile?.group?.role === 'teacher') {
-      void import('../pages/workspace/ui/TeacherScreens').catch(() => undefined);
-    }
-  }, [profile]);
+
+  const workspace = useScreenModule(loadWorkspace, !!token || status === 'checking');
+  const teacher = profile?.group?.role === 'teacher';
+  const teacherModule = useScreenModule(loadTeacher, teacher);
+  const StudentHome = workspace?.default;
+  const failed = workspace === null || (teacher && teacherModule === null);
 
   if (exit) return <SignedOut complete={exit === 'done'} error={exitError} retry={signOut} />;
 
@@ -73,10 +84,12 @@ export default function App() {
     content = (
       <WorkspaceBoundary key={sessionToken} onSignOut={askToExit}>
         <Suspense fallback={<WorkspaceLoading onSignOut={askToExit} />}>
-          {profile ? <StudentHome profile={profile} refresh={refresh} onSignOut={signOut} /> : (
+          {profile && StudentHome && (!teacher || teacherModule) ? (
+            <StudentHome profile={profile} refresh={refresh} onSignOut={signOut} teacherModule={teacherModule ?? undefined} />
+          ) : (
             <WorkspaceLoading
-              message={profileError ?? 'Загрузка профиля…'}
-              retry={profileError ? refresh : undefined}
+              message={failed ? 'Не удалось открыть кабинет.' : profileError ?? (profile ? 'Загружаем кабинет…' : 'Загрузка профиля…')}
+              retry={failed ? () => window.location.reload() : profileError ? refresh : undefined}
               onSignOut={askToExit}
             />
           )}

@@ -143,7 +143,9 @@ function createHandler(route) {
   const isAuth = route.operationId === 'authenticateBotIdentity' || route.operationId === 'claimBotIdentity';
   return async (request, response) => {
     const requestId = randomUUID();
-    const finishTiming = isAuth ? startAuthTiming(response, route.operationId, requestId) : undefined;
+    const finishTiming = isAuth
+      ? startAuthTiming(response, route.operationId, requestId, request.body?.provider)
+      : undefined;
     response.setHeader('x-request-id', requestId);
     const apiRequest = {
       payload: request.body,

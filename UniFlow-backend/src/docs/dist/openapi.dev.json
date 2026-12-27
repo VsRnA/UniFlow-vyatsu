@@ -17,6 +17,1217 @@
     }
   ],
   "paths": {
+    "/api/portal/v1/profile": {
+      "get": {
+        "operationId": "portalGetProfile",
+        "summary": "Текущий пользователь и его активные группы",
+        "tags": [
+          "Кабинет"
+        ],
+        "responses": {
+          "200": {
+            "description": "Профиль для открытия кабинета",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "user",
+                        "groups"
+                      ],
+                      "properties": {
+                        "user": {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "email",
+                            "firstName",
+                            "lastName",
+                            "roles"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "email": {
+                              "type": "string",
+                              "format": "email"
+                            },
+                            "firstName": {
+                              "type": "string"
+                            },
+                            "lastName": {
+                              "type": "string"
+                            },
+                            "middleName": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "roles": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "selectedGroupId": {
+                              "type": "integer",
+                              "nullable": true
+                            },
+                            "selectedGroup": {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "required": [
+                                    "id",
+                                    "code",
+                                    "name"
+                                  ],
+                                  "properties": {
+                                    "id": {
+                                      "type": "integer"
+                                    },
+                                    "code": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          }
+                        },
+                        "groups": {
+                          "type": "array",
+                          "items": {
+                            "allOf": [
+                              {
+                                "type": "object",
+                                "required": [
+                                  "id",
+                                  "code",
+                                  "name"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "code": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "role"
+                                ],
+                                "properties": {
+                                  "role": {
+                                    "type": "string",
+                                    "enum": [
+                                      "student",
+                                      "teacher",
+                                      "leader"
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется авторизация"
+          }
+        }
+      }
+    },
+    "/api/portal/v1/dashboard/student": {
+      "get": {
+        "operationId": "portalStudentDashboard",
+        "summary": "Главная страница студента или старосты",
+        "tags": [
+          "Кабинет"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Доступные текущему пользователю карточки группы",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "day",
+                        "summary",
+                        "schedule",
+                        "exams",
+                        "avatar",
+                        "students"
+                      ],
+                      "properties": {
+                        "day": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "summary": {
+                          "type": "object",
+                          "required": [
+                            "courses",
+                            "upcoming",
+                            "graded",
+                            "pending",
+                            "pendingCount"
+                          ],
+                          "properties": {
+                            "courses": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "id",
+                                  "name"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            "latest": {
+                              "type": "object",
+                              "required": [
+                                "courseId",
+                                "courseName",
+                                "title"
+                              ],
+                              "properties": {
+                                "courseId": {
+                                  "type": "integer"
+                                },
+                                "courseName": {
+                                  "type": "string"
+                                },
+                                "title": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "upcoming": {
+                              "type": "array",
+                              "maxItems": 3,
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "id",
+                                  "courseId",
+                                  "courseName",
+                                  "title",
+                                  "dueAt",
+                                  "assignmentType",
+                                  "state"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "courseId": {
+                                    "type": "integer"
+                                  },
+                                  "courseName": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "assignmentType": {
+                                    "type": "string",
+                                    "enum": [
+                                      "lab",
+                                      "test",
+                                      "other"
+                                    ]
+                                  },
+                                  "dueAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "state": {
+                                    "type": "string",
+                                    "enum": [
+                                      "published",
+                                      "closed"
+                                    ]
+                                  },
+                                  "myRevisionDueAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "mySubmissionState": {
+                                    "type": "string",
+                                    "enum": [
+                                      "pending",
+                                      "submitted",
+                                      "returned",
+                                      "accepted",
+                                      "rejected",
+                                      "expired"
+                                    ]
+                                  },
+                                  "mySubmittedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "myGradedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "myScore": {
+                                    "type": "number"
+                                  },
+                                  "myOutcome": {
+                                    "type": "string",
+                                    "enum": [
+                                      "passed",
+                                      "failed"
+                                    ]
+                                  },
+                                  "pendingCount": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  }
+                                }
+                              }
+                            },
+                            "graded": {
+                              "type": "array",
+                              "maxItems": 2,
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "id",
+                                  "courseId",
+                                  "courseName",
+                                  "title",
+                                  "dueAt",
+                                  "assignmentType",
+                                  "state"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "courseId": {
+                                    "type": "integer"
+                                  },
+                                  "courseName": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "assignmentType": {
+                                    "type": "string",
+                                    "enum": [
+                                      "lab",
+                                      "test",
+                                      "other"
+                                    ]
+                                  },
+                                  "dueAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "state": {
+                                    "type": "string",
+                                    "enum": [
+                                      "published",
+                                      "closed"
+                                    ]
+                                  },
+                                  "myRevisionDueAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "mySubmissionState": {
+                                    "type": "string",
+                                    "enum": [
+                                      "pending",
+                                      "submitted",
+                                      "returned",
+                                      "accepted",
+                                      "rejected",
+                                      "expired"
+                                    ]
+                                  },
+                                  "mySubmittedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "myGradedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "myScore": {
+                                    "type": "number"
+                                  },
+                                  "myOutcome": {
+                                    "type": "string",
+                                    "enum": [
+                                      "passed",
+                                      "failed"
+                                    ]
+                                  },
+                                  "pendingCount": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  }
+                                }
+                              }
+                            },
+                            "pending": {
+                              "type": "array",
+                              "maxItems": 3,
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "id",
+                                  "courseId",
+                                  "courseName",
+                                  "title",
+                                  "dueAt",
+                                  "assignmentType",
+                                  "state"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "courseId": {
+                                    "type": "integer"
+                                  },
+                                  "courseName": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "assignmentType": {
+                                    "type": "string",
+                                    "enum": [
+                                      "lab",
+                                      "test",
+                                      "other"
+                                    ]
+                                  },
+                                  "dueAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "state": {
+                                    "type": "string",
+                                    "enum": [
+                                      "published",
+                                      "closed"
+                                    ]
+                                  },
+                                  "myRevisionDueAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "mySubmissionState": {
+                                    "type": "string",
+                                    "enum": [
+                                      "pending",
+                                      "submitted",
+                                      "returned",
+                                      "accepted",
+                                      "rejected",
+                                      "expired"
+                                    ]
+                                  },
+                                  "mySubmittedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "myGradedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "myScore": {
+                                    "type": "number"
+                                  },
+                                  "myOutcome": {
+                                    "type": "string",
+                                    "enum": [
+                                      "passed",
+                                      "failed"
+                                    ]
+                                  },
+                                  "pendingCount": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  }
+                                }
+                              }
+                            },
+                            "pendingCount": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          }
+                        },
+                        "schedule": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "groupCode",
+                              "date",
+                              "startsAt",
+                              "endsAt",
+                              "subject"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "groupCode": {
+                                "type": "string"
+                              },
+                              "date": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "startsAt": {
+                                "type": "string",
+                                "format": "time"
+                              },
+                              "endsAt": {
+                                "type": "string",
+                                "format": "time"
+                              },
+                              "lessonType": {
+                                "type": "string",
+                                "nullable": true,
+                                "maxLength": 64
+                              },
+                              "subject": {
+                                "type": "string"
+                              },
+                              "teacher": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "teacherUserId": {
+                                "type": "integer",
+                                "nullable": true
+                              },
+                              "originalRoom": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Аудитория по исходному расписанию до замены"
+                              },
+                              "roomChanged": {
+                                "type": "boolean",
+                                "default": false
+                              },
+                              "room": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "subgroup": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "sourceId": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            }
+                          }
+                        },
+                        "exams": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "groupCode",
+                              "date",
+                              "startsAt",
+                              "endsAt",
+                              "subject"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "groupCode": {
+                                "type": "string"
+                              },
+                              "date": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "startsAt": {
+                                "type": "string",
+                                "format": "time"
+                              },
+                              "endsAt": {
+                                "type": "string",
+                                "format": "time"
+                              },
+                              "lessonType": {
+                                "type": "string",
+                                "nullable": true,
+                                "maxLength": 64
+                              },
+                              "subject": {
+                                "type": "string"
+                              },
+                              "teacher": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "teacherUserId": {
+                                "type": "integer",
+                                "nullable": true
+                              },
+                              "originalRoom": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Аудитория по исходному расписанию до замены"
+                              },
+                              "roomChanged": {
+                                "type": "boolean",
+                                "default": false
+                              },
+                              "room": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "subgroup": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "sourceId": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            }
+                          }
+                        },
+                        "avatar": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "students": {
+                          "type": "integer",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректная группа"
+          },
+          "401": {
+            "description": "Требуется авторизация"
+          },
+          "403": {
+            "description": "Нет доступа к этой группе или роли"
+          },
+          "404": {
+            "description": "Группа не найдена"
+          },
+          "503": {
+            "description": "Сервис недоступен"
+          },
+          "504": {
+            "description": "Превышено время ожидания"
+          }
+        }
+      }
+    },
+    "/api/portal/v1/dashboard/teacher": {
+      "get": {
+        "operationId": "portalTeacherDashboard",
+        "summary": "Главная страница преподавателя",
+        "tags": [
+          "Кабинет"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Доступные текущему пользователю карточки группы",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "day",
+                        "summary",
+                        "schedule",
+                        "exams",
+                        "avatar",
+                        "students"
+                      ],
+                      "properties": {
+                        "day": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "summary": {
+                          "type": "object",
+                          "required": [
+                            "courses",
+                            "upcoming",
+                            "graded",
+                            "pending",
+                            "pendingCount"
+                          ],
+                          "properties": {
+                            "courses": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "id",
+                                  "name"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            "latest": {
+                              "type": "object",
+                              "required": [
+                                "courseId",
+                                "courseName",
+                                "title"
+                              ],
+                              "properties": {
+                                "courseId": {
+                                  "type": "integer"
+                                },
+                                "courseName": {
+                                  "type": "string"
+                                },
+                                "title": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "upcoming": {
+                              "type": "array",
+                              "maxItems": 3,
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "id",
+                                  "courseId",
+                                  "courseName",
+                                  "title",
+                                  "dueAt",
+                                  "assignmentType",
+                                  "state"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "courseId": {
+                                    "type": "integer"
+                                  },
+                                  "courseName": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "assignmentType": {
+                                    "type": "string",
+                                    "enum": [
+                                      "lab",
+                                      "test",
+                                      "other"
+                                    ]
+                                  },
+                                  "dueAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "state": {
+                                    "type": "string",
+                                    "enum": [
+                                      "published",
+                                      "closed"
+                                    ]
+                                  },
+                                  "myRevisionDueAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "mySubmissionState": {
+                                    "type": "string",
+                                    "enum": [
+                                      "pending",
+                                      "submitted",
+                                      "returned",
+                                      "accepted",
+                                      "rejected",
+                                      "expired"
+                                    ]
+                                  },
+                                  "mySubmittedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "myGradedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "myScore": {
+                                    "type": "number"
+                                  },
+                                  "myOutcome": {
+                                    "type": "string",
+                                    "enum": [
+                                      "passed",
+                                      "failed"
+                                    ]
+                                  },
+                                  "pendingCount": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  }
+                                }
+                              }
+                            },
+                            "graded": {
+                              "type": "array",
+                              "maxItems": 2,
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "id",
+                                  "courseId",
+                                  "courseName",
+                                  "title",
+                                  "dueAt",
+                                  "assignmentType",
+                                  "state"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "courseId": {
+                                    "type": "integer"
+                                  },
+                                  "courseName": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "assignmentType": {
+                                    "type": "string",
+                                    "enum": [
+                                      "lab",
+                                      "test",
+                                      "other"
+                                    ]
+                                  },
+                                  "dueAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "state": {
+                                    "type": "string",
+                                    "enum": [
+                                      "published",
+                                      "closed"
+                                    ]
+                                  },
+                                  "myRevisionDueAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "mySubmissionState": {
+                                    "type": "string",
+                                    "enum": [
+                                      "pending",
+                                      "submitted",
+                                      "returned",
+                                      "accepted",
+                                      "rejected",
+                                      "expired"
+                                    ]
+                                  },
+                                  "mySubmittedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "myGradedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "myScore": {
+                                    "type": "number"
+                                  },
+                                  "myOutcome": {
+                                    "type": "string",
+                                    "enum": [
+                                      "passed",
+                                      "failed"
+                                    ]
+                                  },
+                                  "pendingCount": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  }
+                                }
+                              }
+                            },
+                            "pending": {
+                              "type": "array",
+                              "maxItems": 3,
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "id",
+                                  "courseId",
+                                  "courseName",
+                                  "title",
+                                  "dueAt",
+                                  "assignmentType",
+                                  "state"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "courseId": {
+                                    "type": "integer"
+                                  },
+                                  "courseName": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "assignmentType": {
+                                    "type": "string",
+                                    "enum": [
+                                      "lab",
+                                      "test",
+                                      "other"
+                                    ]
+                                  },
+                                  "dueAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "state": {
+                                    "type": "string",
+                                    "enum": [
+                                      "published",
+                                      "closed"
+                                    ]
+                                  },
+                                  "myRevisionDueAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "mySubmissionState": {
+                                    "type": "string",
+                                    "enum": [
+                                      "pending",
+                                      "submitted",
+                                      "returned",
+                                      "accepted",
+                                      "rejected",
+                                      "expired"
+                                    ]
+                                  },
+                                  "mySubmittedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "myGradedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "myScore": {
+                                    "type": "number"
+                                  },
+                                  "myOutcome": {
+                                    "type": "string",
+                                    "enum": [
+                                      "passed",
+                                      "failed"
+                                    ]
+                                  },
+                                  "pendingCount": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  }
+                                }
+                              }
+                            },
+                            "pendingCount": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          }
+                        },
+                        "schedule": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "groupCode",
+                              "date",
+                              "startsAt",
+                              "endsAt",
+                              "subject"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "groupCode": {
+                                "type": "string"
+                              },
+                              "date": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "startsAt": {
+                                "type": "string",
+                                "format": "time"
+                              },
+                              "endsAt": {
+                                "type": "string",
+                                "format": "time"
+                              },
+                              "lessonType": {
+                                "type": "string",
+                                "nullable": true,
+                                "maxLength": 64
+                              },
+                              "subject": {
+                                "type": "string"
+                              },
+                              "teacher": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "teacherUserId": {
+                                "type": "integer",
+                                "nullable": true
+                              },
+                              "originalRoom": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Аудитория по исходному расписанию до замены"
+                              },
+                              "roomChanged": {
+                                "type": "boolean",
+                                "default": false
+                              },
+                              "room": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "subgroup": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "sourceId": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            }
+                          }
+                        },
+                        "exams": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "groupCode",
+                              "date",
+                              "startsAt",
+                              "endsAt",
+                              "subject"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "groupCode": {
+                                "type": "string"
+                              },
+                              "date": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "startsAt": {
+                                "type": "string",
+                                "format": "time"
+                              },
+                              "endsAt": {
+                                "type": "string",
+                                "format": "time"
+                              },
+                              "lessonType": {
+                                "type": "string",
+                                "nullable": true,
+                                "maxLength": 64
+                              },
+                              "subject": {
+                                "type": "string"
+                              },
+                              "teacher": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "teacherUserId": {
+                                "type": "integer",
+                                "nullable": true
+                              },
+                              "originalRoom": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Аудитория по исходному расписанию до замены"
+                              },
+                              "roomChanged": {
+                                "type": "boolean",
+                                "default": false
+                              },
+                              "room": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "subgroup": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "sourceId": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            }
+                          }
+                        },
+                        "avatar": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "students": {
+                          "type": "integer",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректная группа"
+          },
+          "401": {
+            "description": "Требуется авторизация"
+          },
+          "403": {
+            "description": "Нет доступа к этой группе или роли"
+          },
+          "404": {
+            "description": "Группа не найдена"
+          },
+          "503": {
+            "description": "Сервис недоступен"
+          },
+          "504": {
+            "description": "Превышено время ожидания"
+          }
+        }
+      }
+    },
     "/api/portal/v1/account": {
       "get": {
         "operationId": "portalGetAccount",
@@ -15148,7 +16359,7 @@
             "description": "Invalid claim code or provider"
           },
           "401": {
-            "description": "Invalid integration credentials or launch proof"
+            "description": "Invalid integration credentials or launch proof. ERR_LAUNCH_EXPIRED requires reopening the mini app."
           },
           "409": {
             "description": "Channel or email is already linked"
@@ -15202,7 +16413,7 @@
           "401": {
             "description": "Invalid integration credentials",
             "launch proof": null,
-            "or identity": null
+            "or identity. ERR_LAUNCH_EXPIRED requires reopening the mini app.": null
           }
         }
       }

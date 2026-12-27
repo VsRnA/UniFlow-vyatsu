@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ApiError } from '../../../shared/api/client';
-import { getCurrentUser, getMyGroups } from '../api/user-api';
+import { portalGetProfile } from '../../../shared/api/academic.generated';
 import type { CurrentUser, GroupMembership } from './types';
 
 export type Profile = {
@@ -22,9 +22,15 @@ export function useProfile(token: string, expire: (message: string) => void) {
     const timer = window.setTimeout(() => controller.abort(), 15000);
     let active = true;
     const { signal } = controller;
-    Promise.all([getCurrentUser(token, signal), getMyGroups(token, signal)])
-      .then(([user, groups]) => {
+    portalGetProfile({}, token, signal)
+      .then(({ user: raw, groups }) => {
         if (!active) return;
+        const user = {
+          ...raw,
+          middleName: raw.middleName ?? null,
+          selectedGroupId: raw.selectedGroupId ?? null,
+          selectedGroup: raw.selectedGroup ?? null,
+        };
         const group = groups.find(item => item.id === user.selectedGroupId) ?? groups[0];
         setResult({ token, profile: { user, groups, group } });
       })

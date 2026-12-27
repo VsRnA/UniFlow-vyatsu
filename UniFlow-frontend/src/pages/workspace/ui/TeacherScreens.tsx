@@ -1,14 +1,17 @@
+import type { GroupMembership } from '../../../entities/user';
+import { avatarUrl } from '../model/avatar';
+import { useDashboard } from '../model/useDashboard';
+import { freshness } from '../model/queryCache';
 import { openDialog } from './openDialog';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, useEffect, useRef, useState } from 'react';
 import { Home, BookOpen, CalendarDays, Check, ChevronRight, ClipboardList, Users } from 'lucide-react';
 import { shiftDay, universityTime, weekOf } from '../model/calendar';
 import { formatDateKey, type ScheduleItem } from '../../../entities/schedule';
-import { Attendance } from './Attendance';
 import { TeacherCourses } from './TeacherCourses';
 import { EditAssignment } from './TeacherEditors';
 import { TeacherCourse } from './TeacherCourse';
 import { AssignmentPanel } from './Learning';
-import { academic, useCourses, useData, useTasks, type Api, type Assignment } from '../model/learning';
+import { academic, useCourses, useCachedData, useTasks, type Api, type Assignment } from '../model/learning';
 import { Quizzes, RecordBook } from './Portal';
 import { TeacherCalendar } from './TeacherCalendar';
 import { Journal, useColumns, WorkList } from './TeacherJournal';
@@ -22,12 +25,13 @@ import './teacher-screens.css';
 import './teacher-learning.css';
 import './teacher-calendar.css';
 
+const Attendance = lazy(async () => ({ default: (await import('./Attendance')).Attendance }));
+
 export type TeacherScreenId = 'home' | 'schedule' | 'courses' | 'review' | 'attendance' | 'journal';
 export type TeacherScreensProps = {
   api: Api;
   userId: number;
-  groupCode: string;
-  membershipId: number;
+  membership: GroupMembership;
   materialsFirst?: boolean;
   initialCourse?: number;
   initialTask?: number;
@@ -47,7 +51,8 @@ const screens: { id: TeacherScreenId; label: string; icon: typeof CalendarDays }
   { id: 'journal', label: 'Журнал', icon: ClipboardList },
 ];
 
-export default function TeacherScreens({ api, userId, groupCode, membershipId, materialsFirst, initialCourse, initialTask, initialScreen, firstName, onAction, mobile, onNavigate }: TeacherScreensProps) {
+export default function TeacherScreens({ api, userId, membership, materialsFirst, initialCourse, initialTask, initialScreen, firstName, onAction, mobile, onNavigate }: TeacherScreensProps) {
+  const { id: membershipId, code: groupCode } = membership;
   const [screen, setScreen] = useState<TeacherScreenId>(initialScreen ?? 'home');
   const [assistant, showAssistant] = useState(false);
   const [calendarDay, setCalendarDay] = useState<string>();
@@ -76,19 +81,23 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
   const [journalCourse, setJournalCourse] = useState<number>();
   const [profile, showProfile] = useState<number>();
   const [attempts, showAttempts] = useState<number>();
-  const accountInfo = useData(api, String(membershipId),
-    signal => portalGetAccount({ groupId: membershipId }, api.token, signal));
-  const courses = useCourses(api, groupCode);
-  const tasks = useTasks(api, courses);
   const { day: today, time } = universityTime(now);
-  const range = screen === 'home' ? { from: today, to: shiftDay(today, 90) } : weekOf(shiftDay(today, screen === 'schedule' ? weekOffset * 7 : 0));
+  const home = screen === 'home';
+  const { data: dashboard, preview, recent } = useDashboard(api, userId, membership, today, home);
+  const accountInfo = useCachedData(api, home ? '' : 'account:' + membershipId, freshness.profile,
+    signal => portalGetAccount({ groupId: membershipId }, api.token, signal));
+  const avatar = home ? dashboard?.avatar : accountInfo?.avatar;
+  const courses = useCourses(api, home && !assistant ? '' : groupCode);
+  const tasks = useTasks(api, !home && screen !== 'schedule' && screen !== 'attendance' ? courses : undefined);
+  const range = weekOf(shiftDay(today, screen === 'schedule' ? weekOffset * 7 : 0));
   const scheduleKey = `${academic}/teachers/${userId}/schedule?${new URLSearchParams(range)}`;
-  const schedule = useData(api, scheduleKey, (signal) => getTeacherSchedule({ teacherId: userId, ...range }, api.token, signal));
+  const schedule = useCachedData(api, screen === 'schedule' || screen === 'attendance' ? scheduleKey : '', freshness.schedule, (signal) => getTeacherSchedule({ teacherId: userId, ...range }, api.token, signal));
   const membersPath = `/groups/v1/${membershipId}/members`;
-  const members = useData(api, membersPath, (signal) => listStudyGroupMembers({ groupId: membershipId }, api.token, signal));
+  const members = useCachedData(api, home ? '' : membersPath, freshness.progress, (signal) => listStudyGroupMembers({ groupId: membershipId }, api.token, signal));
   const selectedCourse = courses?.find((course) => course.id === courseId);
   const assignment = tasks?.find(t => t.id === assignmentId);
-  const owned = new Set(courses?.filter(c => c.teacherUserId === userId).map(c => c.id));
+  const ownedCourses = home ? dashboard?.summary.courses ?? preview?.courses : courses?.filter(c => c.teacherUserId === userId);
+  const owned = new Set(ownedCourses?.map(c => c.id));
   const reviews = tasks?.filter(t => t.state !== 'draft' && owned.has(t.courseId));
   const journal = screen === 'journal' && tab === 'Успеваемость';
   const columns = useColumns(api, reviews, journal);
@@ -163,7 +172,7 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
       }
     }, '', false);
   }
-  const openAssignment = (item: Assignment) => {
+  const openAssignment = (item: Pick<Assignment, 'id' | 'courseId'>) => {
     setAssignment(item.id);
     setCourseId(item.courseId);
   };
@@ -224,7 +233,7 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
       </section>;
     }
     if (screen === 'home') return <TeacherHome api={api} firstName={firstName} userId={userId} group={groupCode}
-      today={today} time={time} schedule={schedule} members={members} queue={queue} tasks={reviews}
+      today={today} time={time} schedule={dashboard?.schedule} students={dashboard?.students ?? undefined} summary={dashboard?.summary}
       showDay={date => {
         navigate('schedule');
         setCalendarDay(date);
@@ -332,7 +341,7 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
   }
 
   const account = <button className="teacher-identity" onClick={() => onAction('profile')}>
-    <span>{accountInfo?.avatar ? <img src={accountInfo.avatar} alt="" /> : firstName.slice(0, 1)}</span>
+    <span>{avatar ? <img src={avatarUrl(avatar)} alt="" /> : firstName.slice(0, 1)}</span>
     <span><b>{firstName}</b><small>Преподаватель<span className="teacher-date"> · {new Date(today).toLocaleDateString('ru-RU', { timeZone: 'UTC', day: 'numeric', month: 'long' })}</span></small></span>
   </button>;
   const filteredReview = screen === 'review' && !!(reviewQuery || filterCourse || filterTask);
@@ -340,14 +349,14 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
   const nested = news || filteredReview || (screen === 'journal' && !!journalCourse)
     || courseState;
   return <div className="teacher-workspace" data-learning={screen} data-news={news || undefined} data-nested={nested || undefined}>
-    <TeacherNavigation screen={screen} attendanceJournal={attendanceJournal} queueSize={queue?.length}
+    <TeacherNavigation screen={screen} attendanceJournal={attendanceJournal} queueSize={home ? dashboard?.summary.pendingCount : queue?.length ?? recent?.pendingCount}
       onAction={onAction} onSelect={navigate} />
     <dialog ref={chooser} className="teacher-course-picker" aria-labelledby="course-choice" onClose={() => {
       if (!chooser.current?.returnValue) setCreation(undefined);
     }}>
       <h2 id="course-choice">Выберите курс</h2>
       <form method="dialog">
-        {courses?.filter(c => owned.has(c.id)).map(c => <button key={c.id} value={c.id} onClick={() => {
+        {ownedCourses?.map(c => <button key={c.id} value={c.id} onClick={() => {
           const kind = creation;
           navigate('courses');
           setCourseId(c.id);

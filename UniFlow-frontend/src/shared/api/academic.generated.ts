@@ -2,6 +2,144 @@
 
 import { apiRequest } from './client';
 
+export type PortalProfile = {
+  user: {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  middleName?: string | null;
+  roles: Array<string>;
+  selectedGroupId?: number | null;
+  selectedGroup?: ({
+  id: number;
+  code: string;
+  name: string;
+}) | null;
+};
+  groups: Array<({
+  id: number;
+  code: string;
+  name: string;
+} & {
+  role: "student" | "teacher" | "leader";
+})>;
+};
+
+export function portalGetProfile(input: {  }, token?: string, signal?: AbortSignal) {
+  return apiRequest<PortalProfile>(`/portal/v1/profile`, { token, signal, method: 'GET' });
+}
+
+export type Dashboard = {
+  day: string;
+  summary: {
+  courses: Array<{
+  id: number;
+  name: string;
+}>;
+  latest?: {
+  courseId: number;
+  courseName: string;
+  title: string;
+};
+  upcoming: Array<{
+  id: number;
+  courseId: number;
+  courseName: string;
+  title: string;
+  assignmentType: "lab" | "test" | "other";
+  dueAt: string;
+  state: "published" | "closed";
+  myRevisionDueAt?: string;
+  mySubmissionState?: "pending" | "submitted" | "returned" | "accepted" | "rejected" | "expired";
+  mySubmittedAt?: string;
+  myGradedAt?: string;
+  myScore?: number;
+  myOutcome?: "passed" | "failed";
+  pendingCount?: number;
+}>;
+  graded: Array<{
+  id: number;
+  courseId: number;
+  courseName: string;
+  title: string;
+  assignmentType: "lab" | "test" | "other";
+  dueAt: string;
+  state: "published" | "closed";
+  myRevisionDueAt?: string;
+  mySubmissionState?: "pending" | "submitted" | "returned" | "accepted" | "rejected" | "expired";
+  mySubmittedAt?: string;
+  myGradedAt?: string;
+  myScore?: number;
+  myOutcome?: "passed" | "failed";
+  pendingCount?: number;
+}>;
+  pending: Array<{
+  id: number;
+  courseId: number;
+  courseName: string;
+  title: string;
+  assignmentType: "lab" | "test" | "other";
+  dueAt: string;
+  state: "published" | "closed";
+  myRevisionDueAt?: string;
+  mySubmissionState?: "pending" | "submitted" | "returned" | "accepted" | "rejected" | "expired";
+  mySubmittedAt?: string;
+  myGradedAt?: string;
+  myScore?: number;
+  myOutcome?: "passed" | "failed";
+  pendingCount?: number;
+}>;
+  pendingCount: number;
+};
+  schedule: Array<{
+  id: number;
+  groupCode: string;
+  date: string;
+  startsAt: string;
+  endsAt: string;
+  lessonType?: string | null;
+  subject: string;
+  teacher?: string | null;
+  teacherUserId?: number | null;
+  originalRoom?: string | null;
+  roomChanged?: boolean;
+  room?: string | null;
+  subgroup?: string | null;
+  sourceId?: string | null;
+}>;
+  exams: Array<{
+  id: number;
+  groupCode: string;
+  date: string;
+  startsAt: string;
+  endsAt: string;
+  lessonType?: string | null;
+  subject: string;
+  teacher?: string | null;
+  teacherUserId?: number | null;
+  originalRoom?: string | null;
+  roomChanged?: boolean;
+  room?: string | null;
+  subgroup?: string | null;
+  sourceId?: string | null;
+}>;
+  avatar: string | null;
+  students: number | null;
+};
+
+export function portalStudentDashboard(input: { groupId: number }, token?: string, signal?: AbortSignal) {
+  const params = new URLSearchParams();
+  if (input.groupId !== undefined) params.set('groupId', String(input.groupId));
+  return apiRequest<Dashboard>(`/portal/v1/dashboard/student?${params}`, { token, signal, method: 'GET' });
+}
+
+export function portalTeacherDashboard(input: { groupId: number }, token?: string, signal?: AbortSignal) {
+  const params = new URLSearchParams();
+  if (input.groupId !== undefined) params.set('groupId', String(input.groupId));
+  return apiRequest<Dashboard>(`/portal/v1/dashboard/teacher?${params}`, { token, signal, method: 'GET' });
+}
+
 export type StudentAccount = {
   studyYear: number | null;
   semester: number | null;

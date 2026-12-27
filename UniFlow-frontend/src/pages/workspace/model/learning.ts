@@ -1,3 +1,5 @@
+import { useQuery } from '@tanstack/react-query';
+import { freshness, sessionCache } from './queryCache';
 import { getAttendanceHistory, listCoursesForGroup, type Course } from '../../../shared/api/academic.generated';
 export type { Course, Material, Session } from '../../../shared/api/academic.generated';
 import { useEffect, useRef, useState } from 'react';
@@ -21,7 +23,16 @@ export const dateTime = (date: string) =>
     timeStyle: 'short',
   });
 export function useLearningApi(token: string, expire: (message: string) => void) {
+  const [cache] = useState(sessionCache);
   const [revision, refresh] = useState(0);
+  useEffect(() => {
+    cache.mount();
+    return () => { cache.unmount(); cache.clear(); };
+  }, [cache]);
+  function reloadData() {
+    void cache.invalidateQueries();
+    refresh(n => n + 1);
+  }
   const running = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -39,7 +50,7 @@ export function useLearningApi(token: string, expire: (message: string) => void)
     setMessage('');
     try {
       await action();
-      if (reload) refresh((n) => n + 1);
+      if (reload) reloadData();
       setMessage(success);
       return true;
     } catch (e) {
@@ -59,6 +70,7 @@ export function useLearningApi(token: string, expire: (message: string) => void)
     return run(() => apiRequest(path, { token, body, method }), success);
   }
   return {
+    cache,
     get,
     save,
     run,
@@ -74,7 +86,7 @@ export function useLearningApi(token: string, expire: (message: string) => void)
     },
     retry: () => {
       setError('');
-      refresh((n) => n + 1);
+      reloadData();
     },
   };
 }
@@ -98,14 +110,29 @@ export function useData<T>(api: Api, key: string, load: (signal: AbortSignal) =>
   }, [key, api.revision, api.token]);
   return result?.key === key && result.revision === api.revision ? result.value : undefined;
 }
+export function useCachedData<T>(api: Api, key: string, staleTime: number, load: (signal: AbortSignal) => Promise<T>) {
+  const { data, error } = useQuery({
+    queryKey: [key],
+    enabled: !!key,
+    queryFn: ({ signal }) => load(signal),
+    staleTime,
+    refetchInterval: key.startsWith('materials:') ? freshness.materials : false,
+  }, api.cache);
+  useEffect(() => {
+    if (key && error) api.fail(error);
+  }, [error, key]);
+  return key && !error ? data : undefined;
+}
+
 export function useCourses(api: Api, group: string) {
   const key = group ? coursesPath + '?' + new URLSearchParams({ groupCode: group }) : '';
-  return useData(api, key, signal => listCoursesForGroup({ groupCode: group }, api.token, signal));
+  return useCachedData(api, key, freshness.courses, signal => listCoursesForGroup({ groupCode: group }, api.token, signal));
 }
 export function useTasks(api: Api, courses: Course[] | undefined) {
-  const result = useData(
+  const result = useCachedData(
     api,
-    courses ? JSON.stringify(courses.map((c) => [c.id, c.name])) : '',
+    courses ? 'tasks:' + JSON.stringify(courses.map((c) => [c.id, c.name])) : '',
+    freshness.progress,
     async (signal) => {
       const items: Assignment[] = [];
       let missing = 0;

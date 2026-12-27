@@ -1,0 +1,64 @@
+Task:
+  type: object
+  required: [id, courseId, courseName, title, dueAt, assignmentType, state]
+  properties:
+    id: { type: integer }
+    courseId: { type: integer }
+    courseName: { type: string }
+    title: { type: string }
+    assignmentType: { type: string, enum: [lab, test, other] }
+    dueAt: { type: string, format: date-time }
+    state: { type: string, enum: [published, closed] }
+    myRevisionDueAt: { type: string, format: date-time }
+    mySubmissionState: { type: string, enum: [pending, submitted, returned, accepted, rejected, expired] }
+    mySubmittedAt: { type: string, format: date-time }
+    myGradedAt: { type: string, format: date-time }
+    myScore: { type: number }
+    myOutcome: { type: string, enum: [passed, failed] }
+    pendingCount: { type: integer, minimum: 0 }
+Summary:
+  type: object
+  required: [courses, upcoming, graded, pending, pendingCount]
+  properties:
+    courses:
+      type: array
+      items:
+        type: object
+        required: [id, name]
+        properties:
+          id: { type: integer }
+          name: { type: string }
+    latest:
+      type: object
+      required: [courseId, courseName, title]
+      properties:
+        courseId: { type: integer }
+        courseName: { type: string }
+        title: { type: string }
+    upcoming:
+      type: array
+      maxItems: 3
+      items: { $ref: '#/Task' }
+    graded:
+      type: array
+      maxItems: 2
+      items: { $ref: '#/Task' }
+    pending:
+      type: array
+      maxItems: 3
+      items: { $ref: '#/Task' }
+    pendingCount: { type: integer, minimum: 0 }
+Dashboard:
+  type: object
+  required: [day, summary, schedule, exams, avatar, students]
+  properties:
+    day: { type: string, format: date }
+    summary: { $ref: '#/Summary' }
+    schedule:
+      type: array
+      items: { $ref: './academic.yml#/ScheduleItem' }
+    exams:
+      type: array
+      items: { $ref: './academic.yml#/ScheduleItem' }
+    avatar: { type: string, nullable: true }
+    students: { type: integer, nullable: true }

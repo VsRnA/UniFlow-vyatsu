@@ -1,3 +1,5 @@
+import { freshness } from '../model/queryCache';
+import { scheduleKey } from '../model/useDashboard';
 import { getScheduleRange } from '../../../shared/api/academic.generated';
 import { RoomChange, DayCourses } from './ScheduleDetails';
 import type { Course } from '../model/learning';
@@ -6,23 +8,13 @@ export { LessonArt };
 import { useEffect, useState } from 'react';
 import type { ScheduleItem } from '../../../entities/schedule';
 import { dayLabel, shiftDay, weekOf } from '../model/calendar';
-import { academic, useAttendance, useData, type Api, type Session } from '../model/learning';
+import { useAttendance, useCachedData, type Api, type Session } from '../model/learning';
 
 export function useSchedule(api: Api, groupCode: string, day: string) {
-  const path = academic + '/schedule?' + new URLSearchParams({ groupCode, ...weekOf(day) });
-  return useData(api, groupCode ? path : '', async signal => {
+  return useCachedData(api, groupCode ? scheduleKey(groupCode, day) : '', freshness.schedule, async signal => {
     const items = await getScheduleRange({ groupCode, ...weekOf(day) }, api.token, signal);
     return items.sort((a, b) => a.date.localeCompare(b.date) || a.startsAt.localeCompare(b.startsAt));
   });
-}
-
-export function useUpcomingExam(api: Api, groupCode: string, day: string, time: string) {
-  const path = academic + '/schedule?' + new URLSearchParams({
-    groupCode, from: day, to: shiftDay(day, 29), kind: 'exam',
-  });
-  const exams = useData(api, groupCode ? path : '', signal => getScheduleRange({ groupCode, from: day, to: shiftDay(day, 29), kind: "exam" }, api.token, signal));
-  return exams?.filter(item => item.date > day || item.endsAt > time)
-    .sort((a, b) => a.date.localeCompare(b.date) || a.startsAt.localeCompare(b.startsAt))[0];
 }
 
 export function Lessons({ items, currentId, attend, session, change }: {

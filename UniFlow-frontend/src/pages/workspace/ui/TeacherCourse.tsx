@@ -1,9 +1,10 @@
+import { freshness } from '../model/queryCache';
 import { useState } from 'react';
 import { createCourseAssignment, createCourseMaterial, getScheduleRange, listCourseMaterialsForMember,
   type Material } from '../../../shared/api/academic.generated';
 import { Artwork } from '../../../shared/ui';
 import { shiftDay } from '../model/calendar';
-import { dateTime, useData, type Api, type Assignment, type Course, type Member } from '../model/learning';
+import { dateTime, useCachedData, useData, type Api, type Assignment, type Course, type Member } from '../model/learning';
 import type { Work } from '../model/reviews';
 import { termName } from '../model/termName';
 import { ResourceIcon, materialInfo } from './CourseResources';
@@ -42,7 +43,7 @@ export function TeacherCourse({ api, course, groupId, userId, today, members, wo
   const students = members?.filter(m => m.role !== 'teacher');
   const visible = students?.filter(m => query.toLowerCase().trim().split(/\s+/).every(word =>
     (m.firstName + ' ' + m.lastName).toLowerCase().includes(word)));
-  const materials = useData(api, String(courseId), signal => listCourseMaterialsForMember({ courseId }, api.token, signal));
+  const materials = useCachedData(api, 'materials:' + courseId, freshness.materials, signal => listCourseMaterialsForMember({ courseId }, api.token, signal));
   const selected = materials?.find(item => item.id === materialId);
   const linked = materials?.find(item => item.id === selected?.linkedMaterialId);
   const assignments = tasks?.filter(t => t.courseId === courseId);

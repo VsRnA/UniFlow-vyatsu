@@ -9,7 +9,9 @@ import { states } from './Learning';
 
 type Props = { items?: Assignment[]; open: (task: Assignment) => void };
 
-function status(task: Assignment) {
+type RowTask = Pick<Assignment, 'id' | 'courseId' | 'title' | 'dueAt'> & Partial<Assignment>;
+
+function status(task: RowTask) {
   if (task.myScore !== undefined) return 'Балл: ' + task.myScore;
   if (task.myOutcome) return task.myOutcome === 'passed' ? 'Зачёт' : 'Незачёт';
   if (assignmentGroup(task) === 'Просроченные') return 'Срок истёк';
@@ -17,7 +19,7 @@ function status(task: Assignment) {
   return 'К сдаче';
 }
 
-export function TaskRows({ items, open, compact = false, courseView = false }: Props & { compact?: boolean; courseView?: boolean }) {
+export function TaskRows<T extends RowTask>({ items, open, compact = false, courseView = false }: { items?: T[]; open: (item: T) => void; compact?: boolean; courseView?: boolean }) {
   if (!items) return <p>Загрузка заданий…</p>;
   if (!items.length) return <p>Заданий пока нет</p>;
   const today = universityTime(new Date()).day;
@@ -32,7 +34,7 @@ export function TaskRows({ items, open, compact = false, courseView = false }: P
         <span className="student-home__artwork"><Artwork name={artwork} /></span>
         <span className="student-home__assignment-copy">
           <b>{task.title}</b>
-          <small>{courseView ? task.details?.topic || task.instructions.split('\n')[0] : task.courseName}</small>
+          <small>{courseView ? task.details?.topic || task.instructions?.split('\n')[0] : task.courseName}</small>
           {!compact && <small className="task-status" data-state={group} data-today={day === today}>{label}</small>}
         </span>
         <span className="student-home__due">
@@ -47,7 +49,7 @@ export function TaskRows({ items, open, compact = false, courseView = false }: P
 const groups = ['К выполнению', 'Предстоящие', 'На проверке', 'Завершённые', 'Просроченные'] as const;
 type Group = typeof groups[number];
 
-function assignmentGroup(task: Assignment): Group {
+function assignmentGroup(task: RowTask): Group {
   if (task.myScore !== undefined || task.myOutcome || task.mySubmissionState === 'accepted') return 'Завершённые';
   if (task.mySubmissionState === 'submitted') return 'На проверке';
   if (task.mySubmissionState === 'expired' || Date.parse(task.myRevisionDueAt ?? task.dueAt) <= Date.now()) return 'Просроченные';

@@ -1,0 +1,75 @@
+profile:
+  get:
+    operationId: portalGetProfile
+    summary: Текущий пользователь и его активные группы
+    tags: [Кабинет]
+    responses:
+      '200':
+        description: Профиль для открытия кабинета
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: object
+                  required: [user, groups]
+                  properties:
+                    user: { $ref: '../components/user.yml#/CurrentUser' }
+                    groups:
+                      type: array
+                      items: { $ref: '../components/user.yml#/GroupMembership' }
+      '401': { description: Требуется авторизация }
+student:
+  get:
+    operationId: portalStudentDashboard
+    summary: Главная страница студента или старосты
+    tags: [Кабинет]
+    parameters:
+      - in: query
+        name: groupId
+        required: true
+        schema: { type: integer, minimum: 1, maximum: 2147483647 }
+    responses:
+      '200':
+        description: Доступные текущему пользователю карточки группы
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data: { $ref: '../components/dashboard.yml#/Dashboard' }
+      '400': { description: Некорректная группа }
+      '401': { description: Требуется авторизация }
+      '403': { description: Нет доступа к этой группе или роли }
+      '404': { description: Группа не найдена }
+      '503': { description: Сервис недоступен }
+      '504': { description: Превышено время ожидания }
+teacher:
+  get:
+    operationId: portalTeacherDashboard
+    summary: Главная страница преподавателя
+    tags: [Кабинет]
+    parameters:
+      - in: query
+        name: groupId
+        required: true
+        schema: { type: integer, minimum: 1, maximum: 2147483647 }
+    responses:
+      '200':
+        description: Доступные текущему пользователю карточки группы
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data: { $ref: '../components/dashboard.yml#/Dashboard' }
+      '400': { description: Некорректная группа }
+      '401': { description: Требуется авторизация }
+      '403': { description: Нет доступа к этой группе или роли }
+      '404': { description: Группа не найдена }
+      '503': { description: Сервис недоступен }
+      '504': { description: Превышено время ожидания }

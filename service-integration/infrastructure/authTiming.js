@@ -1,4 +1,4 @@
-export default function startAuthTiming(response, operation, requestId) {
+export default function startAuthTiming(response, operation, requestId, provider) {
   const startedAt = performance.now();
   return (statusCode) => {
     const durationMs = Math.round((performance.now() - startedAt) * 10) / 10;
@@ -7,6 +7,7 @@ export default function startAuthTiming(response, operation, requestId) {
       event: 'auth.request.completed',
       requestId,
       operation,
+      provider: ['max', 'telegram', 'vk'].includes(provider) ? provider : 'unknown',
       statusCode,
       durationMs,
     }));

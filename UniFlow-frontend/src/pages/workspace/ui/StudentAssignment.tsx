@@ -1,3 +1,4 @@
+import { freshness } from '../model/queryCache';
 import { openDialog } from './openDialog';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '../../../shared/api/client';
@@ -7,7 +8,7 @@ import {
   getSubmissionFile, listAssignmentVariantsForMember, listMyAssignmentGrades,
   listMyAssignmentSubmissions, selectAssignmentVariant, submitAssignment,
 } from '../../../shared/api/academic.generated';
-import { validSubmissionUrl, assignmentPath, useData, type Api, type Assignment, type Submission, type Variant } from '../model/learning';
+import { validSubmissionUrl, assignmentPath, useCachedData, useData, type Api, type Assignment, type Submission, type Variant } from '../model/learning';
 import type { AppealContext } from './SupportForm';
 import './student-assignment.css';
 
@@ -122,7 +123,7 @@ export function StudentAssignment({ api, task, groupId, onAppeal }: { api: Api; 
   const input = { assignmentId: task.id };
   const variants = useData(api, path, signal => listAssignmentVariantsForMember(input, api.token, signal));
   const submissions = useData(api, path, signal => listMyAssignmentSubmissions(input, api.token, signal));
-  const grades = useData(api, path, signal => listMyAssignmentGrades(input, api.token, signal));
+  const grades = useCachedData(api, 'grades:' + path, freshness.progress, signal => listMyAssignmentGrades(input, api.token, signal));
   const threads = useData(api, grades?.length ? 'threads/' + groupId : '', signal => portalListThreads({ groupId }, api.token, signal));
   const confirmations = useData(api, grades?.length ? 'confirmations/' + groupId : '', signal => portalListConfirmations({ groupId }, api.token, signal));
   const [files, setFiles] = useState<File[]>([]);

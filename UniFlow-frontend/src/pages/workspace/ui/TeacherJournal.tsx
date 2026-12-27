@@ -1,15 +1,16 @@
+import { freshness } from '../model/queryCache';
 import { termName } from '../model/termName';
 import { portalListQuizzes, portalListResults, getAttendanceHistory, listAttendanceRecords, type Course, type Quiz,
   listAssignmentGradesForTeacher, listAssignmentSubmissions } from '../../../shared/api/academic.generated';
 import { useState } from 'react';
-import { dateTime, useData, type Api, type Assignment, type Grade, type Member, type Submission } from '../model/learning';
+import { dateTime, useCachedData, useData, type Api, type Assignment, type Grade, type Member, type Submission } from '../model/learning';
 import { latestWorks, type Column, type Work } from '../model/reviews';
 import { Artwork } from '../../../shared/ui';
 import { states } from './Learning';
 
 export function useColumns(api: Api, tasks: Assignment[] | undefined, grades: boolean) {
-  const key = tasks ? JSON.stringify([grades, tasks]) : '';
-  return useData(api, key, async signal => {
+  const key = tasks ? JSON.stringify([grades, tasks.map(item => item.id)]) : '';
+  return useCachedData(api, key && 'columns:' + key, freshness.progress, async signal => {
     const queue = (tasks ?? []).values();
     const columns: Column[] = [];
     async function worker() {
@@ -87,7 +88,7 @@ export function Journal({ api, groupId, groupCode, courses, columns, members, co
   const quizzes = useData(api, String(groupId), signal => portalListQuizzes({ groupId }, api.token, signal));
   const tests = quizzes?.filter(q => !q.training && q.subject?.trim().toLowerCase() === course?.name.trim().toLowerCase()) ?? [];
   const student = members.find(m => m.userId === profile);
-  const results = useData(api, student ? String(groupId) : '', signal => portalListResults({ groupId }, api.token, signal));
+  const results = useCachedData(api, student ? 'results:' + groupId : '', freshness.progress, signal => portalListResults({ groupId }, api.token, signal));
   const latest = useData(api, student && course ? groupCode + ':' + course.id : '', async signal => {
     const sessions = await getAttendanceHistory({ groupCode }, api.token, signal);
     const lesson = sessions.filter(row => row.subject === course.name).sort((a,b) =>

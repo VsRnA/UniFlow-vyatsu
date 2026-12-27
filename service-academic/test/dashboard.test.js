@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
+import RefParser from 'json-schema-ref-parser';
+
+process.env.SERVICE_USER_CONTEXT_SECRET = 'test-fixture-unconnected-0000000000000000';
+const { default: db } = await import('#db');
+const { default: dashboard } = await import('../controllers/course/dashboard.js');
+
+function request(teacher) {
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const claims = Buffer.from(JSON.stringify({
+    audience: 'uniflow-internal-services', requestId: 'test', userId: 7,
+    roles: [], issuedAt, expiresAt: issuedAt + 60,
+  })).toString('base64url');
+  const signature = createHmac('sha256', process.env.SERVICE_USER_CONTEXT_SECRET).update(claims).digest('base64url');
+  return {
+    payload: { groupCode: 'G', teacher },
+    context: { requestId: 'test', userAssertion: claims + '.' + signature },
+  };
+}
+
+test('Dashboard requires verified service identity and matches the NATS contract', async () => {
+  const spec = await RefParser.dereference('schemas/nats/openapi.yml');
+  assert.equal(spec.paths['academic.courses.v1.dashboard'].request.operationId, 'getDashboard');
+  await assert.rejects(dashboard({ payload: { groupCode: 'G' } }), { code: 'ERR_UNAUTHORIZED' });
+});
+
+function setup(t, teacher) {
+  t.mock.method(db.Course, 'findAll', async ({ where }) => {
+    assert.deepEqual(where, { groupCode: 'G', isActive: true });
+    return [{ id: 1, name: 'Math', teacherUserId: 7 }, { id: 2, name: 'SQL', teacherUserId: 8 }];
+  });
+  return t.mock.method(db.Assignment, 'findAll', async ({ where }) => {
+    assert.deepEqual(where, teacher ? { courseId: [1] } : { courseId: [1, 2], state: 'published' });
+    return Array.from({ length: 8 }, (_, id) => ({
+      id: id + 1, title: 'Task', courseId: 1, instructions: 'Private',
+      assignmentType: 'lab', dueAt: new Date(Date.now() + 60000), state: teacher && !id ? 'draft' : 'published',
+    }));
+  });
+}
+
+test('Student reads one batch per resource and sees only personal progress', async t => {
+  const tasks = setup(t, false);
+  const materials = t.mock.method(db.CourseMaterial, 'findAll', async ({ where, limit }) => {
+    assert.ok(where.isPublished);
+    assert.deepEqual(where.courseId, [1, 2]);
+    assert.equal(limit, 1);
+    return [{ courseId: 2, title: 'Chapter' }];
+  });
+  const attempts = t.mock.method(db.Submission, 'findAll', async ({ where }) => {
+    assert.equal(where.userId, 7);
+    assert.equal(where.assignmentId.length, 8);
+    return [{ assignmentId: 1, state: 'submitted', submittedAt: new Date() }];
+  });
+  const grades = t.mock.method(db.GradeRecord, 'findAll', async ({ where }) => {
+    assert.equal(where.userId, 7);
+    return [{ assignmentId: 2, score: 0, createdAt: new Date() }];
+  });
+  const result = await dashboard(request(false));
+  assert.deepEqual(result.upcoming.map(task => task.id), [3, 4, 5]);
+  assert.equal(result.graded[0].myScore, 0);
+  assert.equal(result.graded[0].instructions, undefined);
+  assert.equal(result.latest.courseName, 'SQL');
+  assert.equal(result.pendingCount, 0);
+  for (const query of [tasks, materials, attempts, grades]) assert.equal(query.mock.callCount(), 1);
+});
+
+test('Teacher sees owned courses, with the latest eligible attempt per student', async t => {
+  setup(t, true);
+  const submissions = t.mock.method(db.Submission, 'findAll', async ({ where }) => {
+    assert.deepEqual(where.assignmentId, [2, 3, 4, 5, 6, 7, 8]);
+    return [
+      { assignmentId: 2, userId: 1, attemptNumber: 1, state: 'submitted' },
+      { assignmentId: 2, userId: 1, attemptNumber: 2, state: 'accepted' },
+      { assignmentId: 3, userId: 2, attemptNumber: 2, state: 'pending' },
+      ...[1, 2, 3, 4].map(userId => ({ assignmentId: 3, userId, attemptNumber: 1, state: 'submitted' })),
+    ];
+  });
+  const result = await dashboard(request(true));
+  assert.deepEqual(result.courses, [{ id: 1, name: 'Math' }]);
+  assert.equal(submissions.mock.callCount(), 1);
+  assert.equal(result.pendingCount, 4);
+  assert.deepEqual(result.pending.map(task => task.id), [3]);
+  assert.equal(result.pending[0].pendingCount, 4);
+  assert.equal(result.pending[0].userId, undefined);
+});

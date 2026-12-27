@@ -1,3 +1,5 @@
+import { freshness } from '../model/queryCache';
+import { avatarUrl } from '../model/avatar';
 import { openDialog } from './openDialog';
 import { useMemo, useRef, useState } from 'react';
 import { useBotSession } from '../../../features/bot-auth';
@@ -6,7 +8,7 @@ import { portalListQuizzes, portalGetAccount, portalDisconnectChannel, portalSet
 import { Avatar } from '../../../shared/ui';
 import type { CurrentUser, GroupMembership } from '../../../entities/user';
 import { useTheme, themes } from '../../../shared/theme';
-import { useData, useCourses, type Api, type Assignment, type Material } from '../model/learning';
+import { useData, useCachedData, useTasks, useCourses, type Api, type Assignment, type Material } from '../model/learning';
 import { searchCatalog } from '../model/catalog';
 import './account/account.css';
 import './student-account-screens.css';
@@ -102,12 +104,14 @@ export default function StudentAccountScreens(props: Props) {
   const { dark, theme } = useTheme();
   const [detail, setDetail] = useState<'notifications' | 'theme'>();
   const [provider, select] = useState<Channel['provider']>();
-  const [updated, setUpdated] = useState<StudentAccount>();
   const dialog = useRef<HTMLDialogElement>(null);
   const groupId = groups.find(item => item.code === group)?.id;
-  const initial = useData(api, screen === 'search' ? '' : 'account:' + groupId,
+  const accountKey = 'account:' + groupId;
+  const account = useCachedData(api, screen === 'search' ? '' : accountKey, freshness.profile,
     signal => portalGetAccount({ groupId }, api.token, signal));
-  const account = updated ?? initial;
+  function setUpdated(value: StudentAccount) {
+    api.cache.setQueryData([accountKey], value);
+  }
   const page = provider ? 'connection' : detail ?? screen;
   const channel = account?.channels.find(item => item.provider === provider);
   const current = account?.channels.find(item => item.current);
@@ -154,12 +158,8 @@ export default function StudentAccountScreens(props: Props) {
     void api.run(async () => {
       await portalDisconnectChannel({ provider }, api.token);
       select(undefined);
-      setUpdated(previous => {
-        const snapshot = previous ?? initial;
-        if (!snapshot) return;
-        return { ...snapshot, channels: snapshot.channels.map(item => item.provider === provider
-          ? { ...item, connected: false, enabled: false } : item) };
-      });
+      if (account) setUpdated({ ...account, channels: account.channels.map(item => item.provider === provider
+        ? { ...item, connected: false, enabled: false } : item) });
     }, '', false);
   }
   function channelRow(item: Channel) {
@@ -238,7 +238,7 @@ export default function StudentAccountScreens(props: Props) {
         <button aria-label="Назад" onClick={back}><AccountIcon name="back" /></button>
         <h1>{titles[page]}</h1>
       </header>
-      {screen !== 'search' && api.error && <section role="alert">{api.error} <button onClick={() => { setUpdated(undefined); api.retry(); }}>Повторить</button></section>}
+      {screen !== 'search' && api.error && <section role="alert">{api.error} <button onClick={api.retry}>Повторить</button></section>}
       <div key={page} className="account-view">{content()}</div>
     </main>
     <dialog ref={dialog} aria-labelledby="account-question">
@@ -267,7 +267,7 @@ function Profile({ api, user, groups, group, role, onSelectGroup, onNavigate, ac
     <div>
       <section className="account-stack">
         <div className="account-person">
-          {account.avatar ? <img src={account.avatar} alt="" /> : <Avatar name={name} />}
+          {account.avatar ? <img src={avatarUrl(account.avatar)} alt="" /> : <Avatar name={name} />}
           <div><strong>{name}</strong><small>{role} · ВятГУ</small><span className="account-badge">Подтверждён</span></div>
         </div>
         <hr />
@@ -360,15 +360,11 @@ export function SearchPage({ api, user, groups, group: groupCode, onNavigate, on
     onNavigate('course:' + (hit.courseId ?? hit.id) + (hit.kind === 'material' ? ':materials' : ''));
   }
   const group = groups.find((item) => item.code === groupCode);
-  const courses = useCourses(api, group?.code ?? '');
-  const taskKey = courses ? JSON.stringify(courses.map((course) => course.id)) : '';
-  const tasks = useData(api, taskKey, async (signal) => {
-    const all: Assignment[] = [];
-    for (const course of courses ?? []) all.push(...await api.get<Assignment[]>(`/academic/v1/courses/${course.id}/assignments`, signal));
-    return all;
-  });
+  const q = query.trim().toLocaleLowerCase('ru');
+  const courses = useCourses(api, q && group ? group.code : '');
+  const tasks = useTasks(api, courses);
   const materialsKey = courses ? JSON.stringify(courses.map((course) => course.id)) + ':materials' : '';
-  const materials = useData(api, materialsKey, async (signal) => {
+  const materials = useCachedData(api, materialsKey, freshness.materials, async (signal) => {
     const all: (Material & { courseId: number; courseName: string })[] = [];
     for (const course of courses ?? []) {
       const rows = await api.get<Material[]>(`/academic/v1/courses/${course.id}/materials`, signal);
@@ -376,7 +372,6 @@ export function SearchPage({ api, user, groups, group: groupCode, onNavigate, on
     }
     return all;
   });
-  const q = query.trim().toLocaleLowerCase('ru');
   const quizKey = onOpenQuiz && (group?.role === 'student' || group?.role === 'leader') && q ? 'quizzes/' + group.id : '';
   const quizzes = useData(api, quizKey, signal => portalListQuizzes({ groupId: group!.id }, api.token, signal));
   const catalog = useMemo(() => searchCatalog(q, courses ?? [], tasks, materials), [q, courses, tasks, materials]);

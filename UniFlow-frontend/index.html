@@ -6,17 +6,57 @@
   <meta name="theme-color" content="#f5f7f6" />
   <title>UniFlow — Мой день</title>
   <script>
-    // Start the host SDK download before React, without delaying first paint.
-    const params = new URLSearchParams(location.hash.slice(1));
-    if (params.has('WebAppData') || params.has('tgWebAppData')) {
-      const preload = document.createElement('link');
-      preload.rel = 'preload';
-      preload.as = 'script';
-      preload.href = params.has('WebAppData')
-        ? 'https://st.max.ru/js/max-web-app.js'
-        : 'https://telegram.org/js/telegram-web-app.js';
-      document.head.appendChild(preload);
-    }
+    // MAX can keep the WebView covered until WebAppReady. Don't wait for the
+    // React bundle, authentication or profile requests to release that screen.
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      if (params.has('WebAppData')) {
+        let notified = false;
+        function notifyMax() {
+          if (notified) return;
+          try {
+            if (window.WebApp?.ready) {
+              window.WebApp.ready();
+              notified = true;
+              return;
+            }
+          } catch {
+            // Fall through to the same transports as MAX Bridge.
+          }
+          try {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage(JSON.stringify({ type: 'WebAppReady' }), '*');
+            } else if (window.WebViewHandler?.postEvent) {
+              window.WebViewHandler.postEvent('WebAppReady', '{}');
+            } else {
+              return;
+            }
+            notified = true;
+          } catch {
+            // A late SDK load can still complete the handshake.
+          }
+        }
+
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://st.max.ru/js/max-web-app.js';
+        script.onload = notifyMax;
+        script.onerror = notifyMax;
+        document.head.appendChild(script);
+        setTimeout(notifyMax, 1000);
+        window.addEventListener('pageshow', event => {
+          if (!event.persisted) return;
+          notified = false;
+          notifyMax();
+        });
+      } else if (params.has('tgWebAppData')) {
+        const preload = document.createElement('link');
+        preload.rel = 'preload';
+        preload.as = 'script';
+        preload.href = 'https://telegram.org/js/telegram-web-app.js';
+        document.head.appendChild(preload);
+      }
+    })();
   </script>
   <style>
     body { margin: 0 }

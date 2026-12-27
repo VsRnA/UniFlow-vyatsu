@@ -10,7 +10,7 @@ export default async (query, options) => {
   return db.UserGroupMembership.findAll({
     ...options?.sequelizeOptions,
     where,
-    include: [
+    include: options?.sequelizeOptions?.include ?? [
       { model: db.StudyGroup, as: 'group' },
       { model: db.User, as: 'user' },
     ],

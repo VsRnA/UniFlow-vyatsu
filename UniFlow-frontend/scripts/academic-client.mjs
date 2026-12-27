@@ -2,6 +2,9 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const spec = JSON.parse(await readFile('../UniFlow-backend/src/docs/dist/openapi.dev.json', 'utf8'));
 const operations = {
+  portalGetProfile: 'PortalProfile',
+  portalStudentDashboard: 'Dashboard',
+  portalTeacherDashboard: 'Dashboard',
   portalGetAccount: 'StudentAccount',
   portalSetPreference: null,
   portalDisconnectChannel: null,
@@ -62,6 +65,10 @@ const operations = {
 };
 
 function type(schema) {
+  if (schema.allOf) {
+    const combined = schema.allOf.map(part => type(part)).join(' & ');
+    return '(' + combined + ')' + (schema.nullable ? ' | null' : '');
+  }
   let value = { integer: 'number', number: 'number', string: 'string', boolean: 'boolean' }[schema.type];
   if (schema.oneOf && !schema.type) value = schema.oneOf.map(type).join(' | ');
   if (schema.format === 'binary') value = 'File';

@@ -27,10 +27,11 @@ test('portal contracts reject substituted identities and invalid input', () => {
   assert.deepEqual(routes.map(route => route.operationId).sort(), [
     'portalAppeal', 'portalConfirmGrade', 'portalContactSupport', 'portalDisconnectChannel',
     'portalDownloadAttachment', 'portalEndSession', 'portalFinishQuiz', 'portalGetAccount',
-    'portalGetFaq', 'portalListChannels', 'portalListConfirmations', 'portalListNotices',
+    'portalGetFaq', 'portalGetProfile', 'portalListChannels', 'portalListConfirmations', 'portalListNotices',
     'portalListQuizzes', 'portalListResults', 'portalListThreads', 'portalPublishQuiz',
     'portalPublishResult', 'portalReadNotice', 'portalReply', 'portalSaveAnswer',
     'portalSetChannel', 'portalSetPreference', 'portalSignOut', 'portalStartQuiz',
+    'portalStudentDashboard', 'portalTeacherDashboard', 'portalWatchNotices',
   ]);
   for (const [operationId, payload] of Object.entries({
     portalPublishResult: {

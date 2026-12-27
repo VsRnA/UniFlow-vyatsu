@@ -1,3 +1,5 @@
+import dashboard from '#controllers/portal/dashboard.js';
+import profile from '#controllers/user/profile.js';
 import { openNoticeStream } from '#infrastructure/noticeStream.js';
 import * as account from '#controllers/portal/srv/account.js';
 import { signOut, listChannels, setChannel } from '#controllers/portal/srv/channels.js';
@@ -8,6 +10,27 @@ import * as quizzes from '#controllers/portal/srv/quizzes.js';
 import * as threads from '#controllers/portal/srv/threads.js';
 
 export default [
+  {
+    verb: 'get',
+    path: '/portal/v1/profile',
+    authedOnly: true,
+    noStore: true,
+    handler: profile,
+  },
+  {
+    verb: 'get',
+    path: '/portal/v1/dashboard/student',
+    authedOnly: true,
+    noStore: true,
+    handler: dashboard(false),
+  },
+  {
+    verb: 'get',
+    path: '/portal/v1/dashboard/teacher',
+    authedOnly: true,
+    noStore: true,
+    handler: dashboard(true),
+  },
   {
     verb: 'get',
     path: '/portal/v1/account',

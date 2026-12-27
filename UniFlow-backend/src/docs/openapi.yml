@@ -9,6 +9,12 @@ servers:
 security:
   - JWTToken: []
 paths:
+  /api/portal/v1/profile:
+    $ref: './rest/paths/dashboard.yml#/profile'
+  /api/portal/v1/dashboard/student:
+    $ref: './rest/paths/dashboard.yml#/student'
+  /api/portal/v1/dashboard/teacher:
+    $ref: './rest/paths/dashboard.yml#/teacher'
   /api/portal/v1/account:
     $ref: './rest/paths/account.yml#/account'
   /api/portal/v1/account/preferences:

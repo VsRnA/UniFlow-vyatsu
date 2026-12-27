@@ -1,3 +1,4 @@
+import getDashboard from '../controllers/course/dashboard.js';
 import updateCourseMaterial from '../controllers/courseMaterial/update.js';
 import removeCourseMaterial from '../controllers/courseMaterial/remove.js';
 import updateCourseAssignment from '../controllers/assignment/update.js';
@@ -34,6 +35,7 @@ import attendanceHistory from '../controllers/attendance/history.js';
 import syncUniversityCourses from '../controllers/course/sync.js';
 
 export default {
+  getDashboard: { handler: getDashboard },
   updateCourseAssignment: { handler: updateCourseAssignment },
   removeCourseMaterial: { handler: removeCourseMaterial },
   updateCourseMaterial: { handler: updateCourseMaterial },

@@ -2,13 +2,23 @@ import { openDialog } from './openDialog';
 import { ChevronDown } from 'lucide-react';
 import type { Course } from '../../../shared/api/academic.generated';
 import { AssistantAttachments, type Attachment } from './AssistantAttachments';
-import Markdown from 'react-markdown';
+import { AssistantResources } from './AssistantResources';
 import { useStudySummary, type SummaryReply } from './useStudySummary';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useBotSession } from '../../../features/bot-auth';
 import { ApiError, chatWithAssistant, type AssistantChatResponse } from '../../../shared/api';
 import { Mascot } from '../../../shared/ui/ContentKit';
 import './student-assistant.css';
+
+const Markdown = lazy(() => import('./AssistantMarkdown'));
+
+function AssistantText({ text, links = true }: { text: string; links?: boolean }) {
+  return (
+    <Suspense fallback={<p>{text}</p>}>
+      <Markdown links={links}>{text}</Markdown>
+    </Suspense>
+  );
+}
 
 const topics = [
   {
@@ -97,7 +107,7 @@ function TeacherAnswer({ question, reply, course, teacher }: {
       <strong>{course.name} · {course.groupCode}</strong>
       <p className="ai-teacher-question">{question}</p>
       <strong>Ответ UniFlow</strong>
-      {reply.answer && <p>{reply.answer}</p>}
+      {reply.answer && <AssistantText text={reply.answer} />}
       {reply.status === 'no_results' && <p>Подходящие документы не найдены.</p>}
       {reply.status === 'degraded' && <p>Ответ сформирован без генерации.</p>}
       <button disabled={teacher.busy} onClick={() => teacher.open('review', course.id)}>Открыть очередь</button>
@@ -110,12 +120,7 @@ function TeacherAnswer({ question, reply, course, teacher }: {
       <p>Доступны только ваши курсы и группы. Помощник не меняет оценки, задания или посещаемость.</p>
       <button disabled={teacher.busy} onClick={() => teacher.open('journal', course.id)}>Журнал {course.groupCode}</button>
       <button disabled={teacher.busy} onClick={() => teacher.open('schedule', course.id)}>Расписание</button>
-      {[...reply.sources, ...reply.results].map((item, index) => (
-        <a className="ai-result" key={item.resource_id + '-' + index} href={item.url} target="_blank" rel="noopener noreferrer">
-          <strong>{item.title}</strong>
-          <span>{item.url}</span>
-        </a>
-      ))}
+      <AssistantResources reply={reply} />
     </section>
   </div>;
 }
@@ -351,34 +356,15 @@ export function StudentAssistant({ firstName, home, mobile, onClose, teacher }: 
                 ) : 'message' in turn.reply ? (
                   <div className="ai-summary">
                     {turn.reply.message && <p>{turn.reply.message}</p>}
-                    <Markdown skipHtml components={{ img: () => null, a: ({ children }) => <>{children}</> }}>
-                      {turn.reply.markdown || ''}
-                    </Markdown>
+                    {turn.reply.markdown && <AssistantText text={turn.reply.markdown} links={false} />}
                     {turn.reply.markdown && <SummaryDownload mobile={mobile} markdown={turn.reply.markdown} />}
                   </div>
                 ) : (
                   <>
-                    {turn.reply.answer && <p>{turn.reply.answer}</p>}
+                    {turn.reply.answer && <AssistantText text={turn.reply.answer} />}
                     {turn.reply.status === 'no_results' && <p>Подходящие документы не найдены.</p>}
                     {turn.reply.status === 'degraded' && <p>Ответ сформирован без генерации; найденные материалы доступны ниже.</p>}
-                    {turn.reply.sources.map((item) => (
-                      <a className="ai-result" key={`source-${item.resource_id}`} href={item.url} target="_blank" rel="noopener noreferrer">
-                        <strong>Источник: {item.title}</strong>
-                        <span>{item.url}</span>
-                      </a>
-                    ))}
-                    {turn.reply.results.map((item) => (
-                      <a
-                        className="ai-result"
-                        key={item.resource_id}
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <strong>{item.title}</strong>
-                        <span>{item.url}</span>
-                      </a>
-                    ))}
+                    <AssistantResources reply={turn.reply} />
                   </>
                 )}
               </section>

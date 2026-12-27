@@ -34,7 +34,7 @@ body:has(.student-ai[open]:not(.ai-teacher)) {
 .student-ai header,
 .student-ai button,
 .ai-wait,
-.ai-answer strong,
+.ai-answer > strong,
 .student-ai form,
 .ai-question time {
   display: flex;
@@ -406,15 +406,66 @@ body:has(.student-ai[open]:not(.ai-teacher)) {
   white-space: normal;
   line-height: 1.5;
 }
-.ai-summary pre {
-  overflow-x: auto;
+.ai-markdown {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.5;
 }
-.student-ai .ai-summary strong {
-  display: inline;
+.ai-markdown p {
+  color: inherit;
+  font: inherit;
 }
-.ai-summary > * + * {
+.ai-summary > * + *,
+.ai-markdown > * + *,
+.ai-markdown :is(li, blockquote) > * + * {
   margin-top: 12px;
 }
+.ai-markdown :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 600;
+  line-height: 1.35;
+}
+.ai-markdown h1 { font-size: 20px; }
+.ai-markdown h2 { font-size: 18px; }
+.ai-markdown h3 { font-size: 16px; }
+.ai-markdown :is(ul, ol) { padding-left: 1.5em; }
+.ai-markdown ul { list-style: disc; }
+.ai-markdown ol { list-style: decimal; }
+.ai-markdown li + li { margin-top: 4px; }
+.ai-markdown .task-list-item { list-style: none; }
+.ai-markdown a {
+  color: var(--uf-color-text-accent);
+  text-decoration: underline;
+}
+.ai-markdown blockquote {
+  border-left: 3px solid var(--uf-color-border-secondary);
+  padding-left: 12px;
+  color: var(--uf-color-text-secondary);
+}
+.ai-markdown :is(pre, .ai-table, .katex-display) {
+  overflow-x: auto;
+}
+.ai-markdown pre,
+.ai-markdown :not(pre) > code {
+  background: var(--uf-color-surface-secondary);
+  border-radius: 6px;
+  padding: 2px 4px;
+}
+.ai-markdown pre {
+  padding: 12px;
+  white-space: pre;
+}
+.ai-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow-wrap: normal;
+}
+.ai-markdown :is(th, td) {
+  border: 1px solid var(--uf-color-border-secondary);
+  padding: 6px 8px;
+}
+.ai-markdown th { background: var(--uf-color-surface-secondary); }
 
 .student-ai form .ai-attach {
   flex: none;
@@ -550,8 +601,8 @@ body:has(.student-ai[open]:not(.ai-teacher)) {
   border-radius: 24px;
   background: var(--uf-color-surface-primary);
 }
-.ai-teacher-answer h2 { font: 600 18px/26px 'Inter Variable'; margin: 0; }
-.ai-teacher-answer strong { font: 600 16px/22px 'Inter Variable'; }
+.ai-teacher-answer section > h2 { font: 600 18px/26px 'Inter Variable'; margin: 0; }
+.ai-teacher-answer section > strong { font: 600 16px/22px 'Inter Variable'; }
 .ai-teacher-question { padding-bottom: 12px; border-bottom: 1px solid var(--uf-color-border-secondary); }
 .ai-teacher .ai-teacher-answer button {
   min-height: 44px;

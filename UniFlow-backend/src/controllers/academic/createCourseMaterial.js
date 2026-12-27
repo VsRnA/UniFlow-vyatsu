@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
+import { ValidationError } from '#errors';
 import storage from '#infrastructure/storage.js';
 import { assertTeacher, getGroupRole } from '#services/groupAccess.js';
 import { rAcademicCourses, rAcademicMaterials } from '#repos';
@@ -9,6 +10,18 @@ export default async ({ params, payload, file, context }) => {
   const course = await rAcademicCourses.get(Number(params.courseId));
   const role = await getGroupRole({ groupCode: course.groupCode, userId: context.user.id });
   assertTeacher(role);
+  if (typeof payload.title !== 'string' || !payload.title.trim() || payload.title.length > 255
+    || !['lecture', 'lab', 'assessment', 'other'].includes(payload.materialType)
+    || (payload.description != null && (typeof payload.description !== 'string' || payload.description.length > 20000))) {
+    throw new ValidationError('Проверьте название, тип и описание материала');
+  }
+  if (typeof payload.linkedMaterialId === 'string' && !/^[1-9][0-9]{0,9}$/.test(payload.linkedMaterialId)) {
+    throw new ValidationError('Некорректный идентификатор материала');
+  }
+  const linkedMaterialId = payload.linkedMaterialId == null ? null : Number(payload.linkedMaterialId);
+  if (linkedMaterialId !== null && (!['number', 'string'].includes(typeof payload.linkedMaterialId) || !Number.isInteger(linkedMaterialId) || linkedMaterialId < 1 || linkedMaterialId > 2147483647)) {
+    throw new ValidationError('Некорректный идентификатор материала');
+  }
   let objectKey;
   let attachment;
   if (file) {
@@ -26,6 +39,7 @@ export default async ({ params, payload, file, context }) => {
       title: payload.title.trim(),
       materialType: payload.materialType,
       description: payload.description?.trim(),
+      linkedMaterialId,
       sourceUrl: payload.sourceUrl,
       fileObjectKey: objectKey,
       fileName: attachment?.fileName,

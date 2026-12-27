@@ -1,14 +1,14 @@
-import { getSubmissionFile, reviewSubmission } from '../../../shared/api/academic.generated';
+import { createAssignmentGrade, listAssignmentSubmissions, listAssignmentGradesForTeacher, getSubmissionFile, reviewSubmission } from '../../../shared/api/academic.generated';
 import { useState, type FormEvent } from 'react';
-import { assignmentPath, dateTime, useData, type Api, type Assignment, type Grade, type Member, type Submission } from '../model/learning';
+import { assignmentPath, dateTime, useData, type Api, type Assignment, type Member } from '../model/learning';
 import { states } from './Learning';
 
 export function TeacherWork({ api, task, student, studentId, groupCode, onBack }: {
   api: Api; task: Assignment; student?: Member; studentId: number; groupCode: string; onBack: () => void;
 }) {
   const path = assignmentPath(task.id);
-  const submissions = useData(api, path, signal => api.get<Submission[]>(path + '/submissions', signal));
-  const grades = useData(api, path, signal => api.get<Grade[]>(path + '/grades', signal));
+  const submissions = useData(api, path, signal => listAssignmentSubmissions({ assignmentId: task.id }, api.token, signal));
+  const grades = useData(api, path, signal => listAssignmentGradesForTeacher({ assignmentId: task.id }, api.token, signal));
   const submission = submissions?.filter(item => item.userId === studentId).sort((a, b) => b.attemptNumber - a.attemptNumber)[0];
   const grade = grades?.filter(item => item.userId === studentId).sort((a, b) => b.id - a.id)[0];
   const [mode, setMode] = useState<'details' | 'grade' | 'return'>('details');
@@ -21,7 +21,9 @@ export function TeacherWork({ api, task, student, studentId, groupCode, onBack }
   async function submitGrade(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFailed('');
-    const saved = await api.save(path + '/grades', { userId: studentId, resultType: 'score', score: Number(score), comment: comment || undefined }, 'POST', 'Оценка сохранена');
+    const saved = await api.run(() => createAssignmentGrade({ assignmentId: task.id, body: {
+      userId: studentId, resultType: 'score', score: Number(score), comment: comment || undefined,
+    } }, api.token), 'Оценка сохранена');
     if (saved) { setMode('details'); setScore(''); setComment(''); }
     else setFailed('Не удалось сохранить оценку. Попробуйте ещё раз.');
   }

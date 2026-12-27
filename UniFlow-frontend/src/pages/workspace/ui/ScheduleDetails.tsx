@@ -2,12 +2,12 @@ import type { Course, ScheduleItem } from '../../../shared/api/academic.generate
 import { LessonArt } from './LessonArt';
 import { StudentDialog } from './StudentDialog';
 
-export function RoomChange({ item, close }: { item: ScheduleItem; close: () => void }) {
+export function RoomChange({ item, close, teacher }: { teacher?: boolean; item: ScheduleItem; close: () => void }) {
   const date = new Date(item.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' });
   return <StudentDialog name="room-change" label="Изменение занятия" close={close}>
     <header><h2>Изменение занятия</h2><button onClick={close}>Закрыть</button></header>
     <span className="room-tag">Аудитория изменена</span>
-    <h3>{item.subject}</h3>
+    <h3>{item.subject}{teacher && ' · ' + item.groupCode}</h3>
     <p>{date} · {item.startsAt.slice(0,5)}–{item.endsAt.slice(0,5)}</p>
     <div><small>Было</small>{item.originalRoom || 'Не указана'}
       <hr /><small>Стало</small><b>{item.room || 'Не указана'}</b></div>

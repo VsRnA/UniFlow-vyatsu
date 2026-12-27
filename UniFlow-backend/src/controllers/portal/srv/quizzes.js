@@ -91,7 +91,7 @@ export async function listQuizzes({ groupId, userId, role }) {
         ...(score !== null && { gradedAt: updatedAt }),
         score,
       })),
-      questions: active ? questions.map(({ prompt, choices }) => ({
+      questions: teacher || active ? questions.map(({ prompt, choices }) => ({
         prompt,
         choices,
       })) : [],

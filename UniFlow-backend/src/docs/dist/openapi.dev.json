@@ -1343,6 +1343,7 @@
                             "minItems": 0
                           },
                           "questions": {
+                            "description": "Вопросы без ключей ответов для автора теста или студента во время активной попытки",
                             "type": "array",
                             "items": {
                               "type": "object",
@@ -5196,6 +5197,13 @@
                             "type": "string",
                             "nullable": true
                           },
+                          "examQuestions": {
+                            "type": "array",
+                            "description": "Справочные вопросы для подготовки к экзамену, доступны преподавателю курса",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
                           "materialCount": {
                             "type": "integer",
                             "minimum": 0,
@@ -5374,6 +5382,13 @@
                           "type": "string",
                           "nullable": true
                         },
+                        "examQuestions": {
+                          "type": "array",
+                          "description": "Справочные вопросы для подготовки к экзамену, доступны преподавателю курса",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
                         "materialCount": {
                           "type": "integer",
                           "minimum": 0,
@@ -5530,6 +5545,13 @@
                         "termCode": {
                           "type": "string",
                           "nullable": true
+                        },
+                        "examQuestions": {
+                          "type": "array",
+                          "description": "Справочные вопросы для подготовки к экзамену, доступны преподавателю курса",
+                          "items": {
+                            "type": "string"
+                          }
                         },
                         "materialCount": {
                           "type": "integer",
@@ -5737,6 +5759,13 @@
                             "type": "string",
                             "nullable": true
                           },
+                          "linkedMaterialId": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 2147483647,
+                            "nullable": true,
+                            "description": "Опубликованный материал того же курса"
+                          },
                           "sourceUrl": {
                             "type": "string",
                             "nullable": true
@@ -5884,6 +5913,13 @@
                     "maxLength": 20000,
                     "nullable": true
                   },
+                  "linkedMaterialId": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647,
+                    "nullable": true,
+                    "description": "Опубликованный материал того же курса"
+                  },
                   "sourceUrl": {
                     "type": "string",
                     "format": "uri",
@@ -5922,6 +5958,11 @@
                   "description": {
                     "type": "string",
                     "maxLength": 20000
+                  },
+                  "linkedMaterialId": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,9}$",
+                    "description": "ID опубликованного материала курса до 2147483647"
                   },
                   "sourceUrl": {
                     "type": "string",
@@ -5985,6 +6026,13 @@
                           "type": "string",
                           "nullable": true
                         },
+                        "linkedMaterialId": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 2147483647,
+                          "nullable": true,
+                          "description": "Опубликованный материал того же курса"
+                        },
                         "sourceUrl": {
                           "type": "string",
                           "nullable": true
@@ -6009,6 +6057,43 @@
                         "publishedAt": {
                           "type": "string",
                           "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректные данные материала",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
                         }
                       }
                     }
@@ -6056,6 +6141,80 @@
           },
           "403": {
             "description": "Операция доступна преподавателю курса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Курс или связанный материал не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Файл превышает 10 МБ",
             "content": {
               "application/json": {
                 "schema": {

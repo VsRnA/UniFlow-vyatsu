@@ -50,6 +50,10 @@ Course:
     groupCode: { type: string }
     name: { type: string }
     termCode: { type: string, nullable: true }
+    examQuestions:
+      type: array
+      description: Справочные вопросы для подготовки к экзамену, доступны преподавателю курса
+      items: { type: string }
     materialCount: { type: integer, minimum: 0, description: Количество опубликованных материалов курса в списке }
     latestMaterialAt: { type: string, format: date-time, nullable: true }
     teacherName: { type: string, nullable: true }
@@ -72,6 +76,7 @@ CreateMaterial:
     title: { type: string, minLength: 1, maxLength: 255, pattern: '.*\S.*' }
     materialType: { type: string, enum: [lecture, lab, assessment, other] }
     description: { type: string, maxLength: 20000, nullable: true }
+    linkedMaterialId: { type: integer, minimum: 1, maximum: 2147483647, nullable: true, description: Опубликованный материал того же курса }
     sourceUrl: { type: string, format: uri, maxLength: 2048, nullable: true }
     file: { type: string, format: binary }
 
@@ -96,6 +101,7 @@ Material:
     title: { type: string }
     materialType: { type: string, enum: [lecture, lab, assessment, other] }
     description: { type: string, nullable: true }
+    linkedMaterialId: { type: integer, minimum: 1, maximum: 2147483647, nullable: true, description: Опубликованный материал того же курса }
     sourceUrl: { type: string, nullable: true }
     fileUrl: { type: string, format: uri, nullable: true }
     fileName: { type: string, nullable: true }

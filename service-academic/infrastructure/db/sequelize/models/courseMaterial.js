@@ -9,6 +9,7 @@ export default ({ defineModel, defineAssociations, DataTypes }) => {
       field: 'material_type',
     },
     description: { type: DataTypes.TEXT, allowNull: true },
+    linkedMaterialId: { type: DataTypes.INTEGER, allowNull: true, field: 'linked_material_id' },
     sourceUrl: { type: DataTypes.STRING(2048), allowNull: true, field: 'source_url' },
     fileObjectKey: { type: DataTypes.STRING(512), allowNull: true, field: 'file_object_key' },
     fileName: { type: DataTypes.STRING(255), allowNull: true, field: 'file_name' },
@@ -29,6 +30,7 @@ export default ({ defineModel, defineAssociations, DataTypes }) => {
   });
 
   defineAssociations((models) => {
+    CourseMaterial.belongsTo(models.CourseMaterial, { foreignKey: 'linkedMaterialId', as: 'linkedMaterial', onDelete: 'SET NULL' });
     CourseMaterial.belongsTo(models.Course, { foreignKey: 'courseId', as: 'course' });
   });
 

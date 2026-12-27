@@ -355,6 +355,7 @@ quizzes:
                             - score
                         minItems: 0
                       questions:
+                        description: Вопросы без ключей ответов для автора теста или студента во время активной попытки
                         type: array
                         items:
                           type: object

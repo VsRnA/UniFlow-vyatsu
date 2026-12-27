@@ -9,7 +9,13 @@ export default async ({ payload, context }) => {
   if (!course) throw new NotFoundError('Учебный курс не найден');
   assertCourseTeacher(course, userId);
 
+  if (payload.linkedMaterialId != null) {
+    const linked = await rCourseMaterials.findPublished({ id: payload.linkedMaterialId, courseId: course.id });
+    if (!linked) throw new NotFoundError('Связанный материал курса не найден');
+  }
+
   const material = await rCourseMaterials.create({
+    linkedMaterialId: payload.linkedMaterialId ?? null,
     courseId: course.id,
     title: payload.title,
     materialType: payload.materialType,
@@ -29,6 +35,7 @@ export default async ({ payload, context }) => {
     title: material.title,
     materialType: material.materialType,
     description: material.description,
+    linkedMaterialId: material.linkedMaterialId,
     sourceUrl: material.sourceUrl,
     fileObjectKey: material.fileObjectKey,
     fileName: material.fileName,

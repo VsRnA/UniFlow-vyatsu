@@ -14,7 +14,7 @@ function published(value: string) {
   return new Date(value).toLocaleDateString('ru-RU', { timeZone:'Europe/Kirov', day:'numeric', month:'short' });
 }
 
-function materialInfo(item: Material) {
+export function materialInfo(item: Material) {
   const format = item.fileName?.split('.').pop()?.toUpperCase();
   const size = item.fileSize ? (item.fileSize < 1048576
     ? Math.ceil(item.fileSize / 1024) + ' КБ'
@@ -22,7 +22,7 @@ function materialInfo(item: Material) {
   return [format || (item.sourceUrl ? 'Ссылка' : 'Материал'), size, published(item.publishedAt)].filter(Boolean).join(' · ');
 }
 
-function ResourceIcon({ item }: { item?: Material }) {
+export function ResourceIcon({ item }: { item?: Material }) {
   const pdf = item && (item.contentType === 'application/pdf' || /\.pdf$/i.test(item.fileName ?? ''));
   const icon = !item ? 'notice' : item.fileName ? 'slides' : 'link';
   return <span className="resource-icon">{pdf ? <>
@@ -39,6 +39,7 @@ export function CourseResources({ course, api, notices }: { course: Course; api:
     return listCourseMaterialsForMember(input, api.token, signal);
   });
   const detail = items?.find(item => item.id === selected);
+  const linked = detail && !('body' in detail) && items?.find(item => item.id === detail.linkedMaterialId);
   const close = () => select(undefined);
   return <section className="student-home__section course-resources">
     <div className="live-actions"><h2>{title}</h2><small>{items?.length}</small></div>
@@ -62,7 +63,8 @@ export function CourseResources({ course, api, notices }: { course: Course; api:
       <h3>{detail.title}</h3>
       {'body' in detail ? <p>{detail.body}</p> : <>
         <small>{materialInfo(detail)}</small>
-        {detail.description && <p>{detail.description}</p>}
+        {detail.description && <p style={{ whiteSpace: 'pre-line' }}>{detail.description}</p>}
+        {linked && <button className="dialog-secondary" onClick={() => select(linked.id)}>{linked.title}</button>}
         {[detail.fileUrl, detail.sourceUrl].map((url, index) => url && (/^https?:\/\//i.test(url) || /^\/study\/[a-z]+\.(pdf|pptx)$/.test(url)) &&
           <a key={index} target="_blank" rel="noreferrer" href={url}>{index && !detail.fileName ? 'Открыть источник' : 'Скачать файл'}</a>)}
       </>}

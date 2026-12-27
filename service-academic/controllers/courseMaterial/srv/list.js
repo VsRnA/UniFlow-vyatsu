@@ -8,6 +8,7 @@ export default async (query) => {
     title: material.title,
     materialType: material.materialType,
     description: material.description,
+    linkedMaterialId: material.linkedMaterialId,
     sourceUrl: material.sourceUrl,
     fileObjectKey: material.fileObjectKey,
     fileName: material.fileName,

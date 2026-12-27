@@ -1,10 +1,14 @@
-import { listCourseMaterialsForMember } from '../../../shared/api/academic.generated';
+import {
+  createAssignmentGrade, createAssignmentVariant, createCourseAnnouncement, getSubmissionFile,
+  listAssignmentGradesForTeacher, listAssignmentSubmissions, listAssignmentVariantsForMember,
+  listCourseAnnouncements, listCourseMaterialsForMember, listMyAssignmentGrades, listMyAssignmentSubmissions,
+  reviewSubmission, selectAssignmentVariant,
+} from '../../../shared/api/academic.generated';
 import { announcementSource, searchCatalog } from '../model/catalog';
 import { Appeal, type Thread } from './Portal';
 import { useState, type ReactNode } from 'react';
 import { BookOpen, FileText, ChevronRight } from 'lucide-react';
 import {
-  academic,
   assignmentPath,
   coursesPath,
   dateTime,
@@ -12,12 +16,9 @@ import {
   type Api,
   type Assignment,
   type Course,
-  type Grade,
   type Material,
   type Member,
   type Notice,
-  type Submission,
-  type Variant,
 } from '../model/learning';
 
 export function Editor({
@@ -103,10 +104,11 @@ export function Notices({
 }) {
   const paths = courses.map((c) => coursesPath + '/' + c.id + '/announcements');
   if (university) paths.unshift('/announcements/v1');
-  const items = useData(api, JSON.stringify(paths), async () => {
+  const items = useData(api, JSON.stringify(paths), async signal => {
     const lists = await Promise.all(paths.map(async (path, index) => {
-      const rows = await api.get<Notice[]>(path);
       const course = courses[index - (university ? 1 : 0)];
+      const rows: Notice[] = course ? await listCourseAnnouncements({ courseId: course.id }, api.token, signal)
+        : await api.get<Notice[]>(path, signal);
       return rows.map((row) => ({ ...row, courseId: row.courseId ?? course?.id }));
     }));
     return lists.flat().sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
@@ -117,7 +119,10 @@ export function Notices({
         <Editor
           api={api}
           title="Опубликовать"
-          submit={(data) => api.save(paths[0], Object.fromEntries(data))}
+          submit={data => university ? api.save(paths[0], Object.fromEntries(data))
+            : api.run(() => createCourseAnnouncement({ courseId: courses[0].id, body: {
+              title: String(data.get('title')), body: String(data.get('body')),
+            } }, api.token), 'Объявление опубликовано')}
         >
           {titleField}
           <label>
@@ -270,13 +275,14 @@ export function AssignmentPanel({
   members: Member[];
 }) {
   const path = assignmentPath(task.id);
-  const variants = useData(api, path, () => api.get<Variant[]>(path + '/variants'));
+  const assignmentId = task.id;
+  const variants = useData(api, path, signal => listAssignmentVariantsForMember({ assignmentId }, api.token, signal));
   const suffix = owner ? '' : '/me';
-  const allSubmissions = useData(api, owner || student ? path + suffix : '', () =>
-    api.get<Submission[]>(path + '/submissions' + suffix),
+  const allSubmissions = useData(api, owner || student ? path + suffix : '', signal =>
+    (owner ? listAssignmentSubmissions : listMyAssignmentSubmissions)({ assignmentId }, api.token, signal),
   );
-  const allGrades = useData(api, owner || student ? path + suffix : '', () =>
-    api.get<Grade[]>(path + '/grades' + suffix),
+  const allGrades = useData(api, owner || student ? path + suffix : '', signal =>
+    (owner ? listAssignmentGradesForTeacher : listMyAssignmentGrades)({ assignmentId }, api.token, signal),
   );
   const submissions = studentId ? allSubmissions?.filter(s => s.userId === studentId) : allSubmissions;
   const grades = studentId ? allGrades?.filter(g => g.userId === studentId) : allGrades;
@@ -296,12 +302,8 @@ export function AssignmentPanel({
               className="secondary-button"
               disabled={api.busy || v.selectedByMe || v.selectedCount >= v.capacity}
               onClick={() =>
-                api.save(
-                  path + '/variant-selection',
-                  { variantId: v.id },
-                  'POST',
-                  'Выбран вариант ' + v.label,
-                )
+                api.run(() => selectAssignmentVariant({ assignmentId, body: { variantId: v.id } }, api.token),
+                  'Выбран вариант ' + v.label)
               }
             >
               {v.selectedByMe ? 'Мой вариант' : 'Выбрать'}
@@ -314,7 +316,9 @@ export function AssignmentPanel({
           api={api}
           title="Добавить вариант"
           submit={(data) =>
-            api.save(path + '/variants', { label: data.get('label'), capacity: Number(data.get('capacity')) })
+            api.run(() => createAssignmentVariant({ assignmentId, body: {
+              label: String(data.get('label')), capacity: Number(data.get('capacity')),
+            } }, api.token), 'Вариант добавлен')
           }
         >
           <label>
@@ -351,7 +355,6 @@ export function AssignmentPanel({
           ) : (
             submissions.map((s) => {
               const member = members.find((m) => m.userId === s.userId);
-              const filePath = academic + '/submissions/' + s.id;
               return (
                 <article className="submission-card" key={s.id}>
                   <strong>
@@ -376,7 +379,7 @@ export function AssignmentPanel({
                       onClick={() =>
                         api.run(
                           async () => {
-                            const { url } = await api.get<{ url: string }>(filePath + '/file');
+                            const { url } = await getSubmissionFile({ submissionId: s.id }, api.token);
                             if (url !== '/favt-lab-3.txt' && !/^https?:\/\//i.test(url)) {
                               throw Error('Некорректная ссылка');
                             }
@@ -392,11 +395,11 @@ export function AssignmentPanel({
                   )}
                   {owner && (
                     <div className="filter-row">
-                      {['accepted', 'returned', 'rejected'].map((state) => (
+                      {(['accepted', 'returned', 'rejected'] as const).map((state) => (
                         <button
                           key={state}
                           disabled={api.busy || s.state === state}
-                          onClick={() => api.save(filePath, { state }, 'PATCH')}
+                          onClick={() => api.run(() => reviewSubmission({ submissionId: s.id, body: { state } }, api.token), 'Статус сдачи изменён')}
                         >
                           {state === 'accepted' ? 'Принять' : state === 'returned' ? 'Вернуть' : 'Отклонить'}
                         </button>
@@ -413,12 +416,12 @@ export function AssignmentPanel({
               api={api}
               title="Выставить оценку"
               submit={(data) =>
-                api.save(path + '/grades', {
+                api.run(() => createAssignmentGrade({ assignmentId, body: {
                   userId: Number(data.get('userId')),
                   resultType: 'score',
                   score: Number(data.get('score')),
-                  comment: data.get('comment') || undefined,
-                })
+                  comment: String(data.get('comment') ?? '').trim() || undefined,
+                } }, api.token), 'Оценка сохранена')
               }
             >
               <label>

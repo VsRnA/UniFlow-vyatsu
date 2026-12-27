@@ -49,6 +49,12 @@ export function portalEndSession(input: {  }, token?: string, signal?: AbortSign
 }>(`/portal/v1/account/session`, { token, signal, method: 'DELETE' });
 }
 
+export function portalSignOut(input: {  }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  signedOut: true;
+}>(`/portal/v1/channels/current`, { token, signal, method: 'DELETE' });
+}
+
 export type NotificationChannel = {
   provider: "telegram" | "max" | "vk";
   enabled: boolean;
@@ -275,6 +281,152 @@ export function getTeacherSchedule(input: { teacherId: number; from: string; to:
   return apiRequest<ScheduleItem[]>(`/academic/v1/teachers/${encodeURIComponent(input.teacherId)}/schedule?${params}`, { token, signal, method: 'GET' });
 }
 
+export function setScheduleRoomOverride(input: { scheduleId: number; body: {
+  room: string;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  scheduleId: number;
+  room: string;
+  source: string;
+  changedByUserId: number;
+  changedAt: string;
+}>(`/academic/v1/schedule/${encodeURIComponent(input.scheduleId)}/room-override`, { token, signal, method: 'PUT', body: input.body });
+}
+
+export type Grade = {
+  id: number;
+  assignmentId: number;
+  userId: number;
+  resultType: "score" | "pass_fail";
+  score?: number | null;
+  outcome?: "passed" | "failed" | null;
+  comment?: string | null;
+  gradedByUserId: number;
+  createdAt: string;
+};
+
+export function listAssignmentGradesForTeacher(input: { assignmentId: number }, token?: string, signal?: AbortSignal) {
+  return apiRequest<Grade[]>(`/academic/v1/assignments/${encodeURIComponent(input.assignmentId)}/grades`, { token, signal, method: 'GET' });
+}
+
+export function createAssignmentGrade(input: { assignmentId: number; body: {
+  userId: number;
+  resultType: "score" | "pass_fail";
+  score?: number;
+  outcome?: "passed" | "failed";
+  comment?: string | null;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  id: number;
+  assignmentId: number;
+  userId: number;
+  resultType: "score" | "pass_fail";
+  score?: number | null;
+  outcome?: "passed" | "failed" | null;
+  comment?: string | null;
+  gradedByUserId: number;
+  createdAt: string;
+}>(`/academic/v1/assignments/${encodeURIComponent(input.assignmentId)}/grades`, { token, signal, method: 'POST', body: input.body });
+}
+
+export function createAssignmentVariant(input: { assignmentId: number; body: {
+  label: string;
+  capacity: number;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  id: number;
+  assignmentId: number;
+  label: string;
+  capacity: number;
+  selectedCount: number;
+  selectedByMe?: boolean;
+}>(`/academic/v1/assignments/${encodeURIComponent(input.assignmentId)}/variants`, { token, signal, method: 'POST', body: input.body });
+}
+
+export function createCourseAnnouncement(input: { courseId: number; body: {
+  title: string;
+  body: string;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  id: number;
+  courseId: number;
+  title: string;
+  body: string;
+  createdByUserId: number;
+  publishedAt: string;
+}>(`/academic/v1/courses/${encodeURIComponent(input.courseId)}/announcements`, { token, signal, method: 'POST', body: input.body });
+}
+
+export function createCourseMaterial(input: { courseId: number; body: {
+  title: string;
+  materialType: "lecture" | "lab" | "assessment" | "other";
+  description?: string;
+  linkedMaterialId?: string;
+  sourceUrl?: string;
+  file?: File;
+} }, token?: string, signal?: AbortSignal) {
+  const body = new FormData();
+  for (const [key, value] of Object.entries(input.body)) {
+    if (value === undefined) continue;
+    for (const item of Array.isArray(value) ? value : [value]) body.append(key, item);
+  }
+  return apiRequest<{
+  id: number;
+  courseId: number;
+  title: string;
+  materialType: "lecture" | "lab" | "assessment" | "other";
+  description?: string | null;
+  linkedMaterialId?: number | null;
+  sourceUrl?: string | null;
+  fileUrl?: string | null;
+  fileName?: string | null;
+  contentType?: string | null;
+  fileSize?: number | null;
+  publishedAt: string;
+}>(`/academic/v1/courses/${encodeURIComponent(input.courseId)}/materials`, { token, signal, method: 'POST', body });
+}
+
+export function createCourseAssignment(input: { courseId: number; body: {
+  title: string;
+  instructions: string;
+  assignmentType: "lab" | "test" | "other";
+  dueAt: string;
+  state?: "draft" | "published";
+  allowResubmission?: boolean;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  id: number;
+  courseId: number;
+  title: string;
+  instructions: string;
+  assignmentType: "lab" | "test" | "other";
+  dueAt: string;
+  state: "draft" | "published" | "closed";
+  allowResubmission: boolean;
+  details?: {
+  topic?: string;
+  teacher?: string;
+  maximum?: number;
+  criteria?: string;
+  materials?: Array<{
+  title: string;
+  url: string;
+  size: number;
+}>;
+} | null;
+  myRevisionDueAt?: string;
+  mySubmissionState?: "pending" | "submitted" | "returned" | "accepted" | "rejected" | "expired";
+  mySubmittedAt?: string;
+  myGradedAt?: string;
+  myScore?: number;
+  myOutcome?: "passed" | "failed";
+}>(`/academic/v1/courses/${encodeURIComponent(input.courseId)}/assignments`, { token, signal, method: 'POST', body: input.body });
+}
+
+export function clearScheduleRoomOverride(input: { scheduleId: number }, token?: string, signal?: AbortSignal) {
+  return apiRequest<unknown>(`/academic/v1/schedule/${encodeURIComponent(input.scheduleId)}/room-override`, { token, signal, method: 'DELETE' });
+}
+
 export type Announcement = {
   id: number;
   title: string;
@@ -337,6 +489,7 @@ export type Course = {
   groupCode: string;
   name: string;
   termCode?: string | null;
+  examQuestions?: Array<string>;
   materialCount?: number;
   latestMaterialAt?: string | null;
   teacherName?: string | null;
@@ -355,6 +508,7 @@ export type Material = {
   title: string;
   materialType: "lecture" | "lab" | "assessment" | "other";
   description?: string | null;
+  linkedMaterialId?: number | null;
   sourceUrl?: string | null;
   fileUrl?: string | null;
   fileName?: string | null;
@@ -416,6 +570,7 @@ export function createCourseForGroup(input: { body: {
   groupCode: string;
   name: string;
   termCode?: string | null;
+  examQuestions?: Array<string>;
   materialCount?: number;
   latestMaterialAt?: string | null;
   teacherName?: string | null;
@@ -533,18 +688,6 @@ export type Variant = {
 export function listAssignmentVariantsForMember(input: { assignmentId: number }, token?: string, signal?: AbortSignal) {
   return apiRequest<Variant[]>(`/academic/v1/assignments/${encodeURIComponent(input.assignmentId)}/variants`, { token, signal, method: 'GET' });
 }
-
-export type Grade = {
-  id: number;
-  assignmentId: number;
-  userId: number;
-  resultType: "score" | "pass_fail";
-  score?: number | null;
-  outcome?: "passed" | "failed" | null;
-  comment?: string | null;
-  gradedByUserId: number;
-  createdAt: string;
-};
 
 export function listMyAssignmentGrades(input: { assignmentId: number }, token?: string, signal?: AbortSignal) {
   return apiRequest<Grade[]>(`/academic/v1/assignments/${encodeURIComponent(input.assignmentId)}/grades/me`, { token, signal, method: 'GET' });

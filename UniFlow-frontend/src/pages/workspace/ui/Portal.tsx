@@ -333,12 +333,24 @@ function QuizCard({ quiz, groupId, api, base, teacher, members, onTestActiveChan
   );
 }
 
-function QuizEditor({ api, groupId }: { api: Api; groupId: number }) {
+function QuizEditor({ api, groupId, subject, training, templates }: { templates: Quiz[]; api: Api; groupId: number; subject?: string; training?: boolean }) {
   const [count, setCount] = useState(1);
+  const [source, select] = useState('');
+  const template = templates.find(item => String(item.id) === source);
   return (
     <details className="surface">
-      <summary>Создать тест для группы</summary>
-      <form
+      <summary>{subject ? 'Назначить тест' : 'Создать тест для группы'}</summary>
+      {!!templates.length && <label>Выбор теста из базы
+        <select value={source} onChange={event => {
+          select(event.target.value);
+          setCount(templates.find(q => String(q.id) === event.target.value)?.questions.length || 1);
+        }}>
+          <option value="">Новый тест</option>
+          {templates.map(q => <option key={q.id} value={q.id}>{q.title}</option>)}
+        </select>
+      </label>}
+      {template && <p>Проверьте вопросы и укажите правильные ответы перед назначением.</p>}
+      <form key={source}
         onSubmit={async (e) => {
           e.preventDefault();
           const form = e.currentTarget;
@@ -364,31 +376,33 @@ function QuizEditor({ api, groupId }: { api: Api; groupId: number }) {
           ) {
             form.reset();
             setCount(1);
+            select('');
           }
         }}
       >
         <label>
           Название
-          <input name="title" required maxLength={180} />
+          <input name="title" required maxLength={180} defaultValue={template?.title} />
         </label>
-        <label>Дисциплина<input name="subject" maxLength={180} /></label>
+        <label>Дисциплина<input name="subject" maxLength={180} defaultValue={subject ?? template?.subject ?? ''} readOnly={!!subject} /></label>
         <label>Открытие (Киров)<input type="datetime-local" name="opensAt" /></label>
         <label>Срок сдачи (Киров)<input type="datetime-local" name="dueAt" /></label>
-        <label><input type="checkbox" name="training" /> Тренировочный тест</label>
+        {training === undefined ? <label><input type="checkbox" name="training" /> Тренировочный тест</label>
+          : training && <input type="hidden" name="training" value="1" />}
         <label>
           Время в минутах
-          <input name="minutes" type="number" defaultValue="10" min={1} max={180} required />
+          <input name="minutes" type="number" defaultValue={template?.minutes ?? 10} min={1} max={180} required />
         </label>
         {Array.from({ length: count }, (_, i) => (
           <fieldset key={i}>
             <legend>Вопрос {i + 1}</legend>
             <label>
               Формулировка
-              <input name={'prompt' + i} required maxLength={500} />
+              <input name={'prompt' + i} defaultValue={template?.questions[i]?.prompt} required maxLength={500} />
             </label>
             <label>
               От 2 до 8 вариантов, каждый с новой строки
-              <textarea name={'choices' + i} required />
+              <textarea name={'choices' + i} defaultValue={template?.questions[i]?.choices.join('\n')} required />
             </label>
             <label>
               Номер правильного ответа
@@ -414,18 +428,20 @@ function QuizEditor({ api, groupId }: { api: Api; groupId: number }) {
   );
 }
 
-export function Quizzes(props: Props & { groupId: number; firstQuizId?: number }) {
+export function Quizzes(props: Props & { groupId: number; firstQuizId?: number; subject?: string; training?: boolean; canPublish?: boolean }) {
   const { api, base } = props;
   const [activeTests, setActiveTests] = useState<Record<number, boolean>>({});
   const path = base + 'quizzes';
-  const items = useData(api, path, signal => portalListQuizzes({ groupId: props.groupId }, api.token, signal));
+  const quizzes = useData(api, path, signal => portalListQuizzes({ groupId: props.groupId }, api.token, signal));
   useEffect(() => {
     props.onTestActiveChange?.(Object.values(activeTests).some(Boolean));
   }, [activeTests, props.onTestActiveChange]);
+  const items = quizzes?.filter(q => (!props.subject || q.subject?.trim().toLowerCase() === props.subject.trim().toLowerCase())
+    && (props.training === undefined || q.training === props.training));
   if (!items) return api.error ? null : <p>Загрузка…</p>;
   return (
     <section className="portal live-stack">
-      {props.teacher && <QuizEditor api={api} groupId={props.groupId} />}
+      {props.teacher && props.canPublish !== false && <QuizEditor templates={items.filter(q => q.questions.length)} api={api} groupId={props.groupId} subject={props.subject} training={props.training} />}
       {items.length ? (
         items.map((quiz) => <div key={quiz.id} hidden={!props.teacher && props.firstQuizId !== undefined && quiz.id !== props.firstQuizId}><QuizCard quiz={quiz} {...props} onTestActiveChange={(active) => setActiveTests((current) => current[quiz.id] === active ? current : ({ ...current, [quiz.id]: active }))} /></div>)
       ) : (

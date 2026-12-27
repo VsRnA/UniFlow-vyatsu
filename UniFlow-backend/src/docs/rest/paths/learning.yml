@@ -149,9 +149,25 @@ materials:
               title: { type: string, minLength: 1, maxLength: 255 }
               materialType: { type: string, enum: [lecture, lab, assessment, other] }
               description: { type: string, maxLength: 20000 }
+              linkedMaterialId: { type: string, pattern: '^[1-9][0-9]{0,9}$', description: ID опубликованного материала курса до 2147483647 }
               sourceUrl: { type: string, format: uri, maxLength: 2048 }
               file: { type: string, format: binary }
     responses:
+      '400':
+        description: Некорректные данные материала
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '404':
+        description: Курс или связанный материал не найден
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '413':
+        description: Файл превышает 10 МБ
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
       '201':
         description: Материал опубликован
         content:

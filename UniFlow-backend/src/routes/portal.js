@@ -1,3 +1,4 @@
+import { openNoticeStream } from '#infrastructure/noticeStream.js';
 import * as account from '#controllers/portal/srv/account.js';
 import { signOut, listChannels, setChannel } from '#controllers/portal/srv/channels.js';
 import { ValidationError } from '#errors';
@@ -91,6 +92,17 @@ export default [
     authedOnly: true,
     noStore: true,
     handler: portal(results.listNotices, false),
+  },
+  {
+    verb: 'get',
+    path: '/portal/v1/groups/:groupId/notices/stream',
+    authedOnly: true,
+    noStore: true,
+    handler: portal(({ groupId, userId }) => ({
+      groupId,
+      userId,
+    }), false),
+    streamResponse: openNoticeStream,
   },
   {
     verb: 'post',

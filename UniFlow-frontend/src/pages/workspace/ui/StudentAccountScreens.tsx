@@ -191,7 +191,7 @@ export default function StudentAccountScreens(props: Props) {
     if (page === 'notifications') return <article className="notifications">
       <Card title="Доставка уведомлений">
         <Toggle label={external.title} hint={external.hint} checked={external.enabled} disabled={api.busy} onClick={() => changePreference(external)} />
-        <p>Уведомления внутри приложения доступны всегда.</p>
+        <p>Уведомления всегда доступны в UniFlow. Включите нужные мессенджеры ниже, чтобы получать сообщения от ботов даже при закрытом приложении.</p>
       </Card>
       <Card title="Мессенджеры">
         {account.channels.map(item => item.connected

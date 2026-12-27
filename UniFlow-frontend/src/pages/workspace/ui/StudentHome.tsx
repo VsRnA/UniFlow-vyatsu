@@ -1,5 +1,6 @@
+import { useNotices } from '../model/useNotices';
 import { RollCall } from './RollCall';
-import { portalListNotices, portalGetAccount, portalListQuizzes, listCourseMaterialsForMember, type Session } from '../../../shared/api/academic.generated';
+import { portalGetAccount, portalListQuizzes, listCourseMaterialsForMember, type Session } from '../../../shared/api/academic.generated';
 import { StudentAssignment } from './StudentAssignment';
 import { StudentDialog } from './StudentDialog';
 import { StudentTasks, TaskRows, useTaskFilters } from './StudentTasks';
@@ -7,7 +8,7 @@ import { Channels, RecordBook, Quizzes } from './Portal';
 import { InboxDialog, Notifications, type NoticeDestination } from './Notifications';
 import { useState, useEffect, useRef } from 'react';
 import {
-  ArrowLeft, BookMarked, BookOpen, CalendarCheck, CalendarDays, Check, ChevronRight,
+  Bell, X, ArrowLeft, BookMarked, BookOpen, CalendarCheck, CalendarDays, Check, ChevronRight,
   GraduationCap, Home, ListChecks, MessagesSquare, RefreshCw, UserRound,
 } from 'lucide-react';
 import { Artwork, BottomNavigation, Mascot, MascotWidget, NavigationSidebar, type NavigationLink } from '../../../shared/ui';
@@ -199,13 +200,19 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
     };
   }, []);
   const base = '/portal/v1/groups/' + membership?.id + '/';
-  const noticePath = base + 'notices';
+
   const gradeProfile = useData(api, membership && !teacher && (page === 'grades' || page === 'exams') ? String(membership.id) : '',
     signal => portalGetAccount({ groupId: membership?.id }, sessionToken, signal));
-  const notices = useData(
-    api,
-    group && (inbox || ['home', 'profile', 'notices', 'tasks', 'schedule', 'courses', 'attendance', 'grades', 'exams'].includes(page)) ? noticePath : '',
-    signal => portalListNotices({ groupId: membership!.id }, api.token, signal),
+  const { items: notices, toast, dismiss } = useNotices(api, membership?.id);
+  const banner = toast && !inbox && page !== 'notices' && (
+    <aside className="uf-notice-toast" role="status">
+      <Bell size={20} aria-hidden />
+      <button onClick={() => { dismiss(); navigate('notices'); }}>
+        <strong>Новое уведомление</strong>
+        <span>{toast.body}</span>
+      </button>
+      <button aria-label="Закрыть уведомление" onClick={dismiss}><X size={18} /></button>
+    </aside>
   );
   const unread = notices?.filter((n) => !n.readAt).length;
   const quizPath = base + 'quizzes';
@@ -612,14 +619,15 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
     );
   }
   if (!teacher && !taskId && !newsOpen && (page === 'profile' || page === 'settings' || page === 'channels')) {
-    return <StudentAccountScreens key={page} screen={page} mobile={mobile} user={user} groups={groups}
+    return <>{banner}<StudentAccountScreens key={page} screen={page} mobile={mobile} user={user} groups={groups}
       group={group} role={roleLabel} api={api} onNavigate={navigate} onBack={goBack}
       onSelectGroup={id => void api.run(() => changeGroup(id), '', false)}
-      onSignOut={onSignOut} onOpenAssignment={open} />;
+      onSignOut={onSignOut} onOpenAssignment={open} /></>;
   }
   if (teacher && membership)
     return (
       <>
+        {banner}
         {['profile', 'settings', 'search'].includes(page) ? (
           <div className="student-home live-workspace">
             <main className="student-home__main">
@@ -688,6 +696,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
     );
   return (
     <div className={`student-home live-workspace${page === 'home' ? ' student-landing' : ''}`}>
+      {banner}
       <NavigationSidebar
         caption={'ВятГУ · ' + roleLabel}
         brand="UniFlow"

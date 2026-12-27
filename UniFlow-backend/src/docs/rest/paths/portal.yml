@@ -223,6 +223,30 @@ notices:
         description: Запись не найдена
       '409':
         description: Конфликт состояния
+notices/stream:
+  get:
+    operationId: portalWatchNotices
+    summary: Сигналы обновления уведомлений текущего участника группы
+    tags: [Кабинет]
+    parameters:
+      - in: path
+        name: groupId
+        required: true
+        schema: { type: integer, minimum: 1, maximum: 2147483647 }
+    responses:
+      '200':
+        description: SSE. После подключения и при изменении приходит data «refresh». Загрузите список через portalListNotices. При завершении потока подключитесь заново.
+        content:
+          text/event-stream:
+            schema: { type: string }
+      '400':
+        description: Ошибка запроса
+      '401':
+        description: Требуется авторизация
+      '403':
+        description: Нет доступа
+      '404':
+        description: Группа не найдена
 notices/read:
   post:
     operationId: portalReadNotice

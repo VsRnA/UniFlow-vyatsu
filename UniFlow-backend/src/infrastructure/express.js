@@ -304,6 +304,10 @@ function createController(route, openapiRoute) {
       }));
       req.observabilityError = response.error?.code;
 
+      if (route.streamResponse && !response.error) {
+        route.streamResponse(res, response.data);
+        return;
+      }
       await sendResponse(res, response);
     } catch (err) {
       req.observabilityError = err.code || 'ERR_INTERNAL';

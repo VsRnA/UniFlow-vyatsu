@@ -1,3 +1,4 @@
+import { signalNotices } from '#infrastructure/noticeStream.js';
 import notify from '#services/studentNotice.js';
 import db from '#db';
 import { ConflictError, ForbiddenError } from '#errors';
@@ -107,6 +108,12 @@ export async function readNotice({ groupId, userId }, { id }) {
       readAt: new Date(),
     },
   });
+  if (count) {
+    signalNotices({
+      groupId,
+      userId,
+    });
+  }
   return {
     count,
   };

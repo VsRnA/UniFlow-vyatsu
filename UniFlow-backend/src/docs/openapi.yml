@@ -25,6 +25,8 @@ paths:
     $ref: './rest/paths/portal.yml#/results'
   /api/portal/v1/groups/{groupId}/notices:
     $ref: './rest/paths/portal.yml#/notices'
+  /api/portal/v1/groups/{groupId}/notices/stream:
+    $ref: './rest/paths/portal.yml#/notices~1stream'
   /api/portal/v1/groups/{groupId}/notices/read:
     $ref: './rest/paths/portal.yml#/notices~1read'
   /api/portal/v1/groups/{groupId}/quizzes:

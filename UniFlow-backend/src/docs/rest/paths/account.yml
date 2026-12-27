@@ -1,0 +1,138 @@
+account:
+  get:
+    operationId: portalGetAccount
+    tags: [Кабинет]
+    summary: Учебные данные, подключения и настройки текущего пользователя
+    parameters:
+      - in: query
+        name: groupId
+        schema: { type: integer, minimum: 1, maximum: 2147483647 }
+    responses:
+      '200':
+        description: Профиль и настройки
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: object
+                  required: [studyYear, semester, subgroup, avatar, channels, preferences]
+                  properties:
+                    studyYear: { type: integer, minimum: 1, maximum: 12, nullable: true }
+                    semester: { type: integer, minimum: 1, maximum: 24, nullable: true }
+                    subgroup: { type: string, maxLength: 64, nullable: true }
+                    avatar: { type: string, nullable: true }
+                    channels:
+                      type: array
+                      items:
+                        type: object
+                        required: [provider, connected, current, enabled]
+                        properties:
+                          provider: &provider { type: string, enum: [telegram, max, vk] }
+                          connected: { type: boolean }
+                          current: { type: boolean }
+                          enabled: { type: boolean }
+                    preferences:
+                      type: array
+                      items:
+                        type: object
+                        required: [code, title, hint, enabled]
+                        properties:
+                          code: &code { type: string, enum: [external, schedule, tasks, deadlines, reviews, announcements, support, events] }
+                          title: { type: string }
+                          hint: { type: string }
+                          enabled: { type: boolean }
+      '400': &bad
+        description: Ошибка запроса
+        content: &error
+          application/json:
+            schema:
+              type: object
+              required: [error]
+              properties:
+                error:
+                  type: object
+                  required: [code, message]
+                  properties:
+                    code: { type: string }
+                    message: { type: string }
+      '401': &auth { description: Требуется авторизация, content: *error }
+      '404': { description: Группа недоступна, content: *error }
+preferences:
+  put:
+    operationId: portalSetPreference
+    tags: [Кабинет]
+    summary: Установить настройку внешней доставки для всех групп
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: &preference
+            type: object
+            additionalProperties: false
+            required: [code, enabled]
+            properties:
+              code: *code
+              enabled: { type: boolean }
+    responses:
+      '200':
+        description: Сохранённая настройка
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data: *preference
+      '400': *bad
+      '401': *auth
+disconnect:
+  delete:
+    operationId: portalDisconnectChannel
+    tags: [Кабинет]
+    summary: Отключить другой мессенджер текущего пользователя
+    parameters:
+      - in: path
+        required: true
+        name: provider
+        schema: *provider
+    responses:
+      '200':
+        description: Мессенджер отключён
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: object
+                  required: [disconnected]
+                  properties:
+                    disconnected: { type: boolean, enum: [true] }
+      '400': *bad
+      '401': *auth
+      '404': { description: Мессенджер не подключён, content: *error }
+      '409': { description: Требуется сеанс другого мессенджера, content: *error }
+session:
+  delete:
+    operationId: portalEndSession
+    tags: [Кабинет]
+    summary: Отозвать текущий JWT с сохранением привязок
+    responses:
+      '200':
+        description: Сеанс завершён
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: object
+                  required: [signedOut]
+                  properties:
+                    signedOut: { type: boolean, enum: [true] }
+      '401': *auth

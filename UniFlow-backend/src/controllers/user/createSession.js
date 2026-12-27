@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import config from '#config/config.js';
@@ -12,6 +13,7 @@ export default async ({ payload }) => {
 
   const roles = user.userRoles.map(({ keyWord }) => keyWord);
   const token = jwt.sign({ userId: user.id }, config.jwtSecret, {
+    jwtid: randomUUID(),
     expiresIn: config.jwtExpiresIn,
   });
 

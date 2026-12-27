@@ -5,6 +5,7 @@ export default (sequelize, Sequelize) => {
       primaryKey: true,
       autoIncrement: true,
     },
+    avatar: { type: Sequelize.STRING(255), allowNull: true },
     email: {
       type: Sequelize.STRING(254),
       allowNull: false,

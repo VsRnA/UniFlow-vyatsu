@@ -27,3 +27,4 @@ export * as rQuizAttempts from './quizAttempts/index.js';
 export * as rStudentThreads from './studentThreads/index.js';
 export * as rThreadMessages from './threadMessages/index.js';
 export * as rStudentNotices from './studentNotices/index.js';
+export * as rAccount from './account.js';

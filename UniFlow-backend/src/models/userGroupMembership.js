@@ -21,6 +21,8 @@ export default (sequelize, Sequelize) => {
       allowNull: false,
       defaultValue: 'active',
     },
+    semester: { type: Sequelize.TINYINT.UNSIGNED, allowNull: true },
+    subgroup: { type: Sequelize.STRING(64), allowNull: true },
     assignedByUserId: {
       type: Sequelize.INTEGER.UNSIGNED,
       allowNull: true,

@@ -9,6 +9,14 @@ servers:
 security:
   - JWTToken: []
 paths:
+  /api/portal/v1/account:
+    $ref: './rest/paths/account.yml#/account'
+  /api/portal/v1/account/preferences:
+    $ref: './rest/paths/account.yml#/preferences'
+  /api/portal/v1/account/channels/{provider}:
+    $ref: './rest/paths/account.yml#/disconnect'
+  /api/portal/v1/account/session:
+    $ref: './rest/paths/account.yml#/session'
   /api/portal/v1/channels/current:
     $ref: './rest/paths/portal.yml#/currentChannel'
   /api/portal/v1/channels:

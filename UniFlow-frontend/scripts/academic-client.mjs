@@ -2,6 +2,11 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const spec = JSON.parse(await readFile('../UniFlow-backend/src/docs/dist/openapi.dev.json', 'utf8'));
 const operations = {
+  portalGetAccount: 'StudentAccount',
+  portalSetPreference: null,
+  portalDisconnectChannel: null,
+  portalEndSession: null,
+  portalSetChannel: 'NotificationChannel',
   portalListQuizzes: 'Quiz',
   portalPublishQuiz: null,
   portalStartQuiz: null,

@@ -540,6 +540,12 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
       </div>
     );
   }
+  if (!teacher && !taskId && !newsOpen && (page === 'profile' || page === 'settings' || page === 'channels')) {
+    return <StudentAccountScreens key={page} screen={page} mobile={mobile} user={user} groups={groups}
+      group={group} role={roleLabel} api={api} onNavigate={navigate} onBack={goBack}
+      onSelectGroup={id => void api.run(() => changeGroup(id), '', false)}
+      onSignOut={onSignOut} onOpenAssignment={open} />;
+  }
   if (teacher && membership)
     return (
       <>

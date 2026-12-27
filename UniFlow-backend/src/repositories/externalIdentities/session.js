@@ -28,3 +28,14 @@ export async function detach(session) {
   });
   return count === 1;
 }
+
+export async function detachProvider({ userId, provider }, options) {
+  const [count] = await db.ExternalIdentity.update({
+    externalUserId: null,
+    notificationsEnabled: false,
+  }, {
+    ...options?.sequelizeOptions,
+    where: { userId, provider, externalUserId: { [Op.ne]: null } },
+  });
+  return count;
+}

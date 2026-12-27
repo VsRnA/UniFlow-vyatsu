@@ -324,6 +324,7 @@ function buildRequest(req, route) {
     context: {
       user: req.user,
       identityId: req.identityId,
+      authSession: req.authSession,
     },
   };
 

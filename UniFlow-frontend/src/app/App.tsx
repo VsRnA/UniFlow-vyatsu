@@ -8,12 +8,14 @@ export default function App() {
 
   const [signingOut, setSigningOut] = useState(false);
   const [linked, setLinked] = useState(false);
-  if (signingOut) return <SignedOut />;
+  const [signedOut, setSignedOut] = useState(false);
+  if (signingOut || signedOut) return <SignedOut pending={signingOut} />;
 
   async function signOut() {
     setSigningOut(true);
     try {
       await disconnect();
+      setSignedOut(true);
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : '';
       window.alert(`Не удалось подтвердить выход. ${message} Откройте приложение заново и повторите попытку.`);

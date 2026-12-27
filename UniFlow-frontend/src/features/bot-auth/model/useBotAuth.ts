@@ -1,5 +1,6 @@
+import { portalEndSession } from '../../../shared/api/academic.generated';
 import { useCallback, useEffect, useState } from 'react';
-import { authenticateBotIdentity, claimBotIdentity, disconnectMessenger } from '../api/bot-auth';
+import { authenticateBotIdentity, claimBotIdentity } from '../api/bot-auth';
 import type { BotLaunch } from './types';
 
 const SESSION_KEY = 'uniflow.sessionToken';
@@ -85,7 +86,7 @@ export function useBotAuth() {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 15000);
     try {
-      await disconnectMessenger(sessionToken, controller.signal);
+      await portalEndSession({}, sessionToken, controller.signal);
       sessionStorage.removeItem(SESSION_KEY);
       setSessionToken('');
       setError('');

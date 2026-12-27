@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { timingSafeEqual } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import db from '#db';
@@ -206,6 +207,7 @@ export default async ({ payload }) => {
     userId: outcome.userId,
     identityId: outcome.identityId,
   }, config.jwtSecret, {
+    jwtid: randomUUID(),
     expiresIn: config.jwtExpiresIn,
   });
   return {

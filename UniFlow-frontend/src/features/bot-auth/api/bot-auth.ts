@@ -29,7 +29,3 @@ async function postIdentity(operation: 'authenticate' | 'claim', payload: BotIde
 export const authenticateBotIdentity = (payload: BotIdentityInput) => postIdentity('authenticate', payload);
 
 export const claimBotIdentity = (payload: BotIdentityInput & { email: string; claimCode: string }) => postIdentity('claim', payload);
-
-
-export const disconnectMessenger = (token: string, signal: AbortSignal) =>
-  apiRequest<{ signedOut: true }>('/portal/v1/channels/current', { method: 'DELETE', token, signal });

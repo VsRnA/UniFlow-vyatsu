@@ -2,6 +2,65 @@
 
 import { apiRequest } from './client';
 
+export type StudentAccount = {
+  studyYear: number | null;
+  semester: number | null;
+  subgroup: string | null;
+  avatar: string | null;
+  channels: Array<{
+  provider: "telegram" | "max" | "vk";
+  connected: boolean;
+  current: boolean;
+  enabled: boolean;
+}>;
+  preferences: Array<{
+  code: "external" | "schedule" | "tasks" | "deadlines" | "reviews" | "announcements" | "support" | "events";
+  title: string;
+  hint: string;
+  enabled: boolean;
+}>;
+};
+
+export function portalGetAccount(input: { groupId?: number }, token?: string, signal?: AbortSignal) {
+  const params = new URLSearchParams();
+  if (input.groupId !== undefined) params.set('groupId', String(input.groupId));
+  return apiRequest<StudentAccount>(`/portal/v1/account?${params}`, { token, signal, method: 'GET' });
+}
+
+export function portalSetPreference(input: { body: {
+  code: "external" | "schedule" | "tasks" | "deadlines" | "reviews" | "announcements" | "support" | "events";
+  enabled: boolean;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  code: "external" | "schedule" | "tasks" | "deadlines" | "reviews" | "announcements" | "support" | "events";
+  enabled: boolean;
+}>(`/portal/v1/account/preferences`, { token, signal, method: 'PUT', body: input.body });
+}
+
+export function portalDisconnectChannel(input: { provider: "telegram" | "max" | "vk" }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  disconnected: true;
+}>(`/portal/v1/account/channels/${encodeURIComponent(input.provider)}`, { token, signal, method: 'DELETE' });
+}
+
+export function portalEndSession(input: {  }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  signedOut: true;
+}>(`/portal/v1/account/session`, { token, signal, method: 'DELETE' });
+}
+
+export type NotificationChannel = {
+  provider: "telegram" | "max" | "vk";
+  enabled: boolean;
+};
+
+export function portalSetChannel(input: { body: {
+  provider: "telegram" | "max" | "vk";
+  enabled: boolean;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<NotificationChannel[]>(`/portal/v1/channels`, { token, signal, method: 'PUT', body: input.body });
+}
+
 export type Quiz = {
   id: number;
   title: string;

@@ -1,5 +1,6 @@
 import passportJwt from 'passport-jwt';
-import { rUsers, rExternalIdentities } from '#repos';
+import { createHash } from 'node:crypto';
+import { rAccount, rUsers, rExternalIdentities } from '#repos';
 import Gateway from '#infrastructure/gateway.js';
 import { UnauthorizedError } from '#errors';
 import config from './config.js';
@@ -43,6 +44,8 @@ export default (passport) => {
   passport.use(new JWTStrategy(opts, async (jwtPayload, done) => {
     try {
       const { identityId, userId } = jwtPayload;
+      const digest = createHash('sha256').update(JSON.stringify(jwtPayload)).digest('hex');
+      if (await rAccount.isRevoked(digest)) return done(null, false);
       if (identityId !== undefined && !await rExternalIdentities.isLinked({
         identityId,
         userId,
@@ -56,6 +59,7 @@ export default (passport) => {
       }
 
       return done(null, user, {
+        session: { digest, expiresAt: new Date(jwtPayload.exp * 1000) },
         identityId,
       });
     } catch (error) {
@@ -91,6 +95,7 @@ export default (passport) => {
 
         req.user = user;
         req.identityId = info?.identityId;
+        req.authSession = info?.session;
         req.context = req.context || {};
         req.context.user = user;
 

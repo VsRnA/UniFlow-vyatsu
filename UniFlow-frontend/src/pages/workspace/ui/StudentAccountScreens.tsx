@@ -279,7 +279,7 @@ function Profile({ user, groups, group, role, onSelectGroup, onNavigate, account
         <div className="account-field">Семестр<b>{account.semester ? account.semester + ' семестр' : 'Не указан'}</b></div>
         <div className="account-field">Подгруппа<b>{account.subgroup || 'Не указана'}</b></div>
         <p>Данные поступают из ВятГУ. Если обнаружили ошибку, напишите в поддержку.</p>
-        <button className="account-action" onClick={() => onNavigate('threads')}>Сообщить об ошибке</button>
+        <button className="account-action" onClick={() => onNavigate('report-profile')}>Сообщить об ошибке</button>
       </section>
     </div>
     <div>

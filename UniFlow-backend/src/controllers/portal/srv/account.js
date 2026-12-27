@@ -7,8 +7,8 @@ export async function read({ user, identityId }, groupId) {
   const [identities, categories, preferences, profile, membership] = await Promise.all([
     rExternalIdentities.listChannels({ userId }),
     rAccount.listCategories(),
-    rAccount.listPreferences(userId),
-    rAccount.findProfile(userId),
+    rAccount.listPreferences({ userId }),
+    rAccount.findProfile({ userId }),
     groupId ? rUserGroupMemberships.find({ userId, groupId, status: 'active' }, {
       sequelizeOptions: {
         include: [{ association: 'group', attributes: ['studyYear'], where: { isActive: true } }],
@@ -61,6 +61,10 @@ export async function disconnect({ user, identityId }, provider) {
 
 export async function logout(session) {
   if (!session) throw new UnauthorizedError();
-  await rAccount.revoke(session.digest, session.expiresAt);
+  await db.sequelize.transaction(async transaction => {
+    const options = { sequelizeOptions: { transaction } };
+    await rAccount.removeExpired({ before: new Date() }, options);
+    await rAccount.revoke(session, options);
+  });
   return { signedOut: true };
 }

@@ -10,7 +10,6 @@
 .account-body .account-field select { min-width: 0; max-width: 60%; padding: 8px; border: 0; border-radius: 8px; background: var(--tile); color: inherit; }
 .account-body .account-tile { flex: none; }
 .account-body .account-theme { min-height: 48px; cursor: pointer; }
-.account-body .account-theme input { margin: 0 14px; width: 20px; height: 20px; accent-color: var(--accent); }
 .account-body dialog strong button { padding: 6px; }
 .account-body .account-search { grid-template-columns: minmax(0, 754px); }
 .account-search-box { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 12px; background: var(--tile); }
@@ -24,24 +23,11 @@
   .student-account .account-body article { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
-  .student-account .account-body article { padding: 16px 0 calc(80px + env(safe-area-inset-bottom)); }
-}
-.account-page .account-theme input {
-  appearance: none;
-  border: 2px solid var(--uf-color-icon-disabled);
-  border-radius: 50%;
-  cursor: pointer;
-}
-.account-page .account-theme input:checked {
-  border-color: var(--accent);
-  background: var(--accent);
-  box-shadow: inset 0 0 0 3px var(--surface);
+  .student-account.account-page .account-body article { padding: 16px 0 calc(80px + env(safe-area-inset-bottom)); }
+  .student-account.account-full .account-body article { padding: 16px 0 24px; }
 }
 .account-search-box:focus-within { box-shadow: inset 0 0 0 1px var(--accent); }
 .account-page .account-search-box input:focus-visible { outline: none; }
-@media (forced-colors: active) {
-  .account-page .account-theme input { appearance: auto; }
-}
 .account-search-results { display: contents; }
 .search-popover-root.student-account { position: relative; display: block; width: 260px; height: auto; min-height: 0; background: transparent; }
 .search-popover-root.student-account article.account-search--compact { display: block; overflow: visible; padding: 0; }

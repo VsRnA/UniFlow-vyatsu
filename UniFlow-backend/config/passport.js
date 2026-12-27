@@ -45,7 +45,7 @@ export default (passport) => {
     try {
       const { identityId, userId } = jwtPayload;
       const digest = createHash('sha256').update(JSON.stringify(jwtPayload)).digest('hex');
-      if (await rAccount.isRevoked(digest)) return done(null, false);
+      if (await rAccount.findRevocation({ digest })) return done(null, false);
       if (identityId !== undefined && !await rExternalIdentities.isLinked({
         identityId,
         userId,

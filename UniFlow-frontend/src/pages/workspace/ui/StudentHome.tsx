@@ -139,6 +139,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
   const teacher = membership?.role === 'teacher';
   const [page, setPage] = useState<HomeDestination>(group ? 'home' : 'profile');
   const [teacherScreen, setTeacherScreen] = useState<TeacherScreenId>('home');
+  const [reportProfile, setReportProfile] = useState(false);
   const [returnPages, setReturnPages] = useState<HomeDestination[]>([]);
   const [inbox, setInbox] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -235,6 +236,8 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
     setScan(undefined);
     setSearchOpen(false);
     if (inbox || searchOpen || page === 'search' || page === 'threads' || page === 'faq') api.clearFeedback();
+    setReportProfile(id === 'report-profile');
+    if (id === 'report-profile') id = 'threads';
     if (id === 'notifications') id = 'notices';
     if (id === 'help') id = 'faq';
     if (id === 'notices' && membership && !teacher && page !== 'more') {
@@ -373,7 +376,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
       );
     const portal = { api, base, teacher, userId: user.id, members, courses };
     if (page === 'results') return <RecordBook {...portal} />;
-    if (page === 'threads') return <SupportScreens {...portal} onBack={goBack} onHelp={() => navigate('faq')} />;
+    if (page === 'threads') return <SupportScreens {...portal} reportProfile={reportProfile} onBack={goBack} onHelp={() => navigate('faq')} />;
     if (page === 'faq') return <SupportScreens {...portal} initialView="faq" onBack={goBack} onHelp={() => navigate('threads')} />;
     if (page === 'quizzes')
       return (

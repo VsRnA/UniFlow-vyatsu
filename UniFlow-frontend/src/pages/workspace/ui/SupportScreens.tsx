@@ -19,6 +19,7 @@ type Props = {
   members?: Member[];
   onBack?: () => void;
   onHelp?: () => void;
+  reportProfile?: boolean;
   initialView?: 'threads' | 'faq';
 };
 
@@ -66,13 +67,13 @@ const faqIcons: Record<FaqCategory, string> = {
 const faqIcon = (category: FaqCategory, title?: string) => <img src={`/design-system/figma-mobile/${title === 'Как отметить посещение занятия?' ? 'clock' : faqIcons[category]}.svg`} alt="" />;
 const faqCategories: FaqCategory[] = ['Учёба и посещаемость', 'Задания и оценки', 'Аккаунт и доступ', 'Техническая помощь'];
 
-export default function SupportScreens({ api, base, userId, teacher = false, members, onBack, onHelp, initialView = 'threads' }: Props) {
+export default function SupportScreens({ reportProfile = false, api, base, userId, teacher = false, members, onBack, onHelp, initialView = 'threads' }: Props) {
   const [selectedId, setSelectedId] = useState<number>();
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState(reportProfile);
   const [faq, setFaq] = useState<FaqLocation | undefined>(() => initialView === 'faq' ? { view: 'index' } : undefined);
   const [faqQuery, setFaqQuery] = useState('');
   const [formCategory, setFormCategory] = useState('');
-  const [formTitle, setFormTitle] = useState('');
+  const [formTitle, setFormTitle] = useState(reportProfile ? 'Ошибка в учебных данных' : '');
   const [formBody, setFormBody] = useState('');
   const [returnFaq, setReturnFaq] = useState<FaqLocation>();
   const [articleReturn, setArticleReturn] = useState<FaqLocation>({ view: 'index' });

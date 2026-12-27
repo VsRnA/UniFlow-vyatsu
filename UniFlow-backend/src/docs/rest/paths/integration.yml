@@ -14,7 +14,7 @@ claimIdentityPublic:
             required: [email, claimCode, provider, launchData]
             properties:
               email: { type: string, format: email, maxLength: 254 }
-              claimCode: { type: string, minLength: 8, maxLength: 128 }
+              claimCode: { type: string, minLength: 6, maxLength: 128, pattern: '^(?:[0-9]{6}|[\s\S]{8,})$' }
               provider: { type: string, enum: [max, vk, telegram] }
               launchData: { type: string, minLength: 1, maxLength: 16384 }
     responses:

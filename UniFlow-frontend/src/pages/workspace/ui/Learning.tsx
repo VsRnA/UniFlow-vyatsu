@@ -9,6 +9,7 @@ import { Appeal, type Thread } from './Portal';
 import { useState, type ReactNode } from 'react';
 import { BookOpen, FileText, ChevronRight } from 'lucide-react';
 import {
+  validSubmissionUrl,
   assignmentPath,
   coursesPath,
   dateTime,
@@ -380,7 +381,7 @@ export function AssignmentPanel({
                         api.run(
                           async () => {
                             const { url } = await getSubmissionFile({ submissionId: s.id }, api.token);
-                            if (url !== '/favt-lab-3.txt' && !/^https?:\/\//i.test(url)) {
+                            if (!validSubmissionUrl(url)) {
                               throw Error('Некорректная ссылка');
                             }
                             setLink({ id: s.id, url });

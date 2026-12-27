@@ -1,9 +1,9 @@
-import { randomBytes } from 'node:crypto';
+import { randomInt } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import db from '#db';
 import verify from '#services/createClaimCodeVerifier.js';
 
-const { people, reissue, groups, renew, upgrade, check } = JSON.parse(readFileSync(0, 'utf8'));
+const { people, reissue, groups, renew, check, programs, codes: savedCodes } = JSON.parse(readFileSync(0, 'utf8'));
 const ids = {},
   codes = {};
 const sourceId = 'vyatsu';
@@ -14,7 +14,7 @@ try {
     for (const {
       key,
       firstName,
-      lastName,
+      lastName, middleName, semester, subgroup, groups: memberships,
       email,
       role: membership,
       group: code,
@@ -25,14 +25,23 @@ try {
           where: { provider: 'demo', applicationId: 'local', externalUserId: key },
           transaction, rejectOnEmpty: true,
         });
-        const { groupId } = await db.UniversityEnrollment.findOne({
-          where: { sourceId, externalPersonId, userId, externalGroupId: code, role: membership, status: 'active' },
-          transaction, rejectOnEmpty: true,
-        });
-        await db.UserGroupMembership.findOne({
-          where: { userId, groupId, role: membership, status: 'active' },
-          transaction, rejectOnEmpty: true,
-        });
+        const claimCode = savedCodes[email];
+        if (claimCode !== null) {
+          const claim = await db.UniversityIdentityClaim.findOne({
+            where: { sourceId, externalPersonId, email }, transaction, rejectOnEmpty: true,
+          });
+          if (claim.verifier !== verify({ sourceId, email, claimCode })) throw Error('Код не совпадает для ' + key);
+        }
+        for (const externalGroupId of memberships) {
+          const { groupId } = await db.UniversityEnrollment.findOne({
+            where: { sourceId, externalPersonId, userId, externalGroupId, role: membership, status: 'active' },
+            transaction, rejectOnEmpty: true,
+          });
+          await db.UserGroupMembership.findOne({
+            where: { userId, groupId, role: membership, status: 'active' },
+            transaction, rejectOnEmpty: true,
+          });
+        }
         continue;
       }
       if (renew) {
@@ -55,14 +64,15 @@ try {
       console.error('Профиль', key);
       const [group] = await db.StudyGroup.findOrCreate({
         where: { code },
-        defaults: { name: code },
+        defaults: { name: code, studyYear: programs?.find(p => p.group === code).studyYear },
         transaction,
       });
       const [user, created] = await db.User.findOrCreate({
         where: { email },
         defaults: {
           firstName,
-          lastName,
+          lastName, middleName,
+          avatar: key === 'favt3-anna.ivanova' ? '/design-system/account/avatar.png' : null,
           roleId: role.id,
           selectedGroupId: group.id,
           passwordHash: null,
@@ -83,7 +93,11 @@ try {
         await db.UserRoleAssignment.create({ userId: user.id, userRoleId: role.id }, { transaction });
         await db.ExternalIdentity.create({ ...identity, linkedAt: new Date() }, { transaction });
       } else await db.ExternalIdentity.findOne({ where: identity, transaction, rejectOnEmpty: true });
-      await enroll(user.id, group, externalPersonId, membership, transaction);
+      await enroll(user.id, group, externalPersonId, membership, transaction, '', { semester, subgroup });
+      for (const [i, other] of (memberships?.slice(1) ?? []).entries()) {
+        const second = await db.StudyGroup.findOne({ where: { code: other }, transaction, rejectOnEmpty: true });
+        await enroll(user.id, second, externalPersonId, membership, transaction, '-' + (i + 1));
+      }
       if (groups) {
         await db.UniversityGroupMapping.findOrCreate({
           where: { sourceId, externalGroupId: code },
@@ -105,16 +119,6 @@ try {
         transaction,
         lock: transaction.LOCK.UPDATE,
       });
-      if (upgrade && key === 'pavel') {
-        await db.UserGroupMembership.update({ role: membership }, {
-          where: { userId: user.id, groupId: group.id, role: 'student', status: 'active' }, transaction,
-        });
-        await db.UniversityEnrollment.update({ role: membership }, {
-          where: { ...where, externalMembershipId: externalPersonId, sourceVersion, role: 'student' },
-          transaction,
-        });
-        continue;
-      }
       if (current?.usedAt && key !== reissue) continue;
       const values = newCode(email);
       if (current) await current.update(values, { transaction });
@@ -125,7 +129,7 @@ try {
             ...values,
             email,
             firstName,
-            lastName,
+            lastName, middleName,
             status: 'active',
             sourceVersion,
             hasActiveMembership: true,
@@ -140,7 +144,9 @@ try {
 }
 
 function newCode(email) {
-  const claimCode = randomBytes(12).toString('hex');
+  let claimCode;
+  do claimCode = String(randomInt(100000, 1000000));
+  while (Object.values(codes).includes(claimCode));
   codes[email] = claimCode;
   return {
     usedAt: null,
@@ -150,10 +156,10 @@ function newCode(email) {
   };
 }
 
-async function enroll(userId, group, externalPersonId, role, transaction, suffix = '') {
+async function enroll(userId, group, externalPersonId, role, transaction, suffix = '', profile = {}) {
   await db.UserGroupMembership.findOrCreate({
     where: { userId, groupId: group.id },
-    defaults: { role },
+    defaults: { role, ...profile },
     transaction,
   });
   await db.UniversityEnrollment.findOrCreate({
@@ -163,7 +169,7 @@ async function enroll(userId, group, externalPersonId, role, transaction, suffix
       externalGroupId: group.code,
       userId,
       groupId: group.id,
-      role,
+      role, ...profile,
       status: 'active',
       sourceVersion,
     },

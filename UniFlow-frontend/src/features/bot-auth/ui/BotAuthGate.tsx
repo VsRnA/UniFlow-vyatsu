@@ -64,7 +64,8 @@ export default function BotAuthGate({ launch, sessionToken = '', status, error, 
   const [hint, setHint] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const missingGroup = (profile && !profile.group) || /нет активной группы|группа не найдена/i.test(error);
-  const invalid = code.trim().length < 8 || /код.*(недействителен|истёк)/i.test(error);
+  const validCode = code.trim().length >= 8 || /^[0-9]{6}$/.test(code.trim());
+  const invalid = !validCode || /код.*(недействителен|истёк)/i.test(error);
   const claimError = submitted && !busy && (invalid ? invalidCode : error);
 
   useEffect(() => {
@@ -172,7 +173,7 @@ export default function BotAuthGate({ launch, sessionToken = '', status, error, 
             event.preventDefault();
             setSubmitted(true);
             setHint('');
-            if (!busy && code.trim().length >= 8) onClaim(email, code);
+            if (!busy && validCode) onClaim(email, code);
           }}
         >
           <label>

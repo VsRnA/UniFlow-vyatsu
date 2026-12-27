@@ -7,6 +7,10 @@ export type { Submission, Grade, Variant } from '../../../shared/api/academic.ge
 export type Assignment = CourseAssignment & { courseName?: string };
 export type Notice = { id: number; title: string; body: string; publishedAt: string; courseId?: number };
 export type Member = { userId: number; firstName: string; lastName: string; role: string };
+export function validSubmissionUrl(url: string) {
+  return /^https?:\/\//i.test(url) || url === '/favt-lab-3.txt' || /^\/favt\/[0-5]\.txt$/.test(url);
+}
+
 export const academic = '/academic/v1';
 export const coursesPath = academic + '/courses';
 export const assignmentPath = (id: number) => academic + '/assignments/' + id;

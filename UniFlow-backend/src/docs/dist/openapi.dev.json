@@ -15073,8 +15073,9 @@
                   },
                   "claimCode": {
                     "type": "string",
-                    "minLength": 8,
-                    "maxLength": 128
+                    "minLength": 6,
+                    "maxLength": 128,
+                    "pattern": "^(?:[0-9]{6}|[\\s\\S]{8,})$"
                   },
                   "provider": {
                     "type": "string",

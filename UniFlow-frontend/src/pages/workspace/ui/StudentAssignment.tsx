@@ -6,7 +6,7 @@ import {
   getSubmissionFile, listAssignmentVariantsForMember, listMyAssignmentGrades,
   listMyAssignmentSubmissions, selectAssignmentVariant, submitAssignment,
 } from '../../../shared/api/academic.generated';
-import { assignmentPath, useData, type Api, type Assignment, type Submission, type Variant } from '../model/learning';
+import { validSubmissionUrl, assignmentPath, useData, type Api, type Assignment, type Submission, type Variant } from '../model/learning';
 import type { AppealContext } from './SupportForm';
 import './student-assignment.css';
 
@@ -104,7 +104,7 @@ function SentFiles({ submission, api }: { submission: Submission; api: Api }) {
     {[submission, ...submission.attachments].map((file, fileIndex) =>
       <button className="work-file" key={fileIndex} disabled={api.busy} onClick={() => api.run(async () => {
         const { url } = await getSubmissionFile({ submissionId: submission.id, fileIndex }, api.token);
-        if (url !== '/favt-lab-3.txt' && !/^https?:\/\//i.test(url)) throw Error('Некорректная ссылка');
+        if (!validSubmissionUrl(url)) throw Error('Некорректная ссылка');
         const anchor = document.createElement('a');
         anchor.href = url;
         anchor.target = '_blank';

@@ -202,6 +202,8 @@ class S3Storage {
    * @param {number} expiresIn - Время жизни ссылки в секундах (по умолчанию 1 час)
    */
   async getSignedDownloadUrl(key, expiresIn = 3600) {
+    const report = /^fixtures\/favt3\/([0-5])\/\d+-\d+-\d+\.txt$/.exec(key);
+    if (report) return { success: true, url: '/favt/' + report[1] + '.txt', key, expiresIn };
     if (key === 'fixtures/favt-lab-3.txt') {
       return { success: true, url: '/favt-lab-3.txt', key, expiresIn };
     }

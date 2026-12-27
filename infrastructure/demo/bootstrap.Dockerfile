@@ -15,5 +15,5 @@ WORKDIR /app
 COPY UniFlow-backend/ ./
 COPY service-integration/schemas/ /service-integration/schemas/
 COPY infrastructure/demo/*.mjs /fixtures/
-COPY UniFlow-frontend/public/favt-lab-3.txt /fixtures/
+COPY UniFlow-frontend/public/favt/ /fixtures/reports/
 CMD ["node", "/fixtures/bootstrap.mjs"]

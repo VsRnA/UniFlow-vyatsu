@@ -2,16 +2,30 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
+import { cohort, directory } from './favt.mjs';
 
 const env = process.env;
-const previous = '/state/favt-v1';
-const standard = '/state/favt-v2';
-const extra = '/state/favt-extra-v2';
+const standard = '/state/favt-v3';
+const extra = '/state/favt-extra-v3';
 const addDemo = process.argv.includes('--add-demo');
 const isolated = existsSync(extra) || existsSync(extra + '.pending')
-  || (addDemo && ![previous, standard, standard + '.pending'].some(path => existsSync(path)));
+  || (addDemo && !existsSync(standard) && !existsSync(standard + '.pending'));
 const state = isolated ? extra : standard;
-const upgrade = existsSync(previous) && !existsSync(state);
+const pending = state + '.pending';
+const saved = [state, pending].find(path => existsSync(path));
+const date = saved ? readFileSync(saved, 'utf8') : new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Kirov' });
+const data = cohort(date, isolated);
+const { programs, groups, people } = data;
+
+function saveCodes(codes) {
+  const path = '/state/codes.json';
+  if (!existsSync(state) && existsSync(path) && !existsSync(path + '.previous')) {
+    renameSync(path, path + '.previous');
+  }
+  writeFileSync(path + '.tmp', JSON.stringify(directory(data, codes), null, 2) + '\n', { mode: 0o600 });
+  renameSync(path + '.tmp', path);
+}
+
 const check = process.argv.includes('--check');
 const renew = process.argv.includes('--renew');
 if (env.SEED_TEST_DATA !== 'true') {
@@ -25,35 +39,6 @@ if (existsSync(state) && !check && !renew) {
 }
 const mysql = createRequire('/app/package.json')('mysql2/promise');
 const pg = createRequire('/university/package.json')('pg');
-const programs = [
-  ['09.03.01', 'Информатика и вычислительная техника', 'ИВТб-2301-01'],
-  ['09.03.04', 'Программная инженерия', 'ПИб-2301-01'],
-  ['10.03.01', 'Информационная безопасность', 'ИБб-2301-01'],
-  ['11.03.02', 'Инфокоммуникационные технологии и системы связи', 'ИТСб-2301-01'],
-  ['10.05.02', 'Информационная безопасность телекоммуникационных систем', 'ИБТСс-2301-01'],
-];
-if (isolated) {
-  for (const program of programs) program[2] += '-ДЕМО';
-}
-const disciplines = ['Базы данных', 'Компьютерные сети', 'Алгоритмы и структуры данных'];
-const people = [
-  ['anna', 'Анна', 'Иванова', 'student', 0],
-  ['leader', 'Илья', 'Орлов', 'leader', 0],
-  ['teacher', 'Ольга', 'Смирнова', 'teacher', 0],
-  ['control', 'Ирина', 'Волкова', 'student', 1],
-  ['pavel', 'Павел', 'Крылов', 'leader', 2],
-  ['daria', 'Дарья', 'Белова', 'leader', 1],
-  ['sergey', 'Сергей', 'Морозов', 'teacher', 1],
-  ['elena', 'Елена', 'Лебедева', 'teacher', 2],
-  ['vera', 'Вера', 'Соколова', 'student', 3],
-  ['oleg', 'Олег', 'Мельников', 'student', 4],
-  ['maria', 'Мария', 'Кузнецова', 'student', 0],
-  ['nikita', 'Никита', 'Зайцев', 'student', 0],
-].map(([key, firstName, lastName, role, index]) => ({
-  key, firstName, lastName, role, group: programs[index][2],
-  email: key + '@demo.example.org', externalPersonId: 'demo-' + key,
-}));
-
 function connection(service) {
   return {
     POSTGRES_HOST: 'postgres', POSTGRES_PORT: '5432',
@@ -104,7 +89,8 @@ async function inspectTables() {
       SELECT tablename, quote_ident(tablename) AS identifier FROM pg_tables
       WHERE schemaname='public' AND tablename NOT IN ('SequelizeMeta', 'migrations')`);
     for (const { tablename, identifier } of rows) {
-      counts[tablename] = (await query(service, 'SELECT 1 FROM public.' + identifier + ' LIMIT 1')).rowCount;
+      const filter = tablename === 'announcements' && !check ? ' WHERE created_by_user_id IS NOT NULL' : '';
+      counts[tablename] = (await query(service, 'SELECT 1 FROM public.' + identifier + filter + ' LIMIT 1')).rowCount;
     }
   }
   return counts;
@@ -113,6 +99,7 @@ async function inspectTables() {
 async function checkConflicts(groups) {
   const emails = people.map(person => person.email);
   const personIds = people.map(person => person.externalPersonId);
+  const membershipIds = people.flatMap(p => p.groups.map((_, i) => p.externalPersonId + (i ? '-' + i : '')));
   const db = await mysql.createConnection({
     host: 'mysql', user: env.MYSQL_USER, password: env.MYSQL_PASSWORD, database: env.MYSQL_DB,
   });
@@ -129,95 +116,89 @@ async function checkConflicts(groups) {
       UNION SELECT 'external_identities' FROM external_identities
         WHERE (university_source_id='vyatsu' AND university_person_external_id IN (?))
            OR (provider='demo' AND application_id='local' AND external_user_id IN (?))`,
-    [emails, groups, groups, personIds, personIds, groups, personIds, emails, personIds, people.map(p => p.key)]);
+    [emails, groups, groups, personIds, membershipIds, groups, personIds, emails, personIds, people.map(p => p.key)]);
     if (conflicts.length) throw Error('Совпадение с тестовыми данными в ' + conflicts.map(row => row.name).join(', '));
   } finally {
     await db.end();
   }
-  const catalogIds = [
-    ...groups, ...personIds, ...programs.map(([code]) => 'demo-favt-' + code),
-    ...disciplines.flatMap((_, i) => ['favt-' + i, 'demo-' + i]),
-  ];
   const university = await query('UNIVERSITY', `
     SELECT 1 FROM university_people WHERE source_id='vyatsu'
       AND (external_person_id=ANY($1) OR lower(email)=ANY($2))
     UNION ALL SELECT 1 FROM university_catalog_records WHERE source_id='vyatsu'
-      AND (external_id=ANY($3) OR external_id LIKE 'demo-favt-%' OR (dataset='groups' AND code=ANY($4)))
-    LIMIT 1`, [personIds, emails, catalogIds, groups]);
+      AND (external_id LIKE 'favt3-%' OR external_id=ANY($3) OR (dataset='groups' AND code=ANY($3)))
+    LIMIT 1`, [personIds, emails, groups]);
   if (university.rowCount) throw Error('Совпадение с тестовыми данными в каталоге университета');
   const academic = await query('ACADEMIC', `
-    SELECT 1 FROM schedules WHERE group_code=ANY($1) OR source_id IN ('demo-0','demo-1','demo-2','demo-past')
-      OR source_id LIKE 'favt-day-%' OR source_id LIKE 'favt-group-%'
-    UNION ALL SELECT 1 FROM course_offerings WHERE group_code=ANY($1)
-      OR external_id IN ('demo-0','demo-1','demo-2','favt-course-0','favt-course-1')
+    SELECT 1 FROM schedules WHERE group_code=ANY($1) OR source_id LIKE 'favt3-%'
+    UNION ALL SELECT 1 FROM course_offerings WHERE group_code=ANY($1) OR external_id LIKE 'favt3-%'
     LIMIT 1`, [groups]);
   if (academic.rowCount) throw Error('Совпадение с тестовыми занятиями или курсами');
 }
 
 if (check) {
   const tables = await inspectTables();
-  const empty = Object.keys(tables).filter(name => !tables[name]);
+  const empty = Object.keys(tables).filter(name => name !== 'revoked_sessions' && !tables[name]);
   console.log('Проверено таблиц', Object.keys(tables).length, 'Пустые', empty);
   if (empty.length || !existsSync(state)) process.exit(1);
-  load('accounts', { people, check: true });
+  const savedCodes = JSON.parse(readFileSync('/state/codes.json', 'utf8'));
+  const accounts = [...savedCodes.groups.flatMap(group => group.students), ...savedCodes.teachers];
+  const codes = Object.fromEntries(accounts.map(account => [account.email, account.code]));
+  const issued = Object.values(codes).filter(code => code !== null);
+  if (new Set(issued).size !== issued.length || issued.some(code => !/^[0-9]{6}$/.test(code))
+    || JSON.stringify(savedCodes) !== JSON.stringify(directory(data, codes))) {
+    throw Error('Неверная структура или повторяющиеся коды в codes.json');
+  }
+  load('accounts', { people, check: true, codes });
+  const { rows } = await query('ACADEMIC', `
+    SELECT c.group_code, count(DISTINCT c.id) AS courses,
+      count(DISTINCT g.user_id) AS students
+    FROM course_offerings c JOIN assignments a ON a.course_id=c.id
+    JOIN grade_records g ON g.assignment_id=a.id
+    WHERE c.group_code=ANY($1) AND c.external_id LIKE 'favt3-%' GROUP BY c.group_code`, [groups]);
+  for (const program of programs) {
+    const row = rows.find(r => r.group_code === program.group);
+    if (!row || Number(row.courses) !== program.subjects.length || Number(row.students) !== 4) {
+      throw Error('Неполная история оценок группы ' + program.group);
+    }
+  }
   console.log('Проверено профилей и ролей', people.length);
   process.exit(0);
 }
-const groups = programs.map(([, , group]) => group);
+
 if (renew) {
   if (!existsSync(state)) throw Error('Нет завершённой загрузки ФАВТ');
   const { codes } = JSON.parse(load('accounts', { people, groups, renew: true }));
-  writeFileSync('/state/codes.json', JSON.stringify(codes, null, 2), { mode: 0o600 });
+  saveCodes(codes);
   process.exit(0);
 }
-if (upgrade) {
-  const date = readFileSync(previous, 'utf8');
-  const additions = people.filter(({ key }) => ['pavel', 'daria', 'sergey', 'elena'].includes(key));
-  const { ids, codes } = JSON.parse(load('accounts', { people: additions, groups, upgrade }));
-  load('academic', { ids, groups, date, upgrade }, 'ACADEMIC');
-  load('catalog', { programs, people: additions, date, upgrade }, 'UNIVERSITY');
-  const existing = JSON.parse(readFileSync('/state/codes.json', 'utf8'));
-  writeFileSync('/state/codes.json.tmp', JSON.stringify({ ...existing, ...codes }, null, 2), { mode: 0o600 });
-  renameSync('/state/codes.json.tmp', '/state/codes.json');
-  renameSync(previous, state);
-  console.log('Обновлены роли ФАВТ, добавлены три профиля');
-  process.exit(0);
-}
-const pending = state + '.pending';
 if (!existsSync(pending)) {
   const tables = await inspectTables();
-  const occupied = Object.keys(tables).filter(name => name !== 'user_roles' && tables[name]);
+  const reference = ['user_roles', 'notification_categories', 'faq_articles', 'support_categories', 'exam_questions'];
+  const occupied = Object.keys(tables).filter(name => !reference.includes(name) && tables[name]);
   if (occupied.length && !isolated) {
     console.log('Загрузка пропущена, есть данные в таблицах', occupied);
     console.log('На тестовом стенде для добавления отдельных демогрупп используйте --add-demo');
     process.exit(0);
   }
   if (isolated) await checkConflicts(groups);
-  writeFileSync(pending, new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Kirov' }), { flag: 'wx' });
+  writeFileSync(pending, date, { flag: 'wx' });
 }
-const date = readFileSync(pending, 'utf8');
-const { ids, codes } = JSON.parse(load('accounts', { people, groups }));
-
-load('university', { ids }, 'UNIVERSITY');
-const file = {
-  object_key: 'fixtures/favt-lab-3.txt', file_name: 'favt-lab-3.txt',
-  content_type: 'text/plain', file_size: readFileSync('/fixtures/favt-lab-3.txt').length,
-};
-const portal = JSON.parse(load('academic', { ids, date, groups, file, fixed: true, disciplines }, 'ACADEMIC'));
-load('catalog', { programs, people, date, disciplines, isolated, lessons: portal.lessons }, 'UNIVERSITY');
-load('portal', { date, ids, groups, ...portal });
+const { ids, codes } = JSON.parse(load('accounts', { people, groups, programs }));
+const portal = JSON.parse(load('semester', { ...data, ids }, 'ACADEMIC'));
+load('catalog', { ...data, ids, isolated, lessons: portal.lessons }, 'UNIVERSITY');
+load('campus', { ...data, ids, courses: portal.courses });
 await query('INTEGRATION', `
   INSERT INTO integration_imports
     (id,client_id,dataset,idempotency_key,request_hash,source_version,status,
      received_count,accepted_count,rejected_count,result,created_at,updated_at)
-  VALUES(gen_random_uuid(),'demo-favt','programs','favt-v1',$1,'demo-v1','completed',$2,$2,0,'{}',now(),now())
+  VALUES(gen_random_uuid(),'favt3-demo','programs','favt-v3',$1,'demo-v1','completed',$2,$2,0,'{}',now(),now())
   ON CONFLICT DO NOTHING`, [createHash('sha256').update(JSON.stringify(programs)).digest('hex'), programs.length]);
 await query('INTEGRATION', `
   INSERT INTO integration_exports
     (id,client_id,request_id,group_code,from_date,to_date,page,page_size,matched_count,unmapped_count,created_at,updated_at)
-  SELECT gen_random_uuid(),'demo-favt','favt-v1',$1,$2::date-1,$2::date,1,50,1,0,now(),now()
-  WHERE NOT EXISTS (SELECT FROM integration_exports WHERE client_id='demo-favt' AND request_id='favt-v1')`,
+  SELECT gen_random_uuid(),'favt3-demo','favt-v3',$1,$2::date-1,$2::date,1,50,1,0,now(),now()
+  WHERE NOT EXISTS (SELECT FROM integration_exports WHERE client_id='favt3-demo' AND request_id='favt-v3')`,
   [groups[0], date]);
-writeFileSync('/state/codes.json', JSON.stringify(codes, null, 2), { mode: 0o600 });
+saveCodes(codes);
 renameSync(pending, state);
 console.log('Данные ФАВТ загружены', date);

@@ -1,6 +1,6 @@
 import { createAssignmentGrade, listAssignmentSubmissions, listAssignmentGradesForTeacher, getSubmissionFile, reviewSubmission } from '../../../shared/api/academic.generated';
 import { useState, type FormEvent } from 'react';
-import { assignmentPath, dateTime, useData, type Api, type Assignment, type Member } from '../model/learning';
+import { validSubmissionUrl, assignmentPath, dateTime, useData, type Api, type Assignment, type Member } from '../model/learning';
 import { states } from './Learning';
 
 export function TeacherWork({ api, task, student, studentId, groupCode, onBack }: {
@@ -53,7 +53,7 @@ export function TeacherWork({ api, task, student, studentId, groupCode, onBack }
     setFailed('');
     const ok = await api.run(async () => {
       const { url } = await getSubmissionFile({ submissionId: submission.id, fileIndex }, api.token);
-      if (url !== '/favt-lab-3.txt' && !/^https?:\/\//i.test(url)) throw new Error('Некорректная ссылка');
+      if (!validSubmissionUrl(url)) throw new Error('Некорректная ссылка');
       const link = document.createElement('a');
       link.href = url;
       link.target = '_blank';

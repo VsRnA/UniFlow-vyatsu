@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { listAttendanceRecords } from '../../../shared/api/academic.generated';
 import { type Api, type Member, type Session } from '../model/learning';
+import { LessonArt } from './LessonArt';
 import { academicTerm } from '../model/terms';
 import { termName } from '../model/termName';
 import './attendance-register.css';
@@ -42,9 +43,9 @@ export function AttendanceRegister({ api, group, members, sessions, select, grad
   select: (id: number) => void;
   grades?: () => void;
 }) {
-  const [subject, setSubject] = useState('');
-  const [term, setTerm] = useState('');
-  const [month, setMonth] = useState('');
+  const [subject, setSubject] = useState(sessions[0]?.subject ?? '');
+  const [term, setTerm] = useState(sessions.length ? academicTerm(sessions[0].date) : '');
+  const [month, setMonth] = useState(sessions[0]?.date.slice(0, 7) ?? '');
   const terms = [...new Set(sessions.map(s => academicTerm(s.date)))].sort().reverse();
   const byTerm = sessions.filter(s => (!term || academicTerm(s.date) === term) && (!subject || s.subject === subject));
   const months = [...new Set(byTerm.map(s => s.date.slice(0, 7)))].sort().reverse();
@@ -53,7 +54,7 @@ export function AttendanceRegister({ api, group, members, sessions, select, grad
   return <div className="ar-journal">
     <section>
       <h2>Журнал группы</h2>
-      <div className="ar-tabs"><button onClick={grades}>Успеваемость</button><span>Посещаемость</span></div>
+      {grades && <div className="ar-tabs"><button onClick={grades}>Успеваемость</button><span>Посещаемость</span></div>}
       <div className="ar-filters">
         <select aria-label="Дисциплина" value={subject} onChange={e => { setSubject(e.target.value); setMonth(''); }}>
           <option value="">Все дисциплины</option>
@@ -74,6 +75,9 @@ export function AttendanceRegister({ api, group, members, sessions, select, grad
     <section><h2>Занятия · {visible.length}</h2>
       {!visible.length && <p>Нет занятий за выбранный период</p>}
       {visible.map(row => <button className="ar-lesson" key={row.sessionId} onClick={() => select(row.sessionId)}>
+        {/баз[аы] данных/i.test(row.subject)
+          ? <span className="tc-database"><img src="/design-system/inbox/database.svg" alt="" /></span>
+          : <LessonArt subject={row.subject} />}
         <span>{[lessonDate(row.date), row.lessonType, !subject && row.subject].filter(Boolean).join(' · ')}
           <small>{lessonTime(row)} · {row.presentCount ?? '…'} из {students}</small>
         </span>→

@@ -11,7 +11,7 @@
 }
 .ar-journal h2, .ar-dialog h2 { margin: 0; font: 600 18px/26px 'Inter Variable', sans-serif; }
 .ar-tabs, .ar-filters { display: flex; flex-wrap: wrap; gap: 8px; }
-.ar-tabs > *, .ar-filters > *, .teacher-roster .ar-edit :is(button,textarea,output),
+.ar-tabs > *, .ar-filters > *, .teacher-roster .ar-edit :is(button,textarea,select),
 .teacher-roster .ar-export, .ar-dialog button {
   display: block;
   border: none;
@@ -25,26 +25,44 @@
 }
 .ar-filters > * { flex: 1 1 140px; }
 .ar-tabs > * { flex: 1; text-align: center; }
-.ar-tabs span, .ar-journal .ar-export, .teacher-roster .ar-export, .teacher-roster button.ar-primary {
+.teacher-roster button.ar-primary {
   background: #4f51e0;
   color: white;
 }
 .ar-journal button.ar-lesson {
   display: flex;
-  justify-content: space-between;
+  gap: 12px;
   align-items: center;
   text-align: left;
   border: 0;
   border-radius: 0;
-  padding: 12px 0;
-  color: var(--teacher-ink);
+  padding: 8px 0;
+  color: #4f51e0;
   background: transparent;
   font: 500 16px/24px 'Inter Variable', sans-serif;
 }
 .ar-lesson small { display: block; color: var(--teacher-muted); font: 400 12px/16px 'Inter Variable', sans-serif; }
 .ar-journal button.ar-lesson:hover { background: var(--teacher-field); }
 .ar-edit form, .ar-edit label { display: grid; gap: 12px; }
-.ar-edit textarea { resize: vertical; min-height: 96px; }
+.ar-edit label { font: 600 18px/26px 'Inter Variable', sans-serif; }
+.teacher-roster .ar-edit textarea { resize: vertical; min-height: 112px; font-weight: 400; }
+.ar-tabs { padding: 4px; background: var(--teacher-field); border-radius: 12px; }
+.ar-tabs > *, .teacher-register .ar-tabs button { padding: 8px; min-height: 36px; border-radius: 8px; }
+.ar-tabs > span { background: white; color: #4f51e0; }
+.ar-tabs > button, .teacher-register .ar-tabs button { color: var(--teacher-muted); background: transparent; }
+.ar-filters { gap: 12px; }
+.ar-filters select, .teacher-roster .ar-edit select {
+  appearance: none;
+  background: var(--teacher-field) url('/design-system/support/HeroiconsMiniChevronDown.svg') no-repeat right 16px center;
+  padding: 10px 44px 10px 16px;
+  font: 500 16px/24px 'Inter Variable', sans-serif;
+}
+.ar-filters span { padding: 10px 16px; font: 500 16px/24px 'Inter Variable', sans-serif; }
+.ar-journal .ar-export, .teacher-roster .ar-export, .ar-edit button[type=button] { background: #e7e8ff; }
+.ar-lesson > span:nth-child(2) { flex: 1; text-align: left; color: var(--teacher-ink); font: 500 14px/20px 'Inter Variable', sans-serif; }
+.ar-lesson .student-home__artwork { width: 44px; height: 44px; flex-basis: 44px; border-radius: 12px; background: var(--teacher-field); }
+.ar-lesson .uf-artwork-asset { transform: scale(.458333); }
+.ar-lesson small { margin-top: 2px; }
 .ar-dialog { width: min(440px, calc(100vw - 32px)); padding: 24px; border: 0; }
 .ar-dialog:not([open]) { display: none; }
 .ar-dialog::backdrop { background: rgb(23 25 37 / 42%); }
@@ -54,6 +72,7 @@
 .teacher-roster .register-actions .register-action { min-height: 44px; }
 .teacher-roster button:disabled, .ar-journal button:disabled { opacity: .55; cursor: default; }
 @media (max-width: 900px) {
+  .ar-filters { display: grid; grid-template-columns: minmax(0,1fr); }
   .teacher-roster .teacher-qr { width: 150px; padding: 24px 0; }
   .teacher-roster .register-student { min-height: 40px; }
   .teacher-roster:has(.ar-edit) > section:first-of-type { display: none; }

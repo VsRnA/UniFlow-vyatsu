@@ -15,7 +15,7 @@ export function Attendance({
   group,
   teacher,
   onScan,
-  onJournal, initialTicket, onClosed, scheduleId, onTicket,
+  journal, showJournal, onJournal, initialTicket, onClosed, scheduleId, onTicket,
   lessons,
   members,
   userId,
@@ -23,6 +23,8 @@ export function Attendance({
   api: Api;
   group: string;
   teacher: boolean;
+  journal?: boolean;
+  showJournal?: (value: boolean) => void;
   scheduleId?: number;
   onTicket?: (ticket: AttendanceToken) => void;
   initialTicket?: AttendanceToken;
@@ -33,9 +35,10 @@ export function Attendance({
   members: Member[];
   userId: number;
 }) {
+  const [localJournal, setLocalJournal] = useState(false);
   const history = useAttendance(api, group);
   if (!teacher) return <StudentAttendance onScan={onScan} history={history} />;
-  return <TeacherAttendance scheduleId={scheduleId} onTicket={onTicket} api={api} group={group} members={members} history={history}
+  return <TeacherAttendance journal={journal ?? localJournal} showJournal={showJournal ?? setLocalJournal} scheduleId={scheduleId} onTicket={onTicket} api={api} group={group} members={members} history={history}
     lessons={lessons.filter(item => item.teacherUserId === userId)} initialTicket={initialTicket} onClosed={onClosed} onJournal={onJournal} />;
 }
 

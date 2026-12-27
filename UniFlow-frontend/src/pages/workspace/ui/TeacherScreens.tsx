@@ -62,6 +62,7 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
   }, []);
   const [courseId, setCourseId] = useState<number | undefined>(initialCourse);
   const [assignmentId, setAssignment] = useState<number | undefined>(initialTask);
+  const [attendanceJournal, showAttendanceJournal] = useState(false);
   const [attendanceLesson, setAttendanceLesson] = useState<number>();
   const [ticket, setTicket] = useState<AttendanceToken>();
   const [news, showNews] = useState(false);
@@ -114,6 +115,7 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
       setWeekOffset(0);
     }
     setAttendanceLesson(undefined);
+    showAttendanceJournal(false);
     showNews(false);
     setCreation(undefined);
     window.scrollTo(0, 0);
@@ -246,13 +248,13 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
     </>;
     if (screen === 'attendance') return <Attendance api={api} teacher group={groupCode}
       lessons={todayItems.filter(item => item.groupCode === groupCode)} members={members ?? []}
-      userId={userId} scheduleId={attendanceLesson} initialTicket={ticket} onTicket={setTicket} onClosed={() => setTicket(undefined)} onJournal={() => navigate('journal')} />;
+      userId={userId} journal={attendanceJournal} showJournal={showAttendanceJournal} scheduleId={attendanceLesson} initialTicket={ticket} onTicket={setTicket} onClosed={() => setTicket(undefined)} onJournal={() => navigate('journal')} />;
     return <>
       <section className="teacher-card review-controls">
         <h2>Журнал группы · {groupCode}</h2>
         <div className="review-tabs">
           <button aria-pressed={tab === 'Успеваемость'} onClick={() => selectTab('Успеваемость')}>Успеваемость</button>
-          <button onClick={() => navigate('attendance')}>Посещаемость</button>
+          <button onClick={() => { navigate('attendance'); showAttendanceJournal(true); }}>Посещаемость</button>
           <button aria-pressed={tab === 'Тесты'} onClick={() => selectTab('Тесты')}>Тесты</button>
           <button aria-pressed={tab === 'Итоги'} onClick={() => selectTab('Итоги')}>Итоги</button>
         </div>
@@ -275,15 +277,15 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
   return <div className="teacher-workspace" data-learning={learning ? screen : undefined} data-news={news || undefined}>
     <nav className="teacher-tabs" aria-label="Разделы преподавателя">
       {learning && <div className="teacher-brand"><b>UniFlow</b>ВятГУ · Преподаватель<span>Учебный процесс</span></div>}
-      {screens.map(item => <button key={item.id} className={(screen === 'attendance' ? 'schedule' : screen) === item.id ? 'is-active' : ''} onClick={() => navigate(item.id)}>
-        {learning && item.id !== 'attendance' ? <TeacherIcon id={item.id} active={screen} /> : <item.icon size={18} />}<span>{item.label}</span>
+      {screens.map(item => <button key={item.id} className={(attendanceJournal ? 'journal' : screen === 'attendance' ? 'schedule' : screen) === item.id ? 'is-active' : ''} onClick={() => navigate(item.id)}>
+        {learning && item.id !== 'attendance' ? <TeacherIcon id={item.id} active={attendanceJournal ? 'journal' : screen} /> : <item.icon size={18} />}<span>{item.label}</span>
         {item.id === 'courses' && <span className="teacher-short">Курсы</span>}
         {item.id === 'review' && <span className="teacher-short">Проверка</span>}
         {learning && item.id === 'review' && !!queue?.length && <b className="teacher-count">{queue.length}</b>}
       </button>)}
       <div className="teacher-support">{learning && <span>Поддержка</span>}{extra}</div>
       <button className="teacher-more" aria-expanded={more} onClick={() => setMore(!more)}>
-        <img src={learning ? '/design-system/news/tab-more.svg' : '/design-system/figma-mobile/more-square.svg'} alt="" />Ещё
+        <img src={attendanceJournal ? '/design-system/account/tab-profile.svg' : learning ? '/design-system/news/tab-more.svg' : '/design-system/figma-mobile/more-square.svg'} alt="" />Ещё
       </button>
     </nav>
     {more && <nav className="teacher-popover">
@@ -292,10 +294,10 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
     </nav>}
     <main className="teacher-main">
       <header className="teacher-topline">
-        {screen === 'attendance' && <button className="teacher-return" aria-label="К расписанию" onClick={() => navigate('schedule')}>
-          <img src="/design-system/teacher/back.svg" alt="" />
+        {screen === 'attendance' && <button className="teacher-return" aria-label={attendanceJournal ? 'К посещаемости' : 'К расписанию'} onClick={() => attendanceJournal ? showAttendanceJournal(false) : navigate('schedule')}>
+          <img src={attendanceJournal ? '/design-system/teacher/journal-back.svg' : '/design-system/teacher/back.svg'} alt="" />
         </button>}
-        <strong>{news ? 'Объявления и события' : detail ? 'Работа студента' : activeScreen.label}</strong>
+        <strong>{attendanceJournal ? 'Журнал' : news ? 'Объявления и события' : detail ? 'Работа студента' : activeScreen.label}</strong>
         <button className="teacher-search" onClick={() => onAction('search')}>
           <img alt="" src={learning ? '/design-system/support/OutlineSearchNormal.svg' : '/design-system/figma-mobile/search-normal.svg'} />Поиск по UniFlow
         </button>

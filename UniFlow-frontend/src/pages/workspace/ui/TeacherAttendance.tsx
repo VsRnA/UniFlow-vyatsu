@@ -7,8 +7,9 @@ import {
 } from '../../../shared/api/academic.generated';
 import { type Api, type Member, type Session } from '../model/learning';
 import { universityTime } from '../model/calendar';
-
 import { AttendanceRegister, CloseRollCall, ExportRegister, markLabels as labels } from './AttendanceRegister';
+import './teacher-learning.css';
+
 const time = (date: string) => universityTime(new Date(date)).time.slice(0, 5);
 
 type Props = {
@@ -17,6 +18,8 @@ type Props = {
   members: Member[];
   lessons: ScheduleItem[];
   history?: Session[];
+  journal: boolean;
+  showJournal: (value: boolean) => void;
   onTicket?: (ticket: AttendanceToken) => void;
   scheduleId?: number;
   initialTicket?: AttendanceToken;
@@ -24,10 +27,9 @@ type Props = {
   onJournal?: () => void;
 };
 
-export function TeacherAttendance({ api, group, members, lessons, history, onTicket, scheduleId, onJournal, initialTicket, onClosed }: Props) {
+export function TeacherAttendance({ api, group, members, lessons, history, journal, showJournal, onTicket, scheduleId, onJournal, initialTicket, onClosed }: Props) {
   const [ticket, setTicket] = useState<AttendanceToken | undefined>(initialTicket);
-  const [selected, select] = useState(scheduleId && initialTicket?.scheduleId !== scheduleId ? undefined : initialTicket?.sessionId);
-  const [journal, showJournal] = useState(false);
+  const [selected, select] = useState(scheduleId === undefined ? initialTicket?.sessionId : undefined);
   const [focused, focus] = useState(scheduleId);
   const session = history?.find(row => selected !== undefined ? row.sessionId === selected : row.scheduleId === focused);
   const register = <AttendanceRegister api={api} group={group} members={members} sessions={history ?? []}
@@ -38,11 +40,11 @@ export function TeacherAttendance({ api, group, members, lessons, history, onTic
     return () => clearTimeout(timeout);
   }, [ticket]);
 
-  if (!history) return <p role="status">Загрузка посещаемости…</p>;
+  if (!history) return api.error ? null : <p role="status">Загрузка посещаемости…</p>;
   if (journal) return register;
   if (session) return <RollCallRoster key={session.sessionId} api={api} session={session} members={members}
-    group={group} ticket={ticket?.sessionId === selected ? ticket : undefined}
-    onClosed={() => { setTicket(undefined); onClosed?.(); }}
+    group={group} ticket={ticket?.sessionId === session.sessionId ? ticket : undefined}
+    onClosed={() => { if (ticket?.sessionId === session.sessionId) { setTicket(undefined); onClosed?.(); } }}
     onBack={() => { select(undefined); focus(undefined); }} onJournal={() => showJournal(true)} />;
 
   return <div className="teacher-register">
@@ -50,23 +52,25 @@ export function TeacherAttendance({ api, group, members, lessons, history, onTic
       <h2>Сегодня</h2>
       {!lessons.some(item => !focused || item.id === focused) && <p>Нет назначенных занятий на сегодня.</p>}
       {lessons.filter(item => focused === undefined || item.id === focused).map(item => {
-        const open = history.find(row => row.scheduleId === item.id && row.state === 'open');
+        const existing = history.find(row => row.scheduleId === item.id);
         return <button key={item.id} disabled={api.busy} onClick={() => {
-          if (open) return select(open.sessionId);
+          if (existing) return select(existing.sessionId);
           void api.run(async () => {
-            const value = await openScheduleAttendance({ scheduleId: item.id, body: {} }, api.token);
+            const end = new Date(item.date + 'T' + item.endsAt + '+03:00');
+            const closesAt = end.getTime() > Date.now() ? end.toISOString() : undefined;
+            const value = await openScheduleAttendance({ scheduleId: item.id, body: { closesAt } }, api.token);
             setTicket(value);
             onTicket?.(value);
             select(value.sessionId);
           });
-        }}>{item.startsAt.slice(0, 5)} · {item.subject} · {open ? 'К перекличке' : 'Открыть QR'}</button>;
+        }}>{item.startsAt.slice(0, 5)} · {item.subject} · {existing?.state === 'closed' ? 'Итоги' : existing ? 'К перекличке' : 'Открыть QR'}</button>;
       })}
     </section>
     {register}
   </div>;
 }
 
-function RollCallRoster({ api, session, group, members, ticket, onBack, onJournal, onClosed }: Omit<Props, 'history' | 'lessons'> & {
+function RollCallRoster({ api, session, group, members, ticket, onBack, onJournal, onClosed }: Omit<Props, 'history' | 'lessons' | 'journal' | 'showJournal'> & {
   session: Session;
   ticket?: AttendanceToken;
   onBack: () => void;
@@ -99,6 +103,7 @@ function RollCallRoster({ api, session, group, members, ticket, onBack, onJourna
     .sort((a, b) => Number(b.mark?.state === 'claimed') - Number(a.mark?.state === 'claimed'));
   const count = (state: AttendanceRecord['state']) => students.filter(row => row.mark?.state === state).length;
   const date = new Date(session.date + 'T12:00:00').toLocaleDateString('ru', { day: 'numeric', month: 'long' });
+  const absent = students.find(row => row.mark?.state === 'absent')?.member;
   const pending = students.find(row => row.mark?.state === 'claimed')?.member;
   const target = students.find(row => row.member.userId === editing);
   const correcting = target?.mark && target.mark.state !== 'claimed' ? target : undefined;
@@ -115,12 +120,16 @@ function RollCallRoster({ api, session, group, members, ticket, onBack, onJourna
       <p>{[group, session.lessonType, date].filter(Boolean).join(' · ')}, {session.startsAt.slice(0, 5)}–{session.endsAt.slice(0, 5)}</p>
       {active && ticket && <QRCodeSVG className="teacher-qr" size={250} marginSize={0}
         value={sessionId + ':' + ticket.token} title="QR-код переклички" />}
-      <p className="teacher-qr-caption">{session.state === 'closed' ? 'Перекличка завершена' :
-        !active ? 'Время отметки истекло' : (ticket ? 'QR открыт до ' : 'Отметка открыта до ') + time(session.closesAt)}</p>
+      {closed ? <h2>Перекличка завершена</h2> : <p className="teacher-qr-caption">
+        {!active ? 'Время отметки истекло' : (ticket ? 'QR открыт до ' : 'Отметка открыта до ') + time(session.closesAt)}
+      </p>}
       {closed ? <>
-        <p>{date} · {session.teacher}</p>
+        <p>{date} в {time(session.closesAt)}{session.teacher && ' · ' + session.teacher}</p>
         <ExportRegister api={api} group={group} members={members} sessions={[session]} />
-        <button className="register-back" onClick={onBack}>Все занятия</button>
+        {absent && !correcting ? <>
+          <p>{absent.firstName} {absent.lastName} · Отсутствовал</p>
+          <button className="ar-primary" onClick={() => edit(absent.userId)}>Исправить отметку</button>
+        </> : <button className="register-back" onClick={onBack}>Все занятия</button>}
       </> : <button className="register-action" disabled={api.busy || !records}
         onClick={() => confirmClose(true)}>Завершить перекличку</button>}
     </section>
@@ -133,12 +142,16 @@ function RollCallRoster({ api, session, group, members, ticket, onBack, onJourna
         const fields = new FormData(event.currentTarget);
         const reason = String(fields.get('reason')).trim();
         if (!reason) return;
-        const state = correcting.mark?.state === 'present' ? 'absent' : 'present';
+        const state = fields.get('state');
+        if (state !== 'present' && state !== 'absent') return;
         void api.run(() => correctAttendanceRecord({ sessionId, userId: correcting.member.userId,
           body: { state, reason } }, api.token), 'Отметка исправлена');
       }}>
-        <label>Новая отметка<output>{correcting.mark.state === 'present' ? labels.absent : labels.present}</output></label>
-        <label>Причина исправления<textarea name="reason" required maxLength={500}
+        <label>Новая отметка<select name="state" defaultValue={correcting.mark.state === 'present' ? 'absent' : 'present'}>
+          <option value="present" disabled={correcting.mark.state === 'present'}>{labels.present}</option>
+          <option value="absent" disabled={correcting.mark.state === 'absent'}>{labels.absent}</option>
+        </select></label>
+        <label>Причина исправления<textarea name="reason" placeholder="Например, студент был на занятии, но не смог отсканировать QR-код." required maxLength={500}
           onChange={event => event.target.setCustomValidity(event.target.value.trim() ? '' : 'Укажите причину')} /></label>
         <p>В истории сохранятся автор, время и причина изменения.</p>
         <button className="ar-primary" disabled={api.busy}>Сохранить изменение</button>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createCourseForGroup, portalListQuizzes } from '../../../shared/api/academic.generated';
 import { useData, type Api, type Assignment, type Course, type Member } from '../model/learning';
 import { Editor } from './Learning';
@@ -25,6 +25,12 @@ type Props = {
 export function TeacherCourses({ api, membershipId: groupId, groupCode, courses, tasks, members, select }: Props) {
   const [creating, setCreating] = useState(false);
   const [query, search] = useState('');
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 900px)');
+    const reset = () => { if (!mobile.matches) search(''); };
+    mobile.addEventListener('change', reset);
+    return () => mobile.removeEventListener('change', reset);
+  }, []);
   const quizzes = useData(api, courses.length ? 'course-quizzes-' + groupId : '',
     signal => portalListQuizzes({ groupId }, api.token, signal));
   const students = members?.filter(m => m.role === 'student' || m.role === 'leader').length;

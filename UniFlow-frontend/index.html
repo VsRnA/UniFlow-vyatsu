@@ -1,2 +1,41 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/><meta name="theme-color" content="#f5f7f6"/><title>UniFlow — Мой день</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f7f6" />
+  <title>UniFlow — Мой день</title>
+  <script>
+    // Start the host SDK download before React, without delaying first paint.
+    const params = new URLSearchParams(location.hash.slice(1));
+    if (params.has('WebAppData') || params.has('tgWebAppData')) {
+      const preload = document.createElement('link');
+      preload.rel = 'preload';
+      preload.as = 'script';
+      preload.href = params.has('WebAppData')
+        ? 'https://st.max.ru/js/max-web-app.js'
+        : 'https://telegram.org/js/telegram-web-app.js';
+      document.head.appendChild(preload);
+    }
+  </script>
+  <style>
+    body { margin: 0 }
+    .startup {
+      display: grid; justify-items: center; align-content: center; gap: 12px;
+      min-height: 100vh; min-height: 100dvh;
+      font: 15px/1.5 system-ui, sans-serif;
+      background: var(--uf-color-background-primary, #f5f7f6);
+      color: var(--uf-color-text-secondary, #636777);
+    }
+    .startup strong { color: var(--uf-color-text-accent, #4f51e0); font-size: 30px; letter-spacing: -1px }
+    @media (prefers-color-scheme: dark) {
+      .startup { background: var(--uf-color-background-primary, #171925); color: var(--uf-color-text-secondary, #c1c5d1) }
+      .startup strong { color: var(--uf-color-text-accent, #a5a6ff) }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"><div class="startup" role="status"><strong>UniFlow</strong>Открываем приложение…</div></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

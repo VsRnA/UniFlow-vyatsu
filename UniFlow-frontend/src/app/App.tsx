@@ -1,7 +1,8 @@
 import { BotAuthGate, BotSessionContext, useBotAuth } from '../features/bot-auth';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { SignedOut } from '../pages/workspace/ui/account/SignedOut';
-import StudentHome from '../pages/workspace/ui/StudentHome';
+
+const StudentHome = lazy(() => import('../pages/workspace/ui/StudentHome'));
 
 export default function App() {
   const { launch, sessionToken, status, error, claimBusy, submitClaim, signOut: disconnect, invalidateSession } = useBotAuth();
@@ -45,7 +46,9 @@ export default function App() {
 
   return (
     <BotSessionContext.Provider value={{ sessionToken, invalidateSession, signOutNotice }}>
-      <StudentHome key={sessionToken} onSignOut={signOut} />
+      <Suspense fallback={<div className="startup" role="status"><strong>UniFlow</strong>Загружаем кабинет…</div>}>
+        <StudentHome key={sessionToken} onSignOut={signOut} />
+      </Suspense>
     </BotSessionContext.Provider>
   );
 }

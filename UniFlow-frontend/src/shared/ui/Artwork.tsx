@@ -1,9 +1,13 @@
 export type ArtworkName =
+  | 'networks' | 'distributed' | 'analytics'
   | 'database' | 'english' | 'algorithms' | 'laboratory' | 'essay' | 'practice'
   | 'math' | 'physics' | 'programming' | 'exam' | 'seminar' | 'library'
   | 'test' | 'pdf' | 'video' | 'deadline' | 'support' | 'result';
 
 const artworkLayers: Record<ArtworkName, string[]> = {
+  networks: ['artwork-networks.svg'],
+  distributed: ['artwork-distributed.svg'],
+  analytics: ['artwork-analytics.svg'],
   database: ['artwork-database.svg'],
   english: ['artwork-english.svg'],
   algorithms: ['artwork-algorithms-connectors.svg', 'artwork-algorithms-left.svg', 'artwork-algorithms-top.svg', 'artwork-algorithms-right.svg'],

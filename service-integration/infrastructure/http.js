@@ -12,6 +12,7 @@ import getImport from '#controllers/people/getImport.js';
 import exportAttendance from '#controllers/attendance/export.js';
 import claimIdentity from '#controllers/identities/claim.js';
 import authenticateIdentity from '#controllers/identities/authenticate.js';
+import startAuthTiming from './authTiming.js';
 import { unauthorized } from '#lib/errors.js';
 
 const OpenAPIRequestValidator = OpenApiRequest.default;
@@ -139,8 +140,10 @@ function tokensMatch(candidate, expected) {
 }
 
 function createHandler(route) {
+  const isAuth = route.operationId === 'authenticateBotIdentity' || route.operationId === 'claimBotIdentity';
   return async (request, response) => {
     const requestId = randomUUID();
+    const finishTiming = isAuth ? startAuthTiming(response, route.operationId, requestId) : undefined;
     response.setHeader('x-request-id', requestId);
     const apiRequest = {
       payload: request.body,
@@ -176,9 +179,11 @@ function createHandler(route) {
       }
 
       const data = await route.handler(apiRequest);
+      finishTiming?.(200);
       return response.json({ data });
     } catch (error) {
       const statusCode = error.statusCode || 500;
+      finishTiming?.(statusCode);
       if (statusCode >= 500) {
         console.error(`Integration API operation failed (${route.operationId}, ${requestId}):`, error.code || error.name);
       }

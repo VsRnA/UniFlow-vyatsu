@@ -57,3 +57,30 @@ test('На мобильных клиентах Telegram полноэкранны
     assert.deepEqual(calls, ['ready']);
   }
 });
+
+test('HTML starts only the SDK download that loadBridge will use', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { runInNewContext } = await import('node:vm');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const source = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  for (const hash of ['', '#WebAppData=test', '#tgWebAppData=test']) {
+    const elements = [];
+    const host = {
+      location: { hash },
+      document: { createElement: tag => ({ tag }), head: { appendChild: element => elements.push(element) } },
+      setTimeout() {},
+    };
+    runInNewContext(source, { ...host, URLSearchParams });
+    loadBridge(host);
+    if (!hash) {
+      assert.equal(elements.length, 0);
+      continue;
+    }
+    const [link, script] = elements;
+    assert.equal(elements.length, 2);
+    assert.equal(link.rel, 'preload');
+    assert.equal(link.as, 'script');
+    assert.equal(link.href, script.src);
+    assert.equal(new URL(link.href).hostname, hash.startsWith('#tg') ? 'telegram.org' : 'st.max.ru');
+  }
+});

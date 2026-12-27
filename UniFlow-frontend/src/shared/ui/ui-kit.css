@@ -541,3 +541,6 @@ select.uf-field__input { appearance: none; cursor: pointer; }
 .uf-artwork-asset--algorithms > img:nth-child(2) { left: 8px; top: 53px; }
 .uf-artwork-asset--algorithms > img:nth-child(3) { left: 34px; top: 8px; }
 .uf-artwork-asset--algorithms > img:nth-child(4) { left: 60px; top: 53px; }
+.uf-artwork-asset--library img:first-child { left: 8.95%; top: 58.67%; }
+.uf-artwork-asset--library img:nth-child(2) { left: 11.35%; top: 37.1%; }
+.uf-artwork-asset--library img:last-child { left: 8.35%; top: 8.33%; }

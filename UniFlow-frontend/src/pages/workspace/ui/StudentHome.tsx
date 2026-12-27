@@ -6,7 +6,7 @@ import { StudentDialog } from './StudentDialog';
 import { StudentTasks, TaskRows, useTaskFilters } from './StudentTasks';
 import { Channels, RecordBook, Quizzes } from './Portal';
 import { InboxDialog, Notifications, type NoticeDestination } from './Notifications';
-import { useState, useEffect, useRef } from 'react';
+import { lazy, useState, useEffect, useRef } from 'react';
 import {
   Bell, X, ArrowLeft, BookMarked, BookOpen, CalendarCheck, CalendarDays, Check, ChevronRight,
   GraduationCap, Home, ListChecks, MessagesSquare, RefreshCw, UserRound,
@@ -36,7 +36,7 @@ import { StudentNews } from './StudentNews';
 import { AssignmentPanel } from './Learning';
 import StudentRecords from './StudentRecords';
 import StudentAccountScreens, { SearchPage } from './StudentAccountScreens';
-import TeacherScreens, { TeacherNavigation, type TeacherScreenId } from './TeacherScreens';
+import type { TeacherScreenId } from './TeacherScreens';
 import type { AppealContext } from './SupportForm';
 import SupportScreens from './SupportScreens';
 import './student-home.css';
@@ -44,6 +44,10 @@ import './student-study.css';
 import './calendar.css';
 import './student-dialog.css';
 import { StudentMore } from './StudentMore';
+
+const loadTeacherScreens = () => import('./TeacherScreens');
+const TeacherScreens = lazy(loadTeacherScreens);
+const TeacherNavigation = lazy(async () => ({ default: (await loadTeacherScreens()).TeacherNavigation }));
 
 const navigation: NavigationLink[] = [
   { id: 'home', label: 'Главная', icon: <Home size={20} /> },

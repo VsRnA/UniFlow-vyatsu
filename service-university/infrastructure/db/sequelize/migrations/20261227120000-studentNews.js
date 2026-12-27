@@ -47,8 +47,8 @@ export default {
         }
         await sequelize.query(`
           INSERT INTO announcements (title, body, card, published_at, created_at, updated_at)
-          SELECT $1, $2, $3::jsonb, now(), now(), now()
-          WHERE NOT EXISTS (SELECT 1 FROM announcements WHERE title = $1)
+          SELECT $1::varchar(255), $2::text, $3::jsonb, now(), now(), now()
+          WHERE NOT EXISTS (SELECT 1 FROM announcements WHERE title = $1::varchar(255))
         `, { bind: [title, body, JSON.stringify(card)], transaction });
       }
     });

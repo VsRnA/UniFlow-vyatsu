@@ -5196,6 +5196,11 @@
                             "type": "string",
                             "nullable": true
                           },
+                          "materialCount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Количество опубликованных материалов курса в списке"
+                          },
                           "latestMaterialAt": {
                             "type": "string",
                             "format": "date-time",
@@ -5369,6 +5374,11 @@
                           "type": "string",
                           "nullable": true
                         },
+                        "materialCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Количество опубликованных материалов курса в списке"
+                        },
                         "latestMaterialAt": {
                           "type": "string",
                           "format": "date-time",
@@ -5520,6 +5530,11 @@
                         "termCode": {
                           "type": "string",
                           "nullable": true
+                        },
+                        "materialCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Количество опубликованных материалов курса в списке"
                         },
                         "latestMaterialAt": {
                           "type": "string",

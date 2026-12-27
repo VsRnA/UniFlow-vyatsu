@@ -268,6 +268,7 @@ export type Course = {
   groupCode: string;
   name: string;
   termCode?: string | null;
+  materialCount?: number;
   latestMaterialAt?: string | null;
   teacherName?: string | null;
   teacherUserId: number;
@@ -346,6 +347,7 @@ export function createCourseForGroup(input: { body: {
   groupCode: string;
   name: string;
   termCode?: string | null;
+  materialCount?: number;
   latestMaterialAt?: string | null;
   teacherName?: string | null;
   teacherUserId: number;

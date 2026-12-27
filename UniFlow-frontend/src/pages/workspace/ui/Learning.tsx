@@ -1,3 +1,4 @@
+import { listCourseMaterialsForMember } from '../../../shared/api/academic.generated';
 import { announcementSource, searchCatalog } from '../model/catalog';
 import { Appeal, type Thread } from './Portal';
 import { useState, type ReactNode } from 'react';
@@ -472,7 +473,7 @@ export function MaterialCard({ m }: { m: Material }) {
       {[m.fileUrl, m.sourceUrl].map(
         (url, i) =>
           url &&
-          /^https?:\/\//i.test(url) && (
+          (/^https?:\/\//i.test(url) || /^\/study\/[a-z]+\.(pdf|pptx)$/.test(url)) && (
             <a key={i} href={url} target="_blank" rel="noreferrer">
               {i ? 'Источник' : 'Скачать файл'}
             </a>
@@ -495,8 +496,7 @@ export function CourseSearch({ api, courses, tasks, selectCourse, open }: {
   const materials = useData(api, key, async (signal) => {
     const rows: (Material & { course: Course })[] = [];
     for (const course of courses) {
-      const path = coursesPath + '/' + course.id + '/materials';
-      const items = await api.get<Material[]>(path, signal);
+      const items = await listCourseMaterialsForMember({ courseId:course.id }, api.token, signal);
       for (const item of items) rows.push({ ...item, course });
     }
     return rows;

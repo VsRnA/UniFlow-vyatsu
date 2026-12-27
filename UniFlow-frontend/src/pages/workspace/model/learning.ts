@@ -1,17 +1,11 @@
+import { getAttendanceHistory, listCoursesForGroup, type Course } from '../../../shared/api/academic.generated';
+export type { Course, Material, Session } from '../../../shared/api/academic.generated';
 import { useEffect, useRef, useState } from 'react';
 import { apiRequest, ApiError } from '../../../shared/api';
-export type Course = { id: number; name: string; teacherUserId: number; termCode: string | null };
 import { listCourseAssignmentsForMember, type Assignment as CourseAssignment } from '../../../shared/api/academic.generated';
 export type { Submission, Grade, Variant } from '../../../shared/api/academic.generated';
 export type Assignment = CourseAssignment & { courseName?: string };
 export type Notice = { id: number; title: string; body: string; publishedAt: string; courseId?: number };
-export type Material = {
-  id: number;
-  title: string;
-  description: string | null;
-  fileUrl: string | null;
-  sourceUrl: string | null;
-};
 export type Member = { userId: number; firstName: string; lastName: string; role: string };
 export const academic = '/academic/v1';
 export const coursesPath = academic + '/courses';
@@ -102,7 +96,7 @@ export function useData<T>(api: Api, key: string, load: (signal: AbortSignal) =>
 }
 export function useCourses(api: Api, group: string) {
   const key = group ? coursesPath + '?' + new URLSearchParams({ groupCode: group }) : '';
-  return useData(api, key, () => api.get<Course[]>(key));
+  return useData(api, key, signal => listCoursesForGroup({ groupCode: group }, api.token, signal));
 }
 export function useTasks(api: Api, courses: Course[] | undefined) {
   const result = useData(
@@ -136,20 +130,7 @@ export function useTasks(api: Api, courses: Course[] | undefined) {
   return result?.items;
 }
 
-export type Session = {
-  sessionId: number;
-  markedCount?: number;
-  presentCount?: number;
-  scheduleId: number;
-  state: string;
-  closesAt: string;
-  mark: string | null;
-  date: string;
-  startsAt: string;
-  subject: string;
-};
-
 export function useAttendance(api: Api, groupCode: string, refreshKey = '') {
   const path = academic + '/attendance/history?' + new URLSearchParams({ groupCode, includeOpen: 'true' });
-  return useData(api, groupCode ? path + refreshKey : '', (signal) => api.get<Session[]>(path, signal));
+  return useData(api, groupCode ? path + refreshKey : '', (signal) => getAttendanceHistory({ groupCode, includeOpen: true }, api.token, signal));
 }

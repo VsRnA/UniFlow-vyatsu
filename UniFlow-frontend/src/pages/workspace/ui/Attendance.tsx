@@ -3,8 +3,6 @@ import { QRCodeSVG } from 'qrcode.react';
 import { apiRequest } from '../../../shared/api';
 import type { ScheduleItem } from '../../../entities/schedule';
 import { academic, useData, useAttendance, dateTime, type Api, type Member, type Session } from '../model/learning';
-import { AttendanceScanner, ticketPattern } from './AttendanceScanner';
-import { Editor } from './Learning';
 import { academicTerm } from '../model/terms';
 import { dayLabel, universityTime } from '../model/calendar';
 type Ticket = { sessionId: number; token: string; closesAt: string };
@@ -14,44 +12,23 @@ const labels: Record<string, string> = {
   claimed: 'Отметился',
 };
 const sessions = academic + '/attendance/sessions/';
-async function readCode(file: File) {
-  const image = await createImageBitmap(file);
-  const canvas = document.createElement('canvas');
-  const scale = Math.min(1, 1500 / Math.max(image.width, image.height));
-  canvas.width = image.width * scale;
-  canvas.height = image.height * scale;
-  const ctx = canvas.getContext('2d')!;
-  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-  image.close();
-  const { default: decode } = await import('jsqr');
-  const result = decode(
-    ctx.getImageData(0, 0, canvas.width, canvas.height).data,
-    canvas.width,
-    canvas.height,
-  );
-  if (!result) throw Error('QR-код не распознан. Повторите снимок.');
-  return result.data;
-}
 export function Attendance({
   api,
   group,
   teacher,
+  onScan,
   lessons,
   members,
   userId,
-  scanOpen = false,
-  onCloseScan = () => {},
 }: {
   api: Api;
   group: string;
   teacher: boolean;
+  onScan?: (session: Session) => void;
   lessons: ScheduleItem[];
   members: Member[];
   userId: number;
-  scanOpen?: boolean;
-  onCloseScan?: () => void;
 }) {
-  const [scanning, scan] = useState(false);
   const history = useAttendance(api, group);
   const [ticket, setTicket] = useState<Ticket>();
   const [selected, select] = useState<number>();
@@ -68,22 +45,8 @@ export function Attendance({
     );
     return () => clearTimeout(timer);
   }, [ticket]);
-  async function claim(data: FormData) {
-    const file = data.get('photo') as File;
-    const code = file.size ? await readCode(file) : String(data.get('code')).trim();
-    await claimCode(code);
-  }
-  async function claimCode(code: string) {
-    const match = ticketPattern.exec(code);
-    if (!match) throw Error('Укажите код занятия из UniFlow');
-    await apiRequest(sessions + match[1] + '/claim', {
-      method: 'POST',
-      token: api.token,
-      body: { token: match[2] },
-    });
-  }
   const assigned = lessons.filter((item) => item.teacherUserId === userId);
-  if (!teacher) return <StudentAttendance api={api} history={history} scanOpen={scanOpen} onCloseScan={onCloseScan} />;
+  if (!teacher) return <StudentAttendance onScan={onScan} history={history} />;
   return (
     <>
       <section className="surface attendance-session">
@@ -193,18 +156,15 @@ export function Attendance({
 }
 
 
-function StudentAttendance({ api, history, scanOpen, onCloseScan }: {
-  api: Api;
+function StudentAttendance({ onScan, history }: {
+  onScan?: (session: Session) => void;
   history?: Session[];
-  scanOpen: boolean;
-  onCloseScan: () => void;
 }) {
   const today = universityTime(new Date()).day;
   const [term, setTerm] = useState(academicTerm(today));
   const [course, selectCourse] = useState('all');
   const [status, selectStatus] = useState('all');
   const [filtersOpen, showFilters] = useState(false);
-  const [camera, showCamera] = useState(false);
   const [detail, selectDetail] = useState<number>();
   const semesters = [...new Set([term, ...(history ?? []).map(item => academicTerm(item.date))])].sort().reverse();
   const termItems = (history ?? []).filter(item => academicTerm(item.date) === term);
@@ -215,19 +175,7 @@ function StudentAttendance({ api, history, scanOpen, onCloseScan }: {
   const known = present + absent;
   const courses = [...new Set(termItems.map(item => item.subject))].sort();
   const visible = termItems.filter(item => (course === 'all' || item.subject === course) && (status === 'all' || item.mark === status));
-  const markText = (item: Session) => item.mark ? labels[item.mark] ?? item.mark : 'Нет отметки';
-
-  async function submit(data: FormData) {
-    const file = data.get('photo') as File;
-    const code = file.size ? await readCode(file) : String(data.get('code')).trim();
-    const match = ticketPattern.exec(code);
-    if (!match) throw Error('Укажите код занятия из UniFlow');
-    const result = await api.run(() => apiRequest(sessions + match[1] + '/claim', {
-      method: 'POST', token: api.token, body: { token: match[2] },
-    }), 'Отметка зарегистрирована');
-    if (result) onCloseScan();
-    return result;
-  }
+  const markText = (item: Session) => item.mark ? labels[item.mark] ?? item.mark : onScan && item.state === 'open' && Date.parse(item.closesAt) > Date.now() ? 'Отметиться' : 'Нет отметки';
 
   return <div className="student-attendance live-stack">
     <section className="student-home__section student-attendance-summary">
@@ -249,7 +197,10 @@ function StudentAttendance({ api, history, scanOpen, onCloseScan }: {
     <section className="student-home__section student-attendance-history">
       <header><h2>История отметок</h2><button className="attendance-filter-trigger" onClick={() => showFilters(true)}>Фильтры</button></header>
       {!history ? <p>Загрузка посещаемости…</p> : !visible.length ? <p>{termItems.length ? 'По выбранным фильтрам записей нет' : 'За выбранный семестр записей пока нет'}</p> : visible.map(item => (
-        <button className="student-attendance-row" key={item.sessionId} onClick={() => selectDetail(item.sessionId)}>
+        <button className="student-attendance-row" key={item.sessionId} onClick={() => {
+            if (onScan && !item.mark && item.state === 'open' && Date.parse(item.closesAt) > Date.now()) onScan(item);
+            else selectDetail(item.sessionId);
+          }}>
           <small>{dayLabel(item.date)}</small>
           <span>{item.subject}<small>{item.startsAt.slice(0, 5)} · {markText(item)}</small></span>
           <b className={'attendance-mark attendance-mark--' + (item.mark || 'none')}>{markText(item)}</b>
@@ -272,16 +223,6 @@ function StudentAttendance({ api, history, scanOpen, onCloseScan }: {
         {history?.filter(item => item.sessionId === detail).map(item => <><h2>{item.subject}</h2><p>{dayLabel(item.date)} · {item.startsAt.slice(0, 5)}</p><strong>{markText(item)}</strong></>)}
       </section>
     </div>}
-    {scanOpen && <div className="attendance-detail-backdrop" role="presentation" onClick={event => { if (event.target === event.currentTarget) onCloseScan(); }}>
-      <section className="attendance-detail attendance-scan-dialog" role="dialog" aria-modal="true" aria-label="Отметиться">
-        <button aria-label="Закрыть" onClick={onCloseScan}>×</button><h2>Отметиться</h2>
-        <button className="attendance-camera-toggle" onClick={() => showCamera(!camera)}>{camera ? 'Закрыть сканер' : 'Сканировать QR-код'}</button>
-        {camera && <AttendanceScanner onTicket={code => { showCamera(false); void api.run(async () => { const match = ticketPattern.exec(code); if (!match) throw Error('Укажите код занятия из UniFlow'); await apiRequest(sessions + match[1] + '/claim', { method:'POST', token:api.token, body:{ token:match[2] } }); onCloseScan(); }, 'Отметка зарегистрирована'); }} />}
-        <Editor title="Отметиться" api={api} submit={submit}>
-          <label>Сфотографируйте QR-код преподавателя<input name="photo" type="file" accept="image/*" capture="environment" /></label>
-          <label>Или вставьте код занятия<input name="code" autoComplete="off" required /></label>
-        </Editor>
-      </section>
-    </div>}
+
   </div>;
 }

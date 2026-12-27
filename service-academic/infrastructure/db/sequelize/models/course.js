@@ -4,6 +4,7 @@ export default ({ defineModel, defineAssociations, DataTypes }) => {
     externalId: { type: DataTypes.STRING(128), allowNull: true, unique: true, field: 'external_id' },
     groupCode: { type: DataTypes.STRING(64), allowNull: false, field: 'group_code' },
     name: { type: DataTypes.STRING(255), allowNull: false },
+    displayOrder: { type: DataTypes.INTEGER, allowNull: true, field: 'display_order' },
     termCode: { type: DataTypes.STRING(32), allowNull: true, field: 'term_code' },
     teacherUserId: { type: DataTypes.INTEGER, allowNull: false, field: 'teacher_user_id' },
     isActive: {

@@ -25,6 +25,7 @@ ScheduleItem:
     endsAt:
       type: string
       format: time
+    originalRoom: { type: string, nullable: true, description: Аудитория по исходному расписанию до замены }
     roomChanged: { type: boolean, default: false }
     room:
       type: string

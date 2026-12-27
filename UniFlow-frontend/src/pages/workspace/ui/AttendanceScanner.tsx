@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ScanLine } from 'lucide-react';
 
 export const ticketPattern = /^([1-9]\d*):([A-Za-z0-9_-]{43})$/;
 
-export function AttendanceScanner({ onTicket }: { onTicket: (value: string) => void }) {
+export function AttendanceScanner({ onTicket, denied }: { onTicket: (value: string) => void; denied: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [message, setMessage] = useState('Разрешите доступ к камере');
   const submit = useRef(onTicket);
@@ -23,7 +22,7 @@ export function AttendanceScanner({ onTicket }: { onTicket: (value: string) => v
     function unavailable() {
       if (stopped) return;
       stop();
-      setMessage('Камера недоступна. Закройте сканер и загрузите фото или введите код.');
+      denied();
     }
     async function start() {
       const { default: decode } = await import('jsqr');
@@ -36,7 +35,7 @@ export function AttendanceScanner({ onTicket }: { onTicket: (value: string) => v
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       if (!ctx) return unavailable();
-      setMessage('Наведите камеру на QR-код преподавателя');
+      setMessage('Поместите QR-код в рамку');
       function scan() {
         if (stopped || !ctx) return;
         try {
@@ -65,8 +64,27 @@ export function AttendanceScanner({ onTicket }: { onTicket: (value: string) => v
     return stop;
   }, []);
 
-  return <div className="attendance-camera">
+  return <div className="student-qr__viewfinder">
     <video ref={video} muted playsInline aria-label="Камера для сканирования QR-кода" />
-    <p role="status"><ScanLine size={20} /> {message}</p>
+    <div className="student-qr__scan-frame"><i /><i /><i /><i /></div><p role="status"> {message}</p>
   </div>;
+}
+
+export async function readCode(file: File) {
+  const image = await createImageBitmap(file);
+  const canvas = document.createElement('canvas');
+  const scale = Math.min(1, 1500 / Math.max(image.width, image.height));
+  canvas.width = image.width * scale;
+  canvas.height = image.height * scale;
+  const ctx = canvas.getContext('2d')!;
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  image.close();
+  const { default: decode } = await import('jsqr');
+  const result = decode(
+    ctx.getImageData(0, 0, canvas.width, canvas.height).data,
+    canvas.width,
+    canvas.height,
+  );
+  if (!result) throw Error('QR-код не распознан. Повторите снимок.');
+  return result.data;
 }

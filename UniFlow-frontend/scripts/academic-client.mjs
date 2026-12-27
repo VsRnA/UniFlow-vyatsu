@@ -2,6 +2,13 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const spec = JSON.parse(await readFile('../UniFlow-backend/src/docs/dist/openapi.dev.json', 'utf8'));
 const operations = {
+  getScheduleRange: 'ScheduleItem',
+  getTodaySchedule: 'ScheduleItem',
+  listCoursesForGroup: 'Course',
+  listCourseMaterialsForMember: 'Material',
+  listCourseAnnouncements: 'CourseAnnouncement',
+  getAttendanceHistory: 'Session',
+  claimAttendance: null,
   listCourseAssignmentsForMember: 'Assignment',
   listAssignmentVariantsForMember: 'Variant',
   listMyAssignmentGrades: 'Grade',

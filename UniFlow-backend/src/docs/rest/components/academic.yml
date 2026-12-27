@@ -30,6 +30,7 @@ ScheduleItem:
     teacherUserId:
       type: integer
       nullable: true
+    originalRoom: { type: string, nullable: true, description: Аудитория по исходному расписанию до замены }
     roomChanged: { type: boolean, default: false }
     room:
       type: string
@@ -49,6 +50,8 @@ Course:
     groupCode: { type: string }
     name: { type: string }
     termCode: { type: string, nullable: true }
+    latestMaterialAt: { type: string, format: date-time, nullable: true }
+    teacherName: { type: string, nullable: true }
     teacherUserId: { type: integer }
 
 CreateCourse:
@@ -300,6 +303,16 @@ AttendanceHistoryItem:
     subject: { type: string }
     date: { type: string, format: date }
     startsAt: { type: string }
+    endsAt: { type: string }
     state: { type: string, enum: [open, closed] }
     closesAt: { type: string, format: date-time }
     mark: { type: string, nullable: true, enum: [claimed, present, absent, null] }
+
+AttendanceClaimResult:
+  type: object
+  required: [sessionId, userId, state, changedByUserId]
+  properties:
+    sessionId: { type: integer }
+    userId: { type: integer }
+    state: { type: string, enum: [claimed] }
+    changedByUserId: { type: integer }

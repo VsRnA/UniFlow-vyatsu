@@ -1,0 +1,45 @@
+body:has(.student-dialog[open]) { overflow:hidden }
+.student-dialog { width:min(480px,100%); max-width:100%; max-height:96dvh; margin:auto; padding:16px; border:none; border-radius:24px; color:var(--home-ink); background:var(--uf-color-surface-primary); overscroll-behavior:contain }
+.student-dialog[open],.student-dialog .qr-result { display:grid; gap:16px; align-content:start }
+.student-dialog::backdrop { background:#17192559 }
+.student-dialog header { display:flex; align-items:center; justify-content:space-between; min-height:36px }
+.student-dialog header button { color:var(--home-purple); font-size:14px; font-weight:500 }
+.student-dialog header img,.roll-call header img { display:none }
+.student-dialog h2 { font-size:18px; font-weight:600; line-height:26px }
+.student-dialog h3,.roll-call header h2 { font-size:22px; line-height:30px; font-weight:600 }
+.student-dialog :is(.dialog-primary,.dialog-secondary) { width:100%; min-height:44px; border-radius:8px; background:var(--home-purple); color:white; font-size:14px; font-weight:500 }
+.student-dialog .dialog-secondary { background:#e7e8ff; color:#171925; margin-top:8px }
+.student-dialog button:hover { filter:brightness(.94) }
+.student-dialog p,.room-change > div { color:var(--home-muted); font-size:14px; line-height:20px }
+.room-change { padding:20px }
+.room-change:before { content:''; width:32px; height:4px; background:var(--home-border); border-radius:4px; justify-self:center }
+.room-change > div,.qr-subject { background:var(--uf-color-surface-secondary); border-radius:16px; padding:12px }
+.room-change small { display:block; font-size:12px; line-height:16px; margin-bottom:2px }
+.room-change hr { margin:12px 0; border-color:var(--home-border) }
+.room-change hr + small { color:var(--uf-color-text-warning) }
+.room-change b { color:var(--home-ink); font-size:16px; line-height:24px }
+.roll-call section { padding:16px; border-radius:24px; background:var(--uf-color-surface-primary) }
+.roll-call small { width:fit-content; padding:4px 6px; border-radius:16px; color:var(--uf-color-text-warning); background:var(--uf-color-surface-warning); font-size:12px; line-height:16px; font-weight:500 }
+.roll-call .qr-error { color:var(--uf-color-text-error); background:var(--uf-color-surface-error) }
+.roll-call .qr-lesson { grid-template-columns:1fr auto; gap:8px }
+.roll-call .qr-lesson small { grid-column:1/-1; color:var(--uf-color-text-success); background:var(--uf-color-surface-success) }
+.roll-call .qr-lesson p,.roll-call .qr-subject p { margin-top:2px }
+.roll-call .qr-subject { display:flex; align-items:center; gap:12px }
+.qr-result h3 + p { font-size:16px; line-height:24px; margin-top:8px }
+.roll-call footer { font-size:12px; color:var(--home-muted) }
+.roll-call video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+.roll-call .student-qr__viewfinder p { color:white; position:relative; font-weight:500; text-shadow:0 1px 3px #171925 }
+.roll-call input { display:block; width:100%; min-width:0; margin:8px 0; padding:8px; background:var(--uf-color-surface-secondary); border-radius:8px }
+@media(max-width:820px) {
+  .room-change { margin:auto auto 0 }
+  .roll-call { width:100%; height:100dvh; max-height:100dvh; padding:0 16px 24px; background:var(--home-ground); border-radius:0 }
+  .roll-call header { background:var(--uf-color-surface-primary); position:relative; margin:0 -16px 16px; height:76px; justify-content:center }
+  .roll-call header h2 { font-size:18px; line-height:26px }
+  .roll-call header button { position:absolute; left:16px; width:44px; height:44px; display:grid; place-items:center }
+  .roll-call header img { display:block }
+  .roll-call header span,.roll-call footer { display:none }
+}
+.student-dialog button:focus-visible, .live-calendar button:focus-visible, .study :is(button,select,summary):focus-visible {
+  outline:2px solid var(--uf-color-text-accent);
+  outline-offset:2px;
+}

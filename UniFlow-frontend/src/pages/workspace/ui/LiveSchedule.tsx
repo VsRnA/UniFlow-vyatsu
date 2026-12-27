@@ -1,14 +1,17 @@
-import { Artwork } from '../../../shared/ui';
-import { useState } from 'react';
-import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react';
+import { getScheduleRange } from '../../../shared/api/academic.generated';
+import { RoomChange, DayCourses } from './ScheduleDetails';
+import type { Course } from '../model/learning';
+import { LessonArt } from './LessonArt';
+export { LessonArt };
+import { useEffect, useState } from 'react';
 import type { ScheduleItem } from '../../../entities/schedule';
 import { dayLabel, shiftDay, weekOf } from '../model/calendar';
 import { academic, useAttendance, useData, type Api, type Session } from '../model/learning';
 
 export function useSchedule(api: Api, groupCode: string, day: string) {
   const path = academic + '/schedule?' + new URLSearchParams({ groupCode, ...weekOf(day) });
-  return useData(api, groupCode ? path : '', async () => {
-    const items = await api.get<ScheduleItem[]>(path);
+  return useData(api, groupCode ? path : '', async signal => {
+    const items = await getScheduleRange({ groupCode, ...weekOf(day) }, api.token, signal);
     return items.sort((a, b) => a.date.localeCompare(b.date) || a.startsAt.localeCompare(b.startsAt));
   });
 }
@@ -17,24 +20,13 @@ export function useUpcomingExam(api: Api, groupCode: string, day: string, time: 
   const path = academic + '/schedule?' + new URLSearchParams({
     groupCode, from: day, to: shiftDay(day, 29), kind: 'exam',
   });
-  const exams = useData(api, groupCode ? path : '', signal => api.get<ScheduleItem[]>(path, signal));
+  const exams = useData(api, groupCode ? path : '', signal => getScheduleRange({ groupCode, from: day, to: shiftDay(day, 29), kind: "exam" }, api.token, signal));
   return exams?.filter(item => item.date > day || item.endsAt > time)
     .sort((a, b) => a.date.localeCompare(b.date) || a.startsAt.localeCompare(b.startsAt))[0];
 }
 
-export function LessonArt({ subject }: { subject: string }) {
-  const name = /баз[аы] данных/i.test(subject) ? 'database'
-    : /английск/i.test(subject) ? 'english'
-    : /алгоритм/i.test(subject) ? 'algorithms'
-    : /физик/i.test(subject) ? 'physics'
-    : /математик/i.test(subject) ? 'math'
-    : /программирован/i.test(subject) ? 'programming' : undefined;
-  return <span className="student-home__artwork">
-    {name ? <Artwork name={name} /> : <CalendarDays size={24} aria-hidden />}
-  </span>;
-}
-
-export function Lessons({ items, currentId, attend, session }: {
+export function Lessons({ items, currentId, attend, session, change }: {
+  change?: (lesson: ScheduleItem) => void;
   session?: Session;
   items: ScheduleItem[];
   currentId?: number;
@@ -54,6 +46,7 @@ export function Lessons({ items, currentId, attend, session }: {
             <b>{item.subject}</b>
             <small>{[item.lessonType, item.teacher, item.subgroup].filter(Boolean).join(' · ')}</small>
             <span className={item.roomChanged ? "is-warning-text" : undefined}>{item.room}</span>
+            {item.roomChanged && change && <button className="room-tag" onClick={() => change(item)}>Аудитория изменена</button>}
           </span>
           <LessonArt subject={item.subject} />
           {item.id === currentId && attend && (
@@ -151,7 +144,8 @@ export function fullDayLabel(date: string) {
   return label[0].toUpperCase() + label.slice(1);
 }
 
-function WeekGrid({ dates, day, items, currentId, openDay, attend }: {
+function WeekGrid({ dates, day, items, currentId, openDay, attend, change }: {
+  change: (lesson: ScheduleItem) => void;
   dates: string[];
   day: string;
   items: ScheduleItem[];
@@ -181,11 +175,13 @@ function WeekGrid({ dates, day, items, currentId, openDay, attend }: {
             <div key={date} className={'student-schedule__week-cell' + (date === day ? ' is-today' : '')}>
               {row.filter(item => item.date === date).map(item => {
                 const active = item.id === currentId;
-                return <button key={item.id} className={'student-schedule__event' + (active ? ' is-current' : '')}
-                  onClick={active ? attend : () => openDay(date)}>
-                  <span className="student-schedule__event-kind">{active ? 'Идёт сейчас' : item.lessonType}</span>
+                const exam = /экзамен|exam/i.test(item.lessonType ?? '');
+                const state = active ? 'current' : item.roomChanged ? 'changed' : exam ? 'exam' : 'default';
+                return <button key={item.id} className={'student-schedule__event is-' + state}
+                  onClick={active ? attend : item.roomChanged ? () => change(item) : () => openDay(date)}>
+                  <span className="student-schedule__event-kind">{active ? 'Идёт сейчас' : item.roomChanged ? 'Ауд. изменена' : item.lessonType}</span>
                   <span className="student-schedule__event-title">{item.subject}</span>
-                  <span className="student-schedule__event-place">{[item.room, item.subgroup].filter(Boolean).join(' · ')}</span>
+                  <span className="student-schedule__event-place">{[item.room?.replace(/ауд\.\s*/i, ''), item.subgroup].filter(Boolean).join(' · ')}</span>
                   <span className="student-schedule__event-teacher">{item.teacher}</span>
                   {!sameEnd && <small>до {item.endsAt.slice(0, 5)}</small>}
                 </button>;
@@ -199,20 +195,29 @@ function WeekGrid({ dates, day, items, currentId, openDay, attend }: {
   </div>;
 }
 
-export function Calendar({ api, group, today, time, attend, exams }: {
-  exams: () => void;
+export function Calendar({ api, group, today, time, attend, courses, openCourse }: {
+  courses?: Course[];
+  openCourse: (id: number) => void;
   api: Api;
   group: string;
   today: string;
   time: string;
-  attend: () => void;
+  attend: (session?: Session) => void;
 }) {
+  const [changed, change] = useState<ScheduleItem>();
   const [selected, select] = useState('');
-  const [week, toggle] = useState(() => window.innerWidth > 820);
+  const [compact, setCompact] = useState(() => window.innerWidth <= 820);
+  const [week, toggle] = useState(!compact);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 820px)');
+    const resize = () => setCompact(media.matches);
+    media.addEventListener('change', resize);
+    return () => media.removeEventListener('change', resize);
+  }, []);
   const day = selected || today;
   const items = useSchedule(api, group, day);
   const current = items?.find(item => item.date === today && item.startsAt <= time && time < item.endsAt);
-  const showAttendance = week ? window.innerWidth <= 820 : day === today;
+  const showAttendance = week || day === today;
   const history = useAttendance(api, current && showAttendance ? group : '', time);
   const session = history?.find(item => item.scheduleId === current?.id && item.state === 'open' && Date.parse(item.closesAt) > Date.now());
   const { from, to } = weekOf(day);
@@ -221,6 +226,20 @@ export function Calendar({ api, group, today, time, attend, exams }: {
     select(date);
     toggle(false);
   }
+  const days = (
+        <div className={'calendar-days' + (week ? ' is-week' : '')}>
+          {dates.map((date, index) => (
+            <button key={date} aria-pressed={day === date} aria-label={dayLabel(date)} onClick={() => openDay(date)}>
+              {weekdays[index]}
+              <b>{Number(date.slice(-2))}</b>
+              {items?.some(item => item.date === date) && <img alt="" src={day === date && !week ? '/design-system/schedule/selected.svg' : '/design-system/schedule/dot.svg'} />}
+            </button>
+          ))}
+        </div>
+  );
+  const scan = () => attend(session && !session.mark ? session : undefined);
+  const range = period.formatRange(new Date(from), new Date(to)).replace(/\s*[–—]\s*/, '–');
+  const step = week || compact ? 7 : 1;
   return (
     <div className="live-stack live-calendar">
       <section className="student-home__section calendar-controls">
@@ -232,45 +251,42 @@ export function Calendar({ api, group, today, time, attend, exams }: {
           </div>
         </div>
         <div className="calendar-period">
-          <button aria-label="Предыдущая неделя" onClick={() => select(shiftDay(day, -7))}><ChevronLeft size={16} /></button>
-          <button aria-label="Следующая неделя" onClick={() => select(shiftDay(day, 7))}><ChevronRight size={16} /></button>
-          <b>{period.formatRange(new Date(from), new Date(to))}</b>
+          <button aria-label={step === 7 ? 'Предыдущая неделя' : 'Предыдущий день'} onClick={() => select(shiftDay(day, -step))}><img src="/design-system/schedule/prev.svg" alt="" /></button>
+          <button aria-label={step === 7 ? 'Следующая неделя' : 'Следующий день'} onClick={() => select(shiftDay(day, step))}><img src="/design-system/schedule/next.svg" alt="" /></button>
+          <b>{step === 7 ? range : fullDayLabel(day)}</b>
           <label className="calendar-picker">
-            <img src="/design-system/figma-mobile/calendar.svg" alt="" />
+            <img src="/design-system/schedule/calendar.svg" alt="" />
             <input type="date" aria-label="Выбрать дату" value={day} onChange={event => {
               if (event.target.value) openDay(event.target.value);
             }} />
           </label>
           <button onClick={() => select('')}>Сегодня</button>
         </div>
-        <div className={'calendar-days' + (week ? ' is-week' : '')}>
-          {dates.map((date, index) => (
-            <button key={date} aria-pressed={day === date} aria-label={dayLabel(date)} onClick={() => openDay(date)}>
-              {weekdays[index]}
-              <b>{Number(date.slice(-2))}</b>
-              {items?.some(item => item.date === date) && <i />}
-            </button>
-          ))}
-        </div>
+        {compact && days}
+        {changed && compact && <div className="live-actions"><small>{group}</small><button onClick={() => change(undefined)}>Все занятия</button></div>}
       </section>
-      {!items ? <p>Загрузка расписания…</p> : <>
-        {week && <WeekGrid dates={dates} day={day} items={items} currentId={current?.id} openDay={openDay} attend={attend} />}
-        <div className={week ? 'live-stack calendar-week-list' : 'live-stack'}>
+      {!items ? (api.error ? null : <p>Загрузка расписания…</p>) : <>
+        {week && !compact && <WeekGrid dates={dates} day={day} items={items} currentId={current?.id} openDay={openDay} attend={scan} change={change} />}
+        {(!week || compact) && <div className={week ? 'live-stack calendar-week-list' : 'calendar-day-layout'}>
           {(week ? dates : [day]).map(date => {
             const lessons = items.filter(item => item.date === date);
             const count = lessons.length;
+            if (week && items.length && !count) return null;
+            if (week && !items.length) return date === from ? <p key={date}>На этой неделе занятий нет</p> : null;
             const form = new Intl.PluralRules('ru').select(count);
             return <section className="student-home__section" key={date}>
               <div className="live-actions">
                 <h2>{fullDayLabel(date)}</h2>
-                <small>{count} {form === 'one' ? 'пара' : form === 'few' ? 'пары' : 'пар'}</small>
+                <small>{count} {week ? (form === 'one' ? 'занятие' : form === 'few' ? 'занятия' : 'занятий') : (form === 'one' ? 'пара' : form === 'few' ? 'пары' : 'пар')}{!week && <span className="day-group"> · {group}</span>}</small>
               </div>
-              <Lessons session={session} items={lessons} currentId={current?.id} attend={attend} />
+              {!week && !compact && days}
+              <Lessons change={change} session={session} items={lessons} currentId={current?.id} attend={scan} />
             </section>;
           })}
-        </div>
+          {!week && !compact && <DayCourses today={day === today} items={items.filter(item => item.date === day)} courses={courses} open={openCourse} change={change} />}
+        </div>}
       </>}
-      <button className="calendar-exams" onClick={exams}>Экзамены →</button>
+      {changed && <RoomChange item={changed} close={() => change(undefined)} />}
     </div>
   );
 }

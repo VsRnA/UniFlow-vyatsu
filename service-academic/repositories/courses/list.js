@@ -6,5 +6,5 @@ export default async (query, options) => db.Course.findAll({
     groupCode: query.groupCode,
     isActive: true,
   },
-  order: [['name', 'ASC'], ['id', 'ASC']],
+  order: [['displayOrder', 'ASC NULLS LAST'], ['name', 'ASC'], ['id', 'ASC']],
 });

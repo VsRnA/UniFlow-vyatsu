@@ -15,21 +15,23 @@ function status(task: Assignment) {
   return 'К сдаче';
 }
 
-export function TaskRows({ items, open, compact = false }: Props & { compact?: boolean }) {
+export function TaskRows({ items, open, compact = false, courseView = false }: Props & { compact?: boolean; courseView?: boolean }) {
   if (!items) return <p>Загрузка заданий…</p>;
   if (!items.length) return <p>Заданий пока нет</p>;
   const today = universityTime(new Date()).day;
   return <div>{items.map((task) => {
     const due = new Date(task.myRevisionDueAt ?? task.dueAt);
     const { day, time } = universityTime(due);
+    const group = assignmentGroup(task);
+    const label = courseView && group === 'Завершённые' ? 'Проверено' : status(task);
     const artwork = /лаборатор/i.test(task.title) ? 'laboratory' : /эссе/i.test(task.title) ? 'essay' : 'practice';
     return (
       <button key={task.id} className="student-home__assignment" onClick={() => open(task)}>
         <span className="student-home__artwork"><Artwork name={artwork} /></span>
         <span className="student-home__assignment-copy">
           <b>{task.title}</b>
-          <small>{task.courseName}</small>
-          {!compact && <small className="task-status">{status(task)}</small>}
+          <small>{courseView ? task.details?.topic || task.instructions.split('\n')[0] : task.courseName}</small>
+          {!compact && <small className="task-status" data-state={group} data-today={day === today}>{label}</small>}
         </span>
         <span className="student-home__due">
           <b>{day === today ? 'Сегодня' : due.toLocaleDateString('ru-RU', { timeZone: 'Europe/Kirov', day: 'numeric', month: 'short' })}</b>

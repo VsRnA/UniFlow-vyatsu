@@ -2,7 +2,7 @@ import { sequelize, QueryTypes } from '#db';
 
 export default (query, options) => sequelize.query(`
   SELECT a.id AS "sessionId", a.schedule_id AS "scheduleId", a.state,
-         a.closes_at AS "closesAt", s.date, s.starts_at AS "startsAt", s.subject,
+         a.closes_at AS "closesAt", s.date, s.starts_at AS "startsAt", s.ends_at AS "endsAt", s.subject,
          r.state AS mark,
          (COUNT(*) FILTER (WHERE r.state = 'present') OVER ())::int AS "presentCount",
          (COUNT(*) FILTER (WHERE r.state IN ('present', 'absent')) OVER ())::int AS "markedCount"

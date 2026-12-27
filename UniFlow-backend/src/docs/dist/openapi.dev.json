@@ -4015,6 +4015,15 @@
                             "type": "string",
                             "nullable": true
                           },
+                          "latestMaterialAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "teacherName": {
+                            "type": "string",
+                            "nullable": true
+                          },
                           "teacherUserId": {
                             "type": "integer"
                           }
@@ -4179,6 +4188,15 @@
                           "type": "string",
                           "nullable": true
                         },
+                        "latestMaterialAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "teacherName": {
+                          "type": "string",
+                          "nullable": true
+                        },
                         "teacherUserId": {
                           "type": "integer"
                         }
@@ -4319,6 +4337,15 @@
                           "type": "string"
                         },
                         "termCode": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "latestMaterialAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "teacherName": {
                           "type": "string",
                           "nullable": true
                         },
@@ -8536,6 +8563,9 @@
                           "startsAt": {
                             "type": "string"
                           },
+                          "endsAt": {
+                            "type": "string"
+                          },
                           "state": {
                             "type": "string",
                             "enum": [
@@ -8768,7 +8798,104 @@
                       "type": "integer"
                     },
                     "data": {
-                      "type": "object"
+                      "type": "object",
+                      "required": [
+                        "sessionId",
+                        "userId",
+                        "state",
+                        "changedByUserId"
+                      ],
+                      "properties": {
+                        "sessionId": {
+                          "type": "integer"
+                        },
+                        "userId": {
+                          "type": "integer"
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "claimed"
+                          ]
+                        },
+                        "changedByUserId": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректный формат заявки",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется авторизация",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
                     }
                   }
                 }
@@ -8777,6 +8904,80 @@
           },
           "403": {
             "description": "Нет доступа к группе или неверный QR-токен",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Сессия не найдена",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Перекличка закрыта или отметка уже подтверждена преподавателем",
             "content": {
               "application/json": {
                 "schema": {
@@ -9249,6 +9450,11 @@
                             "type": "integer",
                             "nullable": true
                           },
+                          "originalRoom": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "Аудитория по исходному расписанию до замены"
+                          },
                           "roomChanged": {
                             "type": "boolean",
                             "default": false
@@ -9460,6 +9666,11 @@
                           "teacherUserId": {
                             "type": "integer",
                             "nullable": true
+                          },
+                          "originalRoom": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "Аудитория по исходному расписанию до замены"
                           },
                           "roomChanged": {
                             "type": "boolean",
@@ -9841,6 +10052,11 @@
                             "type": "integer",
                             "nullable": true
                           },
+                          "originalRoom": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "Аудитория по исходному расписанию до замены"
+                          },
                           "roomChanged": {
                             "type": "boolean",
                             "default": false
@@ -10077,6 +10293,11 @@
                           "teacherUserId": {
                             "type": "integer",
                             "nullable": true
+                          },
+                          "originalRoom": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "Аудитория по исходному расписанию до замены"
                           },
                           "roomChanged": {
                             "type": "boolean",

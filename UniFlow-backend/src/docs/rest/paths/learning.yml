@@ -762,9 +762,29 @@ attendanceClaim:
         description: Заявка принята, статус не является официальным подтверждением
         content:
           application/json:
-            schema: { type: object, required: [statusCode, data], properties: { statusCode: { type: integer }, data: { type: object } } }
+            schema: { type: object, required: [statusCode, data], properties: { statusCode: { type: integer }, data: { $ref: '../components/academic.yml#/AttendanceClaimResult' } } }
       '403':
         description: Нет доступа к группе или неверный QR-токен
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '400':
+        description: Некорректный формат заявки
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '404':
+        description: Сессия не найдена
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '409':
+        description: Перекличка закрыта или отметка уже подтверждена преподавателем
         content:
           application/json:
             schema: { $ref: '../components/common.yml#/ErrorResponse' }

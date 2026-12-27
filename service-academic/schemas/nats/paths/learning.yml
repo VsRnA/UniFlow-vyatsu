@@ -382,7 +382,7 @@ attendance.claim:
         application/json:
           schema: { $ref: '../components/learning.yml#/ClaimAttendance' }
     responses:
-      OK: { content: { application/json: { schema: { type: object } } } }
+      OK: { content: { application/json: { schema: { $ref: '../components/learning.yml#/AttendanceClaimResult' } } } }
       ERROR: { content: { application/json: { schema: { $ref: '../components/errors.yml#/ErrorResponse' } } } }
 
 attendance.list:

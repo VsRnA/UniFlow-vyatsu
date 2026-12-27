@@ -2,6 +2,117 @@
 
 import { apiRequest } from './client';
 
+export type ScheduleItem = {
+  id: number;
+  groupCode: string;
+  date: string;
+  startsAt: string;
+  endsAt: string;
+  lessonType?: string | null;
+  subject: string;
+  teacher?: string | null;
+  teacherUserId?: number | null;
+  originalRoom?: string | null;
+  roomChanged?: boolean;
+  room?: string | null;
+  subgroup?: string | null;
+  sourceId?: string | null;
+};
+
+export function getScheduleRange(input: { groupCode: string; kind?: "exam"; from: string; to: string }, token?: string, signal?: AbortSignal) {
+  const params = new URLSearchParams();
+  if (input.groupCode !== undefined) params.set('groupCode', String(input.groupCode));
+  if (input.kind !== undefined) params.set('kind', String(input.kind));
+  if (input.from !== undefined) params.set('from', String(input.from));
+  if (input.to !== undefined) params.set('to', String(input.to));
+  return apiRequest<ScheduleItem[]>(`/academic/v1/schedule?${params}`, { token, signal, method: 'GET' });
+}
+
+export function getTodaySchedule(input: { groupCode: string }, token?: string, signal?: AbortSignal) {
+  const params = new URLSearchParams();
+  if (input.groupCode !== undefined) params.set('groupCode', String(input.groupCode));
+  return apiRequest<ScheduleItem[]>(`/academic/v1/schedule/today?${params}`, { token, signal, method: 'GET' });
+}
+
+export type Course = {
+  id: number;
+  groupCode: string;
+  name: string;
+  termCode?: string | null;
+  latestMaterialAt?: string | null;
+  teacherName?: string | null;
+  teacherUserId: number;
+};
+
+export function listCoursesForGroup(input: { groupCode: string }, token?: string, signal?: AbortSignal) {
+  const params = new URLSearchParams();
+  if (input.groupCode !== undefined) params.set('groupCode', String(input.groupCode));
+  return apiRequest<Course[]>(`/academic/v1/courses?${params}`, { token, signal, method: 'GET' });
+}
+
+export type Material = {
+  id: number;
+  courseId: number;
+  title: string;
+  materialType: "lecture" | "lab" | "assessment" | "other";
+  description?: string | null;
+  sourceUrl?: string | null;
+  fileUrl?: string | null;
+  fileName?: string | null;
+  contentType?: string | null;
+  fileSize?: number | null;
+  publishedAt: string;
+};
+
+export function listCourseMaterialsForMember(input: { courseId: number }, token?: string, signal?: AbortSignal) {
+  return apiRequest<Material[]>(`/academic/v1/courses/${encodeURIComponent(input.courseId)}/materials`, { token, signal, method: 'GET' });
+}
+
+export type CourseAnnouncement = {
+  id: number;
+  courseId: number;
+  title: string;
+  body: string;
+  createdByUserId: number;
+  publishedAt: string;
+};
+
+export function listCourseAnnouncements(input: { courseId: number }, token?: string, signal?: AbortSignal) {
+  return apiRequest<CourseAnnouncement[]>(`/academic/v1/courses/${encodeURIComponent(input.courseId)}/announcements`, { token, signal, method: 'GET' });
+}
+
+export type Session = {
+  presentCount?: number;
+  markedCount?: number;
+  sessionId: number;
+  scheduleId: number;
+  subject: string;
+  date: string;
+  startsAt: string;
+  endsAt?: string;
+  state: "open" | "closed";
+  closesAt: string;
+  mark: "claimed" | "present" | "absent" | null;
+};
+
+export function getAttendanceHistory(input: { includeOpen?: boolean; groupCode: string }, token?: string, signal?: AbortSignal) {
+  const params = new URLSearchParams();
+  if (input.includeOpen !== undefined) params.set('includeOpen', String(input.includeOpen));
+  if (input.groupCode !== undefined) params.set('groupCode', String(input.groupCode));
+  return apiRequest<Session[]>(`/academic/v1/attendance/history?${params}`, { token, signal, method: 'GET' });
+}
+
+export function claimAttendance(input: { sessionId: number; body: {
+  token: string;
+} }, token?: string, signal?: AbortSignal) {
+  return apiRequest<{
+  sessionId: number;
+  userId: number;
+  state: "claimed";
+  changedByUserId: number;
+}>(`/academic/v1/attendance/sessions/${encodeURIComponent(input.sessionId)}/claim`, { token, signal, method: 'POST', body: input.body });
+}
+
 export type Assignment = {
   id: number;
   courseId: number;

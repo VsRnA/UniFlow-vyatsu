@@ -4,6 +4,7 @@
 !service-integration/schemas/
 !service-academic/services/databaseLab.js
 !service-academic/services/scheduleEntryKey.js
+!service-academic/services/studentCatalog.js
 !infrastructure/demo/*.mjs
 **/node_modules
 **/.env*

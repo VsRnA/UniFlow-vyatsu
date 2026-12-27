@@ -52,7 +52,8 @@ try {
   assert.deepEqual(await student('/portal/v1/channels'), []);
   await student('/portal/v1/channels', 404, 'PUT', { provider: 'vk', enabled: true });
   const courses = await student(base + '/courses' + query);
-  assert.equal(courses.length, 3);
+  assert.equal(courses.length, 6);
+  assert.ok(courses.every(course => course.teacherName));
   const course = base + '/courses/' + courses.find((c) => c.name === 'Базы данных').id;
   await control(course, 403);
   await teacher(course);
@@ -124,7 +125,8 @@ try {
   assert.ok(peerTasks.every((task) => task.myScore === undefined && !task.mySubmissionState));
   await student(course + '/announcements');
   const tasks = await student(course + '/assignments');
-  assert.equal(tasks.length, 2);
+  assert.equal(tasks.length, 5);
+  assert.ok(tasks.some(task => task.title === 'Практическая № 5'));
   for (const task of tasks) {
     const path = base + '/assignments/' + task.id;
     const variants = await student(path + '/variants');
@@ -180,12 +182,13 @@ try {
     }
     await control('/users/v1/me/selected-group', 403, 'PUT', { groupId: user.selectedGroupId });
     const lesson = schedule.find((item) => item.subject === 'Базы данных');
-    assert.equal(lesson?.room, '304', 'Для записи нужна сегодняшняя пара без ручной замены аудитории');
+    assert.ok(['304', 'Корпус 1 · ауд. 304'].includes(lesson?.room), 'Для записи нужна сегодняшняя пара без ручной замены аудитории');
     const roomPath = base + '/schedule/' + lesson.id + '/room-override';
     await teacher(roomPath, 200, 'PUT', { room: '999' });
     try {
       const changed = await student(base + '/schedule/today' + query);
       assert.equal(changed[0].room, '999');
+      assert.equal(changed[0].originalRoom, lesson.room);
     } finally {
       await teacher(roomPath, 200, 'DELETE');
     }

@@ -3,6 +3,7 @@ import pg from 'pg';
 import { readFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import scheduleEntryKey from './services/scheduleEntryKey.js';
+import studentCatalog from './services/studentCatalog.js';
 
 const { date, file, ids = {}, preflight, refresh, fixed, groups, disciplines, upgrade } = JSON.parse(readFileSync(0, 'utf8'));
 const { teacher, anna } = ids;
@@ -46,6 +47,7 @@ try {
     if (!upgrade) await seed();
     await db.query(databaseLab);
     if (groups) await seedTeachers();
+    await db.query(studentCatalog);
     await db.query('COMMIT');
     console.log(JSON.stringify(portal));
   }
@@ -62,11 +64,12 @@ async function seed() {
     }),
   );
   const hour = fixed ? 10 : Math.min(21, localHour);
+  const studyYear = Number(date.slice(0, 4)) - (Number(date.slice(5, 7)) < 9 ? 1 : 0);
   for (const [i, name] of names.entries()) {
     const course_id = await ensure(
       'course_offerings',
       { external_id: 'demo-' + i },
-      { group_code, name, teacher_user_id: teacher },
+      { group_code, name, teacher_user_id: teacher, term_code: studyYear + '-3' },
     );
     const published = { course_id, created_by_user_id: teacher, published_at: at(-2) };
     await ensure(
@@ -167,6 +170,11 @@ async function seed() {
       lesson.starts_at = ['08:20', '10:10', '12:00'][i];
       lesson.ends_at = ['09:50', '11:40', '13:30'][i];
     }
+    if (fixed && !groups) {
+      lesson.starts_at = ['10:10', '12:00', '13:50'][i];
+      lesson.ends_at = ['11:40', '13:30', '15:20'][i];
+      lesson.room = ['Корпус 1 · ауд. 304', 'Корпус 1 · ауд. 312', 'Корпус 2 · ауд. 208'][i];
+    }
     const source_id = 'demo-' + i;
     if (refresh) {
       // Keep past sessions attached to their original lesson.
@@ -199,7 +207,7 @@ async function seed() {
           schedule_date: date,
           starts_at: row.starts_at,
           subject: name,
-          room: '215',
+          room: fixed && !groups ? 'Корпус 2 · ауд. 215' : '215',
           changed_by_user_id: teacher,
         },
       );

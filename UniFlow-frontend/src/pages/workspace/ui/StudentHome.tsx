@@ -1,3 +1,5 @@
+import { RollCall } from './RollCall';
+import { listCourseMaterialsForMember, type Session } from '../../../shared/api/academic.generated';
 import { StudentAssignment } from './StudentAssignment';
 import { StudentTasks, TaskRows } from './StudentTasks';
 import { Channels, RecordBook, InboxDialog, Notifications, Quizzes, Threads, type Quiz, type Notification } from './Portal';
@@ -8,7 +10,6 @@ import { useBotSession } from '../../../features/bot-auth';
 import { getCurrentUser, getMyGroups, type CurrentUser, type GroupMembership } from '../../../entities/user';
 import { selectStudyGroup } from '../../../features/select-study-group';
 import {
-  coursesPath,
   useAttendance,
   useCourses,
   useData,
@@ -31,6 +32,9 @@ import StudentAccountScreens, { SearchPage } from './StudentAccountScreens';
 import TeacherScreens, { type TeacherScreenId } from './TeacherScreens';
 import SupportScreens from './SupportScreens';
 import './student-home.css';
+import './student-study.css';
+import './calendar.css';
+import './student-dialog.css';
 import { StudentMore } from './StudentMore';
 
 const navigation: NavigationLink[] = [
@@ -140,7 +144,8 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
   const [newsOpen, setNewsOpen] = useState(false);
   const [newsId, setNewsId] = useState<number>();
   const searchRef = useRef<HTMLDivElement>(null);
-  const [scanOpen, setScanOpen] = useState(false);
+  const [scan, setScan] = useState<Session>();
+  const [studyTab, setStudyTab] = useState('Материалы');
   const [courseId, selectCourse] = useState<number>();
   const [materials, showMaterials] = useState(false);
   const [taskId, selectTask] = useState<number>();
@@ -182,7 +187,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
   const quizzes = useData(api, page === 'tasks' && !teacher && !taskId && group ? quizPath : '',
     signal => api.get<Quiz[]>(quizPath, signal));
   const needsTasks = ['home', 'courses', 'tasks', 'grades'].includes(page);
-  const courses = useCourses(api, needsTasks || (teacher && page === 'results') ? group : '');
+  const courses = useCourses(api, needsTasks || page === 'schedule' || (teacher && page === 'results') ? group : '');
   const tasks = useTasks(api, needsTasks ? courses : undefined);
   const course = courses?.find((c) => c.id === courseId);
   const updateKey = page === 'home' && !teacher && !newsOpen && courses?.length
@@ -190,9 +195,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
     : '';
   const latest = useData(api, updateKey, async signal => {
     const results = await Promise.all((courses ?? []).map(async item => {
-      const rows = await api.get<{ title: string; publishedAt: string }[]>(
-        coursesPath + '/' + item.id + '/materials', signal,
-      );
+      const rows = await listCourseMaterialsForMember({ courseId: item.id }, api.token, signal);
       return rows.map(row => ({ ...row, course: item }));
     }));
     return results.flat().sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))[0];
@@ -226,6 +229,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
   }
 
   function navigate(id: string) {
+    setScan(undefined);
     setSearchOpen(false);
     if (inbox || searchOpen || page === 'search' || page === 'threads' || page === 'faq') api.clearFeedback();
     if (id === 'notifications') id = 'notices';
@@ -245,6 +249,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
   }
 
   function changePage(id: string) {
+    setStudyTab('Материалы');
     setNewsOpen(false);
     setNewsId(undefined);
     setInbox(false);
@@ -392,20 +397,19 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
       ) : (
         <p>Загрузка задания…</p>
       );
-    if (page === 'schedule') return <Calendar exams={() => navigate('exams')} api={api} group={group} today={day} time={time} attend={() => navigate('attendance')} />;
+    if (page === 'schedule') return <Calendar courses={courses} openCourse={id => navigate('course:' + id)} api={api} group={group} today={day} time={time} attend={session => session ? setScan(session) : navigate('attendance')} />;
     if (page === 'attendance')
       return (
         <div className="student-attendance-page">
-          <section className="student-home__hero attendance-hero"><Today session={active} items={today} time={time} attend={() => setScanOpen(true)} /></section>
+          <section className="student-home__hero attendance-hero"><Today session={active} items={today} time={time} attend={() => active && !active.mark ? setScan(active) : document.querySelector('.student-attendance-history')?.scrollIntoView()} /></section>
           <Attendance
           api={api}
           teacher={teacher}
+          onScan={setScan}
           lessons={today || []}
           group={group}
           members={members || []}
           userId={user.id}
-          scanOpen={scanOpen}
-          onCloseScan={() => setScanOpen(false)}
         />
         </div>
       );
@@ -424,7 +428,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
       );
     if (page === 'courses') {
       if (!courses) return <p>Загрузка курсов…</p>;
-      return <StudentStudy api={api} group={group} courses={courses} course={course} tasks={tasks} select={selectCourse} open={open} />;
+      return <StudentStudy tab={studyTab} setTab={setStudyTab} api={api} group={group} courses={courses} course={course} tasks={tasks} select={selectCourse} open={open} />;
     }
     const changed = today?.find(item => item.roomChanged && item.endsAt > time);
     const later = today?.filter((item) => item.endsAt > time).slice(1);
@@ -449,7 +453,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
                 {fullDayLabel(day)} · {group}
               </p>
             </div>
-            <Today session={active} items={today} time={time} attend={() => navigate('attendance')} />
+            <Today session={active} items={today} time={time} attend={() => active && !active.mark ? setScan(active) : navigate('attendance')} />
           </section>
           <section className="student-home__section student-home__schedule-section">
             <div className="student-home__section-heading">
@@ -639,7 +643,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
         className="student-home__sidebar"
       />
       <main className="student-home__main">
-        {!newsOpen && <header className="student-home__topbar">
+        {!newsOpen && !(page === "courses" && courseId && !taskId) && <header className="student-home__topbar">
           <h1 className="student-home__desktop-title">{title}</h1>
           <div className="student-home__search-container" ref={searchRef}>
             {searchOpen && !mobile ? <div className="student-account search-popover-root"><SearchPage compact api={api} user={user} groups={groups} group={group} onNavigate={navigate} onOpenAssignment={open} /></div> : <button className="student-home__search" onClick={() => { if (mobile) navigate('search'); else { api.clearFeedback(); setSearchOpen(true); } }} aria-label="Поиск"><img alt="" src="/design-system/news/search.svg" /><span>Поиск по UniFlow</span></button>}
@@ -686,6 +690,7 @@ function Workspace({ user, groups, membership, onSignOut, changeGroup }: Workspa
           </button>
         ))}
       </nav>
+      {scan && <RollCall api={api} group={group} session={scan} close={() => setScan(undefined)} navigate={navigate} />}
       {inbox && <InboxDialog api={api} base={base} items={notices} mobile={mobile}
         close={() => { api.clearFeedback(); setInbox(false); }} settings={() => { setInbox(false); navigate('settings'); }} />}
       {assistant && (

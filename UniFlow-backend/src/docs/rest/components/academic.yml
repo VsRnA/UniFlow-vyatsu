@@ -30,6 +30,7 @@ ScheduleItem:
     teacherUserId:
       type: integer
       nullable: true
+    roomChanged: { type: boolean, default: false }
     room:
       type: string
       nullable: true

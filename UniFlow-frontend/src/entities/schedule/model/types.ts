@@ -8,6 +8,7 @@ export type ScheduleItem = {
   lessonType?: string | null;
   teacher: string | null;
   teacherUserId: number | null;
+  roomChanged?: boolean;
   room: string | null;
   subgroup: string | null;
 };

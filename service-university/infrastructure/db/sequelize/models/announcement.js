@@ -11,9 +11,10 @@ export default ({ defineModel, DataTypes }) => {
       field: 'is_published',
     },
     publishedAt: { type: DataTypes.DATE, allowNull: false, field: 'published_at' },
+    card: { type: DataTypes.JSONB, allowNull: true },
     createdByUserId: {
       type: DataTypes.INTEGER,
-      allowNull: false,
+      allowNull: true,
       field: 'created_by_user_id',
     },
   }, {

@@ -27,6 +27,7 @@ export default async (query) => {
   const rooms = new Map(overrides.map((override) => [override.entryKey, override.room]));
   return serializeSchedules(records.map((record) => ({
     ...record,
+    roomChanged: rooms.has(scheduleEntryKey(record)) && rooms.get(scheduleEntryKey(record)) !== record.room,
     room: rooms.get(scheduleEntryKey(record)) ?? record.room,
   })));
 };

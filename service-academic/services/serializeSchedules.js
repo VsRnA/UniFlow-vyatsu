@@ -11,6 +11,7 @@ export default (schedules) => schedules.map((schedule) => {
     teacher: record.teacher,
     teacherUserId: record.teacherUserId,
     room: record.room,
+    ...(record.roomChanged ? { roomChanged: true } : {}),
     subgroup: record.subgroup,
     sourceId: record.sourceId,
   };

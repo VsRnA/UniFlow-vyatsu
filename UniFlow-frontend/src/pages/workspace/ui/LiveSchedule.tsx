@@ -49,11 +49,11 @@ export function Lessons({ items, currentId, attend, session }: {
             <b>{item.startsAt.slice(0, 5)}</b>
             <small>{item.endsAt.slice(0, 5)}</small>
           </span>
-          <i />
+          <i className={item.roomChanged ? "is-warning" : undefined} />
           <span className="student-home__lesson-copy">
             <b>{item.subject}</b>
             <small>{[item.lessonType, item.teacher, item.subgroup].filter(Boolean).join(' · ')}</small>
-            <span>{item.room}</span>
+            <span className={item.roomChanged ? "is-warning-text" : undefined}>{item.room}</span>
           </span>
           <LessonArt subject={item.subject} />
           {item.id === currentId && attend && (

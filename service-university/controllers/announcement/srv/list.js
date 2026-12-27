@@ -6,6 +6,7 @@ export default async (query) => {
     id: announcement.id,
     title: announcement.title,
     body: announcement.body,
+    ...(announcement.card && { card: announcement.card }),
     sourceUrl: announcement.sourceUrl,
     publishedAt: announcement.publishedAt,
   }));

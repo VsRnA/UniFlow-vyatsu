@@ -25,6 +25,7 @@ ScheduleItem:
     endsAt:
       type: string
       format: time
+    roomChanged: { type: boolean, default: false }
     room:
       type: string
       nullable: true

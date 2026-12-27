@@ -903,3 +903,21 @@
 }
 @media (max-width:600px) { .student-attendance-summary__heading { margin-bottom:2px; }.student-attendance-legend { gap:8px 14px; }.attendance-filter-trigger { min-width:116px; } }
 .student-home__search-container { position: relative; flex: 0 0 auto; }
+
+.student-landing .student-home__account { display: none; }
+.student-landing .student-home__sidebar .uf-navigation-item--selected img,
+.student-landing .student-home__figma-bottom-nav button img { filter: none; }
+.student-landing .student-home__course-update-row > span:last-child { color: var(--home-purple); }
+.student-landing .student-home__course-update-row small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.student-landing .student-home__course-update-row .student-home__artwork {
+  width: 44px;
+  height: 44px;
+  flex-basis: 44px;
+  background: var(--uf-color-surface-secondary);
+  border-radius: 12px;
+}
+.student-landing .student-home__course-update-row .uf-artwork-asset { transform: scale(.45833); }

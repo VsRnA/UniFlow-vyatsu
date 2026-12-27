@@ -3,7 +3,8 @@ import { Home, BookOpen, CalendarDays, Check, ChevronRight, ClipboardList, Users
 import { shiftDay, universityTime, weekOf } from '../model/calendar';
 import { formatDateKey, type ScheduleItem } from '../../../entities/schedule';
 import { Attendance } from './Attendance';
-import { AssignmentPanel, CoursePanel, Editor, Notices } from './Learning';
+import { TeacherCourses } from './TeacherCourses';
+import { AssignmentPanel, CoursePanel, Notices } from './Learning';
 import { academic, useCourses, useData, useTasks, type Api, type Assignment, type Member } from '../model/learning';
 import { Quizzes, RecordBook } from './Portal';
 import { TeacherCalendar } from './TeacherCalendar';
@@ -177,7 +178,10 @@ export default function TeacherScreens({ api, userId, groupCode, membershipId, m
     if (screen === 'courses') {
       if (assignment) return <><button className="teacher-back" onClick={() => setAssignment(undefined)}>← К курсу</button><AssignmentPanel api={api} task={assignment} owner={selectedCourse?.teacherUserId === userId} student={false} members={members || []} /></>;
       if (selectedCourse) return <><button className="teacher-back" onClick={() => { setCourseId(undefined); setShowMaterials(false); }}>← Все курсы</button><CoursePanel materialsFirst={showMaterials} api={api} course={selectedCourse} owner={selectedCourse.teacherUserId === userId} tasks={tasks} open={openAssignment} /></>;
-      return <><header className="teacher-page-heading"><div><span className="teacher-eyebrow">УЧЕБНЫЕ МАТЕРИАЛЫ</span><h2>Курсы и группы</h2></div></header>{!courses ? loading : courses.length ? <div className="teacher-course-grid">{courses.map((course) => <button className="teacher-course" key={course.id} onClick={() => setCourseId(course.id)}><span className="teacher-course-icon"><BookOpen size={20} /></span><strong>{course.name}</strong><small>{course.termCode || 'Текущий семестр'}</small><span className="teacher-course-foot">{tasks?.filter((task) => task.courseId === course.id).length ?? '…'} заданий <ChevronRight size={16} /></span></button>)}</div> : <section className="teacher-card teacher-empty">Курсы для группы пока не созданы.</section>}{courses && <Editor api={api} title="Создать курс" submit={(data) => api.save('/academic/v1/courses', { groupCode, name: data.get('name'), termCode: data.get('term') || undefined })}><label>Название курса<input name="name" required maxLength={255} /></label><label>Семестр<input name="term" maxLength={32} /></label></Editor>}</>;
+      if (!courses) return api.error ? null : loading;
+      return <TeacherCourses api={api} groupCode={groupCode} membershipId={membershipId}
+        members={members} courses={courses} tasks={tasks}
+        select={id => { setShowMaterials(true); setCourseId(id); }} />;
     }
     if (screen === 'review') return <>
       <section className="teacher-card review-controls">

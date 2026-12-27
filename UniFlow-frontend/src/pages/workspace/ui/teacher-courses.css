@@ -1,0 +1,61 @@
+.tc-list {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.tc-list > header, .tc-list > .tc-course {
+  padding: 16px;
+  border-radius: 24px;
+  background: var(--teacher-surface);
+  color: var(--teacher-ink);
+}
+.tc-list > header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.tc-list h2 {
+  margin: 0 auto 0 0;
+  font: 600 18px/26px 'Inter Variable', sans-serif;
+}
+.tc-list h2 span + span, .tc-list > header input { display: none; }
+.tc-list > header > .tc-count { padding: 0; border: 0; background: transparent; color: #4f51e0; font: 500 14px/20px 'Inter Variable', sans-serif; }
+.tc-list > .tc-course {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  border: 0;
+  cursor: pointer;
+  font: 400 12px/16px 'Inter Variable', sans-serif;
+}
+.tc-course:hover { box-shadow: inset 0 0 0 1px #cdcfff; }
+.tc-course:active { background: var(--teacher-field); }
+.tc-row, .tc-tags { display: flex; align-items: center; gap: 12px; }
+.tc-row .student-home__artwork { width: 44px; height: 44px; flex-basis: 44px; background: var(--teacher-field); border-radius: 12px; }
+.tc-row .uf-artwork-asset { transform: scale(.458333); }
+.tc-row > span:nth-child(2) { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.tc-row b { font-size: 16px; line-height: 24px; font-weight: 600; }
+.tc-row small { font-size: 12px; color: var(--teacher-muted); }
+.tc-row > span:last-child { color: #4f51e0; font-size: 18px; font-weight: 600; line-height: 26px; }
+.tc-tags { flex-wrap: wrap; gap: 8px; }
+.tc-tags span { padding: 4px 6px; border-radius: 999px; font-weight: 500; background: #f1f2ff; color: #4f51e0; }
+.tc-tags span:not(:last-child) { background: #fff9eb; color: #88530d; }
+@media (max-width: 900px) {
+  .tc-list h2 span:first-child { display: none; }
+  .tc-list h2 span + span { display: inline; }
+  .tc-list > header input {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 16px;
+    padding: 16px;
+    background: var(--teacher-field);
+    color: inherit;
+    font: 500 16px/24px 'Inter Variable', sans-serif;
+  }
+  .tc-list > header input::placeholder { color: var(--teacher-muted); }
+  .tc-list > header input:focus-visible { outline: 2px solid #4f51e0; }
+}
+.tc-count:enabled:hover { text-decoration: underline; cursor: pointer; }
+.tc-database { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 12px; background: var(--teacher-field); }

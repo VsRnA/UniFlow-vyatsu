@@ -1,10 +1,18 @@
-import { Bell, BookMarked, CircleHelp, Clock, Ellipsis, MessageSquare, Search, Settings, UserRound } from 'lucide-react';
+import { Bell, BookMarked, CircleHelp, ClipboardList, Clock, Ellipsis, MessageSquare, Search, Settings, UserRound, Users } from 'lucide-react';
 import { Avatar, BottomNavigation, Mascot, NavigationAccount, NavigationItem, type NavigationLink } from '../../../shared/ui';
 import './student-more.css';
 
-const links = [
+const studentLinks = [
   ['attendance', 'Посещаемость', Clock],
   ['grades', 'Оценки и экзамены', BookMarked],
+] as const;
+
+const teacherLinks = [
+  ['attendance', 'Посещаемость', Users],
+  ['journal', 'Журнал', ClipboardList],
+] as const;
+
+const commonLinks = [
   ['threads', 'Обращения', MessageSquare],
   ['faq', 'Помощь и FAQ', CircleHelp],
   ['settings', 'Настройки', Settings],
@@ -14,12 +22,14 @@ type Props = {
   firstName: string;
   group: string;
   day: string;
-  navigation: NavigationLink[];
+  role: 'Student' | 'Teacher';
+  navigation?: NavigationLink[];
   navigate: (id: string) => void;
   openAssistant: () => void;
 };
 
-export function StudentMore({ firstName, group, day, navigation, navigate, openAssistant }: Props) {
+export function MorePage({ role, firstName, group, day, navigation, navigate, openAssistant }: Props) {
+  const links = [...(role === 'Teacher' ? teacherLinks : studentLinks), ...commonLinks];
   const date = new Date(day).toLocaleDateString('ru-RU', { timeZone: 'UTC', day: 'numeric', month: 'long' });
   return (
     <main className="student-more">
@@ -36,14 +46,14 @@ export function StudentMore({ firstName, group, day, navigation, navigate, openA
       </header>
       <section>
         <h1>Ещё</h1>
-        <NavigationAccount role="Student" icon={<UserRound size={20} />} trailing={<Ellipsis size={20} />} onClick={() => navigate('profile')} />
+        <NavigationAccount role={role} icon={<UserRound size={20} />} trailing={<Ellipsis size={20} />} onClick={() => navigate('profile')} />
         <nav aria-label="Дополнительные разделы">
           {links.map(([id, label, Icon]) => (
             <NavigationItem key={id} label={label} icon={<Icon size={20} />} onClick={() => navigate(id)} />
           ))}
         </nav>
       </section>
-      <BottomNavigation items={navigation} selectedId="more" onSelect={navigate} />
+      {navigation && <BottomNavigation items={navigation} selectedId="more" onSelect={navigate} />}
     </main>
   );
 }

@@ -55,7 +55,7 @@
 .teacher-identity > span:last-child { display: grid; text-align: left; gap: 2px; }
 .teacher-identity small { font-size: 12px; color: var(--teacher-muted); }
 .teacher-tabs { background: var(--teacher-surface); }
-.teacher-tabs .teacher-more, .teacher-popover { display: none; }
+.teacher-tabs .teacher-more { display: none; }
 .teacher-support { border-top: 1px solid var(--teacher-line); }
 .teacher-welcome { padding: 20px; border-radius: 24px; color: white; background: linear-gradient(112deg,#6062df,#4747da); }
 .teacher-welcome h1 { margin: 0; font-size: 32px; }
@@ -102,25 +102,6 @@
   .teacher-tabs button span { font-size: 12px; }
   .teacher-tabs button svg, .teacher-more img { width: 24px; height: 24px; }
   .teacher-tabs button.is-active { background: transparent; }
-  .teacher-popover { display: grid; position: fixed; z-index: 4; bottom: calc(68px + env(safe-area-inset-bottom)); right: 8px; background: var(--teacher-surface); border: 1px solid var(--teacher-line); box-shadow: 0 4px 20px #0002; border-radius: 16px; padding: 8px; }
-  .teacher-popover {
-    width: min(232px, 100vw - 16px);
-    max-height: calc(100dvh - 84px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  .teacher-popover button {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 44px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    text-align: left;
-    font: 500 15px/20px 'Inter Variable', sans-serif;
-  }
-  .teacher-popover button svg { flex: none; color: var(--teacher-muted); }
-  .teacher-popover button:active { background: var(--uf-color-brand-subtle); }
   .teacher-content { padding: 16px 0 48px; }
   .teacher-content .teacher-home-grid { display: grid; gap: 16px; grid-template-columns: minmax(0,1fr); }
   .teacher-content .teacher-home-grid > * { display: contents; }

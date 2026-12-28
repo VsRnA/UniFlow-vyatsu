@@ -19,6 +19,7 @@ import { TeacherWork } from './TeacherWork';
 import { filterWorks, latestWorks } from '../model/reviews';
 import { Mascot } from '../../../shared/ui';
 import { StudentAssistant } from './StudentAssistant';
+import { MorePage } from './MorePage';
 import { TeacherHome } from './TeacherHome';
 import { listCoursesForGroup, getAttendanceHistory, listStudyGroupMembers, portalGetAccount, getTeacherSchedule, openScheduleAttendance, type AttendanceToken } from '../../../shared/api/academic.generated';
 import './teacher-screens.css';
@@ -27,7 +28,7 @@ import './teacher-calendar.css';
 
 const Attendance = lazy(async () => ({ default: (await import('./Attendance')).Attendance }));
 
-export type TeacherScreenId = 'home' | 'schedule' | 'courses' | 'review' | 'attendance' | 'journal';
+export type TeacherScreenId = 'home' | 'schedule' | 'courses' | 'review' | 'attendance' | 'journal' | 'more';
 export type TeacherScreensProps = {
   api: Api;
   userId: number;
@@ -42,7 +43,7 @@ export type TeacherScreensProps = {
   onNavigate?: (screen: TeacherScreenId) => void;
 };
 
-const screens: { id: TeacherScreenId; label: string; icon: typeof CalendarDays }[] = [
+const screens: { id: Exclude<TeacherScreenId, 'more'>; label: string; icon: typeof CalendarDays }[] = [
   { id: 'home', label: 'Главная', icon: Home },
   { id: 'schedule', label: 'Расписание', icon: CalendarDays },
   { id: 'courses', label: 'Курсы и группы', icon: BookOpen },
@@ -83,17 +84,19 @@ export default function TeacherScreens({ api, userId, membership, materialsFirst
   const [attempts, showAttempts] = useState<number>();
   const { day: today, time } = universityTime(now);
   const home = screen === 'home';
+  const more = screen === 'more';
+  const overview = home || more;
   const { data: dashboard, preview, recent } = useDashboard(api, userId, membership, today, home);
-  const accountInfo = useCachedData(api, home ? '' : 'account:' + membershipId, freshness.profile,
+  const accountInfo = useCachedData(api, overview ? '' : 'account:' + membershipId, freshness.profile,
     signal => portalGetAccount({ groupId: membershipId }, api.token, signal));
   const avatar = home ? dashboard?.avatar : accountInfo?.avatar;
-  const courses = useCourses(api, home && !assistant ? '' : groupCode);
-  const tasks = useTasks(api, !home && screen !== 'schedule' && screen !== 'attendance' ? courses : undefined);
+  const courses = useCourses(api, overview && !assistant ? '' : groupCode);
+  const tasks = useTasks(api, !overview && screen !== 'schedule' && screen !== 'attendance' ? courses : undefined);
   const range = weekOf(shiftDay(today, screen === 'schedule' ? weekOffset * 7 : 0));
   const scheduleKey = `${academic}/teachers/${userId}/schedule?${new URLSearchParams(range)}`;
   const schedule = useCachedData(api, screen === 'schedule' || screen === 'attendance' ? scheduleKey : '', freshness.schedule, (signal) => getTeacherSchedule({ teacherId: userId, ...range }, api.token, signal));
   const membersPath = `/groups/v1/${membershipId}/members`;
-  const members = useCachedData(api, home ? '' : membersPath, freshness.progress, (signal) => listStudyGroupMembers({ groupId: membershipId }, api.token, signal));
+  const members = useCachedData(api, overview ? '' : membersPath, freshness.progress, (signal) => listStudyGroupMembers({ groupId: membershipId }, api.token, signal));
   const selectedCourse = courses?.find((course) => course.id === courseId);
   const assignment = tasks?.find(t => t.id === assignmentId);
   const ownedCourses = home ? dashboard?.summary.courses ?? preview?.courses : courses?.filter(c => c.teacherUserId === userId);
@@ -183,7 +186,7 @@ export default function TeacherScreens({ api, userId, membership, materialsFirst
     selectStudent(id);
     openAssignment(task);
   }
-  const activeScreen = screens.find((item) => item.id === screen)!;
+  const screenTitle = more ? 'Ещё' : screens.find(item => item.id === screen)?.label;
   const loading = <div className="teacher-skeleton" aria-label="Загрузка данных"><i /><i /><i /></div>;
 
   const detail = assignment && (screen === 'review' || screen === 'journal');
@@ -341,6 +344,18 @@ export default function TeacherScreens({ api, userId, membership, materialsFirst
       attendance={() => { navigate('attendance'); showAttendanceJournal(true); }} />;
   }
 
+  if (more && !assistant) return <>
+    <MorePage role="Teacher" firstName={firstName} group={groupCode} day={today}
+      openAssistant={() => showAssistant(true)}
+      navigate={id => {
+        if (id === 'attendance' || id === 'journal') navigate(id);
+        else onAction(id);
+      }} />
+    <div className="teacher-workspace teacher-account-navigation" data-learning="account">
+      <TeacherNavigation screen="more" onAction={onAction} onSelect={navigate} queueSize={recent?.pendingCount} />
+    </div>
+  </>;
+
   const account = <button className="teacher-identity" onClick={() => onAction('profile')}>
     <span>{avatar ? <img src={avatarUrl(avatar)} alt="" /> : firstName.slice(0, 1)}</span>
     <span><b>{firstName}</b><small>Преподаватель<span className="teacher-date"> · {new Date(today).toLocaleDateString('ru-RU', { timeZone: 'UTC', day: 'numeric', month: 'long' })}</span></small></span>
@@ -381,7 +396,7 @@ export default function TeacherScreens({ api, userId, membership, materialsFirst
         {screen === 'attendance' && <button className="teacher-return" aria-label={attendanceJournal ? 'К посещаемости' : 'К расписанию'} onClick={() => attendanceJournal ? showAttendanceJournal(false) : navigate('schedule')}>
           <img src={attendanceJournal ? '/design-system/teacher/journal-back.svg' : '/design-system/teacher/back.svg'} alt="" />
         </button>}
-        <strong>{attendanceJournal ? 'Журнал' : news ? 'Объявления и события' : detail ? 'Работа студента' : attempts ? 'Попытки теста' : profile ? 'Оценки студента' : activeScreen.label}</strong>
+        <strong>{attendanceJournal ? 'Журнал' : news ? 'Объявления и события' : detail ? 'Работа студента' : attempts ? 'Попытки теста' : profile ? 'Оценки студента' : screenTitle}</strong>
         <button className="teacher-search" onClick={() => onAction('search')}>
           <img alt="" src="/design-system/support/OutlineSearchNormal.svg" />Поиск по UniFlow
         </button>
@@ -402,7 +417,7 @@ export default function TeacherScreens({ api, userId, membership, materialsFirst
   </div>;
 }
 
-function TeacherIcon({ id, active }: { id: Exclude<TeacherScreenId, 'attendance'>; active?: TeacherScreenId }) {
+function TeacherIcon({ id, active }: { id: Exclude<TeacherScreenId, 'attendance' | 'more'>; active?: TeacherScreenId }) {
   const attendance = active === 'attendance' || active === 'schedule';
   const desktop = {
     home: active !== 'home' ? 'study/desktop-home' : 'news/home', schedule: attendance ? 'teacher/calendar-active' : 'teacher/calendar',
@@ -426,64 +441,26 @@ export function TeacherNavigation({ screen, attendanceJournal, queueSize, onActi
   onAction: (id: string) => void;
   onSelect: (id: TeacherScreenId) => void;
 }) {
-  const [more, setMore] = useState(false);
-  const toggle = useRef<HTMLButtonElement>(null);
-  const popover = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (!more) return;
-    function dismiss(event: Event) {
-      const target = event.target;
-      if (target instanceof Node && !popover.current?.contains(target) && !toggle.current?.contains(target)) {
-        setMore(false);
-      }
-    }
-    function escape(event: KeyboardEvent) {
-      if (event.key !== 'Escape') return;
-      setMore(false);
-      toggle.current?.focus();
-    }
-    document.addEventListener('pointerdown', dismiss);
-    document.addEventListener('focusin', dismiss);
-    document.addEventListener('keydown', escape);
-    return () => {
-      document.removeEventListener('pointerdown', dismiss);
-      document.removeEventListener('focusin', dismiss);
-      document.removeEventListener('keydown', escape);
-    };
-  }, [more]);
-
-  function navigate(id: TeacherScreenId) {
-    setMore(false);
-    onSelect(id);
-  }
-  function openSection(id: string) {
-    setMore(false);
-    onAction(id);
-  }
   const extra = <>
-    <button onClick={() => openSection('threads')}><MessageSquare size={20} />Обращения</button>
-    <button onClick={() => openSection('faq')}><CircleHelp size={20} />Помощь и FAQ</button>
-    <button onClick={() => openSection('settings')}><Settings size={20} />Настройки</button>
-    <button onClick={() => openSection('profile')}><UserRound size={20} />Мой профиль</button>
+    <button onClick={() => onAction('threads')}><MessageSquare size={20} />Обращения</button>
+    <button onClick={() => onAction('faq')}><CircleHelp size={20} />Помощь и FAQ</button>
+    <button onClick={() => onAction('settings')}><Settings size={20} />Настройки</button>
+    <button onClick={() => onAction('profile')}><UserRound size={20} />Мой профиль</button>
   </>;
   return <>
     <nav className="teacher-tabs" aria-label="Разделы преподавателя">
       <div className="teacher-brand"><b>UniFlow</b>ВятГУ · Преподаватель<span>Учебный процесс</span></div>
-      {screens.map(item => <button key={item.id} className={(attendanceJournal ? 'journal' : screen === 'attendance' ? 'schedule' : screen) === item.id ? 'is-active' : ''} onClick={() => navigate(item.id)}>
+      {screens.map(item => <button key={item.id} className={(attendanceJournal ? 'journal' : screen === 'attendance' ? 'schedule' : screen) === item.id ? 'is-active' : ''} onClick={() => onSelect(item.id)}>
         {item.id !== 'attendance' ? <TeacherIcon id={item.id} active={attendanceJournal ? 'journal' : screen} /> : <item.icon size={18} />}<span>{item.label}</span>
         {item.id === 'courses' && <span className="teacher-short">Курсы</span>}
         {item.id === 'review' && <span className="teacher-short">Проверка</span>}
         {item.id === 'review' && !!queueSize && <b className="teacher-count">{queueSize}</b>}
       </button>)}
       <div className="teacher-support"><span>Поддержка</span>{extra}</div>
-      <button ref={toggle} className={'teacher-more' + (!screen ? ' is-active' : '')} aria-expanded={more} onClick={() => setMore(!more)}>
+      <button className={'teacher-more' + (!screen || screen === 'more' ? ' is-active' : '')}
+        aria-current={screen === 'more' ? 'page' : undefined} onClick={() => onSelect('more')}>
         <img src={attendanceJournal ? '/design-system/account/tab-profile.svg' : '/design-system/news/tab-more.svg'} alt="" />Ещё
       </button>
     </nav>
-    {more && <nav ref={popover} className="teacher-popover" aria-label="Дополнительные разделы преподавателя">
-      {screens.slice(4).map(item => <button key={item.id} onClick={() => navigate(item.id)}><item.icon size={20} />{item.label}</button>)}
-      {extra}
-    </nav>}
   </>;
 }

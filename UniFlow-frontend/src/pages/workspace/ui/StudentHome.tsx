@@ -43,7 +43,7 @@ import './student-study.css';
 import './calendar.css';
 import './student-dialog.css';
 import StudentAccountScreens, { SearchPage } from './StudentAccountScreens';
-import { StudentMore } from './StudentMore';
+import { MorePage } from './MorePage';
 
 const RollCall = lazy(async () => ({ default: (await import('./RollCall')).RollCall }));
 const StudentAssignment = lazy(async () => ({ default: (await import('./StudentAssignment')).StudentAssignment }));
@@ -379,7 +379,7 @@ function Workspace({ user, groups, membership, teacherModule, onSignOut, changeG
   if (page === 'more' && !teacher && membership)
     return (
       <>
-        <StudentMore firstName={user.firstName} group={group} day={day} navigation={scheduleMobileNavigation}
+        <MorePage role="Student" firstName={user.firstName} group={group} day={day} navigation={scheduleMobileNavigation}
           navigate={navigate} openAssistant={() => showAssistant(true)} />
         {assistantPanel}
       </>
@@ -701,7 +701,10 @@ function Workspace({ user, groups, membership, teacherModule, onSignOut, changeG
           </div>
         ) : (
           <TeacherScreens membership={membership} firstName={user.firstName} onAction={navigate} mobile={mobile} key={membership.id} initialCourse={courseId} initialTask={taskId} materialsFirst={materials}
-            onNavigate={setTeacherScreen} initialScreen={courseId ? 'courses' : page === 'schedule' ? 'schedule' : page === 'tasks' ? 'review' : teacherScreen} api={api} userId={user.id} />
+            onNavigate={screen => {
+              if (screen === 'more') navigate('home');
+              setTeacherScreen(screen);
+            }} initialScreen={courseId ? 'courses' : page === 'schedule' ? 'schedule' : page === 'tasks' ? 'review' : teacherScreen} api={api} userId={user.id} />
         )}
         {['profile', 'settings', 'notices', 'search', 'faq', 'threads', 'channels'].includes(page) && (
           <div className="teacher-workspace teacher-account-navigation" data-learning="account">

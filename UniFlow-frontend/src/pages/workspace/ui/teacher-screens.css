@@ -103,7 +103,24 @@
   .teacher-tabs button svg, .teacher-more img { width: 24px; height: 24px; }
   .teacher-tabs button.is-active { background: transparent; }
   .teacher-popover { display: grid; position: fixed; z-index: 4; bottom: calc(68px + env(safe-area-inset-bottom)); right: 8px; background: var(--teacher-surface); border: 1px solid var(--teacher-line); box-shadow: 0 4px 20px #0002; border-radius: 16px; padding: 8px; }
-  .teacher-popover button { text-align: left; padding: 12px; }
+  .teacher-popover {
+    width: min(232px, 100vw - 16px);
+    max-height: calc(100dvh - 84px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .teacher-popover button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    text-align: left;
+    font: 500 15px/20px 'Inter Variable', sans-serif;
+  }
+  .teacher-popover button svg { flex: none; color: var(--teacher-muted); }
+  .teacher-popover button:active { background: var(--uf-color-brand-subtle); }
   .teacher-content { padding: 16px 0 48px; }
   .teacher-content .teacher-home-grid { display: grid; gap: 16px; grid-template-columns: minmax(0,1fr); }
   .teacher-content .teacher-home-grid > * { display: contents; }

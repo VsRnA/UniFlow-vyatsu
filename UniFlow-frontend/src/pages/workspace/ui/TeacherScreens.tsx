@@ -4,7 +4,7 @@ import { useDashboard } from '../model/useDashboard';
 import { freshness } from '../model/queryCache';
 import { openDialog } from './openDialog';
 import { lazy, useEffect, useRef, useState } from 'react';
-import { Home, BookOpen, CalendarDays, Check, ChevronRight, ClipboardList, Users } from 'lucide-react';
+import { Home, BookOpen, CalendarDays, Check, ChevronRight, ClipboardList, Users, MessageSquare, CircleHelp, Settings, UserRound } from 'lucide-react';
 import { shiftDay, universityTime, weekOf } from '../model/calendar';
 import { formatDateKey, type ScheduleItem } from '../../../entities/schedule';
 import { TeacherCourses } from './TeacherCourses';
@@ -427,15 +427,45 @@ export function TeacherNavigation({ screen, attendanceJournal, queueSize, onActi
   onSelect: (id: TeacherScreenId) => void;
 }) {
   const [more, setMore] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const popover = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!more) return;
+    function dismiss(event: Event) {
+      const target = event.target;
+      if (target instanceof Node && !popover.current?.contains(target) && !toggle.current?.contains(target)) {
+        setMore(false);
+      }
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      setMore(false);
+      toggle.current?.focus();
+    }
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [more]);
+
   function navigate(id: TeacherScreenId) {
     setMore(false);
     onSelect(id);
   }
+  function openSection(id: string) {
+    setMore(false);
+    onAction(id);
+  }
   const extra = <>
-    <button onClick={() => onAction('threads')}><img src="/design-system/teacher/help.svg" alt="" />Обращения</button>
-    <button onClick={() => onAction('faq')}><img src="/design-system/teacher/info.svg" alt="" />Помощь и FAQ</button>
-    <button onClick={() => onAction('settings')}>Настройки</button>
-    <button onClick={() => onAction('profile')}>Мой профиль</button>
+    <button onClick={() => openSection('threads')}><MessageSquare size={20} />Обращения</button>
+    <button onClick={() => openSection('faq')}><CircleHelp size={20} />Помощь и FAQ</button>
+    <button onClick={() => openSection('settings')}><Settings size={20} />Настройки</button>
+    <button onClick={() => openSection('profile')}><UserRound size={20} />Мой профиль</button>
   </>;
   return <>
     <nav className="teacher-tabs" aria-label="Разделы преподавателя">
@@ -447,12 +477,12 @@ export function TeacherNavigation({ screen, attendanceJournal, queueSize, onActi
         {item.id === 'review' && !!queueSize && <b className="teacher-count">{queueSize}</b>}
       </button>)}
       <div className="teacher-support"><span>Поддержка</span>{extra}</div>
-      <button className={'teacher-more' + (!screen ? ' is-active' : '')} aria-expanded={more} onClick={() => setMore(!more)}>
+      <button ref={toggle} className={'teacher-more' + (!screen ? ' is-active' : '')} aria-expanded={more} onClick={() => setMore(!more)}>
         <img src={attendanceJournal ? '/design-system/account/tab-profile.svg' : '/design-system/news/tab-more.svg'} alt="" />Ещё
       </button>
     </nav>
-    {more && <nav className="teacher-popover">
-      {screens.slice(4).map(item => <button key={item.id} onClick={() => navigate(item.id)}>{item.label}</button>)}
+    {more && <nav ref={popover} className="teacher-popover" aria-label="Дополнительные разделы преподавателя">
+      {screens.slice(4).map(item => <button key={item.id} onClick={() => navigate(item.id)}><item.icon size={20} />{item.label}</button>)}
       {extra}
     </nav>}
   </>;

@@ -139,3 +139,14 @@ test('поздно загруженный SDK MAX вызывает ready, есл
   elements[0].onload();
   assert.equal(ready, 1);
 });
+
+test('MAX доставляет событие в поздний нативный мост после тихого сбоя ready()', async () => {
+  const calls = [];
+  const { host, elements } = await startHtml('#WebAppData=test');
+  host.WebApp = { ready() {} };
+  elements[0].onload();
+  host.WebViewHandler = { postEvent: (...args) => calls.push(args) };
+  host.timeout();
+  host.timeout();
+  assert.deepEqual(calls, [['WebAppReady', '{}']]);
+});

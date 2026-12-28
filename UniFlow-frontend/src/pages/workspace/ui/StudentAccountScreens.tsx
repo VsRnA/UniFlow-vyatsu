@@ -171,7 +171,10 @@ export default function StudentAccountScreens(props: Props) {
   }
   function content() {
     if (screen === 'search') return <SearchPage {...props} />;
-    if (!account || !external) return api.error ? null : <article role="status"><section>Загрузка профиля…</section></article>;
+    if (!account) return api.error ? null : <article role="status"><section>Загрузка профиля…</section></article>;
+    if (!external) return <article role="alert"><section>
+      Не удалось загрузить параметры уведомлений. <button onClick={api.retry}>Повторить</button>
+    </section></article>;
     if (channel) return <article>
       <Connection name={providers[channel.provider]} connected={channel.connected} current={channel.current}
         busy={api.busy} disconnect={() => openDialog(dialog.current)} connect={checkConnection} />

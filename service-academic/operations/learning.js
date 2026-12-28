@@ -7,6 +7,7 @@ import createCourse from '../controllers/course/create.js';
 import getCourse from '../controllers/course/get.js';
 import listCourseMaterials from '../controllers/courseMaterial/list.js';
 import createCourseMaterial from '../controllers/courseMaterial/create.js';
+import listGroupAssignments from '../controllers/assignment/listForGroup.js';
 import listAssignments from '../controllers/assignment/list.js';
 import getAssignment from '../controllers/assignment/get.js';
 import createAssignment from '../controllers/assignment/create.js';
@@ -46,6 +47,7 @@ export default {
   getCourse: { handler: getCourse },
   listCourseMaterials: { handler: listCourseMaterials },
   createCourseMaterial: { handler: createCourseMaterial },
+  listGroupAssignments: { handler: listGroupAssignments },
   listAssignments: { handler: listAssignments },
   getAssignment: { handler: getAssignment },
   createAssignment: { handler: createAssignment },

@@ -1,7 +1,7 @@
-import personalProgress from '#services/personalProgress.js';
 import { rAssignments, rCourses } from '#repositories';
 import assertServiceUser from '#infrastructure/serviceUserContext.js';
 import { NotFoundError } from '#errors';
+import withProgress from '../lib/withProgress.js';
 import assertCourseTeacher from '../../course/lib/assertCourseTeacher.js';
 
 export default async (query) => {
@@ -12,17 +12,5 @@ export default async (query) => {
     assertCourseTeacher(course, userId);
   }
   const assignments = await rAssignments.list(query);
-  const progress = await personalProgress(assignments, query.context);
-  return assignments.map((assignment) => ({
-    id: assignment.id,
-    ...progress.get(assignment.id),
-    courseId: assignment.courseId,
-    title: assignment.title,
-    details: assignment.details,
-    instructions: assignment.instructions,
-    assignmentType: assignment.assignmentType,
-    dueAt: assignment.dueAt,
-    state: assignment.state,
-    allowResubmission: assignment.allowResubmission,
-  }));
+  return withProgress(assignments, query.context);
 };

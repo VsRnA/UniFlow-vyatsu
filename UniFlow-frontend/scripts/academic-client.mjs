@@ -54,6 +54,7 @@ const operations = {
   correctAttendanceRecord: null,
   closeAttendanceSession: null,
   claimAttendance: null,
+  listGroupAssignments: 'Assignment',
   listCourseAssignmentsForMember: 'Assignment',
   listAssignmentVariantsForMember: 'Variant',
   listMyAssignmentGrades: 'Grade',

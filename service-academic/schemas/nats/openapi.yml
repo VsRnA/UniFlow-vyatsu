@@ -30,6 +30,8 @@ paths:
     $ref: './paths/learning.yml#/materials.list'
   academic.courseMaterials.v1.create:
     $ref: './paths/learning.yml#/materials.create'
+  academic.assignments.v1.listForGroup:
+    $ref: './paths/learning.yml#/assignments.listForGroup'
   academic.assignments.v1.list:
     $ref: './paths/learning.yml#/assignments.list'
   academic.assignments.v1.get:

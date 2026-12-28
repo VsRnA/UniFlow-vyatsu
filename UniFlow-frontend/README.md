@@ -53,6 +53,10 @@ VITE_SUPPORT_URL=
 
 Срок свежести в памяти сессии составляет 30 минут для настроек профиля, 15 минут для курсов и объявлений, 5 минут для расписания, 4 минуты для материалов со ссылками на скачивание и 1 минуту для сводки, заданий и оценок. После изменений данные обновляются. При повторном запуске профиль и сводка запрашиваются заново. После подтверждения пользователя, группы и роли IndexedDB может показать предварительное расписание на сегодня. Сохраняется одна запись с названиями и идентификаторами курсов, без оценок, сдач, QR, токенов, ФИО и расписания преподавателя. Выход и смена группы очищают запись. При недоступности IndexedDB запуск продолжается через API.
 
+Список заданий загружается через `GET /api/academic/v1/assignments?groupCode=…`. Backend проверяет активное членство и передаёт роль в `academic.assignments.v1.listForGroup`. Студент видит опубликованные задания, преподаватель также видит черновики и закрытые задания своих курсов. Существующий API одного курса остаётся доступен.
+
+Клиент ограничивает каждую попытку GET-запроса данных десятью секундами. При сетевой ошибке, таймауте или статусе 502, 503, 504 он повторяет чтение один раз. Отмена при уходе с экрана прерывает загрузку. Автоматического повтора записи нет. Диагностика временных ошибок доступна в консоли браузера по фильтру `UniFlow GET`. При проверке MAX на телефоне сравните время запроса и HTTP-статус для курсов, заданий и настроек. Не копируйте токены и параметры запуска из браузера.
+
 После замены исходных PNG выполните `npm run images` и добавьте обновлённые WebP в сборку. Для проверки используйте `npm run build` и `node --experimental-strip-types --test test/*.test.mjs`.
 
 ### Обновление работающего Compose-проекта
@@ -67,7 +71,7 @@ cd UniFlow-backend
   uniflow_compose config --quiet
   uniflow_compose build service-academic app service-integration frontend
   uniflow_compose run --rm --no-deps nats --config /etc/nats/nats.conf -t
-  if uniflow_compose exec -T nats grep -q 'academic.courses.v1.dashboard' /etc/nats/nats.conf; then
+  if uniflow_compose exec -T nats grep -Fq 'academic.assignments.v1.listForGroup' /etc/nats/nats.conf; then
     uniflow_compose kill -s HUP nats
   else
     uniflow_compose up -d --no-deps --force-recreate --wait nats
@@ -78,18 +82,20 @@ cd UniFlow-backend
 )
 ```
 
-Проверьте журнал NATS после [перечитывания прав](https://docs.nats.io/learn/deployment/config-management). Новая операция `academic.courses.v1.dashboard` должна быть разрешена для backend. Запуск генератора тестовых данных и удаление томов не требуются. При сбое до обновления фронтенда сначала проверьте журналы `nats`, `service-academic` и `app`.
+Проверьте журнал NATS после [перечитывания прав](https://docs.nats.io/learn/deployment/config-management). До обновления фронтенда разрешите backend публикацию в `academic.assignments.v1.listForGroup` и `academic.courses.v1.dashboard`. Для отката сначала верните прежний фронтенд. Запуск генератора тестовых данных и удаление томов не требуются. При сбое до обновления фронтенда сначала проверьте журналы `nats`, `service-academic` и `app`.
 
 ### HTTP/2 на внешнем Nginx Ubuntu
 
 Для Nginx 1.25.1 и новее с модулем [ngx_http_v2_module](https://nginx.org/en/docs/http/ngx_http_v2_module.html#http2) подключите фрагмент на хосте, завершающем TLS. Внутренний фронтенд продолжает обслуживать HTTP на порту 80. Из корня репозитория выполните
 
 ```sh
+nginx -v
 nginx -V 2>&1 | grep -- --with-http_v2_module
+sudo nginx -T 2>&1 | grep -nE 'configuration file|server_name .*app-hs[.]dcmail[.]ru|listen .*443|http2'
 sudo install -D -m 0644 infrastructure/nginx/uniflow-http2.conf /etc/nginx/snippets/uniflow-http2.conf
 ```
 
-В существующий HTTPS-блок `server` для `app-hs.dcmail.ru` добавьте одну строку рядом с `listen 443 ssl;`, если HTTP/2 ещё отключён. Сохраните существующие сертификаты и настройки прокси.
+В существующий HTTPS-блок `server` для `app-hs.dcmail.ru` добавьте одну строку рядом с `listen 443 ssl;`, если HTTP/2 ещё отключён. Найдите файл виртуального хоста по строке `# configuration file` в выводе `nginx -T` и сохраните резервную копию за пределами каталогов подключаемых конфигураций. Сохраните существующие сертификаты и настройки прокси. Директива `proxy_http_version` управляет соединением с контейнером, для включения HTTP/2 в браузере менять её не нужно.
 
 ```nginx
 include /etc/nginx/snippets/uniflow-http2.conf;
@@ -100,7 +106,7 @@ sudo nginx -t && sudo systemctl reload nginx
 curl --http2 --compressed -fsS -o /dev/null -w 'HTTP/%{http_version} status=%{response_code} first=%{time_starttransfer} total=%{time_total}\n' https://app-hs.dcmail.ru/
 ```
 
-Ожидается `HTTP/2 status=200`. Для отката удалите добавленную строку include и повторите проверку и перечитывание конфигурации.
+Ожидается `HTTP/2 status=200`. Если curl не поддерживает HTTP/2, проверьте согласование протокола командой `openssl s_client -connect app-hs.dcmail.ru:443 -servername app-hs.dcmail.ru -alpn h2 </dev/null 2>/dev/null | grep ALPN`. Ожидается `ALPN protocol: h2`. Если снаружи остался HTTP/1.1, проверьте, где завершается TLS и какой виртуальный хост обслуживает домен. Для отката удалите добавленную строку include и повторите проверку и перечитывание конфигурации.
 
 ### Проверка сжатия за внешним Nginx
 

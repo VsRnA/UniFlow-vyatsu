@@ -903,6 +903,12 @@ export type Assignment = {
   myOutcome?: "passed" | "failed";
 };
 
+export function listGroupAssignments(input: { groupCode: string }, token?: string, signal?: AbortSignal) {
+  const params = new URLSearchParams();
+  if (input.groupCode !== undefined) params.set('groupCode', String(input.groupCode));
+  return apiRequest<Assignment[]>(`/academic/v1/assignments?${params}`, { token, signal, method: 'GET' });
+}
+
 export function listCourseAssignmentsForMember(input: { courseId: number }, token?: string, signal?: AbortSignal) {
   return apiRequest<Assignment[]>(`/academic/v1/courses/${encodeURIComponent(input.courseId)}/assignments`, { token, signal, method: 'GET' });
 }

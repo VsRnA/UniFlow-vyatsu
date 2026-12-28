@@ -116,6 +116,37 @@ materials.create:
           application/json:
             schema: { $ref: '../components/errors.yml#/ErrorResponse' }
 
+assignments.listForGroup:
+  request:
+    operationId: listGroupAssignments
+    description: Задания активных курсов для подтверждённого пользователя группы
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [groupCode, teacher]
+            properties:
+              groupCode: { type: string, minLength: 1, maxLength: 64 }
+              teacher: { type: boolean }
+    responses:
+      OK:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items: { $ref: '../components/learning.yml#/Assignment' }
+      ERROR:
+        content:
+          application/json:
+            schema: { $ref: '../components/errors.yml#/ErrorResponse' }
+
 assignments.list:
   request:
     operationId: listAssignments

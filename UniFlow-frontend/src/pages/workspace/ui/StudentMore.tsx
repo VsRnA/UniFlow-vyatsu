@@ -1,17 +1,14 @@
+import { Bell, BookMarked, CircleHelp, Clock, Ellipsis, MessageSquare, Search, Settings, UserRound } from 'lucide-react';
 import { Avatar, BottomNavigation, Mascot, NavigationAccount, NavigationItem, type NavigationLink } from '../../../shared/ui';
 import './student-more.css';
 
 const links = [
-  ['attendance', 'Посещаемость', 'attendance'],
-  ['grades', 'Оценки и экзамены', 'grades'],
-  ['threads', 'Обращения', 'message'],
-  ['faq', 'Помощь и FAQ', 'info'],
-  ['settings', 'Настройки', 'settings'],
-];
-
-function icon(name: string, size = 20) {
-  return <img alt="" width={size} height={size} src={`/design-system/${name}.svg`} />;
-}
+  ['attendance', 'Посещаемость', Clock],
+  ['grades', 'Оценки и экзамены', BookMarked],
+  ['threads', 'Обращения', MessageSquare],
+  ['faq', 'Помощь и FAQ', CircleHelp],
+  ['settings', 'Настройки', Settings],
+] as const;
 
 type Props = {
   firstName: string;
@@ -32,17 +29,17 @@ export function StudentMore({ firstName, group, day, navigation, navigate, openA
           <span>{firstName}<small>{group} · {date}</small></span>
         </button>
         <button aria-label="ИИ-помощник" onClick={openAssistant}><Mascot size="s" /></button>
-        <button aria-label="Уведомления" onClick={() => navigate('notices')}>{icon('figma-mobile/notification-outline', 24)}</button>
+        <button aria-label="Уведомления" onClick={() => navigate('notices')}><Bell size={24} /></button>
         <button className="more-search" onClick={() => navigate('search')}>
-          {icon('figma-mobile/search-normal')} Поиск по UniFlow
+          <Search size={20} /> Поиск по UniFlow
         </button>
       </header>
       <section>
         <h1>Ещё</h1>
-        <NavigationAccount role="Student" icon={icon('account/side-profile')} trailing={icon('account/side-more')} onClick={() => navigate('profile')} />
+        <NavigationAccount role="Student" icon={<UserRound size={20} />} trailing={<Ellipsis size={20} />} onClick={() => navigate('profile')} />
         <nav aria-label="Дополнительные разделы">
-          {links.map(([id, label, asset]) => (
-            <NavigationItem key={id} label={label} icon={icon('account/side-' + asset)} onClick={() => navigate(id)} />
+          {links.map(([id, label, Icon]) => (
+            <NavigationItem key={id} label={label} icon={<Icon size={20} />} onClick={() => navigate(id)} />
           ))}
         </nav>
       </section>

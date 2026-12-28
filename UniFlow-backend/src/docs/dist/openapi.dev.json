@@ -9457,6 +9457,366 @@
         }
       }
     },
+    "/api/academic/v1/assignments": {
+      "get": {
+        "operationId": "listGroupAssignments",
+        "summary": "Получить задания активных курсов группы с личным прогрессом",
+        "tags": [
+          "Учёба"
+        ],
+        "parameters": [
+          {
+            "name": "groupCode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Опубликованные задания и доступные преподавателю задания своих курсов по сроку сдачи",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "data"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "courseId",
+                          "title",
+                          "instructions",
+                          "assignmentType",
+                          "dueAt",
+                          "state",
+                          "allowResubmission"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "courseId": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "instructions": {
+                            "type": "string"
+                          },
+                          "assignmentType": {
+                            "type": "string",
+                            "enum": [
+                              "lab",
+                              "test",
+                              "other"
+                            ]
+                          },
+                          "dueAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "draft",
+                              "published",
+                              "closed"
+                            ]
+                          },
+                          "allowResubmission": {
+                            "type": "boolean"
+                          },
+                          "details": {
+                            "type": "object",
+                            "nullable": true,
+                            "properties": {
+                              "topic": {
+                                "type": "string"
+                              },
+                              "teacher": {
+                                "type": "string"
+                              },
+                              "maximum": {
+                                "type": "number"
+                              },
+                              "criteria": {
+                                "type": "string"
+                              },
+                              "materials": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "required": [
+                                    "title",
+                                    "url",
+                                    "size"
+                                  ],
+                                  "properties": {
+                                    "title": {
+                                      "type": "string"
+                                    },
+                                    "url": {
+                                      "type": "string",
+                                      "pattern": "^/assignments/[a-zA-Z0-9._-]+$"
+                                    },
+                                    "size": {
+                                      "type": "integer",
+                                      "minimum": 1
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "myRevisionDueAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "mySubmissionState": {
+                            "description": "Последняя попытка текущего пользователя в списке заданий",
+                            "type": "string",
+                            "enum": [
+                              "pending",
+                              "submitted",
+                              "returned",
+                              "accepted",
+                              "rejected",
+                              "expired"
+                            ]
+                          },
+                          "mySubmittedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Дата сдачи последней попытки текущего пользователя"
+                          },
+                          "myGradedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Дата выставления актуальной оценки текущего пользователя"
+                          },
+                          "myScore": {
+                            "type": "number",
+                            "description": "Последняя оценка текущего пользователя в баллах"
+                          },
+                          "myOutcome": {
+                            "type": "string",
+                            "enum": [
+                              "passed",
+                              "failed"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректный код группы",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется авторизация",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Требуется подтверждённое членство в группе",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Группа не найдена",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Ошибка сервера",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "error"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/academic/v1/assignments/{assignmentId}": {
       "parameters": [
         {

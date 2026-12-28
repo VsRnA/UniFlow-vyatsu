@@ -81,3 +81,30 @@ for (const role of [null, 'student', 'leader', 'teacher']) {
     assert.equal(result.avatar, role === 'teacher' ? '8' : null);
   });
 }
+
+test('Group assignments validate groupCode and derive the role from active membership', async t => {
+  const { default: list } = await import('#controllers/academic/listGroupAssignments.js');
+  const routes = await loadOpenapiRoutes('src/docs/openapi.yml');
+  const route = routes.find(item => item.operationId === 'listGroupAssignments');
+  assert.throws(() => validateRequest({ query: {} }, route));
+  assert.equal(validateRequest({ query: { groupCode: 'G' } }, route).query.groupCode, 'G');
+  t.mock.method(db.StudyGroup, 'findOne', async ({ where }) => {
+    assert.deepEqual(where, { code: 'G', isActive: true });
+    return group;
+  });
+  let role;
+  t.mock.method(db.UserGroupMembership, 'findOne', async ({ where }) => {
+    assert.deepEqual(where, { groupId: 7, userId: 8, status: 'active' });
+    return role && { role };
+  });
+  const call = t.mock.method(nats, 'request', async (subject, { payload }) => {
+    assert.equal(subject, 'academic.assignments.v1.listForGroup');
+    assert.deepEqual(payload, { groupCode: 'G', teacher: role === 'teacher' });
+    return [];
+  });
+  const input = { ...request, query: { groupCode: 'G', teacher: true } };
+  await assert.rejects(list(input), ForbiddenError);
+  assert.equal(call.mock.callCount(), 0);
+  for (role of ['student', 'leader', 'teacher']) assert.deepEqual(await list(input), []);
+  assert.equal(call.mock.callCount(), 3);
+});

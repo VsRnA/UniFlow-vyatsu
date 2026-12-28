@@ -190,6 +190,55 @@ materials:
           application/json:
             schema: { $ref: '../components/common.yml#/ErrorResponse' }
 
+groupAssignments:
+  get:
+    operationId: listGroupAssignments
+    summary: Получить задания активных курсов группы с личным прогрессом
+    tags: [Учёба]
+    parameters:
+      - name: groupCode
+        in: query
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 64 }
+    responses:
+      '200':
+        description: Опубликованные задания и доступные преподавателю задания своих курсов по сроку сдачи
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statusCode, data]
+              properties:
+                statusCode: { type: integer, example: 200 }
+                data:
+                  type: array
+                  items: { $ref: '../components/academic.yml#/Assignment' }
+      '401':
+        description: Требуется авторизация
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '403':
+        description: Требуется подтверждённое членство в группе
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '400':
+        description: Некорректный код группы
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '404':
+        description: Группа не найдена
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+      '500':
+        description: Ошибка сервера
+        content:
+          application/json:
+            schema: { $ref: '../components/common.yml#/ErrorResponse' }
+
 assignments:
   parameters:
     - name: courseId

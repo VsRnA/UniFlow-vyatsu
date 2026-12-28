@@ -13,7 +13,10 @@ const loadTeacher = () => import('../pages/workspace/ui/TeacherScreens');
 function useScreenModule<T>(load: () => Promise<T>, enabled: boolean) {
   const [module, setModule] = useState<T | null>();
   useEffect(() => {
-    if (enabled) void load().then(setModule, () => setModule(null));
+    if (enabled) void load().then(setModule, error => {
+      console.error('UniFlow module', error?.name);
+      setModule(null);
+    });
   }, [enabled, load]);
   return module;
 }

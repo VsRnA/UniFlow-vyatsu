@@ -8,6 +8,7 @@ import createCourse from '#controllers/academic/createCourse.js';
 import getCourse from '#controllers/academic/getCourse.js';
 import listCourseMaterials from '#controllers/academic/listCourseMaterials.js';
 import createCourseMaterial from '#controllers/academic/createCourseMaterial.js';
+import listGroupAssignments from '#controllers/academic/listGroupAssignments.js';
 import listAssignments from '#controllers/academic/listAssignments.js';
 import createAssignment from '#controllers/academic/createAssignment.js';
 import getAssignment from '#controllers/academic/getAssignment.js';
@@ -132,6 +133,11 @@ export default [{
   path: '/academic/v1/courses/:courseId/assignments',
   handler: createAssignment,
   statusCode: 201,
+  authedOnly: true,
+}, {
+  verb: 'get',
+  path: '/academic/v1/assignments',
+  handler: listGroupAssignments,
   authedOnly: true,
 }, {
   verb: 'get',

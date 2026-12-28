@@ -1,9 +1,15 @@
-import { Component, type ReactNode } from 'react';
+import { Component, useEffect, useState, type ReactNode } from 'react';
 import { useBotSession } from '../features/bot-auth';
 
 type Props = { onSignOut: () => void; message?: string; retry?: () => void; confirm?: boolean; cancel?: () => void };
 
 export function WorkspaceLoading({ onSignOut, message = 'Загружаем кабинет…', retry, confirm, cancel }: Props) {
+  const [delayed, setDelayed] = useState(false);
+  useEffect(() => {
+    if (retry || confirm) return;
+    const timer = window.setTimeout(() => setDelayed(true), 12000);
+    return () => window.clearTimeout(timer);
+  }, [retry, confirm]);
   const { signOutNotice } = useBotSession();
   return (
     <main className="startup">
@@ -17,6 +23,7 @@ export function WorkspaceLoading({ onSignOut, message = 'Загружаем ка
         </> : <>
           <p role="status">{message}</p>
           {retry && <button onClick={retry}>Повторить</button>}
+          {!retry && delayed && <button onClick={() => window.location.reload()}>Обновить страницу</button>}
           <button onClick={onSignOut}>Выйти из аккаунта</button>
         </>}
       </section>
@@ -26,6 +33,9 @@ export function WorkspaceLoading({ onSignOut, message = 'Загружаем ка
 
 export class WorkspaceBoundary extends Component<{ children: ReactNode; onSignOut: () => void }> {
   state = { failed: false };
+  componentDidCatch(error: Error) {
+    console.error('UniFlow workspace', error?.name);
+  }
   static getDerivedStateFromError() { return { failed: true }; }
 
   render() {

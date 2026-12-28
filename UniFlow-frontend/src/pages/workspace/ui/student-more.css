@@ -24,7 +24,6 @@
 .student-more section nav { display: grid; gap: 4px; border-top: 1px solid var(--uf-color-border-secondary); padding-top: 16px; }
 .student-more .uf-bottom-navigation { padding-inline: 0; }
 .student-more .uf-bottom-navigation__item { font-size: 12px; line-height: 16px; }
-.student-more header > button[aria-label="Уведомления"] img { filter: brightness(0) invert(1); }
 .student-more .uf-bottom-navigation__item { padding: 0; color: var(--uf-color-text-secondary); }
 .student-more .uf-bottom-navigation__item[aria-current] { color: var(--uf-color-text-accent); }
 .student-more .uf-nav-account__role { font-weight: 500; }

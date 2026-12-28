@@ -42,6 +42,7 @@ import './student-home.css';
 import './student-study.css';
 import './calendar.css';
 import './student-dialog.css';
+import StudentAccountScreens, { SearchPage } from './StudentAccountScreens';
 import { StudentMore } from './StudentMore';
 
 const RollCall = lazy(async () => ({ default: (await import('./RollCall')).RollCall }));
@@ -51,9 +52,6 @@ const Attendance = lazy(async () => ({ default: (await import('./Attendance')).A
 const StudentStudy = lazy(async () => ({ default: (await import('./StudentStudy')).StudentStudy }));
 const SupportScreens = lazy(() => import('./SupportScreens'));
 const StudentRecords = lazy(() => import('./StudentRecords'));
-const loadAccount = () => import('./StudentAccountScreens');
-const StudentAccountScreens = lazy(loadAccount);
-const SearchPage = lazy(async () => ({ default: (await loadAccount()).SearchPage }));
 type TeacherModule = typeof import('./TeacherScreens');
 
 const navigation: NavigationLink[] = [
@@ -92,10 +90,16 @@ const scheduleMobileNavigation = navigation.map((item) => ({
   label: item.id === 'profile' ? 'Ещё' : item.label,
 }));
 
-const moreNavigation = scheduleMobileNavigation.map((item) => ({
-  ...item,
-  icon: <img alt="" width="24" height="24" src={`/design-system/account/tab-${item.id === 'more' ? 'profile' : item.id}.svg`} />,
-}));
+function SectionLoading() {
+  const [delayed, setDelayed] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDelayed(true), 12000);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return <p role="status">Загрузка раздела… {delayed &&
+    <button className="text-button" onClick={() => window.location.reload()}>Обновить страницу</button>}
+  </p>;
+}
 
 function Feedback({ api }: { api: Api }) {
   if (api.error)
@@ -375,7 +379,7 @@ function Workspace({ user, groups, membership, teacherModule, onSignOut, changeG
   if (page === 'more' && !teacher && membership)
     return (
       <>
-        <StudentMore firstName={user.firstName} group={group} day={day} navigation={moreNavigation}
+        <StudentMore firstName={user.firstName} group={group} day={day} navigation={scheduleMobileNavigation}
           navigate={navigate} openAssistant={() => showAssistant(true)} />
         {assistantPanel}
       </>
@@ -783,7 +787,7 @@ function Workspace({ user, groups, membership, teacherModule, onSignOut, changeG
             </div>
           )}
           {!inbox && !searchOpen && page !== 'search' && page !== 'threads' && page !== 'faq' && <Feedback api={api} />}
-          <Suspense fallback={<p role="status">Загрузка раздела…</p>}>{content()}</Suspense>
+          <Suspense fallback={<SectionLoading />}>{content()}</Suspense>
         </div>
       </main>
       <BottomNavigation

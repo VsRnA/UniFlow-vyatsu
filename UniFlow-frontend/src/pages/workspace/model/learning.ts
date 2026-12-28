@@ -2,9 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { freshness, sessionCache } from './queryCache';
 import { getAttendanceHistory, listCoursesForGroup, type Course } from '../../../shared/api/academic.generated';
 export type { Course, Material, Session } from '../../../shared/api/academic.generated';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { apiRequest, ApiError } from '../../../shared/api';
-import { listCourseAssignmentsForMember, type Assignment as CourseAssignment } from '../../../shared/api/academic.generated';
+import { listGroupAssignments, type Assignment as CourseAssignment } from '../../../shared/api/academic.generated';
 export type { Submission, Grade, Variant } from '../../../shared/api/academic.generated';
 export type Assignment = CourseAssignment & { courseName?: string };
 export type Notice = { id: number; title: string; body: string; publishedAt: string; courseId?: number };
@@ -134,36 +134,16 @@ export function useCourses(api: Api, group: string) {
   return useCachedData(api, key, freshness.courses, signal => listCoursesForGroup({ groupCode: group }, api.token, signal));
 }
 export function useTasks(api: Api, courses: Course[] | undefined) {
-  const result = useCachedData(
-    api,
-    courses ? 'tasks:' + JSON.stringify(courses.map((c) => [c.id, c.name])) : '',
-    freshness.progress,
-    async (signal) => {
-      const items: Assignment[] = [];
-      let missing = 0;
-      const queue = (courses || []).values();
-      async function worker() {
-        for (const course of queue) {
-          signal.throwIfAborted();
-          try {
-            const rows = await listCourseAssignmentsForMember({ courseId: course.id }, api.token, signal);
-            for (const row of rows) items.push({ ...row, courseName: course.name });
-          } catch (error) {
-            if (signal.aborted || (error instanceof ApiError && error.status === 401)) throw error;
-            missing++;
-          }
-        }
-      }
-      await Promise.all(Array.from({ length: 4 }, worker));
-      items.sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt) || a.id - b.id);
-      return { items, missing };
-    },
-  );
-  useEffect(() => {
-    if (result?.missing)
-      api.fail(new Error('Список заданий неполный. Не загружено курсов: ' + result.missing));
-  }, [result]);
-  return result?.items;
+  const groupCode = courses?.[0]?.groupCode ?? '';
+  const rows = useCachedData(api, groupCode ? 'tasks:' + groupCode : '', freshness.progress,
+    signal => listGroupAssignments({ groupCode }, api.token, signal));
+  return useMemo(() => {
+    if (!courses) return undefined;
+    if (!courses.length) return [];
+    if (!rows) return undefined;
+    const names = new Map(courses.map(course => [course.id, course.name]));
+    return rows.map(row => ({ ...row, courseName: names.get(row.courseId) ?? '' }));
+  }, [courses, rows]);
 }
 
 export function useAttendance(api: Api, groupCode: string, refreshKey = '') {

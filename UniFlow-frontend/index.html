@@ -12,29 +12,35 @@
       const params = new URLSearchParams(location.hash.slice(1));
       if (params.has('WebAppData')) {
         let notified = false;
+        let sdkCalled = false;
         function notifyMax() {
           if (notified) return;
+          const embedded = window.parent && window.parent !== window;
           try {
-            if (window.WebApp?.ready) {
-              window.WebApp.ready();
+            // The SDK captures its transport once. If it loaded too early,
+            // ready() can return normally without delivering WebAppReady.
+            if (!embedded && window.WebViewHandler?.postEvent) {
+              window.WebViewHandler.postEvent('WebAppReady', '{}');
               notified = true;
               return;
             }
-          } catch {
-            // Fall through to the same transports as MAX Bridge.
-          }
-          try {
-            if (window.parent && window.parent !== window) {
-              window.parent.postMessage(JSON.stringify({ type: 'WebAppReady' }), '*');
-            } else if (window.WebViewHandler?.postEvent) {
-              window.WebViewHandler.postEvent('WebAppReady', '{}');
-            } else {
+            if (!sdkCalled && window.WebApp?.ready) {
+              window.WebApp.ready();
+              sdkCalled = true;
+              notified = embedded;
               return;
             }
-            notified = true;
           } catch {
-            // A late SDK load can still complete the handshake.
+            // Retry the native transport later or notify the parent directly.
           }
+          if (embedded) {
+            window.parent.postMessage(JSON.stringify({ type: 'WebAppReady' }), '*');
+            notified = true;
+          }
+        }
+
+        function checkBridge() {
+          for (const delay of [1000, 2000, 4000, 8000]) setTimeout(notifyMax, delay);
         }
 
         const script = document.createElement('script');
@@ -43,11 +49,13 @@
         script.onload = notifyMax;
         script.onerror = notifyMax;
         document.head.appendChild(script);
-        setTimeout(notifyMax, 1000);
+        checkBridge();
         window.addEventListener('pageshow', event => {
           if (!event.persisted) return;
           notified = false;
+          sdkCalled = false;
           notifyMax();
+          checkBridge();
         });
       } else if (params.has('tgWebAppData')) {
         const preload = document.createElement('link');

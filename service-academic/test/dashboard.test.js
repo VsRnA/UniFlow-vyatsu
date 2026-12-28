@@ -103,3 +103,44 @@ test('Grading uses the configured maximum or 100 when omitted', async t => {
   await assert.rejects(grade(2, 100.01), /максимальный балл/);
   assert.equal(save.mock.callCount(), 2);
 });
+
+test('Group assignments require signed identity and the group NATS contract', async () => {
+  const { default: operations } = await import('../operations/learning.js');
+  const { default: routes } = await import('../infrastructure/nats/routes.js');
+  const { validateRequest } = await import('../infrastructure/nats/request.js');
+  const route = (await routes()).find(item => item.path === 'academic.assignments.v1.listForGroup');
+  validateRequest(request(false), route);
+  assert.throws(() => validateRequest({ payload: { groupCode: 'G' } }, route), { code: 'ERR_VALIDATION' });
+  assert.throws(() => validateRequest({ payload: { ...request(true).payload, userId: 7 } }, route), { code: 'ERR_VALIDATION' });
+  await assert.rejects(operations[route.operationId].handler({ payload: request(false).payload }), { code: 'ERR_UNAUTHORIZED' });
+});
+
+for (const teacher of [false, true]) {
+  test('One group query limits unpublished work to the owning teacher, teacher=' + teacher, async t => {
+    const { default: list } = await import('../controllers/assignment/listForGroup.js');
+    t.mock.method(db.Course, 'findAll', async ({ where }) => {
+      assert.deepEqual(where, { groupCode: 'G', isActive: true });
+      return [{ id: 1, teacherUserId: 7 }, { id: 2, teacherUserId: 9 }];
+    });
+    const assignments = t.mock.method(db.Assignment, 'findAll', async ({ where }) => {
+      assert.deepEqual(where.courseId, [1, 2]);
+      assert.equal(where.state, teacher ? undefined : 'published');
+      return [
+        { id: 11, courseId: 1, state: 'draft' },
+        { id: 12, courseId: 2, state: 'closed' },
+        { id: 13, courseId: 2, state: 'published' },
+      ];
+    });
+    const attempts = t.mock.method(db.Submission, 'findAll', async ({ where }) => {
+      assert.equal(where.userId, 7);
+      assert.deepEqual(where.assignmentId, teacher ? [11, 13] : [13]);
+      return [];
+    });
+    t.mock.method(db.GradeRecord, 'findAll', async () => [{ assignmentId: 13, score: 0, createdAt: new Date() }]);
+    const result = await list(request(teacher));
+    assert.deepEqual(result.map(row => row.id), teacher ? [11, 13] : [13]);
+    assert.equal(result.at(-1).myScore, 0);
+    assert.equal(assignments.mock.callCount(), 1);
+    assert.equal(attempts.mock.callCount(), 1);
+  });
+}

@@ -101,6 +101,8 @@ paths:
     $ref: './rest/paths/learning.yml#/courseAnnouncements'
   /api/academic/v1/courses/{courseId}/assignments:
     $ref: './rest/paths/learning.yml#/assignments'
+  /api/academic/v1/assignments:
+    $ref: './rest/paths/learning.yml#/groupAssignments'
   /api/academic/v1/assignments/{assignmentId}:
     $ref: './rest/paths/learning.yml#/assignment'
   /api/academic/v1/assignments/{assignmentId}/variants:

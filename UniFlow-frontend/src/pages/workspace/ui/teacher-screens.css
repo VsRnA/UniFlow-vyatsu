@@ -66,7 +66,19 @@
 .teacher-welcome article > div { background: var(--teacher-field); margin: 12px 0; padding: 12px; border-radius: 12px; font-size: 14px; }
 .teacher-welcome footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--teacher-line); font-size: 14px; padding-top: 8px; }
 .teacher-welcome button, .review-open { color: var(--uf-color-text-inverse); background: var(--uf-color-button-primary); border-radius: 8px; min-height: 44px; padding: 0 12px; display: grid; place-items: center; font-size: 14px; }
-.review-controls { display: grid; gap: 12px; margin-bottom: 16px; }
+.review-controls, .review-inline { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.review-controls { margin-bottom: 16px; }
+.review-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.review-heading button {
+  display: none;
+  padding-inline: 14px;
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--teacher-field);
+  color: var(--teacher-ink);
+  white-space: nowrap;
+  font: 500 14px/20px 'Inter Variable', sans-serif;
+}
 .review-tabs, .review-fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
 .review-tabs { background: var(--teacher-field); padding: 4px; gap: 0; border-radius: 12px; }
 .review-tabs button { font: 500 14px/20px 'Inter Variable', sans-serif; background: transparent; color: var(--teacher-muted); padding: 4px; min-height: 36px; border-radius: 8px; }
@@ -102,7 +114,7 @@
   .teacher-tabs button span { font-size: 12px; }
   .teacher-tabs button svg, .teacher-more img { width: 24px; height: 24px; }
   .teacher-tabs button.is-active { background: transparent; }
-  .teacher-content { padding: 16px 0 48px; }
+  .teacher-content { padding: 16px 0 calc(84px + env(safe-area-inset-bottom)); }
   .teacher-content .teacher-home-grid { display: grid; gap: 16px; grid-template-columns: minmax(0,1fr); }
   .teacher-content .teacher-home-grid > * { display: contents; }
   .teacher-topline:has(+ .teacher-content .teacher-welcome) { border-radius:0; }
@@ -110,8 +122,10 @@
   .teacher-welcome > div { display: none; }
   .teacher-welcome article { margin-top: 0; }
   .teacher-review-queue { order: -1; }
-  .review-fields { grid-template-columns: repeat(2,minmax(0,1fr)); gap:12px 8px; }
-  .review-fields select:last-child, .review-list .work-row > span:nth-child(4), .review-open { grid-column: 1 / -1; }
+  .review-inline { display: none; }
+  .review-heading button { display: block; }
+  .review-heading + .review-tabs button { font-size: clamp(12px, 3.5vw, 14px); padding-inline: 2px; overflow-wrap: normal; }
+  .review-list .work-row > span:nth-child(4), .review-open { grid-column: 1 / -1; }
   .review-list .work-row { grid-template-columns: 40px minmax(0,1fr) 90px; gap: 16px 12px; padding-top: 24px; }
   .review-list .work-row time { text-align: right; }
   .review-list .work-row > span:nth-child(4) b { font-size:18px; font-weight:600; }
@@ -209,4 +223,28 @@
 .teacher-work-detail__form fieldset { display: flex; gap: 16px; border: 0; padding: 0; }
 .teacher-work-detail__form fieldset label { display: flex; align-items: center; min-height: 44px; }
 .teacher-work-detail__form input[type=radio] { width: 20px; min-height: 20px; padding: 0; }
-.teacher-work-detail__header .teacher-back { padding: 0; min-height: 44px; }
+button.teacher-back {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  color: var(--uf-color-text-primary);
+  background: transparent;
+  cursor: pointer;
+}
+.teacher-back > span {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  background: currentColor;
+  -webkit-mask: url('/design-system/study/back.svg') center / contain no-repeat;
+  mask: url('/design-system/study/back.svg') center / contain no-repeat;
+}
+.teacher-workspace .filter-sheet .review-fields { grid-template-columns: minmax(0, 1fr); }
+.teacher-workspace .filter-sheet .review-fields button {
+  padding-right: 44px;
+  background: var(--teacher-field) url('/design-system/study/right.svg') no-repeat right 16px center;
+  height: auto;
+  min-height: 44px;
+}

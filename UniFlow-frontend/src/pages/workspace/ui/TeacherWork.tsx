@@ -1,3 +1,4 @@
+import { TeacherBack } from './TeacherBack';
 import { RowArrow } from '../../../shared/ui/RowArrow';
 import { freshness } from '../model/queryCache';
 import { createAssignmentGrade, listAssignmentSubmissions, listAssignmentGradesForTeacher, getSubmissionFile, reviewSubmission } from '../../../shared/api/academic.generated';
@@ -67,7 +68,7 @@ export function TeacherWork({ api, task, student, studentId, groupCode, onBack }
   }
   const back = () => { if (mode !== 'details') { setFailed(''); setMode('details'); } else onBack(); };
   return <div className="teacher-work-detail">
-    <header className="teacher-work-detail__header"><button type="button" className="teacher-back" onClick={back}>← Назад</button><h2>{mode === 'grade' ? 'Оценивание' : mode === 'return' ? 'Возврат на доработку' : 'Работа студента'}</h2></header>
+    <header className="teacher-work-detail__header"><TeacherBack onClick={back} /><h2>{mode === 'grade' ? 'Оценивание' : mode === 'return' ? 'Возврат на доработку' : 'Работа студента'}</h2></header>
     {!submissions || !grades ? <section className="teacher-card">{api.error ? 'Не удалось загрузить работу.' : 'Загрузка работы…'}</section> : !submission ? <section className="teacher-card">Сдача не найдена.</section> : <>
       <section className="teacher-card teacher-work-detail__summary"><div><h2>{studentName}</h2><span className="teacher-work-detail__status">{states[submission.state] || submission.state}</span></div><p>{task.courseName} · {groupCode} · {dateTime(submission.submittedAt)}</p><h3>{task.title}</h3>
         {mode === 'details' && <><h3>Отправленные файлы</h3>

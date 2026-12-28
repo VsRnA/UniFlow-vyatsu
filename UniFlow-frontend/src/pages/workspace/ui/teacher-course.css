@@ -1,5 +1,5 @@
 .tc-detail { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; color: var(--teacher-ink); }
-.tc-detail > section,.tc-detail > details { display: grid; gap: 12px; padding: 16px; border-radius: 24px; background: var(--teacher-surface); min-width: 0; overflow-wrap: anywhere; }
+.tc-detail > section,.tc-detail > details { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; border-radius: 24px; background: var(--teacher-surface); min-width: 0; overflow-wrap: anywhere; }
 .tc-detail > header { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 600; }
 .tc-detail > header button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; }
 .tc-detail h1,.tc-detail h2 { margin: 0; font-weight: 600; font-size: 18px; line-height: 26px; }
@@ -9,12 +9,19 @@
 .tc-detail li { padding: 12px 0; border-bottom: 1px solid var(--th-line); }
 .tc-heading,.tc-detail h2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .tc-heading > div,.tc-detail > section > label { display: grid; gap: 4px; }
-.tc-heading .student-home__artwork { width: 64px; height: 64px; }
+.tc-heading .student-home__artwork { width: 64px; height: 64px; flex-basis: 64px; }
+.tc-heading .student-home__artwork .uf-artwork-asset { transform: scale(.666667); }
+.tc-detail > section > label, .tc-heading > div { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.tc-detail .announcement-item { display: grid; gap: 4px; min-width: 0; }
+.tc-detail .announcement-item + .announcement-item { margin-top: 12px; }
+.tc-session > div { display: grid; gap: 4px; }
+.tc-session > div + div { padding-top: 12px; border-top: 1px solid var(--th-line); }
+.tc-session strong { font-size: 15px; font-weight: 500; }
 .tc-detail small { display: block; font-size: 12px; line-height: 16px; color: var(--teacher-muted); font-weight: 400; }
 .tc-detail h2 small { color: var(--th-accent); font-size: 14px; }
-.tc-detail nav { display: flex; padding: 4px; background: var(--teacher-field); border-radius: 12px; overflow-x: auto; }
+.tc-detail nav { display: flex; padding: 4px; background: var(--teacher-field); border-radius: 12px; flex-wrap: wrap; gap: 2px; }
 .tc-detail nav button,.tc-entry,.tc-primary,.tc-secondary { border: 0; font: 500 14px/20px 'Inter Variable',sans-serif; border-radius: 8px; cursor: pointer; }
-.tc-detail nav button { flex: 1 0 auto; padding: 8px 3px; color: var(--teacher-muted); background: transparent; }
+.tc-detail nav button { flex: 1 0 auto; min-height: 36px; padding: 8px 6px; color: var(--teacher-muted); background: transparent; }
 .tc-detail nav button[aria-pressed=true] { color: var(--th-accent); background: var(--uf-color-surface-primary); }
 .tc-primary,.tc-secondary { min-height: 44px; color: var(--uf-color-text-inverse); background: var(--uf-color-button-primary); }
 .tc-secondary { color: var(--teacher-ink); background: var(--th-subtle); }
@@ -31,7 +38,8 @@
 @media (max-width:900px) {
   [data-learning=courses]:has(.tc-detail) .teacher-topline { display: none; }
   [data-learning=courses]:has(.tc-detail) .teacher-content,[data-learning=journal] .teacher-content { padding-top: 0; }
-  .tc-detail > header { position: relative; justify-content: center; height: 60px; background: var(--uf-color-surface-primary); margin-bottom: -16px; }
+  .tc-detail > header { position: relative; justify-content: center; height: 60px; background: var(--uf-color-surface-primary); margin-bottom: 0; }
+  .tc-detail nav button { font-size: 13px; padding-inline: 3px; }
   .tc-detail > header button { position: absolute; left: 8px; }
   [data-learning=journal] .teacher-topline { grid-template-columns: 44px 1fr 44px; padding: 8px; border-radius: 0; background: var(--uf-color-surface-primary); color: var(--teacher-ink); }
   [data-learning=journal] .teacher-topline > button { display: none; }
@@ -64,4 +72,10 @@
 @media (max-width:900px) {
   .review-title span:last-child { display: inline; }
   .review-title span:first-child { display: none; }
+}
+
+@media (max-width: 389px) {
+  .tc-detail nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .tc-detail nav button { grid-column: span 2; }
+  .tc-detail nav button:nth-child(n+4) { grid-column: span 3; }
 }

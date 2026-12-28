@@ -1,3 +1,4 @@
+import { TeacherBack } from './TeacherBack';
 import { RowArrow } from '../../../shared/ui/RowArrow';
 import { freshness } from '../model/queryCache';
 import { termName } from '../model/termName';
@@ -130,7 +131,7 @@ export function Journal({ api, groupId, groupCode, courses, columns, members, co
     const mark = latest?.marks.find(m => m.userId === id);
     const finals = results?.filter(r => r.userId === id && r.subject === course.name && (!course.termCode || r.term === course.termCode));
     return <div className="tc-detail journal-profile">
-      <button className="teacher-back" onClick={back}>← {quiz ? 'К оценкам' : 'К журналу'}</button>
+      <TeacherBack onClick={back} />
       {quiz ? <>
         <section><h2>{quiz.title}</h2><p>{context}</p><h2>{name}</h2>
           <h2>В журнале · {bestScore(quiz, id) ?? '—'} из {quiz.total} баллов</h2></section>

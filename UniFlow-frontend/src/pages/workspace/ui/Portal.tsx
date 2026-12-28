@@ -1,3 +1,4 @@
+import { TeacherBack } from './TeacherBack';
 import { portalListQuizzes, portalPublishQuiz, type Quiz, type Thread } from '../../../shared/api/academic.generated';
 import { useState } from 'react';
 import { useData, dateTime, type Api, type Course, type Member } from '../model/learning';
@@ -259,7 +260,7 @@ export function Quizzes(props: Props & { groupId: number; firstQuizId?: number; 
   const assigned = props.teacher && items.find(item => item.id === assignedId);
   if (assigned) return (
     <section className="portal live-stack">
-      <button className="tc-secondary" onClick={() => setAssignedId(undefined)}>← К тестам</button>
+      <TeacherBack onClick={() => setAssignedId(undefined)} />
       <h2>Назначенный тест</h2>
       <h3>{assigned.title}</h3>
       <p>{assigned.opensAt ? 'Открытие · ' + dateTime(assigned.opensAt) : 'Открыт сразу'}</p>

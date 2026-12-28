@@ -1,3 +1,4 @@
+import { TeacherBack } from './TeacherBack';
 import { RowArrow } from '../../../shared/ui/RowArrow';
 import { useTheme } from '../../../shared/theme';
 import { useDashboard } from '../model/useDashboard';
@@ -668,7 +669,7 @@ function Workspace({ user, groups, membership, teacherModule, onSignOut, changeG
           </div>
         ) : page === 'channels' ? (
           <main className="live-stack">
-            <button onClick={() => navigate('settings')}>← Настройки</button>
+            <TeacherBack onClick={() => navigate('settings')} />
             <Feedback api={api} />
             <Channels api={api} />
           </main>

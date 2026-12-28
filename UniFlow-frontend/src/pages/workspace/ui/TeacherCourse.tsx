@@ -1,3 +1,4 @@
+import { TeacherBack } from './TeacherBack';
 import { RowArrow } from '../../../shared/ui/RowArrow';
 import { freshness } from '../model/queryCache';
 import { useState } from 'react';
@@ -63,7 +64,7 @@ export function TeacherCourse({ api, course, groupId, userId, today, members, wo
     else back();
   };
   return <div className="tc-detail">
-    <header><button aria-label="Назад" onClick={goBack}><img alt="" src="/design-system/teacher/journal-back.svg" /></button>Курсы и группы</header>
+    <header><TeacherBack onClick={goBack} />Курсы и группы</header>
     {roster ? <section>
       <h2>Состав группы {groupCode} <small>{students?.length} чел.</small></h2>
       <button className="tc-secondary" onClick={journal}>Журнал группы</button>
@@ -123,9 +124,12 @@ export function TeacherCourse({ api, course, groupId, userId, today, members, wo
           </button>)}
       </section>}
       {tab === 'Экзамены' && <>
-        <section><h2>Сессия · {term}</h2>
+        <section className="tc-session"><h2>Сессия · {term}</h2>
           {!session ? loading : !session.length ? <p>Даты уточняются</p> : session.map(item =>
-            <p key={item.id}>{item.lessonType}<br />{dateTime(item.date + 'T' + item.startsAt + '+03:00')} · {item.room}</p>)}
+            <div key={item.id}>
+              <strong>{item.lessonType}</strong>
+              <p>{dateTime(item.date + 'T' + item.startsAt + '+03:00')}{item.room && ' · ' + item.room}</p>
+            </div>)}
         </section>
         {materials && <Preparation prompts={course.examQuestions} api={api} courseId={courseId} materials={materials} owner={owner} />}
         <section><h2>Тренировочный тест</h2>{quizzes(true)}</section>

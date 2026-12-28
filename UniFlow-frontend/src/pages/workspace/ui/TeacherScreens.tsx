@@ -1,3 +1,5 @@
+import { ReviewControls, emptyReviewFilters } from './ReviewControls';
+import { TeacherBack } from './TeacherBack';
 import type { GroupMembership } from '../../../entities/user';
 import { avatarUrl } from '../model/avatar';
 import { useDashboard } from '../model/useDashboard';
@@ -60,11 +62,9 @@ export default function TeacherScreens({ api, userId, membership, materialsFirst
   const [weekOffset, setWeekOffset] = useState(0);
   const [studentId, selectStudent] = useState<number>();
   const [tab, selectTab] = useState('Успеваемость');
-  const [reviewQuery, setReviewQuery] = useState('');
+  const [filters, setFilters] = useState(emptyReviewFilters);
+  const { query: reviewQuery, course: filterCourse, task: filterTask, decision } = filters;
   const [reviewState, setReviewState] = useState('submitted');
-  const [decision, setDecision] = useState('');
-  const [filterCourse, setFilterCourse] = useState('');
-  const [filterTask, setFilterTask] = useState('');
   const chooser = useRef<HTMLDialogElement>(null);
   const [showMaterials, setShowMaterials] = useState(!!materialsFirst);
   const [now, setNow] = useState(() => new Date());
@@ -164,11 +164,8 @@ export default function TeacherScreens({ api, userId, membership, materialsFirst
         navigate('schedule');
       } else if (action === 'review') {
         navigate('review');
-        setFilterCourse(String(id));
-        setFilterTask('');
-        setReviewQuery('');
+        setFilters({ ...emptyReviewFilters, course: String(id) });
         setReviewState('submitted');
-        setDecision('');
       } else {
         navigate('courses');
         setCourseId(id);
@@ -226,9 +223,7 @@ export default function TeacherScreens({ api, userId, membership, materialsFirst
           studentId={studentId} groupCode={groupCode} onBack={() => { setAssignment(undefined); selectStudent(undefined); }} />;
       }
       return <section className="teacher-card teacher-work">
-        <button className="teacher-back" onClick={() => { setAssignment(undefined); selectStudent(undefined); }}>
-          {screen === 'journal' ? '← К журналу' : '← К списку'}
-        </button>
+        <TeacherBack onClick={() => { setAssignment(undefined); selectStudent(undefined); }} />
         <h2>{student ? student.firstName + ' ' + student.lastName : 'Студент №' + studentId}</h2>
         <p>{assignment.courseName} · {groupCode}</p>
         <h3>{assignment.title}</h3>
@@ -247,9 +242,7 @@ export default function TeacherScreens({ api, userId, membership, materialsFirst
       openQR={openQR}
       review={task => {
         navigate('review');
-        setFilterCourse('');
-        setFilterTask(task ? String(task.id) : '');
-        setReviewQuery('');
+        setFilters({ ...emptyReviewFilters, task: task ? String(task.id) : '' });
         setReviewState('submitted');
       }}
       create={kind => {
@@ -284,7 +277,7 @@ export default function TeacherScreens({ api, userId, membership, materialsFirst
       time={time} attend={openQR} students={members?.filter(m => m.role !== 'teacher').length}
       openGroup={code => code === groupCode ? navigate('courses') : onAction('profile')} />;
     if (screen === 'courses') {
-      if (assignment) return <><button className="teacher-back" onClick={() => setAssignment(undefined)}>← К курсу</button>{selectedCourse?.teacherUserId === userId && <EditAssignment key={assignment.id} api={api} task={assignment} />}<AssignmentPanel api={api} task={assignment} owner={selectedCourse?.teacherUserId === userId} student={false} members={members || []} /></>;
+      if (assignment) return <><TeacherBack className="teacher-inline-back" onClick={() => setAssignment(undefined)} />{selectedCourse?.teacherUserId === userId && <EditAssignment key={assignment.id} api={api} task={assignment} />}<AssignmentPanel api={api} task={assignment} owner={selectedCourse?.teacherUserId === userId} student={false} members={members || []} /></>;
       if (selectedCourse) return <TeacherCourse key={selectedCourse.id} api={api} groupId={membershipId}
         userId={userId} course={selectedCourse} tasks={tasks} members={members} works={works}
         today={today} creation={creation} materialsFirst={showMaterials} open={openAssignment}
@@ -296,34 +289,9 @@ export default function TeacherScreens({ api, userId, membership, materialsFirst
         select={id => { setShowMaterials(creation !== 'task'); setCourseId(id); }} />;
     }
     if (screen === 'review') return <>
-      <section className="teacher-card review-controls">
-        <h2 className="review-title"><span>Очередь работ</span><span>Проверка работ</span></h2>
-        <div className="review-tabs">
-          {reviewTabs.map(item => <button key={item.id} aria-pressed={reviewState === item.id}
-            onClick={() => setReviewState(item.id)}>{item.label} {item.rows?.length ?? '…'}</button>)}
-        </div>
-        {reviewState === 'checked' && (
-          <select aria-label="Решение" value={decision} onChange={event => setDecision(event.target.value)}>
-            <option value="">Все решения</option>
-            <option value="accepted">Приняты</option>
-            <option value="rejected">Отклонены</option>
-          </select>
-        )}
-        <input aria-label="Поиск работ" type="search" value={reviewQuery} onChange={event => setReviewQuery(event.target.value)}
-          placeholder="Поиск по имени студента или заданию" />
-        <div className="review-fields">
-          <select aria-label="Курс" value={filterCourse} onChange={event => { setFilterCourse(event.target.value); setFilterTask(''); }}>
-            <option value="">Все курсы</option>
-            {courses?.filter(c => owned.has(c.id)).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-          <button onClick={() => onAction('profile')} aria-label="Выбрать группу">{groupCode}</button>
-          <select aria-label="Задание" value={filterTask} onChange={event => setFilterTask(event.target.value)}>
-            <option value="">Все задания</option>
-            {reviews?.filter(t => !filterCourse || String(t.courseId) === filterCourse)
-              .map(t => <option key={t.id} value={t.id}>{t.title}</option>)}
-          </select>
-        </div>
-      </section>
+      <ReviewControls filters={filters} update={setFilters} courses={courses?.filter(c => owned.has(c.id))}
+        tasks={reviews} group={groupCode} chooseGroup={() => onAction('profile')}
+        tabs={reviewTabs} active={reviewState} select={setReviewState} />
       {!filtered ? (api.error ? null : loading) : <section className="teacher-card review-list">
         <h2>{activeTab.label} · {filtered.length}</h2>
         {filtered.length ? <WorkList works={filtered} open={openWork} groupCode={groupCode} /> : <p>Нет работ по выбранным условиям</p>}
@@ -333,7 +301,7 @@ export default function TeacherScreens({ api, userId, membership, materialsFirst
       lessons={todayItems.filter(item => item.groupCode === groupCode)} members={members ?? []}
       userId={userId} journal={attendanceJournal} showJournal={showAttendanceJournal} scheduleId={attendanceLesson} initialTicket={ticket} onTicket={setTicket} onClosed={() => setTicket(undefined)} onJournal={() => navigate('journal')} />;
     if (tab !== 'Успеваемость') return <>
-      <button className="teacher-back" onClick={() => selectTab('Успеваемость')}>← Журнал группы</button>
+      <TeacherBack className="teacher-inline-back" onClick={() => selectTab('Успеваемость')} />
       {tab === 'Тесты' ? <Quizzes groupId={membershipId} {...portal} /> : <RecordBook {...portal} />}
     </>;
     if (!columns || !members || !courses) return api.error ? null : loading;
@@ -360,10 +328,8 @@ export default function TeacherScreens({ api, userId, membership, materialsFirst
     <span>{avatar ? <img src={avatarUrl(avatar)} alt="" /> : firstName.slice(0, 1)}</span>
     <span><b>{firstName}</b><small>Преподаватель<span className="teacher-date"> · {new Date(today).toLocaleDateString('ru-RU', { timeZone: 'UTC', day: 'numeric', month: 'long' })}</span></small></span>
   </button>;
-  const filteredReview = screen === 'review' && !!(reviewQuery || filterCourse || filterTask);
   const courseState = screen === 'courses' && (!courses || courses.length === 0 || !!assignment || !!api.error);
-  const nested = news || filteredReview || (screen === 'journal' && !!journalCourse)
-    || courseState;
+  const nested = news || (screen === 'journal' && !!journalCourse) || courseState;
   return <div className="teacher-workspace" data-learning={screen} data-news={news || undefined} data-nested={nested || undefined}>
     <TeacherNavigation screen={screen} attendanceJournal={attendanceJournal} queueSize={home ? dashboard?.summary.pendingCount : queue?.length ?? recent?.pendingCount}
       onAction={onAction} onSelect={navigate} />
@@ -384,18 +350,13 @@ export default function TeacherScreens({ api, userId, membership, materialsFirst
     </dialog>
     <main className="teacher-main" data-assistant={assistant || undefined}>
       <header className="teacher-topline">
-        {(courseState || filteredReview) && <button className="teacher-section-back" aria-label="Назад" onClick={() => {
-          if (assignment) setAssignment(undefined);
-          else if (filteredReview) {
-            setFilterCourse('');
-            setFilterTask('');
-            setReviewQuery('');
-          } else navigate('home');
-        }}><img alt="" src="/design-system/teacher/back.svg" /></button>}
-        {screen === 'journal' && <button className="teacher-return" aria-label="Назад" onClick={tab === 'Успеваемость' ? backFromJournal : () => selectTab('Успеваемость')}><img alt="" src="/design-system/teacher/journal-back.svg" /></button>}
-        {screen === 'attendance' && <button className="teacher-return" aria-label={attendanceJournal ? 'К посещаемости' : 'К расписанию'} onClick={() => attendanceJournal ? showAttendanceJournal(false) : navigate('schedule')}>
-          <img src={attendanceJournal ? '/design-system/teacher/journal-back.svg' : '/design-system/teacher/back.svg'} alt="" />
-        </button>}
+        {courseState && <TeacherBack className="teacher-section-back"
+          onClick={() => assignment ? setAssignment(undefined) : navigate('home')} />}
+        {screen === 'journal' && <TeacherBack className="teacher-return"
+          onClick={tab === 'Успеваемость' ? backFromJournal : () => selectTab('Успеваемость')} />}
+        {screen === 'attendance' && <TeacherBack className="teacher-return"
+          label={attendanceJournal ? 'К посещаемости' : 'К расписанию'}
+          onClick={() => attendanceJournal ? showAttendanceJournal(false) : navigate('schedule')} />}
         <strong>{attendanceJournal ? 'Журнал' : news ? 'Объявления и события' : detail ? 'Работа студента' : attempts ? 'Попытки теста' : profile ? 'Оценки студента' : screenTitle}</strong>
         <button className="teacher-search" onClick={() => onAction('search')}>
           <img alt="" src="/design-system/support/OutlineSearchNormal.svg" />Поиск по UniFlow

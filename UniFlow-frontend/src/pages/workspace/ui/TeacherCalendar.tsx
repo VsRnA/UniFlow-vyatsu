@@ -1,3 +1,4 @@
+import { TeacherBack } from './TeacherBack';
 import { RowArrow } from '../../../shared/ui/RowArrow';
 import { useState } from 'react';
 import { useData } from '../model/learning';
@@ -56,7 +57,7 @@ export function TeacherCalendar({ initialDay, api, days, lessons, today, groupCo
     return `${count} ${form === 'one' ? 'занятие' : form === 'few' ? 'занятия' : 'занятий'}`;
   };
   if (item && !editing) return <section className="teacher-card lesson-detail">
-    <header><button className="teacher-back" onClick={() => showDetail(undefined)}>← Назад</button>
+    <header><TeacherBack onClick={() => showDetail(undefined)} />
       <h2>{past ? 'Прошедшее занятие' : 'Занятие'}</h2></header>
     <h3>{item.subject}</h3>
     <p>{[item.lessonType, item.groupCode].filter(Boolean).join(' · ')}</p>
@@ -77,7 +78,7 @@ export function TeacherCalendar({ initialDay, api, days, lessons, today, groupCo
     <button className="tc-secondary" onClick={() => edit(item)}>Изменить аудиторию</button>
   </section>;
   if (agenda && !editing) return <section className="teacher-card lesson-detail">
-    <header><button className="teacher-back" onClick={() => showAgenda(false)}>← Назад</button><h2>Расписание занятий</h2></header>
+    <header><TeacherBack onClick={() => showAgenda(false)} /><h2>Расписание занятий</h2></header>
     <h3>{dayName(selected)}</h3>
     {dayItems.map(row => <button key={row.id} className="tc-entry" onClick={() => showDetail(row.id)}>
       <span>{row.subject} · {row.groupCode}<small>{[row.startsAt.slice(0,5) + '–' + row.endsAt.slice(0,5), row.lessonType, row.room].filter(Boolean).join(' · ')}</small></span>

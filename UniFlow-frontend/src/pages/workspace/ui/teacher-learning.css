@@ -73,8 +73,6 @@
 .th-current h2 { font-size: 22px; line-height: 30px; margin-bottom: 4px; }
 .th-database { width: 100%; height: auto; }
 .th-current p, .teacher-roster p { color: var(--teacher-muted); }
-.th-current .student-home__artwork { width: 48px; height: 48px; display: grid; place-items: center; }
-.th-current .student-home__artwork > * { width: 48px; height: 48px; }
 .th-place { display: grid; padding: 12px; gap: 8px; background: var(--teacher-field); border-radius: 12px; font-weight: 500; }
 .th-place span { display: flex; gap: 8px; align-items: center; }
 .th-place small { display: none; }
@@ -106,6 +104,8 @@
 .th-next .th-row b { display: block; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--teacher-ink); }
 .th-next .th-row small { margin-bottom: 4px; }
 .th-next .th-row > span[data-changed=true] { border-color: currentColor; color: var(--th-warning); }
+.th-next .student-home__artwork { width: 40px; height: 40px; }
+.th-next .student-home__artwork .uf-artwork-asset { transform: scale(.416667); }
 .th-next .th-row > img { justify-self: center; margin-top: 5px; }
 .th-exams > div { gap: 12px; }
 .th-exams > div button { min-height: 164px; display: grid; align-content: start; text-align: left; background: var(--uf-color-brand-subtle); padding: 16px; border-radius: 16px; gap: 8px; }
@@ -170,6 +170,8 @@
   .register-actions .register-action { min-height: 44px; }
 }
 @media (max-width: 389px) {
+  [data-learning] .teacher-tabs button span { font-size: 11px; white-space: nowrap; }
+  [data-learning] .teacher-tabs > button:nth-of-type(2) { flex-grow: 1.15; }
   .th-news .news-preview { grid-template-columns: minmax(0,1fr); }
   .th-exams > div button { padding: 12px; }
   .th-exams strong { font-size: 24px; line-height: 32px; }
@@ -218,7 +220,16 @@
 @media (max-width: 900px) {
   [data-learning] .teacher-topline:has(+ .teacher-content .teacher-work-detail) { display: none; }
   [data-learning] .teacher-content:has(.teacher-work-detail) { padding-top: env(safe-area-inset-top, 0px); }
-  .teacher-work-detail__header { min-height: 60px; padding: 8px 16px; }
+  .teacher-work-detail .teacher-work-detail__header, .lesson-detail > header {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 0;
+    text-align: center;
+    min-height: 60px;
+  }
+  .teacher-work-detail__header { padding: 8px; background: var(--teacher-surface); }
+  .lesson-detail > header { margin-inline: -8px; }
+  .teacher-content > .teacher-inline-back { display: none; }
 }
 .lesson-detail { display: grid; align-content: start; gap: 16px; }
 .lesson-detail header { display: flex; align-items: center; gap: 12px; }
